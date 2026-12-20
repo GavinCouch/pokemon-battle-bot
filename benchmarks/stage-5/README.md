@@ -42,6 +42,10 @@ node scripts/positions.mjs benchmarks/stage-5/examples/52106183-1.json.gz p1 | \
   sed -n '24p'
 ```
 
+## Faster opponents
+
+[Five comparisons over 10,000 games](fixed/) used eight sampled teams and 1,024 simulations at each decision with multiple choices. Guided search won 98.30% against Showdown Brain, 97.10% against poke-env SimpleHeuristicsPlayer, 99.70% against its MaxBasePowerPlayer, 98.25% against immediate damage and all 2,000 games against random legal actions. The report includes timing, replay checks, coverage of the opponent's public release and paired intervals.
+
 ## Replay checks
 
 The accelerated simulator reproduced all 2,037,387 public messages from the three comparisons. On a private-view check we found an extra set of simulated Tera choices when [Ditto copied Terapagos](examples/52104624-1.json.gz). The live root mask had excluded the unavailable actions. We restored the temporary transformation in the sampled positions and checked both seats of that game. The original timed outcomes above remain unchanged. Repeating the full private-view checks with the fix covered 211,819 requests and 1,197,285 defensive types with no discrepancies. See the [reconstruction notes](../../docs/search.md#temporary-forms).
