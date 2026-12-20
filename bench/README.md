@@ -69,7 +69,17 @@ cp .showdown/dist/data/random-battles/gen9/sets.json "$D/laplace/server/data/ran
 - Both adapters reserve 26 ms for translation and other overhead. Foul Play divides the remainder between two searches or four half searches. Laplace uses up to eight base samples, doubling the count at half the duration on some low-information turns in 1.1. One available action skips search. These are soft limits. Wall time includes transport, Python work, scheduling, and any overruns. Pinning seeds reproduces the starting teams. Timing and internal sampling can change the game.
 - If the upstream policy has no Revival Blessing target action, the adapter selects the first legal target. An impossible Tera order can keep the same move without Tera. Both are marked as fallbacks. The audit also reports the score if every game with an opponent fallback is awarded to that opponent. Laplace exposes failed individual world samples separately from whole-turn fallback.
 
-After building the engine, try two local games against each opponent. Change the output directory before repeating.
+For **Gen 9 OU**, prepare the [separate OU caches](prepare_ou.py) for Foul Play. These files are pinned by hash and the installer refuses to overwrite different data. If a feed changes, supply a directory of the four original JSON downloads as the second argument, or review and revalidate the new data before updating the pins.
+
+```sh
+"$D/foul-env/bin/python" bench/prepare_ou.py "$D/foul"
+npm run benchmark -- --format gen9ou --a search --b foul --pairs 1 --budget 1000 --keep all --trace \\
+  --b-command '["runs/opponents/foul-env/bin/python","bench/foul_play.py","runs/opponents/foul"]'
+```
+
+The OU adapter calls the upstream Standard Battle preview with all six public opponent species, the bot's own private request, and its normal OU datasets. It captures the selected lead in memory. Both players know their own exact stats through the request. The adapter supplies no original import string, opponent set, match seed or other private information. Foul Play uses its normal damage inference and runs one or two searches serially. The adapter splits the remaining allowance between those searches, leaving 20 ms for overhead and requesting at least 8 ms per state. Inference alone can exceed the allowance in some positions. Report wall times alongside results.
+
+After building the engine, try two local games against each Random Battle opponent. Change the output directory before repeating.
 
 ```sh
 export PYTHONHASHSEED=0 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
