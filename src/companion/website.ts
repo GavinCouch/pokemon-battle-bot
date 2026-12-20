@@ -148,6 +148,31 @@ function label(offer: SiteOffer, command: string, gameType: SiteGame) {
   }).join('  /  ');
 }
 
+// A hidden trapping ability can be exposed by a corrected request, then
+// appear as maybeTrapped again on the very next turn. This evidence belongs
+// to one seat and one arrangement of active Pokémon. Drop it conservatively
+// whenever a mechanic could change who can switch.
+function rememberTraps(snap: Snapshot, historyLength: number, trapped: Set<number>) {
+  const q = snap.request;
+  if (!('active' in q)) {
+    trapped.clear();
+    return snap;
+  }
+  if (trapped.size && snap.events.slice(historyLength).some(line =>
+    /^\|(?:switch|drag|replace|swap|faint|detailschange|-formechange|-transform|-ability|-endability|-terastallize|-item|-enditem|-start|-end|-fieldstart|-fieldend)\|/.test(line))) {
+    trapped.clear();
+  }
+  let changed = false;
+  const active = q.active.map((a, slot) => {
+    if (!a?.trapped && !a?.maybeTrapped) trapped.delete(slot);
+    if (a?.trapped && q.update) trapped.add(slot);
+    if (!a?.maybeTrapped || !trapped.has(slot) || !a.moves.some(m => !m.disabled && m.pp !== 0)) return a;
+    changed = true;
+    return { ...a, trapped: true, maybeTrapped: false };
+  });
+  return changed ? { ...snap, request: { ...q, active } } : snap;
+}
+
 export class WebsiteBattle {
   readonly key = randomBytes(24).toString('base64url');
   private readonly slot: string;
@@ -158,6 +183,7 @@ export class WebsiteBattle {
   private last = 0;
   private choice?: { snap: Snapshot; strength: Strength; answer: Decision; note: string };
   private history: string[] = [];
+  private readonly trapped = new Set<number>();
   private player?: Policy;
   private strength?: Strength;
   private readonly seed: PRNGSeed;
@@ -196,9 +222,14 @@ export class WebsiteBattle {
 
   async think(snap: Snapshot, strength: Strength, execute: boolean) {
     assert(!this.closed && !this.busy && typeof execute === 'boolean', 'This engine is unavailable');
-    const site = websiteOffer(this.seat, snap);
+    // Keep the previous decision independent of callers that reuse a
+    // snapshot object for Showdown's corrected request.
+    snap = structuredClone(snap);
+    let site = websiteOffer(this.seat, snap);
     assert(snap.rqid >= this.last && snap.events.length >= this.history.length &&
       this.history.every((line, i) => snap.events[i] === line), 'History changed. Reconnect to this battle.');
+    const informed = rememberTraps(snap, this.history.length, this.trapped);
+    if (informed !== snap) site = websiteOffer(this.seat, informed);
     this.last = snap.rqid;
     this.history = snap.events;
     this.busy = true;
@@ -269,6 +300,7 @@ export class WebsiteBattle {
     this.player?.stop();
     this.player = undefined;
     this.history = [];
+    this.trapped.clear();
     this.choice = undefined;
     claims.delete(this.slot);
   }

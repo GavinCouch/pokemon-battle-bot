@@ -13,6 +13,10 @@ The [local harness](../../scripts/check-layouts.mjs) sends each player's own cur
 
 All 14 corrections were switches that the request initially allowed. The simulator then revealed a trapping effect, sent a new request and accepted a different choice. We include both attempts in the order count. No invalid choice ended a game. In earlier runs we found that ChatBats, Touhoumons and Halloween games can expose extra moves during battle. The adapter now considers the full current list. Random Roulette requires the generation in the battle log and can produce different battles on repetition.
 
+### Remembering corrections
+
+The companion now keeps a confirmed trap while the field stays the same. It clears that information when combatants, abilities, types or other trapping conditions change. A [repeat of all 520 games](trap-memory.json) completed 31,885 orders with 10 returned for correction. In the two Hackmons Cup fixtures with the same trapped player across several turns, this reduced six rejections to two. The first rejection in each was necessary to discover the restriction from the player view. Random Roulette makes the overall turn totals variable.
+
 After `npm ci && npm run build` in the repository root, run these commands offline.
 
 ```sh
