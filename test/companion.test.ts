@@ -140,3 +140,25 @@ test('loopback only, busy port recovery, browser isolation and shutdown', async 
   profiles[1].close();
   assert.equal(server.profiles.size, 0);
 });
+
+test('Stop invalidates a delayed decision even when another controller claims the same turn', async t => {
+  let resolve!: () => void;
+  const gate = new Promise<void>(done => { resolve = done; });
+  const room = new Room(FORMAT, 'p2', 'balanced', format => ({
+    async decide(offer) { await gate; return tactical(offer, format); }, stop() {},
+  }), () => {}, 9);
+  t.after(() => room.close());
+  room.setVisible(true);
+  const { request, view, legal } = room.snapshot();
+  const proof = { view, legal };
+  const first = room.claim(request, proof);
+  const pending = room.suggest(first, request, proof, 'maximum', true);
+  room.release(first);
+  const next = room.claim(request, proof);
+  assert.notEqual(first, next);
+  resolve();
+  await assert.rejects(pending, /cancelled/);
+  assert.equal(room.snapshot().request, request);
+  const suggestion = await room.suggest(next, request, proof, 'maximum', false);
+  assert.equal(suggestion.permit, undefined);
+});

@@ -150,3 +150,23 @@ dialog .row { justify-content:flex-end; margin-top:1.5rem }
   footer span { margin:0 }
   #tabs button { padding:.45rem .6rem }
 }
+
+.gear { color:#aec3ce; font-size:.85rem; margin-top:.62rem }
+.movegroup { display:flex; min-width:0 }
+#actions .movegroup button { flex:1; min-width:0 }
+#actions .movegroup button:not(:last-child) { border-top-right-radius:0; border-bottom-right-radius:0 }
+#actions .movegroup .special { flex:0 0 auto; border-color:#47385e; background:#28223b; border-width:1px; border-top-left-radius:0; border-bottom-left-radius:0; padding:.5rem }
+#actions .movegroup .special:hover:enabled { background:#40325b }
+#actions .movegroup .special span { background:none; padding:0 .18rem; max-width:85px; text-align:center }
+#actions .special small, #actions .special strong { display:none }
+#actions .reserves { grid-column:1/-1; display:grid; gap:.55rem; grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr)); margin-top:.3rem }
+#actions .reserves button { padding:.55rem .74rem }
+@media(max-width:690px) {
+  .status { display:none }
+  .bar button { padding:.5rem; font-size:.88rem }
+  .bar { gap:.4rem }
+  .brand { font-size:1.02rem; gap:.54rem }
+  .mark { width:18px; height:18px }
+  #actions .reserves { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  #actions .reserves button { overflow-wrap:anywhere }
+}

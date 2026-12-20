@@ -122,6 +122,29 @@ async function run() {
   }
   await popup(blank, '#start');
   const client = await until(() => ctx.pages().find(p => p !== blank), 'Start did not open a local tab', 20000);
+  let forced = 0, tera = 0, clicked = 0;
+  const latest = new Map();
+  client.on('websocket', ws => {
+    ws.on('framereceived', ({ payload }) => {
+      const state = JSON.parse(payload.toString());
+      if (state.op === 'state' && state.view) latest.set(state.room, state);
+    });
+    ws.on('framesent', ({ payload }) => {
+      const input = JSON.parse(payload.toString());
+      if (input.op === 'choose' && input.permit) {
+        const state = latest.get(input.room);
+        if (!state && !clicked && !latest.size) return; // First socket may predate the listener.
+        if (!state || state.request !== input.request || !state.legal.includes(input.action)) {
+          faults.push('Action did not correspond to a live request');
+          return;
+        }
+        latest.delete(input.room);
+        clicked++;
+        if (state.view.request.forceSwitch) forced++;
+        if (input.action.endsWith(' terastallize')) tera++;
+      }
+    });
+  });
   const panel = client.locator('#battle');
   const buttons = client.locator('#actions button:visible');
   const request = () => panel.getAttribute('data-request');
@@ -162,7 +185,29 @@ async function run() {
   await press('stop');
   await client.locator('#controller').waitFor({ state: 'hidden' });
   if (values.quick) return;
+  await client.reload();
+  await ready();
+  const firstVisible = buttons.first();
+  await firstVisible.evaluate(button => { button.dataset.action = 'move 99'; });
+  await popup(client, '#control', 'controls changed');
+  assert(await client.locator('#controller').isHidden());
+  // The origin is local, but a page claiming a different WebSocket must
+  // still fail selection. No request is made to the synthetic address.
+  await panel.evaluate(el => { el.dataset.endpoint = 'wss://example.invalid/battle'; });
+  await popup(client, '#control', 'Only the current local');
+  assert(await client.locator('#controller').isHidden());
+  await client.reload();
+  await ready();
   await control();
+  const secondPage = ctx.waitForEvent('page');
+  await client.locator('#extra').click();
+  const other = await secondPage;
+  const second = other.locator('#battle[data-phase=ready]');
+  await second.waitFor();
+  const untouched = await second.getAttribute('data-request');
+  assert(await other.locator('#controller').isHidden());
+  await client.bringToFront();
+  assert.equal(await request(), advanced);
   await press('auto');
   await until(async () => (await request()) !== advanced, 'Autoplay did not move');
   await ready();
@@ -173,16 +218,27 @@ async function run() {
   await delay(1100);
   assert.equal(afterManual, await request());
   console.log('Manual action paused Autoplay');
+  assert.equal(untouched, await second.getAttribute('data-request'));
+  await other.bringToFront();
+  await delay(700);
+  assert.equal(untouched, await second.getAttribute('data-request'));
+  assert(await other.locator('#controller').isHidden());
+  await other.close();
+  await client.bringToFront();
+  console.log('Second tab received no actions. Remote endpoint was refused');
   await client.locator('#new').click();
   await client.locator('#seat').selectOption('p2');
   await client.locator('#create .primary').click();
   await client.locator('#battle[data-seat=p2]').waitFor();
   assert(await client.locator('#controller button').count() === 0);
   await control();
+  await client.locator('#controller select').selectOption('eco');
   await press('auto');
   const over = client.locator('#battle[data-phase=ended]');
   await over.waitFor({ timeout: 200000 });
   console.log('Finished Player 2 game', await client.locator('#result').textContent());
+  console.log('Confirmed extension choices', { clicked, forced, tera });
+  assert(clicked > 0);
   await client.getByRole('button', { name: /Battle 1 / }).click();
   await ready();
   assert.equal(afterManual, await request());

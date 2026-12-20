@@ -59,6 +59,11 @@ function board(target, side, ours, list, known) {
       if (v) tags.append(create('span', stat + (v > 0 ? ' +' : ' ') + v, v > 0 ? 'plus' : 'minus'));
     }
     tile.append(name, hp, tags);
+    if (ours) {
+      const own = current.display.team.find(m => m.active && m.name === member.name);
+      const kit = own && [own.ability, own.item].filter(Boolean).join(' · ');
+      if (kit) tile.append(create('p', kit, 'gear'));
+    }
     box.append(tile);
   }
   if (!list.length) box.append(create('h2', current.view?.request.teamPreview ? 'Team preview' : 'Waiting…'));
@@ -131,6 +136,8 @@ function choices() {
     request.forceSwitch ? 'Choose a replacement' : doubles ? 'Choose both actions' : 'Your move';
   const firsts = new Set();
   let selected = '';
+  const groups = new Map();
+  const reserves = create('div', undefined, 'reserves');
   for (const command of current.legal) {
     const parts = command.split(', ');
     if (doubles && !firsts.has(parts[0])) {
@@ -144,8 +151,24 @@ function choices() {
     const item = button(parts.at(-1), parts.length - 1);
     item.dataset.action = command;
     item.addEventListener('click', () => propose(item));
-    actions.append(item);
+    if (doubles) {
+      actions.append(item);
+    } else if (command.startsWith('move ')) {
+      const slot = parts[0].split(' ')[1];
+      if (!groups.has(slot)) {
+        const group = create('div', undefined, 'movegroup');
+        groups.set(slot, group);
+        actions.append(group);
+      }
+      const group = groups.get(slot);
+      if (group.childElementCount) {
+        item.classList.add('special');
+        item.setAttribute('aria-label', description(command, 0).title + ' · ' + description(command, 0).verb);
+      }
+      group.append(item);
+    } else reserves.append(item);
   }
+  if (reserves.childElementCount) actions.append(reserves);
   function filter(choice) {
     for (const el of first.children) el.ariaPressed = String(el.dataset.first === choice);
     for (const el of actions.children) el.hidden = el.dataset.action.split(', ')[0] !== choice;
@@ -245,7 +268,7 @@ if (identity && location.hostname === '127.0.0.1') {
       by('connection').textContent = 'Local · Connected';
       by('connection').classList.add('online');
       by('revision').textContent = 'SHOWDOWN / ' + msg.revision.slice(0, 9);
-      by('new').disabled = false;
+      by('new').disabled = by('extra').disabled = false;
       for (const f of formats) by('rules').add(new Option(formatName(f.format), f.format));
     } else if (msg.op === 'state') render(msg);
     else if (msg.op === 'error') {
@@ -264,6 +287,7 @@ if (identity && location.hostname === '127.0.0.1') {
   });
 } else by('connection').textContent = 'Offline';
 
+by('extra').addEventListener('click', () => window.open('/#' + identity, '_blank', 'noopener'));
 by('new').addEventListener('click', () => by('setup').showModal());
 by('cancel').addEventListener('click', () => by('setup').close());
 by('create').addEventListener('submit', event => {

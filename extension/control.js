@@ -79,7 +79,7 @@
       if (!visible(first)) throw Error('First target unavailable.');
       first.click();
     }
-    const matches = [...by('actions').children].filter(node => node.dataset.action === action);
+    const matches = [...by('actions').querySelectorAll('button[data-action]')].filter(node => node.dataset.action === action);
     if (matches.length !== 1 || !visible(matches[0])) throw Error('Move or target unavailable.');
     matches[0].dataset.permit = permit;
     matches[0].click();
@@ -105,12 +105,13 @@
           by('choices').innerHTML !== markup || !after.proof.legal.includes(answer.action)) {
         throw Error('Request or visible controls changed.');
       }
-      const item = [...by('actions').children].find(el => el.dataset.action === answer.action);
+      const item = [...by('actions').querySelectorAll('button[data-action]')].find(el => el.dataset.action === answer.action);
       const first = answer.action.includes(', ') ?
         [...by('first').children].find(el => el.dataset.first === answer.action.split(', ')[0]) : undefined;
       const label = el => [el.querySelector('strong').textContent, el.querySelector('span')?.textContent]
         .filter(Boolean).join(' · ');
-      output.textContent = (first ? label(first) + ' + ' : '') + label(item) + ' — ' + answer.reason;
+      const name = (first ? label(first) + ' + ' : '') + label(item);
+      output.textContent = answer.reason.startsWith(name) ? answer.reason : name + ' — ' + answer.reason;
       if (mode === 'suggest') {
         summary.textContent = 'Suggestion';
       } else {
