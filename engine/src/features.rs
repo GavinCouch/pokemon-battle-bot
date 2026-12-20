@@ -1,6 +1,6 @@
 //! A view is the only input. Everything below is available to one player
 //! both in training (typed event stream) and at inference (Showdown text).
-pub mod damage;
+use crate::damage;
 
 use damage::{Field, Hit, Unit, estimate, flag};
 use pikapro::data::{
@@ -14,8 +14,8 @@ use pikapro_rl::{
 };
 use pikapro_view::{OwnRequest, PlayerView, PublicVolatiles as V, StatusKind as Status};
 
-pub const GLOBAL: usize = 128;
-pub const ROW: usize = 96;
+pub const GLOBAL: usize = 256;
+pub const ROW: usize = 128;
 pub const WIDTH: usize = GLOBAL + 14 * ROW;
 pub struct Features;
 
@@ -494,6 +494,154 @@ fn encode_switch(
     row[0] = (score - 1.2 * row[34]).clamp(-1.4, 1.8);
 }
 
+// Context for both active Pokémon. Token identifiers are embedded by the
+// model and never fed in as ordinal numbers. An opponent's unrevealed
+// details are estimates from Evidence, just as they are at play time.
+fn context(ctx: &ViewCtx<'_>, f: &Field, us: Unit, them: Unit, out: &mut [f32]) {
+    for p in [us, them] {
+        let k = p.side;
+        let start = 128 + k * 4;
+        out[start] = 1024. + p.id.index() as f32;
+        out[start + 1] = 3072. + p.ability.index() as f32;
+        out[start + 2] = 4096. + p.item.map_or(0, |i| 1 + i.index()) as f32;
+        out[start + 3] = p.last.map_or(0., |id| id.index() as f32);
+        let base = 136 + k * 60;
+        let r = &mut out[base..base + 60];
+        for t in Type::ALL {
+            r[t as usize] = flag(p.types.contains(t));
+        }
+        if let Some(t) = p.tera {
+            r[18 + (t as usize).min(18)] = 1.;
+        }
+        r[37] = f.entry(p);
+        r[38] = (p.turns as f32 / 8.).min(1.);
+        r[39] = flag(p.ability == a::REGENERATOR);
+        r[40] = flag(p.ability == a::INTIMIDATE);
+        r[41] = flag(p.ability == a::UNAWARE);
+        r[42] = flag(p.item == Some(i::HEAVY_DUTY_BOOTS));
+        r[43] = flag(p.item == Some(i::LEFTOVERS));
+        r[44] = flag(p.item == Some(i::CHOICE_SCARF));
+        r[45] = flag(p.item == Some(i::FOCUS_SASH) || p.ability == a::STURDY);
+        r[46] = flag(p.item == Some(i::LIFE_ORB));
+        r[47] = flag(p.effects.has(V::SLOW_START | V::PARADOX_BOOST));
+        r[48] = flag(p.effects.has(V::ENCORE | V::LOCKED_MOVE));
+        r[49] = flag(p.effects.has(V::TAUNT));
+        r[50] = flag(p.effects.has(V::MUST_RECHARGE));
+        r[51] = flag(p.effects.has(V::DESTINY_BOND));
+        r[52] = flag(p.effects.has(V::CHARGING));
+        if let Some(mon) = ctx.active_in(k, 0) {
+            r[53] = mon.status_turns() as f32 / 8.;
+            r[54] = mon.moves().iter().filter(|m| m.revealed).count() as f32 / 4.;
+            r[55] = flag(mon.ability().known().is_some());
+            r[56] = flag(mon.item() != pikapro_view::ItemState::Unknown);
+        }
+        for id in p.moves.into_iter().flatten() {
+            let md = DEX.move_(id);
+            r[57] = r[57].max(flag(md.self_switch.is_some()));
+            r[58] = r[58].max(flag(md.status.is_some()));
+            r[59] = r[59].max(flag(matches!(
+                id,
+                m::ENCORE | m::TAUNT | m::PROTECT | m::SUBSTITUTE
+            )));
+        }
+    }
+}
+
+// Evaluate plausible responses to each choice. A revealed switch-in,
+// a predicted defensive Tera, and a speed reversal change safe options.
+fn replies(
+    row: &mut [f32],
+    f: &Field,
+    us: Unit,
+    foe: Unit,
+    move_id: Option<MoveId>,
+    reserve: &[Unit],
+    can_tera: bool,
+) {
+    let alternate = if can_tera { foe.tera() } else { foe };
+    let alt = move_id.map_or_else(
+        || potential(f, &us, &alternate).best,
+        |id| estimate(f, &us, &alternate, id),
+    );
+    let reply = potential(f, &alternate, &us);
+    row[96] = alt.damage.min(2.);
+    row[97] = alt.ko;
+    row[98] = reply.best.damage.min(2.);
+    row[99] = reply.best.ko;
+    row[100] = reply.priority;
+    row[101] = flag(can_tera);
+    let mut highest = 0f32;
+    let mut lowest = 1.5f32;
+    let mut total = 0.;
+    let mut kos = 0.;
+    let mut revenge = 0f32;
+    for p in reserve {
+        let h = move_id.map_or_else(|| potential(f, &us, p).best, |id| estimate(f, &us, p, id));
+        let amt = h.expected(p.hp);
+        highest = highest.max(amt);
+        lowest = lowest.min(amt);
+        total += amt;
+        kos += h.ko;
+        if move_id.is_none() {
+            let risk = potential(f, p, &us).best;
+            revenge = revenge.max(risk.ko * (1. - us.before(p, f) * h.ko));
+        }
+    }
+    row[102] = highest;
+    row[103] = if reserve.is_empty() { 0. } else { lowest };
+    row[104] = total / reserve.len().max(1) as f32;
+    row[105] = kos / 5.;
+    row[106] = revenge;
+    row[107] = reserve.len() as f32 / 5.;
+    let tera = us.tera();
+    let after = potential(f, &tera, &foe).best;
+    let risk = potential(f, &foe, &tera).best;
+    row[108] = after.damage.min(2.);
+    row[109] = after.ko;
+    row[110] = risk.damage.min(2.);
+    row[111] = risk.ko;
+    if let Some(id) = move_id {
+        let md = DEX.move_(id);
+        let mut boosted = us;
+        for k in 0..5 {
+            boosted.boosts[k] = (us.boosts[k] + row[72 + k].round() as i8).clamp(-6, 6);
+        }
+        let attacked = potential(f, &boosted, &foe);
+        let danger = potential(f, &foe, &boosted);
+        row[112] = attacked.best.damage.min(2.);
+        row[113] = attacked.best.ko;
+        row[114] = danger.best.damage.min(2.);
+        row[115] = danger.best.ko;
+        row[116] = boosted.before(&foe, f);
+        row[117] = flag(id == m::REVIVAL_BLESSING);
+        row[118] = flag(id == m::REST);
+        row[119] = flag(id == m::TRICK || id == m::SWITCHEROO);
+        row[120] = flag(foe.last.is_some_and(|m| DEX.move_(m).heal.is_some()));
+        row[121] = flag(md.status == Some(StatusId::Sleep));
+        row[122] = flag(id == m::ENCORE);
+        row[123] = flag(id == m::TAUNT);
+        row[124] = flag(id == m::WISH);
+    } else {
+        row[112] = flag(us.ability == a::MAGIC_GUARD);
+        row[113] = flag(us.ability == a::PRANKSTER);
+        row[114] = flag(us.ability == a::DROUGHT || us.ability == a::DRIZZLE);
+        row[115] = flag(us.ability == a::WATER_ABSORB || us.ability == a::STORM_DRAIN);
+        row[116] = flag(us.ability == a::VOLT_ABSORB || us.ability == a::LIGHTNING_ROD);
+        row[117] = flag(us.ability == a::FLASH_FIRE);
+        row[118] = flag(us.ability == a::DISGUISE);
+        row[119] = flag(us.item == Some(i::AIR_BALLOON));
+        row[120] = flag(us.item == Some(i::LIFE_ORB));
+        row[121] =
+            flag(us.moves.contains(&Some(m::RAPID_SPIN)) || us.moves.contains(&Some(m::DEFOG)));
+        row[122] = flag(us.moves.contains(&Some(m::REVIVAL_BLESSING)));
+        row[123] = flag(us.moves.contains(&Some(m::WISH)));
+        row[124] = flag(us.moves.contains(&Some(m::STEALTH_ROCK)));
+    }
+    row[125] = flag(foe.effects.has(V::TAUNT | V::ENCORE | V::LOCKED_MOVE));
+    row[126] = flag(foe.effects.has(V::MUST_RECHARGE));
+    row[127] = flag(foe.effects.has(V::DESTINY_BOND));
+}
+
 impl Encoder for Features {
     fn size(&self) -> usize {
         WIDTH
@@ -515,6 +663,17 @@ impl Encoder for Features {
         let best = potential(&field, &our, &foe);
         global(&ctx, &field, our, foe, best, incoming, &mut out[..GLOBAL]);
         let forced = matches!(view.own.request, OwnRequest::ForceSwitch { .. });
+        context(&ctx, &field, our, foe, out);
+        let can_tera = !ctx.sides[1].tera_used;
+        let mut reserves = [foe; 6];
+        let mut n = 0;
+        for m in &ctx.mons[1] {
+            if m.present() && !m.is_fainted() && !m.is_active() {
+                reserves[n] = Unit::read(m, tables);
+                n += 1;
+            }
+        }
+        let possible = &reserves[..n];
         let transformed = our.tera();
         let after = potential(&field, &foe, &transformed);
         for (idx, row) in out[GLOBAL..].chunks_exact_mut(ROW).enumerate() {
@@ -533,6 +692,7 @@ impl Encoder for Features {
                     if tera { after } else { incoming },
                     tera,
                 );
+                replies(row, &field, *u, foe, Some(id), possible, can_tera);
             } else if let Some(mon) = ctx.mons[0]
                 .iter()
                 .find(|m| m.team_pos == Some((idx - 8) as u8))
@@ -542,6 +702,7 @@ impl Encoder for Features {
                 }
                 let unit = Unit::read(mon, tables);
                 encode_switch(row, &field, unit, &foe, &our, incoming, forced);
+                replies(row, &field, unit, foe, None, possible, can_tera);
             }
         }
     }

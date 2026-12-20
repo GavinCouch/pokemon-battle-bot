@@ -72,6 +72,7 @@ pub struct Network {
     local: Linear,
     pool: Linear,
     context: Linear,
+    refine: Linear,
     rank: Linear,
     actor: Linear,
     outcomes: Linear,
@@ -92,7 +93,7 @@ impl Network {
         for (key, expected) in [
             ("revision", REVISION),
             ("format", "gen9randombattle"),
-            ("architecture", "shared-v1"),
+            ("architecture", "shared-v2"),
         ] {
             if metadata.get(key).map(String::as_str) != Some(expected) {
                 return Err(format!("Model {key} mismatch").into());
@@ -107,11 +108,12 @@ impl Network {
         Ok(Self {
             width: n,
             prior,
-            embeddings: read(&file, "ids.weight", &[3072, 18])?,
-            board: Linear::load(&file, "board", GLOBAL, n)?,
-            local: Linear::load(&file, "local", 112, n)?,
+            embeddings: read(&file, "ids.weight", &[6144, 18])?,
+            board: Linear::load(&file, "board", 392, n)?,
+            local: Linear::load(&file, "local", 144, n)?,
             pool: Linear::load(&file, "pool", n * 3, n)?,
             context: Linear::load(&file, "context", n, n)?,
+            refine: Linear::load(&file, "refine", n, n)?,
             rank: Linear::load(&file, "rank", n, n)?,
             actor: Linear::load(&file, "actor", n, 1)?,
             outcomes: Linear::load(&file, "outcomes", n, 29)?,
@@ -127,7 +129,14 @@ impl Network {
         let (summary, tmp) = tmp.split_at_mut(n * 3);
         let (context, tmp) = tmp.split_at_mut(n);
         let (projected, hidden) = tmp.split_at_mut(n);
-        self.board.apply(&obs[..GLOBAL], state);
+        let mut board = [0.; 392];
+        board[..128].copy_from_slice(&obs[..128]);
+        board[128..248].copy_from_slice(&obs[136..GLOBAL]);
+        for (word, idx) in board[248..].chunks_exact_mut(18).zip(&obs[128..136]) {
+            let begin = *idx as usize * 18;
+            word.copy_from_slice(&self.embeddings[begin..begin + 18]);
+        }
+        self.board.apply(&board, state);
         for j in 0..n {
             summary[j] = silu(state[j]);
         }
@@ -135,10 +144,11 @@ impl Network {
             if !mask[i] {
                 continue;
             }
-            let mut x = [0.; 112];
+            let mut x = [0.; 144];
             x[..94].copy_from_slice(&row[..94]);
             let start = row[94] as usize * 18;
-            x[94..].copy_from_slice(&self.embeddings[start..start + 18]);
+            x[94..126].copy_from_slice(&row[96..]);
+            x[126..].copy_from_slice(&self.embeddings[start..start + 18]);
             let local = &mut rows[i * n..(i + 1) * n];
             self.local.apply(&x, local);
             for j in 0..n {
@@ -151,6 +161,10 @@ impl Network {
         self.pool.apply(summary, context);
         for v in context.iter_mut() {
             *v = silu(*v);
+        }
+        self.refine.apply(context, hidden);
+        for j in 0..n {
+            context[j] += silu(hidden[j]);
         }
         self.context.apply(context, projected);
         let mut logits = [-1e4; 14];

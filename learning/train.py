@@ -13,7 +13,7 @@ from torch.nn import functional as F
 from safetensors.torch import load_file, save_file
 
 from local_rollouts import Rollouts, WIDTH
-from network import Policy
+from network import Policy, GLOBAL, ROW
 
 ROOT = Path(__file__).resolve().parents[1]
 REVISION = json.loads((ROOT / "package.json").read_text())["showdown"]["revision"]
@@ -91,11 +91,15 @@ def save(model, dst, games, steps, seed):
     save_file({k: v.contiguous().cpu() for k, v in model.state_dict().items()}, path,
               metadata={"games": str(games), "samples": str(steps), "seed": str(seed),
                         "revision": REVISION, "format": "gen9randombattle",
-                        "architecture": "shared-v1", "width": str(model.width), "prior": str(model.prior)})
+                        "architecture": "shared-v2", "width": str(model.width), "prior": str(model.prior)})
     path.replace(dst)
 
 
 def run(args):
+    if WIDTH != GLOBAL + 14 * ROW:
+        raise RuntimeError('Rebuild local-rollouts after changing the feature layout')
+    if not 0 <= args.old_fraction <= 1:
+        raise ValueError('old-fraction must lie between zero and one')
     device = args.device
     torch.manual_seed(args.seed)
     torch.set_num_threads(args.torch_threads)
@@ -123,7 +127,7 @@ def run(args):
     xs = np.empty((horizon, width, WIDTH), dtype=np.float32)
     masks = np.empty((horizon, width, 14), dtype=bool)
     trained = np.ones(width, dtype=bool)
-    # Keep a shuffled subset of battles against a previous checkpoint.
+    # Keep a fixed subset of battles against a previous checkpoint.
     # These slots have attacker gradients only for player zero.
     trained[1:round(width * args.old_fraction):2] = False
     train_idx = np.flatnonzero(np.tile(trained, horizon))
@@ -148,13 +152,23 @@ def run(args):
                 if args.old_fraction:
                     stop = round(width * args.old_fraction)
                     rival = slice(1, stop, 2)
-                    logits[rival] = frozen(obs_t[rival], mask_t[rival])[0]
+                    alt = frozen(obs_t[rival], mask_t[rival])[0]
+                    if args.diverse:
+                        # Frozen rivals include greedy, exploratory and
+                        # tactical play. Only the learner receives gradients.
+                        group = alt.shape[0] // 4
+                        alt[:group] *= 4.
+                        alt[group:group*2] *= 0.46
+                        style = slice(1 + 6 * group, 1 + 8 * group, 2)
+                        scores = 6. * obs_t[style, GLOBAL::ROW]
+                        alt[group*3:group*4] = scores.masked_fill(~mask_t[style], -1e4)
+                    logits[rival] = alt
                 old_logits.append(logits)
                 vs.append(value)
                 actions[j] = act(logits, rng)
                 if not mask[np.arange(width), actions[j]].all():
                     raise RuntimeError("Sample outside the visible action mask")
-                labels[j] = x[np.arange(width), 128 + 96 * actions[j] + 95].astype(np.int64)
+                labels[j] = x[np.arange(width), GLOBAL + ROW * actions[j] + 95].astype(np.int64)
                 labels[j][mask.sum(axis=1) < 2] = -1
                 x, mask, rewards[j], end, _, wins = unpack(env.step(actions[j]))
                 dones[j] = (end != 0).repeat(2)
@@ -246,6 +260,7 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("--out", required=True)
     p.add_argument("--init")
+    p.add_argument("--diverse", action="store_true")
     p.add_argument("--decay", action="store_true")
     p.add_argument("--device", default="mps" if torch.backends.mps.is_available() else
                    "cuda" if torch.cuda.is_available() else "cpu")
