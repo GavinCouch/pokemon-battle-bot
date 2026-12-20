@@ -101,9 +101,31 @@ export async function checkShowdown({ ctx, page, values, popup, until, faults })
   const sim = otherLayout ? layoutMatch(Number(values.seed ?? 4281), format, !!values.supplied) :
     match(Number(values.seed ?? 4281), { p1: 'you', p2: 'opponent' }, format);
   let offers = sim.next();
-  let step = 0;
+  let step = 0, requestID = 0;
   function current() {
     return !offers.done && offers.value.find(o => o.side === side);
+  }
+  // Joining in progress must reconstruct the position from a single
+  // snapshot, even when private request numbers are far from consecutive.
+  if (values['join-turn']) {
+    const start = Number(values['join-turn']);
+    assert(!otherLayout && Number.isInteger(start) && start > 1 && start < 100);
+    for (let i = 0; i < 350 && !offers.done; i++) {
+      const seat = current();
+      if (seat && seat.view.request.active && seat.legal.length > 1 &&
+          seat.view.events.includes('|turn|' + start)) break;
+      offers = sim.next(offers.value.map(o => tactical(o, format).action));
+    }
+    const after = current();
+    assert(after && after.view.request.active && after.view.events.includes('|turn|' + start),
+      'This fixture has no playable request at the selected turn');
+    requestID = 100 + start * 2;
+    console.log('Joining after', start - 1, 'turns with', after.view.events.length, 'prior events');
+  }
+  function nextRequest() {
+    step++;
+    requestID += values['join-turn'] ? 2 : 1;
+    return requestID;
   }
   const orders = () => page.evaluate(room => window.fixture.sent.filter(line =>
     typeof line === 'string' && line.startsWith(room + '|/')), room);
@@ -154,7 +176,7 @@ export async function checkShowdown({ ctx, page, values, popup, until, faults })
       await popup(page, '#connect', 'Spectators cannot control');
       assert.equal(await panel.count(), 0);
     }
-    await send('>' + room + '\n|request|' + JSON.stringify({ ...first.view.request, rqid: ++step }));
+    await send('>' + room + '\n|request|' + JSON.stringify({ ...first.view.request, rqid: nextRequest() }));
     await page.evaluate(({ room, modern }) => {
       const app = modern ? window.PS : window.app;
       app.focusRoom(room);
@@ -171,6 +193,11 @@ export async function checkShowdown({ ctx, page, values, popup, until, faults })
     await click('suggest');
     await until(async () => (await panel.locator('h3').innerText()).length > 0, 'Missing advice', 15000);
     console.log('Suggestion', await panel.locator('h3').innerText());
+    if (values['join-turn'] && ['gen9ou', 'gen9randombattle'].includes(format)) {
+      assert.match(await panel.locator('section').innerText(), /Guided search/);
+      assert(!/fallback/i.test(await panel.locator('section').innerText()));
+      assert(await panel.locator('.row').count() >= 2, 'The search engine did not recover from the history');
+    }
     assert.equal((await orders()).filter(v => /\/(?:choose|team) /.test(v)).length, 0);
     if (capture) {
       mkdirSync(capture, { recursive: true });
@@ -194,7 +221,7 @@ export async function checkShowdown({ ctx, page, values, popup, until, faults })
       const request = our.view.request;
       const roster = request.side.pokemon.length;
       const picks = request.maxChosenTeamSize ?? (otherLayout && our.snapshot.gameType === 'triples' ? 3 : 1);
-      const normalized = decodeOrder(cmd, room, step, picks, roster);
+      const normalized = decodeOrder(cmd, room, requestID, picks, roster);
       if (request.teamPreview && request.maxChosenTeamSize && !our.extended) {
         assert([...normalized.slice(5)].every(c => our.legal.includes('team ' + c)));
       } else {
@@ -228,7 +255,7 @@ export async function checkShowdown({ ctx, page, values, popup, until, faults })
       const fresh = events.slice(last.length);
       last = events;
       if (fresh.length) await send('>' + room + '\n' + fresh.join('\n'));
-      await send('>' + room + '\n|request|' + JSON.stringify({ ...request, rqid: ++step }));
+      await send('>' + room + '\n|request|' + JSON.stringify({ ...request, rqid: nextRequest() }));
       await page.evaluate(({ room, modern }) => {
         const app = modern ? window.PS : window.app;
         app.rooms[room].battle.seekTurn(Infinity);
@@ -302,7 +329,30 @@ export async function checkShowdown({ ctx, page, values, popup, until, faults })
       assert(await details.locator('.trial').count() <= 3);
       assert.match(await first.innerText(), /trials?/);
       assert.match(await details.innerText(), /possibilities/);
+      const trialRows = details.locator('tbody tr');
+      const labels = await panel.locator('.row span').allTextContents();
+      assert(labels.length >= 2 && labels.length <= 3);
+      assert.deepEqual(await trialRows.locator('th').allTextContents(), labels);
+      for (let i = 0; i < labels.length; i++) {
+        const [n, us, them] = await trialRows.nth(i).locator('td').allTextContents();
+        assert(Number(n.replace(/\D/g, '')) > 0);
+        for (const value of [us, them]) assert.match(value, /^(?:<1|>99|\d{1,2}|100)%$/);
+      }
+      assert(await details.evaluate(el => el.scrollWidth <= el.clientWidth));
       if (capture) await panel.screenshot({ path: join(capture, 'details.png') });
+      const size = page.viewportSize();
+      await page.setViewportSize({ width: 1170, height: 630 });
+      const scroll = panel.locator('.analysis');
+      await until(() => scroll.evaluate(el => el.scrollHeight > el.clientHeight), 'Details should scroll');
+      await scroll.evaluate(el => { el.scrollTop = el.scrollHeight; });
+      for (const selector of ['header', '.actions', 'footer']) {
+        assert(await panel.locator(selector).evaluate(el => {
+          const rect = el.getBoundingClientRect();
+          return rect.top >= 0 && rect.bottom <= innerHeight && rect.right <= innerWidth;
+        }), 'Keep ' + selector + ' in view');
+      }
+      if (capture) await panel.screenshot({ path: join(capture, 'short.png') });
+      await page.setViewportSize(size);
       await summary.click();
       assert(!await first.isVisible());
       assert.equal((await moves()).length, 1);

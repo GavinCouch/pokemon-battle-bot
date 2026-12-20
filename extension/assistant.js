@@ -58,12 +58,24 @@
       .trial:first-of-type{margin-top:6px}
       .trial b{color:#ecf4fb;font-weight:550}
       .analysis details p{color:#abbbca;font-size:11px}
+      details table{width:100%;border-collapse:collapse;margin:8px 0 0;font-size:11px;line-height:1.35;
+        font-variant-numeric:tabular-nums;text-align:right}
+      details th,details td{padding:5px 0 5px 8px;border-top:1px solid #293747;white-space:nowrap}
+      details th{font-weight:550;color:#aebfce}
+      details tr>*:first-child{padding-left:0;text-align:left;overflow-wrap:anywhere;white-space:normal}
+      details tbody tr:first-child{color:#a2f6d5}
+      details h4{font-size:12px;color:#eef6ff;font-weight:600;margin:11px 0 4px}
       .actions{margin-top:10px}.actions button{flex:auto;padding:9px 5px}
       button[data-action=suggest],button[aria-pressed=true]{color:#09261d;background:#93f2cb;border-color:#96f4ce}
       .settings{margin:10px 0 0;display:flex;align-items:center;justify-content:space-between;gap:7px}
       label{display:flex;align-items:center;gap:4px;font-size:12px;color:#d7e0e7;cursor:pointer}
       input{accent-color:#7becc6;margin:0 2px 0 0}select{padding:5px;font-size:11px}
       footer{margin-top:11px;border-top:1px solid #303f4d;color:#f7bd9d;padding-top:9px;font-size:11px}
+      section,section>div{display:flex;flex-direction:column;min-height:0}
+      header,.context,.actions,.settings,footer{flex-shrink:0}
+      .analysis{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;min-height:65px}
+      .analysis:focus-visible{outline:1px solid #c2cfda;outline-offset:1px}
+      @media(max-height:400px){section>div{display:block;overflow:auto}.analysis{overflow:visible}}
       .compact header i{background:#96f4ce;border-radius:50%;width:9px;height:9px;transform:none}
       .compact{width:min(298px,calc(100vw - 16px));padding:10px}
     `);
@@ -102,6 +114,9 @@
     const turn = element(info, 'span', 'Reading turn…');
     const output = element(body, 'div', '', 'analysis');
     output.setAttribute('aria-live', 'polite');
+    output.setAttribute('aria-label', 'Battle analysis');
+    output.setAttribute('role', 'region');
+    output.tabIndex = 0;
     const pick = element(output, 'h3');
     const reason = element(output, 'p', 'Choose Suggest for analysis. No moves will be played.');
     const options = element(output, 'div');
@@ -178,6 +193,7 @@
       strength.disabled = always.disabled = busy;
     }
     function clear(message = '') {
+      output.scrollTop = 0;
       pick.textContent = '';
       reason.textContent = message;
       options.replaceChildren();
@@ -231,12 +247,38 @@
           const details = element(replies, 'details');
           const { simulations, moves } = result.details;
           element(details, 'summary', 'Search details · ' + simulations.toLocaleString() + ' simulations');
+          if (result.alternatives?.every(a => a.immediate)) {
+            element(details, 'h4', 'Faints before the next choice');
+            const table = element(details, 'table');
+            table.setAttribute('aria-label', 'Simulations with at least one faint on each side');
+            const headings = element(element(table, 'thead'), 'tr');
+            for (const name of ['Choice', 'Trials', 'Our side', 'Foe']) {
+              const head = element(headings, 'th', name);
+              head.scope = 'col';
+            }
+            const tbody = element(table, 'tbody');
+            for (const { label, immediate } of result.alternatives) {
+              const { visits, ownFaints, foeFaints } = immediate;
+              const row = element(tbody, 'tr');
+              element(row, 'th', label).scope = 'row';
+              element(row, 'td', visits.toLocaleString());
+              for (const count of [ownFaints, foeFaints]) {
+                const ratio = 100 * count / visits;
+                const value = ratio > 0 && ratio < 1 ? '<1%' :
+                  ratio > 99 && ratio < 100 ? '>99%' : Math.round(ratio) + '%';
+                const cell = element(row, 'td', value);
+                cell.title = count.toLocaleString() + ' of ' + visits.toLocaleString() + ' trials';
+              }
+            }
+            element(details, 'p', 'Share of trials where a Pokémon fainted. Both sides can faint. Search tests some replies more often than others.');
+            element(details, 'h4', 'Opposing moves tested');
+          }
           for (const { name, visits } of moves) {
             const trial = element(details, 'div', '', 'trial');
             element(trial, 'b', name);
             element(trial, 'span', visits.toLocaleString() + (visits === 1 ? ' trial' : ' trials'));
           }
-          element(details, 'p', 'Most tested opposing moves, including Tera. These are possibilities. Your opponent may have a different set.');
+          element(details, 'p', 'These are possibilities, including Tera. Your opponent may have a different set.');
         }
       }
     }

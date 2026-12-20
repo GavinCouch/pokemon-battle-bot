@@ -30,7 +30,7 @@ export interface Decision {
   simulations?: number;
   replyMoves?: { name: string; visits: number }[];
   replyVisits?: { move: number; tera: number; switch: number };
-  alternatives?: { action: string; mean: number }[];
+  alternatives?: { action: string; mean: number; visits?: number; ownFaints?: number; foeFaints?: number }[];
 }
 
 export interface Competitor {
