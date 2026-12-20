@@ -87,6 +87,10 @@ Lower log loss means the distribution places more probability on the true reveal
 
 An earlier check on 10,000 separate development teams falsely excluded nine reveals. Showdown lists Crowned Zacian and Zamazenta under their ordinary species with a Rusted Sword or Shield, while team generation uses the Crowned types. The sampler now keeps those variants separate and conditions compatible sets on visible level. A regression test checks both forms. To repeat the independent check after building both engines, run `node scripts/score-composition.mjs 20000`.
 
+### Does that help win battles?
+
+The [three sampling comparisons](sampling/) cover 6,000 more games. Stratifying the draws and using item clues won 53.90% at 1,024 simulations per decision and 50.90% at 100 ms. Only the fixed-work result excluded 50%. The team filter won 49.60% against the same search without that filter.
+
 ## Are the reported probabilities reliable?
 
 In the [guided audit](guided-vs-search/audit.json), the 6,088 decisions with estimates between 70 and 80% averaged 74.80% and eventually won 85.81% of the time. In the [network-only audit](policy-vs-search/audit.json), the 5,412 decisions in that range averaged 74.84% and won 66.61%. Every scored position counts, so longer games carry more weight. See also the [guided vs policy audit](guided-vs-policy/audit.json). The loss tags name an event near the largest estimate decline. Several events can coincide.
