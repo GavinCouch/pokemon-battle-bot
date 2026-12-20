@@ -93,11 +93,12 @@ export async function checkShowdown({ ctx, page, values, popup, until, faults })
   const { format, capture, client, showdown } = values;
   const modern = showdown === 'new';
   const side = values.seat || 'p1';
-  const otherLayout = !FORMATS.includes(format);
+  const otherLayout = values.supplied || !FORMATS.includes(format);
+  if (format === 'gen9inheritance') globalThis.Dex = require('#showdown').Dex;
   assert(['p1', 'p2'].includes(side) || (otherLayout && ['p3', 'p4'].includes(side)));
   const room = 'battle-' + format + '-68001';
   const url = 'https://play.pokemonshowdown.com/' + room;
-  const sim = otherLayout ? layoutMatch(Number(values.seed ?? 4281), format) :
+  const sim = otherLayout ? layoutMatch(Number(values.seed ?? 4281), format, !!values.supplied) :
     match(Number(values.seed ?? 4281), { p1: 'you', p2: 'opponent' }, format);
   let offers = sim.next();
   let step = 0;

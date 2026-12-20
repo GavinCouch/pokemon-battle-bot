@@ -17,7 +17,7 @@ Choose **Connect to battle**. The extension detects your seat and the rules in t
 
 For triples, four-player battles or unusually large move lists the [tactical scorer](../src/companion/layout.ts) estimates damage, spread, friendly fire, move priority and replacement safety. It retains up to 48 combinations after each active slot to bound work. It can miss a strong combination or a special option such as shifting positions. Extra moves granted by a mod use the same scorer. It does not apply a four-move neural network to those positions.
 
-[Local coverage checks](../benchmarks/website/) show which layouts have completed matches. Custom rules, moves and effects may change legality or break an estimate. Hidden restrictions can require a new choice. If the panel pauses, review the latest request and play manually. A spectator, replay or unknown format has no supported player connection.
+[Local coverage checks](../benchmarks/website/) completed matches for all 349 formats in this revision. Each test used a single game at a time, with the tactical player controlling every seat. A completed match tests order handling on those teams. It does not measure skill or cover every special rule. Custom rules, moves and effects may change legality or break an estimate. Hidden restrictions can require a new choice. If the panel pauses, review the latest request and play manually. A spectator, replay or unknown format has no supported player connection.
 
 ## Local practice and benchmarks
 
