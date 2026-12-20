@@ -82,9 +82,9 @@ struct Setup: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 15) {
+        VStack(alignment: .leading, spacing: 12) {
             Label("Battle Studio", systemImage: "bolt.horizontal.circle.fill").font(.largeTitle.bold())
-            Text("Local Showdown on this Mac").font(.headline).foregroundStyle(.secondary)
+            Text("Your on-device AI companion for Pokémon Showdown").font(.headline).foregroundStyle(.secondary)
             Text("1. Install the browser helper").font(.title3.weight(.semibold))
             Text("Keep this app in Applications. If you move it, install the helper again.").foregroundStyle(.secondary)
             HStack(spacing: 24) {
@@ -121,10 +121,10 @@ struct Setup: View {
                     NSPasteboard.general.setString(firefoxManifest.path, forType: .string)
                 }
             }
-            Text("3. Choose Start Bot in the extension").font(.title3.weight(.semibold))
-            Text("You can close this window. The extension launches the engine and local server on demand. Select a room to give the bot control.")
+            Text("3. Open a battle on play.pokemonshowdown.com").font(.title3.weight(.semibold))
+            Text("Select your player tab and choose Connect to battle in the extension. The engine starts automatically. Local practice is optional. You can close this window.")
                 .fixedSize(horizontal: false, vertical: true)
-            Text("Do not use bots in online matches. You risk an account ban.").fontWeight(.medium).foregroundStyle(.orange)
+            Text("Unauthorized automation can get you banned. Follow Showdown’s bot rules.").fontWeight(.medium).foregroundStyle(.orange)
         }.padding(26).frame(width: 610)
     }
 }

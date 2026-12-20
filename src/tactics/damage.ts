@@ -224,7 +224,7 @@ export function hit(board: Board, a: Mon, d: Mon, id: string, ours: boolean, bur
   if (board.terrain === 'grassyterrain' && grounded(d) && m.id === 'earthquake') mult *= .5;
   const screens = board.screens[ours ? board.foe : board.me];
   if ((screens.auroraveil || screens[physical ? 'reflect' : 'lightscreen']) && a.ability !== 'infiltrator' &&
-      !m.willCrit && !['psychicfangs', 'brickbreak', 'ragingbull'].includes(id)) mult *= board.format.includes('doubles') ? 2 / 3 : .5;
+      !m.willCrit && !['psychicfangs', 'brickbreak', 'ragingbull'].includes(id)) mult *= board.doubles || board.format.includes('doubles') ? 2 / 3 : .5;
   if (m.willCrit) mult *= 1.5;
   const hits = Array.isArray(m.multihit) ?
     a.ability === 'skilllink' ? m.multihit[1] : a.item === 'loadeddice' ? 4.5 : 3.1 : m.multihit ?? 1;

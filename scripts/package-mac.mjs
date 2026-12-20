@@ -55,7 +55,7 @@ const { firefoxId } = await import('../dist/src/companion/native.js');
 const manifestPath = join(firefox, 'manifest.json');
 const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
 delete manifest.key;
-manifest.background = { scripts: [manifest.background.service_worker] };
+manifest.background = { scripts: ['showdown.js', 'site-worker.js', manifest.background.service_worker] };
 manifest.browser_specific_settings = {
   gecko: { id: firefoxId, strict_min_version: '140.0', data_collection_permissions: { required: ['none'] } },
 };

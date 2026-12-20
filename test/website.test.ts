@@ -1,0 +1,177 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+import { runInNewContext } from 'node:vm';
+import { match, type Offer, type Side } from '../src/battle';
+import { engineFactory, type Factory } from '../src/companion/engine';
+import { WebsiteBattle, websiteOffer, type Seat, type Snapshot } from '../src/companion/website';
+import { FORMATS } from '../src/formats';
+import { tactical } from '../src/tactics/rank';
+
+const source = readFileSync('extension/showdown.js', 'utf8') + '\nshowdownPage';
+
+function first(format = 'gen9randombattle', seat: Side = 'p1'): Offer {
+  const sim = match(1678, { p1: 'me', p2: 'rival' }, format);
+  const options = sim.next();
+  assert(!options.done);
+  sim.return(undefined as never);
+  return options.value.find(v => v.side === seat)!;
+}
+
+function setup(format = 'gen9randombattle', seat: Side = 'p1', id = 98765) {
+  const room = 'battle-' + format + '-' + id;
+  const identity: Seat = { room, seat, format, gameType: format.includes('doubles') ? 'doubles' : 'singles' };
+  const offer = first(format, seat);
+  const events = offer.view.events.filter(s => s.length > 1);
+  const snapshot: Snapshot = { ...identity, request: offer.view.request, events, rqid: 2 };
+  return { identity, offer, snapshot };
+}
+
+for (const format of FORMATS) {
+  test('website and benchmark choices agree in ' + format, async () => {
+    for (const seat of ['p1', 'p2'] as const) {
+      const { identity, offer, snapshot } = setup(format, seat);
+      const engine = new WebsiteBattle(identity, engineFactory());
+      try {
+        const info = await engine.start();
+        assert.equal(info.tested, true);
+        assert.equal(info.mode, 'Tactical');
+        assert.deepEqual(websiteOffer(identity, snapshot).legal, offer.legal);
+        const expected = tactical(offer, format).action;
+        for (const execute of [false, true]) {
+          const reply = await engine.think(snapshot, 'eco', execute);
+          assert.equal(reply.action, expected);
+          assert(reply.label);
+          assert.equal(reply.rqid, snapshot.rqid);
+        }
+      } finally { engine.close(); }
+    }
+  });
+}
+
+test('a new or unbenchmarked standard doubles format can request four at preview', async () => {
+  const { snapshot } = setup('gen9ou');
+  const seat: Seat = { room: 'battle-gen9vgc2024regg-123', seat: 'p1',
+    format: 'gen9vgc2024regg', gameType: 'doubles' };
+  assert(snapshot.request.teamPreview);
+  snapshot.request.maxChosenTeamSize = 4;
+  const session = new WebsiteBattle(seat, engineFactory());
+  try {
+    assert.equal((await session.start()).tested, false);
+    const result = await session.think({ ...snapshot, ...seat,
+      events: snapshot.events.map(e => e === '|gametype|singles' ? '|gametype|doubles' : e) }, 'eco', true);
+    assert.match(result.action, /^team [1-6]{4}$/);
+    assert.equal(new Set(result.action.slice(5)).size, 4);
+  } finally { session.close(); }
+});
+
+test('one profile per room and seat, a stale request cannot replace the current view', async () => {
+  const { identity, snapshot } = setup();
+  const session = new WebsiteBattle(identity, engineFactory());
+  try {
+    assert.throws(() => new WebsiteBattle(identity, engineFactory()), /already connected/);
+    await session.think(snapshot, 'eco', false);
+    await assert.rejects(session.think({ ...snapshot, rqid: 1 }, 'eco', true), /History changed/);
+    await assert.rejects(session.think({ ...snapshot, seat: 'p2' }, 'eco', true), /battle changed/);
+    await assert.rejects(session.think({ ...snapshot, events: [...snapshot.events, '|win|p1'] }, 'eco', true));
+    await assert.rejects(session.think({ ...snapshot, events: snapshot.events.slice(0, -1) }, 'eco', true));
+    await assert.rejects(session.think({ ...snapshot, room: snapshot.room + '1' }, 'eco', false));
+  } finally { session.close(); }
+  new WebsiteBattle(identity, engineFactory()).close();
+});
+
+test('pause invalidates the worker result and closing invalidates the seat', async () => {
+  const { identity, snapshot, offer } = setup();
+  let finish!: () => void;
+  const factory: Factory = () => ({
+    decide: () => new Promise(resolve => { finish = () => resolve({ action: offer.legal[0] }); }),
+    stop() {},
+  });
+  const session = new WebsiteBattle(identity, factory);
+  try {
+    const pending = session.think(snapshot, 'eco', true);
+    await new Promise(resolve => setImmediate(resolve));
+    session.pause();
+    finish();
+    await assert.rejects(pending, /cancelled/);
+  } finally { session.close(); }
+  await assert.rejects(session.think(snapshot, 'eco', true), /unavailable/);
+});
+
+test('play one turn uses the displayed recommendation while the request and budget match', async () => {
+  const { identity, snapshot, offer } = setup();
+  let calls = 0;
+  const session = new WebsiteBattle(identity, () => ({
+    async decide() { return { action: offer.legal[calls++] }; },
+    stop() {},
+  }));
+  try {
+    const recommended = await session.think(snapshot, 'balanced', false);
+    const decision = await session.think(structuredClone(snapshot), 'balanced', true);
+    assert.equal(decision.action, recommended.action);
+    assert.equal(calls, 1);
+    await session.think(snapshot, 'maximum', false);
+    await session.think({ ...snapshot, rqid: 3 }, 'maximum', false);
+    assert.equal(calls, 3);
+  } finally { session.close(); }
+});
+
+function classic() {
+  const { snapshot } = setup();
+  const id = snapshot.room + '-privatepw';
+  const order: string[] = [];
+  const room = { id, side: 'p1', request: { ...snapshot.request, rqid: 22 },
+    controlsShown: true, choice: { choices: [] as string[], waiting: false },
+    battle: { stepQueue: [...snapshot.events,
+      '|c|bot|/choose switch 5', '|pm|a|b|private', '|chat|secret|hello', '|html|private', '|request|private'],
+    gameType: 'singles', atQueueEnd: true, turn: 1, ended: false },
+    endTurn() { order.push(this.choice.choices.join(', ')); this.choice.waiting = true; },
+    sendDecision() {},
+  };
+  const app = { rooms: { [id]: room }, curRoom: room,
+    socket: { readyState: 1 }, user: { get: () => 'p1' } };
+  const win: any = { app, Config: { server: { id: 'showdown' } } };
+  win.top = win;
+  const location = { origin: 'https://play.pokemonshowdown.com', pathname: '/' + id, hash: '' };
+  const doc = { visibilityState: 'visible', hasFocus: () => true };
+  const client = runInNewContext(source, { location, window: win, document: doc });
+  return { client, app, room, order, location, doc, win };
+}
+
+test('read only this seat. Ignore chat, arbitrary commands and private-room credentials', () => {
+  const { client, room, order } = classic();
+  Object.assign(room.request, { key: 'private', token: 'private', nickname: 'private' });
+  const view = client().view;
+  assert(view && !/private|secret|choose switch/.test(view));
+  assert(client({ expected: view, action: 'move 1\n/join lobby' }).error);
+  assert.deepEqual(order, []);
+  assert(client({ expected: view, action: 'move 1' }).sent);
+  assert.equal(client({ expected: view, action: 'move 1' }).state, 'waiting');
+  assert.deepEqual(order, ['move 1']);
+});
+
+test('changed room, tab, request, order, account, connection and history block submission', () => {
+  for (const alter of [
+    (x: ReturnType<typeof classic>) => { x.room.id += '-other'; },
+    x => { x.location.origin = 'https://play.pokemonshowdown.com.example.org'; },
+    x => { x.win.Config.server.id = 'custom'; },
+    x => { x.location.pathname += 'x'; },
+    x => { x.room.request.rqid++; },
+    x => { x.room.choice.choices.push('move 2'); },
+    x => { x.room.request.side.pokemon[0].condition = '10/205'; },
+    x => { x.app.user.get = () => 'unrelated'; },
+    x => { x.doc.visibilityState = 'hidden'; },
+    x => { x.doc.hasFocus = () => false; },
+    x => { x.app.socket.readyState = 3; },
+    x => { x.room.battle.stepQueue.push('|turn|7'); },
+    x => { x.room.battle.ended = true; },
+    x => { x.room.side = ''; },
+  ] as ((x: ReturnType<typeof classic>) => void)[]) {
+    const x = classic();
+    const expected = x.client().view;
+    assert(expected);
+    alter(x);
+    assert(!x.client({ expected, action: 'move 1' }).sent);
+    assert.deepEqual(x.order, []);
+  }
+});

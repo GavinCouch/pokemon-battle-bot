@@ -11,13 +11,14 @@ import { parseArgs } from 'node:util';
 import { chromium } from 'playwright-core';
 
 const { values } = parseArgs({ options: {
+  showdown: { type: 'string' }, 'dev-extension': { type: 'boolean' }, client: { type: 'string' }, seat: { type: 'string' }, seed: { type: 'string' },
   format: { type: 'string', default: 'gen9randombattle' },
   app: { type: 'string' }, browser: { type: 'string' }, capture: { type: 'string' },
   'missing-helper': { type: 'boolean' }, quick: { type: 'boolean' }, 'expected-engine': { type: 'string' },
 } });
 assert(values.app && values.browser, 'Pass the --app path and the --browser executable');
 const app = resolve(values.app, 'Contents');
-const extension = join(app, 'Resources/Extension');
+const extension = values['dev-extension'] ? resolve('extension') : join(app, 'Resources/Extension');
 const studio = join(app, 'MacOS/Studio');
 const id = 'hnkdneieeochebeomaimnfekbmmjpcgo';
 const home = mkdtempSync(join(tmpdir(), 'studio-profile-'));
@@ -106,7 +107,9 @@ async function run() {
     executablePath: values.browser, headless: true,
     env: { ...process.env, HOME: home, CFFIXED_USER_HOME: home },
     viewport: { width: 1430, height: 1090 }, ignoreDefaultArgs: ['--disable-extensions'],
-    args: ['--no-first-run', '--no-default-browser-check', '--disable-background-networking',
+    serviceWorkers: values.showdown ? 'block' : 'allow',
+    args: [...(values.showdown ? ['--host-resolver-rules=MAP * ~NOTFOUND', '--disable-quic'] : []),
+      '--no-first-run', '--no-default-browser-check', '--disable-background-networking',
       '--disable-component-update', '--disable-sync', '--enable-unsafe-extension-debugging',
       '--load-extension=' + extension, '--disable-extensions-except=' + extension],
   });
@@ -120,6 +123,10 @@ async function run() {
   await blank.goto('about:blank');
   await until(async () => (await browser.send('Extensions.getExtensions')).extensions
     .some(item => item.id === id && item.enabled), 'Extension was not loaded');
+  if (values.showdown) {
+    const { checkShowdown } = await import('./check-showdown.mjs');
+    return checkShowdown({ ctx, page: blank, values, popup, until, faults });
+  }
   if (values['missing-helper']) {
     await popup(blank, '#start', 'install its helper');
     assert.equal(ctx.pages().length, 1);

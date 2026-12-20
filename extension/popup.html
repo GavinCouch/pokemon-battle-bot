@@ -7,17 +7,22 @@
 <script src="popup.js" defer></script>
 </head>
 <body>
-  <header><i></i><h1>Battle Studio</h1><span>LOCAL</span></header>
-  <section>
+  <header><i></i><h1>Battle Studio</h1><span>MAC AI</span></header>
+  <section aria-live="polite">
+    <p>Pokémon Showdown <strong id="site">Checking</strong></p>
     <p>AI engine <strong id="engine">Off</strong></p>
-    <p>Showdown <strong id="server">Off</strong></p>
-    <p id="detail">Start both services on this Mac.</p>
+    <p id="local" hidden>Practice server <strong id="server">Off</strong></p>
+    <p id="detail">Select your battle on play.pokemonshowdown.com.</p>
   </section>
-  <button id="start" class="primary">Start Bot</button>
-  <button id="control" disabled>Control this tab</button>
+  <button id="connect" class="primary" disabled>Connect to battle</button>
+  <button id="start" disabled>Local practice</button>
+  <button id="control" class="primary" hidden>Control this tab</button>
   <button id="stop" hidden>Release control</button>
   <button id="quit" hidden>End local session</button>
+  <a id="open" href="https://play.pokemonshowdown.com/" target="_blank" rel="noopener noreferrer" hidden>Open Pokémon Showdown ↗</a>
   <p role="alert" id="error" hidden></p>
-  <footer>Do not use bots in online matches. You risk an account ban.</footer>
+  <footer><b>Unauthorized automation can get you banned.</b> Only use AI where allowed. Follow
+    <a href="https://www.smogon.com/forums/threads/initial-policy-on-bots.3789528/" target="_blank" rel="noopener noreferrer">Showdown’s rules</a>
+    on bot registration and opponent consent. No tournament assistance.</footer>
 </body>
 </html>

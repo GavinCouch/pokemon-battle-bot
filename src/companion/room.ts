@@ -5,6 +5,7 @@ import { match, stream, type Offer, type Side } from '../battle';
 import type { Decision } from '../competitor';
 import { localFixture } from '../formats';
 import { REVISION } from '../data';
+import { advice } from './advice';
 import { present } from './present';
 import { formats, presets, type Factory, type Policy, type Strength } from './engine';
 
@@ -127,26 +128,7 @@ export class Room {
     assert(this.control === c && c.epoch === epoch, 'Recommendation cancelled');
     this.verify(request, proof);
     if (execute) c.permit = { key: token(), action: answer.action, until: Date.now() + 3000 };
-    // Never forward the worker's sampled rosters or arbitrary attachments.
-    // The browser can see only estimates for available actions on this turn.
-    const alternatives = !execute && answer.alternatives?.[0]?.action === answer.action
-      ? answer.alternatives.slice(0, 3).filter(entry => offer.legal.includes(entry.action) &&
-        Number.isFinite(entry.mean) && entry.mean >= 0 && entry.mean <= 1)
-        .map(({ action, mean }) => ({ action, mean }))
-      : undefined;
-    const replies = !execute && alternatives && answer.replyVisits;
-    let replyVisits: Decision['replyVisits'];
-    if (replies) {
-      const { move, tera, switch: changes } = replies;
-      if ([move, tera, changes, move + tera + changes].every(n => Number.isSafeInteger(n) && n >= 0)
-          && move + tera > 0) {
-        replyVisits = { move, tera, switch: changes };
-      }
-    }
-    return { action: answer.action, reason: answer.reason ?? 'Highest ranked available action',
-      probability: answer.probability, permit: c.permit?.key,
-      ...(alternatives?.[0]?.action === answer.action && alternatives.length > 1 &&
-        { alternatives, ...(replyVisits && { replyVisits }) }) };
+    return { ...advice(offer, answer, execute), permit: c.permit?.key };
   }
 
   async choose(request: string, action: string, permit?: string) {

@@ -24,6 +24,7 @@ export function limits(level: Strength, cores = availableParallelism()) {
 }
 
 export interface Policy {
+  ready?: Promise<void>;
   decide(offer: Offer): Promise<Decision>;
   stop(): void;
 }
@@ -52,6 +53,7 @@ export function engineFactory(bundle?: Bundle): Factory {
     const player: Competitor = competitor(settingsFor(bundle, format, strength));
     const ready = Promise.resolve(player.start({ format, side, seed }));
     return {
+      ready,
       async decide(offer) {
         assert.equal(offer.side, side);
         await ready;

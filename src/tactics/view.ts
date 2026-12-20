@@ -38,6 +38,7 @@ export interface Mon {
 export interface Board {
   dex: DexView;
   format: string;
+  doubles?: boolean;
   turn: number;
   us: Mon[];
   them: Mon[];
@@ -56,7 +57,7 @@ export const ou: { month: string; cutoff: number; profiles: Record<string, Profi
   require(join(root, 'models/ou.json'));
 const tables = new Map<string, Table>();
 function pool(board: Board, id: string) {
-  if (board.format === 'gen9ou') return;
+  if (!/^gen[1-9](?:champions)?random(?:doubles)?battle$/.test(board.format)) return;
   const mod = board.dex.currentMod === 'base' ? 'gen9' : board.dex.currentMod;
   const file = mod === 'gen1' ? 'data' : board.format.includes('doubles') ? 'doubles-sets' : 'sets';
   const key = mod + '/' + file + '.json';
@@ -123,7 +124,8 @@ export function observe(view: PlayerView, format = FORMAT): Board {
   const dex = Dex.forFormat(format);
   const roster = new Map<string, Mon>();
   const board: Board = {
-    dex, format, me, foe, turn: 0, switches: 0, us: [], them: [], active: {},
+    dex, format, me, foe, turn: 0,
+    doubles: !request.wait && !request.teamPreview && (request.forceSwitch ?? request.active).length === 2, switches: 0, us: [], them: [], active: {},
     weather: '', terrain: '', field: new Set(), screens: { p1: {}, p2: {} },
   };
 
