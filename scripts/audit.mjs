@@ -44,7 +44,7 @@ function auditGame(seed, swap, actual) {
   assert.equal(log.players[side], summary.playerA.name);
   assert.equal(log.inputs.length, trace.length);
   assert.equal(log.winner === 'tie' ? .5 : Number(log.winner === side), actual);
-  const g = battle.match(log.seed, log.players, log.format);
+  const g = battle.match(log.seed, log.players, log.format, log.fixture);
   const fallback = [false, false];
   const points = [];
   let t = g.next(), index = 0, at = 0, last = [];

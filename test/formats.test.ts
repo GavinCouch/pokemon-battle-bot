@@ -6,7 +6,7 @@ import { match, play, replay, type Offer } from '../src/battle';
 import { FORMATS, localFixture, OU_SELECTION, ouTeam, rules, testFixture, TRAIN_TEAMS, validateOU } from '../src/formats';
 import { legalChoices, targets } from '../src/players';
 import { tactical } from '../src/tactics/rank';
-import { observe, probableMoves } from '../src/tactics/view';
+import { observe, ou, probableMoves } from '../src/tactics/view';
 import { speed } from '../src/tactics/damage';
 
 const players = { p1: 'damage', p2: 'random' };
@@ -64,6 +64,19 @@ test('an OU team must be legal, the benchmark pool is separate and preview hides
   assert(board.them.every(m => m.id && !m.moves.length && !m.item));
   assert(board.them.some(m => probableMoves(board, m).size > 0));
   assert(!('fixture' in offer.view));
+});
+
+test('validated OU search pool and legal Smogon move estimates', () => {
+  const table = Dex.formats.getRuleTable(Dex.formats.get('gen9ou'));
+  for (const profile of Object.values(ou.profiles)) {
+    for (const [move] of profile.moves) assert(!table.isBanned('move:' + move));
+  }
+  const unused = Array.from({ length: 1000 }, (_, i) => testFixture(8194048 + i)).flat();
+  assert.equal(new Set(unused).size, 2000);
+  assert(Math.min(...unused) >= TRAIN_TEAMS + 4096);
+  for (const i of [unused[0], unused.at(-1)!]) {
+    assert.equal(ouTeam(i), validateOU(Teams.unpack(ouTeam(i))!));
+  }
 });
 
 test('pre-split categories, type charts and paralysis use the right generation', () => {

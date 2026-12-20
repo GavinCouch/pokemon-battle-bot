@@ -34,7 +34,7 @@ export type Factory = (format: string, side: Side, seed: PRNGSeed, strength: Str
 export function engineFactory(binary?: string): Factory {
   return (format, side, seed, strength) => {
     const { threads, worlds, budgetMs } = limits(strength);
-    const command = binary && format === FORMAT ?
+    const command = binary && (format === FORMAT || format === 'gen9ou') ?
       [binary, '--threads', String(threads), '--worlds', String(worlds)] : undefined;
     const player: Competitor = competitor({ name: command ? 'search' : 'tactical', command, budgetMs });
     const ready = Promise.resolve(player.start({ format, side, seed }));

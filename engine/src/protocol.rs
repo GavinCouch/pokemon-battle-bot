@@ -1,5 +1,5 @@
 //! Local newline-delimited JSON protocol. The engine never opens a socket.
-use crate::priors::{REVISION, priors};
+use crate::priors::{REVISION, ou_priors, priors};
 use pikapro::{Gimmick, SideId, SlotAction};
 use pikapro_rl::session::{ChannelSession, SessionOptions};
 use pikapro_rl::vec::{MaskLayout, SwitchBy};
@@ -91,7 +91,17 @@ struct Game {
     seed: u64,
 }
 
-pub fn run(mut decide: impl FnMut(Position<'_>) -> Result<Value, String>) {
+/// Trained policies only cover random battles.
+pub fn run(decide: impl FnMut(Position<'_>) -> Result<Value, String>) {
+    run_inner(false, decide);
+}
+
+/// Search also supports post-preview OU decisions with a separate prior.
+pub fn run_search(decide: impl FnMut(Position<'_>) -> Result<Value, String>) {
+    run_inner(true, decide);
+}
+
+fn run_inner(ou: bool, mut decide: impl FnMut(Position<'_>) -> Result<Value, String>) {
     let mut game: Option<Game> = None;
     for raw in io::stdin().lock().lines().map_while(Result::ok) {
         let start = Instant::now();
@@ -108,7 +118,9 @@ pub fn run(mut decide: impl FnMut(Position<'_>) -> Result<Value, String>) {
                     seed,
                 } => {
                     game = None;
-                    if format != "gen9randombattle" || revision != REVISION {
+                    if (format != "gen9randombattle" && !(ou && format == "gen9ou"))
+                        || revision != REVISION
+                    {
                         return Err("Engine format or rules revision mismatch".into());
                     }
                     let player = match side.as_str() {
@@ -128,7 +140,11 @@ pub fn run(mut decide: impl FnMut(Position<'_>) -> Result<Value, String>) {
                         16,
                     )
                     .map_err(|e| e.to_string())?;
-                    priors();
+                    if format == "gen9ou" {
+                        ou_priors();
+                    } else {
+                        priors();
+                    }
                     game = Some(Game {
                         channel,
                         side,

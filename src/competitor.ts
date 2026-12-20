@@ -5,7 +5,7 @@ import { dirname, join } from 'node:path';
 import { createInterface } from 'node:readline';
 import { PRNG } from '#showdown';
 import type { Offer, Side } from './battle';
-import { REVISION } from './data';
+import { FORMAT, REVISION } from './data';
 import { chooseAction } from './players';
 import { inference } from './tactics/inference';
 import { tactical } from './tactics/rank';
@@ -106,14 +106,29 @@ export function pipePlayer(command: string[], budgetMs: number): Competitor {
 }
 
 export function competitor({ name, command, budgetMs }: Settings): Competitor {
-  if (command) return pipePlayer(command, budgetMs);
   if (name === 'search') {
     const root = dirname(findPackageJSON('./', __filename)!);
     const target = process.env.CARGO_TARGET_DIR || join(root, 'engine', 'target');
-    return pipePlayer([join(target, 'release', 'search')], budgetMs);
+    const engine = pipePlayer(command ?? [join(target, 'release', 'search')], budgetMs);
+    let format: string;
+    return {
+      start(game) {
+        format = game.format;
+        assert(format === FORMAT || format === 'gen9ou', 'Unsupported search format ' + format);
+        return engine.start(game);
+      },
+      decide(offer) {
+        // A preview asks for a permutation, outside the 14 battle choices.
+        // The first regular request carries the entire public preview log.
+        if (offer.view.request.teamPreview) return tactical(offer, format);
+        return engine.decide(offer);
+      },
+      stop: engine.stop,
+    };
   }
+  if (command) return pipePlayer(command, budgetMs);
   if (name === 'inference') {
-    return { start() {}, decide: inference, stop() {} };
+    return { start(game) { assert.equal(game.format, FORMAT, 'Unsupported inference format'); }, decide: inference, stop() {} };
   }
   if (name === 'tactical') {
     let format: string;

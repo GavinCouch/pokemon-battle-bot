@@ -67,6 +67,9 @@ fn likelihood(ctx: &ViewCtx<'_>, other: &MonRef<'_>, set: &PokemonSet) -> f32 {
     let field = Field::from_view(ctx);
     let own = Unit::read(us, ctx.tables);
     let mut foe = Unit::read(other, ctx.tables);
+    if ctx.tables.format == "gen9ou" {
+        foe.use_spread(set);
+    }
     if other.item() == ItemState::Unknown {
         foe.item = set.item;
     }
@@ -102,7 +105,7 @@ fn likelihood(ctx: &ViewCtx<'_>, other: &MonRef<'_>, set: &PokemonSet) -> f32 {
 }
 
 fn observed(ctx: &ViewCtx<'_>, mon: &MonRef<'_>, rng: &mut BattleRng) -> PokemonSet {
-    let proof = Evidence::from_mon(mon);
+    let proof = Evidence::from_mon(mon, ctx.tables.format);
     let mut set = if mon.own {
         PokemonSet::new(proof.species).with_investment(Investment::Evs {
             evs: Stats([85; 6]),
@@ -516,7 +519,17 @@ pub fn draw(ctx: &ViewCtx<'_>, rng: &mut BattleRng, mid_turn: bool) -> Result<Ba
     foes.sort_by_key(|p| (!p.is_active(), !p.is_fainted()));
     let ours = own.iter().map(|m| observed(ctx, m, rng)).collect();
     let mut theirs: Vec<_> = foes.iter().map(|m| observed(ctx, m, rng)).collect();
-    while theirs.len() < ctx.sides[1].team_size.clamp(1, 6) as usize {
+    let expected = ctx.sides[1].team_size.clamp(1, 6);
+    // OU exposes every species during preview. An incomplete observation
+    // must never be filled with partners from Random Battle.
+    if ctx.tables.format == "gen9ou" && theirs.len() != expected as usize {
+        return Err(TeamError::Size {
+            len: theirs.len(),
+            min: expected,
+            max: expected,
+        });
+    }
+    while theirs.len() < expected as usize {
         let species = partner(&theirs, rng);
         theirs.push(choose(
             &Evidence {
@@ -527,7 +540,11 @@ pub fn draw(ctx: &ViewCtx<'_>, rng: &mut BattleRng, mid_turn: bool) -> Result<Ba
         ));
     }
     let seed = Seed::fast(rng.next_u32() as u64);
-    let format = Format::gen9_random_battle();
+    let format = if ctx.tables.format == "gen9ou" {
+        Format::gen9_ou()
+    } else {
+        Format::gen9_random_battle()
+    };
     Battle::from_sample(
         format,
         [Team::new(ours), Team::new(theirs)],

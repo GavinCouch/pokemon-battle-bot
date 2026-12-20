@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import showdown from '#showdown';
-const { toID } = showdown;
+const { Dex, toID } = showdown;
 
 const base = 'https://www.smogon.com/stats/';
 const month = '2026-11';
@@ -41,6 +41,7 @@ async function build() {
     leads.set(toID(name), Number.parseFloat(usage) / 100);
   }
   assert(leads.size > 75);
+  const rules = Dex.formats.getRuleTable(Dex.formats.get(format));
   const profiles = {};
   for (const name of Object.keys(data).sort()) {
     const mon = data[name];
@@ -49,7 +50,8 @@ async function build() {
     // When this species is on the team, how often is it the lead?
     const lead = Math.min(1, (leads.get(id) ?? mon.usage / 6) / mon.usage);
     const total = Object.values(mon.Abilities).reduce((a, b) => a + b, 0);
-    const moves = Object.entries(mon.Moves).filter(([move, n]) => move && n >= .04 * total)
+    const moves = Object.entries(mon.Moves).filter(([move, n]) => move && n >= .04 * total &&
+        !rules.isBanned('move:' + move))
       .sort((a, b) => b[1] - a[1]).slice(0, 12)
       .map(([move, n]) => [move, Number(Math.min(1, n / total).toFixed(3))]);
     if (total > 0 && moves.length) profiles[id] = { lead: Number(lead.toFixed(3)), moves };

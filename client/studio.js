@@ -134,7 +134,7 @@ function choices() {
   actions.replaceChildren();
   by('choices').hidden = !!current.done;
   by('strength').textContent = current.seat === 'watch' ? 'Spectating' :
-    (current.format === 'gen9randombattle' ? engine : 'Tactical') + ' · ' + title(current.opponent);
+    (['gen9randombattle', 'gen9ou'].includes(current.format) ? engine : 'Tactical') + ' · ' + title(current.opponent);
   if (!request) {
     prompt.textContent = current.seat === 'watch' ? 'Spectator view' : 'Waiting for the opponent…';
     return;

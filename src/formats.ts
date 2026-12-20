@@ -29,7 +29,9 @@ export function rules(id: string) {
 // in an earlier game. Only this module knows the pool indices. Never pass them
 // or the referee seed to a competitor.
 export const TRAIN_TEAMS = 512;
-export const TEST_TEAMS = 4096;
+// Generate on demand. The first 4,096 test slots are reserved for the
+// tactical baseline and team experiment. Search uses fresh slots beyond it.
+export const TEST_TEAMS = 32768;
 export type Fixture = [number, number];
 const cache = new Map<number, string>();
 

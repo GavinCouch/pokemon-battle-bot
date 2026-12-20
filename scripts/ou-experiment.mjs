@@ -14,7 +14,8 @@ import data from '../dist/src/data.js';
 import stats from '../dist/src/statistics.js';
 
 const format = 'gen9ou';
-const { TRAIN_TEAMS, TEST_TEAMS, ouTeam } = formats;
+const { TRAIN_TEAMS, ouTeam } = formats;
+const TEAM_TRIAL_END = 4096;
 const sum = items => items.reduce((a, b) => a + b, 0);
 const average = items => sum(items) / items.length;
 
@@ -104,12 +105,12 @@ if (!isMainThread) {
     const selection = JSON.parse(readFileSync(flags.selection));
     const home = selection.champion;
     assert(selection.revision === data.REVISION && selection.format === format && selection.task === 'tournament');
-    assert(Number.isInteger(home) && home >= 0 && home < TRAIN_TEAMS && count <= TEST_TEAMS / 2);
-    // Use the final disjoint segment of the test pool, reserving the
+    assert(Number.isInteger(home) && home >= 0 && home < TRAIN_TEAMS && count <= TEAM_TRIAL_END / 2 - 1000);
+    // Use the end of the initial 4,096-team block, reserving the
     // first 1,000 pairs for the main policy comparison.
     const rows = await evaluate(Array.from({ length: count }, (_, i) => ({
-      seed: seed + i, home, away: TRAIN_TEAMS + TEST_TEAMS - 2 * i - 1,
-      compare: TRAIN_TEAMS + TEST_TEAMS - 2 * i - 2,
+      seed: seed + i, home, away: TRAIN_TEAMS + TEAM_TRIAL_END - 2 * i - 1,
+      compare: TRAIN_TEAMS + TEAM_TRIAL_END - 2 * i - 2,
     })));
     // Score A and the complement of score B. The bootstrap margin is the
     // actual paired gain in score from the selected lineup.

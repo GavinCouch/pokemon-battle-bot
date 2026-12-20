@@ -3,13 +3,14 @@
 use std::{collections::HashMap, sync::OnceLock};
 
 use flate2::read::GzDecoder;
-use pikapro::data::{AbilityId, ItemId, MoveId, SpeciesId, Stats, Type, gen9::DEX};
+use pikapro::data::{AbilityId, ItemId, MoveId, Nature, SpeciesId, Stats, Type, gen9::DEX};
 use pikapro::{Investment, PokemonSet};
 use pikapro_rl::encode::MonRef;
 use pikapro_view::ItemState;
 use serde::Deserialize;
 
-type Draw = (
+#[derive(Deserialize)]
+struct Draw(
     u32,
     u8,
     String,
@@ -18,6 +19,7 @@ type Draw = (
     Vec<String>,
     [u8; 6],
     [u8; 6],
+    #[serde(default)] Option<String>,
 );
 
 #[derive(Deserialize)]
@@ -49,71 +51,86 @@ pub struct Priors {
 }
 
 static PRIORS: OnceLock<Priors> = OnceLock::new();
+static OU: OnceLock<Priors> = OnceLock::new();
 
 pub const REVISION: &str = "fffbaec21d70695badea6bdf6b6c2d2747c56954";
 
 pub fn priors() -> &'static Priors {
     PRIORS.get_or_init(|| {
-        let buf = include_bytes!("../../models/sets.json.gz");
-        let file: File =
-            serde_json::from_reader(GzDecoder::new(buf.as_slice())).expect("Invalid set sample");
-        assert_eq!(file.format, "gen9randombattle");
-        assert_eq!(
-            file.revision, REVISION,
-            "Rebuild the set sample for this revision"
-        );
-        let ids: Vec<_> = file
-            .names
-            .iter()
-            .map(|s| DEX.species_by_name(s).expect(s))
-            .collect();
-        let mut entries: Vec<Option<Entry>> = (0..DEX.species.len()).map(|_| None).collect();
-        let mut total = 0;
-        for (&species, name) in ids.iter().zip(&file.names) {
-            let record = &file.species[name];
-            let mut sets = Vec::new();
-            let mut sum = 0;
-            for (n, level, ability, item, tera, moves, evs, ivs) in &record.sets {
-                let moves: Vec<_> = moves
-                    .iter()
-                    .map(|s| DEX.move_by_name(s).expect(s))
-                    .collect();
-                let mut set = PokemonSet::new(species)
-                    .with_level(*level)
-                    .with_ability(DEX.ability_by_name(ability).expect(ability))
-                    .with_tera_type(Type::from_name(tera).expect(tera))
-                    .with_investment(Investment::Evs {
-                        evs: Stats(*evs),
-                        ivs: Stats(*ivs),
-                    })
-                    .with_moves(&moves);
-                if !item.is_empty() {
-                    set.item = Some(DEX.item_by_name(item).expect(item));
-                }
-                sets.push((set, *n));
-                sum += n;
-            }
-            total += sum;
-            assert_eq!(sum, record.total);
-            assert_eq!(record.partners.len(), ids.len());
-            assert_eq!(record.partners.iter().sum::<u32>(), 5 * sum);
-            entries[species.index()] = Some(Entry {
-                sets,
-                frequency: sum as f32 / file.size as f32,
-                partners: record
-                    .partners
-                    .iter()
-                    .map(|&x| x as f32 / sum as f32)
-                    .collect(),
-            });
-        }
-        assert_eq!(total, 6 * file.size);
-        Priors { ids, entries }
+        decode(
+            "gen9randombattle",
+            include_bytes!("../../models/sets.json.gz"),
+        )
     })
+}
+
+pub fn ou_priors() -> &'static Priors {
+    OU.get_or_init(|| decode("gen9ou", include_bytes!("../../models/ou.json.gz")))
+}
+
+fn decode(format: &str, buf: &[u8]) -> Priors {
+    let file: File = serde_json::from_reader(GzDecoder::new(buf)).expect("Invalid set sample");
+    assert_eq!(file.format, format);
+    assert_eq!(
+        file.revision, REVISION,
+        "Rebuild the set sample for this revision"
+    );
+    let ids: Vec<_> = file
+        .names
+        .iter()
+        .map(|s| DEX.species_by_name(s).expect(s))
+        .collect();
+    let mut entries: Vec<Option<Entry>> = (0..DEX.species.len()).map(|_| None).collect();
+    let mut total = 0;
+    for (&species, name) in ids.iter().zip(&file.names) {
+        let record = &file.species[name];
+        let mut sets = Vec::new();
+        let mut sum = 0;
+        for Draw(n, level, ability, item, tera, moves, evs, ivs, nature) in &record.sets {
+            assert_eq!(nature.is_some(), format == "gen9ou");
+            let moves: Vec<_> = moves
+                .iter()
+                .map(|s| DEX.move_by_name(s).expect(s))
+                .collect();
+            let mut set = PokemonSet::new(species)
+                .with_level(*level)
+                .with_ability(DEX.ability_by_name(ability).expect(ability))
+                .with_tera_type(Type::from_name(tera).expect(tera))
+                .with_investment(Investment::Evs {
+                    evs: Stats(*evs),
+                    ivs: Stats(*ivs),
+                })
+                .with_moves(&moves);
+            if let Some(name) = nature {
+                set.nature = Nature::from_name(name).expect(name);
+            }
+            if !item.is_empty() {
+                set.item = Some(DEX.item_by_name(item).expect(item));
+            }
+            sets.push((set, *n));
+            sum += n;
+        }
+        total += sum;
+        assert_eq!(sum, record.total);
+        assert_eq!(record.partners.len(), ids.len());
+        assert_eq!(record.partners.iter().sum::<u32>(), 5 * sum);
+        entries[species.index()] = Some(Entry {
+            sets,
+            frequency: sum as f32 / file.size as f32,
+            partners: record
+                .partners
+                .iter()
+                .map(|&x| x as f32 / sum as f32)
+                .collect(),
+        });
+    }
+    assert_eq!(total, 6 * file.size);
+    Priors { ids, entries }
 }
 
 #[derive(Default, Clone, Copy, Debug)]
 pub struct Evidence {
+    pub ou: bool,
     pub species: SpeciesId,
     pub ability: Option<AbilityId>,
     pub item: Option<ItemId>,
@@ -122,7 +139,7 @@ pub struct Evidence {
 }
 
 impl Evidence {
-    pub fn from_mon(mon: &MonRef<'_>) -> Self {
+    pub fn from_mon(mon: &MonRef<'_>, format: &str) -> Self {
         let ability = mon.base_ability().known();
         let item = match mon.item() {
             ItemState::Known(id) if !mon.active.is_some_and(|a| a.item_received) => Some(id),
@@ -130,6 +147,7 @@ impl Evidence {
             _ => None,
         };
         Self {
+            ou: format == "gen9ou",
             species: mon.species().unwrap_or_default(),
             ability,
             item,
@@ -139,11 +157,16 @@ impl Evidence {
     }
 
     pub fn bucket(&self) -> Option<&'static Entry> {
-        let db = priors();
+        let db = if self.ou { ou_priors() } else { priors() };
         let base = DEX.species(self.species).base_species;
         db.entries[self.species.index()]
             .as_ref()
             .or_else(|| db.entries[base.index()].as_ref())
+            .or_else(|| {
+                let name = DEX.species(self.species).name.strip_suffix("-Tera")?;
+                let id = DEX.species_by_name(name)?;
+                db.entries[id.index()].as_ref()
+            })
     }
 
     fn penalty(&self, set: &PokemonSet) -> usize {
@@ -187,6 +210,30 @@ impl Evidence {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn ou_uses_separate_level_100_sets_and_natures() {
+        let species = DEX.species_by_name("Kingambit").unwrap();
+        let ou = Evidence {
+            species,
+            ou: true,
+            ..Evidence::default()
+        };
+        let db = ou_priors();
+        assert_eq!(db.ids.len(), 55);
+        let banned = DEX.move_by_name("terablast").unwrap();
+        assert!(
+            db.entries
+                .iter()
+                .flatten()
+                .flat_map(|e| &e.sets)
+                .all(|(s, _)| !s.moves.contains(&banned))
+        );
+        assert!(ou.candidates().all(|(s, _)| s.level == 100));
+        assert!(ou.candidates().any(|(s, _)| s.nature == Nature::Jolly));
+        let random = Evidence { ou: false, ..ou };
+        assert!(random.candidates().any(|(s, _)| s.level < 100));
+    }
+
     #[test]
     fn empirical_sets_are_joint_and_conditioned() {
         assert_eq!(priors().ids.len(), 563);
