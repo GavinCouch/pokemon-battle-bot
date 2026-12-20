@@ -9,12 +9,23 @@ WIDTH = GLOBAL + 14 * ROW
 LABELS = 28
 
 
+class IdentityEmbedding(nn.Embedding):
+    """Use a deterministic CPU reduction for repeated IDs on Metal when requested."""
+    def forward(self, ids):
+        if (torch.are_deterministic_algorithms_enabled() and torch.is_grad_enabled() and
+                self.weight.requires_grad and self.weight.device.type == "mps"):
+            # A device copy preserves the autograd link to the learner.
+            # Only the small embedding lookup and its gradient move to CPU.
+            return F.embedding(ids.cpu(), self.weight.cpu()).to(self.weight.device)
+        return super().forward(ids)
+
+
 class Policy(nn.Module):
     def __init__(self, width=96, prior=3.5):
         super().__init__()
         self.width = width
         self.prior = prior
-        self.ids = nn.Embedding(6144, 18)
+        self.ids = IdentityEmbedding(6144, 18)
         self.board = nn.Linear(392, width)
         self.local = nn.Linear(144, width)
         self.pool = nn.Linear(width * 3, width)

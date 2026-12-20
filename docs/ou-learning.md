@@ -52,6 +52,8 @@ python learning/compare.py models/random/policy.safetensors "$ACTOR" \
 python learning/check_inference.py "$BIN/policy" "$ACTOR"
 ```
 
+For a long population run, [save and resume the optimizer, frozen opponents and game counts](research/training-scale.md). Run the CPU or Apple silicon reproducibility check before increasing the schedule.
+
 ## Position evaluator
 
 Generate positions from a different set of seeded OU games. The evaluator observes complete simulated positions. It sees only sampled opponents during actual search. Train on the first 95% of games, hold out whole games for validation and check that exchanging the sides negates the score. A 200,000-game file takes several GB. A pilot can use 512 games and three epochs.

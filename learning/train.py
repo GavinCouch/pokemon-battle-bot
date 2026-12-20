@@ -15,7 +15,8 @@ from torch.nn import functional as F
 from safetensors import safe_open
 from safetensors.torch import load_file, save_file
 
-from local_rollouts import Rollouts, WIDTH
+from local_rollouts import Rollouts, WIDTH, local_rollouts
+import segments
 from network import Policy, GLOBAL, ROW, expand
 from population import Population
 
@@ -153,6 +154,17 @@ def legal_divergence(logp, valid):
 
 
 def run(args):
+    previous = torch.get_deterministic_debug_mode()
+    try:
+        if args.reproducible:
+            torch.use_deterministic_algorithms(True)
+        train(args)
+    finally:
+        torch.set_deterministic_debug_mode(previous)
+
+
+def train(args):
+    segments.validate(args)
     if WIDTH != GLOBAL + 14 * ROW:
         raise RuntimeError('Rebuild local-rollouts after changing the feature layout')
     if not 0 <= args.old_fraction <= 1:
@@ -169,7 +181,6 @@ def run(args):
     device = args.device
     torch.manual_seed(args.seed)
     torch.set_num_threads(args.torch_threads)
-    rng = np.random.default_rng(args.seed)
     policy = Policy(args.width, args.prior)
     if args.init:
         with safe_open(args.init, framework="pt") as f:
@@ -189,9 +200,24 @@ def run(args):
     extra = torch.nn.Linear(policy.width, 27).to(device) if args.aux else None
     params = list(policy.parameters()) + (list(extra.parameters()) if extra is not None else [])
     optimizer = torch.optim.AdamW(params, lr=args.lr, eps=1e-5, weight_decay=1e-4)
+    span = args.segment
+    trained = np.ones(2 * args.batch, dtype=bool)
+    trained[1:round(2 * args.batch * args.old_fraction):2] = False
+    models = {"learner": policy, "frozen": frozen, "extra": extra}
+    start = games = samples = cuts = unfinished = 0
+    if span:
+        manifest = segments.fingerprint(args, REVISION, local_rollouts.__file__)
+        signature = manifest["sha256"]
+        if args.resume:
+            counters = segments.restore(args.resume, signature, models, optimizer, args, int(trained.sum()))
+            start, games, samples, cuts, unfinished = (counters[k] for k in
+                ("update", "games", "samples", "cuts", "unfinished"))
+            manifest["continuation"] = {**counters, "file": hashlib.sha256(Path(args.resume).read_bytes()).hexdigest()}
     out = Path(args.out)
     out.mkdir(exist_ok=False, parents=True)
     (out / "config.json").write_text(json.dumps(vars(args), indent=2) + "\n")
+    if span:
+        (out / "schedule.json").write_text(json.dumps(manifest, indent=2) + "\n")
     if rivals:
         (out / "rivals.json").write_text(json.dumps(rivals.lineup, indent=2) + "\n")
         print("rivals", rivals.lineup, flush=True)
@@ -201,24 +227,26 @@ def run(args):
     width = 2 * n
     horizon = args.horizon
     env = Rollouts(n, args.threads, "self", args.seed, 180, teams)
-    x, mask, *_ = unpack(env.reset(args.seed))
     actions = np.empty((horizon, width), dtype=np.int64)
     labels = np.empty((horizon, width), dtype=np.int64)
     rewards = np.empty((horizon, width), dtype=np.float32)
     dones = np.empty_like(rewards)
     xs = np.empty((horizon, width, WIDTH), dtype=np.float32)
     masks = np.empty((horizon, width, 14), dtype=bool)
-    trained = np.ones(width, dtype=bool)
     # Keep a fixed subset of battles against a previous checkpoint.
     # These slots have attacker gradients only for player zero.
-    trained[1:round(width * args.old_fraction):2] = False
-    train_idx = np.flatnonzero(np.tile(trained, horizon))
-    games = samples = cuts = frozen_games = frozen_wins = 0
+    frozen_games = frozen_wins = 0
     started = report_start = time.perf_counter()
-    prev_samples = 0
+    prev_samples = samples
     rollout_time = update_time = 0.
     metrics = []
-    for update in range(1, args.updates + 1):
+    for update in range(start + 1, args.updates + 1):
+        if update == start + 1 or (span and (update - 1) % span == 0):
+            # The same deterministic reset in uninterrupted and resumed runs.
+            seed = segments.segment_seed(args.seed, update - 1)
+            rng = np.random.default_rng(seed)
+            x, mask, *_ = unpack(env.reset(seed))
+            train_idx = np.flatnonzero(np.tile(trained, horizon))
         if args.decay:
             ratio = max(0., (update - 1) / args.updates)
             optimizer.param_groups[0]["lr"] = args.lr * (0.1 + 0.9 * math.cos(ratio * math.pi / 2))
@@ -311,7 +339,13 @@ def run(args):
         update_time += time.perf_counter() - t
         if update % args.freeze == 0:
             frozen.load_state_dict(policy.state_dict())
-        final = update == args.updates
+        boundary = span and update % span == 0
+        goal = args.game_goal and games - cuts >= args.game_goal
+        final = update == args.updates or update == args.stop_after or (boundary and goal)
+        if span and (boundary or final):
+            # Count incomplete, already started games separately. Never count
+            # a fresh auto-reset slot that has yet to make a single choice.
+            unfinished += int(np.count_nonzero(end == 0))
         if update == 1 or final or update % args.report == 0:
             avg = torch.stack(metrics).mean(0).cpu().numpy()
             if avg[4] > 0.2:
@@ -325,6 +359,8 @@ def run(args):
                         minutes=round((now - started) / 60, 3),
                         frozen_win=round(frozen_wins / max(1, frozen_games), 4),
                         **dict(zip(["pg", "vf", "opp", "entropy", "kl", "grad", "aux"], [round(float(v), 6) for v in avg])))
+            if span:
+                data.update(completed=int(games - cuts), unfinished=unfinished, segment_seed=seed)
             metrics.clear()
             print(json.dumps(data), flush=True)
             with (out / "training.jsonl").open("a") as f:
@@ -337,6 +373,10 @@ def run(args):
             save(policy, out / "latest.safetensors", games, samples, args.seed, fmt)
             if final or update % (args.save * 5) == 0:
                 save(policy, out / f"step-{update}.safetensors", games, samples, args.seed, fmt)
+        if span and (boundary or final):
+            counters = dict(update=update, games=int(games), samples=int(samples),
+                            cuts=int(cuts), unfinished=unfinished)
+            segments.save_state(out / "resume.safetensors", signature, counters, models, optimizer)
         if args.evaluate and (final or update % args.evaluate == 0):
             t = time.perf_counter()
             result = evaluation(policy, device, "simple", 80_311_000, args.threads, 2048, 1024, teams=dev)
@@ -345,12 +385,19 @@ def run(args):
             with (out / "development.jsonl").open("a") as f:
                 f.write(json.dumps(result) + "\n")
             report_start += time.perf_counter() - t
+        if final:
+            break
 
 
-if __name__ == "__main__":
+def parser():
     p = argparse.ArgumentParser()
     p.add_argument("--out", required=True)
     p.add_argument("--init")
+    p.add_argument("--reproducible", action="store_true", help="Require deterministic tensor operations")
+    p.add_argument("--resume", help="Resume a previous segment in a new output directory")
+    p.add_argument("--segment", type=int, default=0, help="Period between resumable rollout resets")
+    p.add_argument("--game-goal", type=int, default=0, help="Check completed games at each boundary")
+    p.add_argument("--stop-after", type=int, default=0, help="Pause at this update number")
     p.add_argument("--ou-pool")
     p.add_argument("--ou-dev")
     p.add_argument("--population", nargs="+", metavar="ARCHIVE")
@@ -365,4 +412,8 @@ if __name__ == "__main__":
     for key, value in dict(lr=0.00055, clip=0.18, entropy=0.008, gamma=0.998, gae=0.93,
                            prior=3.5, old_fraction=0.125, aux=0.0, legal_kl=0.0).items():
         p.add_argument("--" + key.replace("_", "-"), type=float, default=value)
-    run(p.parse_args())
+    return p
+
+
+if __name__ == "__main__":
+    run(parser().parse_args())
