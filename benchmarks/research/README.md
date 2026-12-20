@@ -66,10 +66,10 @@ Run `node scripts/audit.mjs runs/trial --planning` on a complete archived compar
 
 Use [compare-choices](../../scripts/compare-choices.mjs) to replay a common set of player views through two local binaries. Specify trusted commands explicitly. The tool follows the original replay after a disagreement so later decisions still have the same history, private observation and legal options. It verifies both outputs against that request. The two players share a private decision seed, simulation target and number of hidden teams. A disagreement shows sensitivity to the change. It does not tell us which choice was better.
 
-For example, use the first 64 pairs of the [fixed-work comparison](../stage-6/ou/guidance/) beginning at seed 83202048, with its original replays in `runs/ou-focus1000`. Run from the project root after building both workers. Check that identical commands give zero differences before comparing variants.
+The [comparison table and archived orders](choices/) cover the first 64 pairs of the [fixed-work comparison](https://github.com/GavinCouch/pokemon-battle-bot/tree/stage-6-ou-reply-tests/benchmarks/stage-6/ou/guidance) beginning at seed 83202048. Run from the project root after building both workers. Check that identical commands give zero differences before comparing variants.
 
 ```sh
-node scripts/compare-choices.mjs runs/ou-focus1000 64 \
+node scripts/compare-choices.mjs benchmarks/research/choices/positions.jsonl 64 \
   '["engine/target/release/hybrid","--ou-transfer","--ou-policy","models/ou/policy.safetensors","--value","models/random/value.safetensors","--stratified","--reply-weight","0.72","--focus-replies"]' \
   '["engine/target/release/hybrid","--ou-transfer","--ou-policy","models/ou/policy.safetensors","--value","models/random/value.safetensors","--stratified","--reply-weight","0.72"]' 1024 8
 ```

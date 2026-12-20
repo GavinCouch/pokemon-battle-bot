@@ -7,12 +7,15 @@ import { gunzipSync } from 'node:zlib';
 import { join } from 'node:path';
 import battle from '../dist/src/battle.js';
 import data from '../dist/src/data.js';
+import records from '../dist/src/choice-corpus.js';
 import players from '../dist/src/competitor.js';
 
 const [dir, count, candidate, baseline, limit = '1024', samples = '8'] = process.argv.slice(2);
 assert(dir && count && candidate && baseline,
   'Provide the local replay directory, pair count and two explicit JSON command arrays');
-const summary = JSON.parse(readFileSync(join(dir,'summary.json')));
+const archive = dir.endsWith('.jsonl') ? readFileSync(dir,'utf8').trim().split('\n').map(s=>JSON.parse(s)) : null;
+if (archive) records.checkHeader(archive[0],archive.length-1);
+const summary = archive ? {...archive[0],playerA:{name:archive[0].a}} : JSON.parse(readFileSync(join(dir,'summary.json')));
 assert.equal(summary.revision, data.REVISION);
 assert.equal(summary.format, 'gen9ou');
 const pairs = Number(count), nodes = Number(limit), worlds = Number(samples);
@@ -38,7 +41,8 @@ const withoutTera = a => a.replace(/ terastallize$/, '');
 async function compare(seed, swap) {
   const side = swap ? 'p2' : 'p1';
   const file = join(dir, seed + (swap ? '-2' : '-1') + '.json.gz');
-  const log = JSON.parse(gunzipSync(readFileSync(file)));
+  const index = (seed-summary.seed)*2 + Number(swap);
+  const log = archive ? records.rebuild(archive[0],archive[index+1],index) : JSON.parse(gunzipSync(readFileSync(file)));
   assert.equal(log.revision, data.REVISION);
   assert.equal(log.format, summary.format);
   assert.equal(log.seed, seed);
