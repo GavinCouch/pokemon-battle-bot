@@ -1,0 +1,37 @@
+{
+  "format": "gen9randombattle",
+  "revision": "fffbaec21d70695badea6bdf6b6c2d2747c56954",
+  "seed": 420191000,
+  "opponent": "laplace11",
+  "weight": 0.72,
+  "worlds": 8,
+  "pairs": 1000,
+  "decisions": 57046,
+  "excluded": 17288,
+  "distinctTargets": 570,
+  "missingTarget": 103,
+  "base": {
+    "accuracy": 0.4248501,
+    "brier": 0.726587,
+    "mass": 0.2949999
+  },
+  "trial": {
+    "accuracy": 0.4811556,
+    "brier": 0.7004514,
+    "mass": 0.3748166
+  },
+  "change95": {
+    "accuracy": [
+      0.0500782,
+      0.0624167
+    ],
+    "brier": [
+      -0.0315174,
+      -0.020755
+    ],
+    "mass": [
+      0.0770268,
+      0.0825724
+    ]
+  }
+}

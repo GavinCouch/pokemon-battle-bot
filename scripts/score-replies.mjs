@@ -2,7 +2,7 @@
 // Compare the two search priors on the exact same samples and input history.
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { join } from 'node:path';
 const require = createRequire(import.meta.url);
@@ -12,7 +12,7 @@ const { nativeCommand, checkpoint } = require('../dist/src/models.js');
 const { FORMAT, REVISION } = require('../dist/src/data.js');
 const { toID } = require('#showdown');
 const { quantile } = require('../dist/src/statistics.js');
-const [dir, binary, cap = '1000', weight = '0.72'] = process.argv.slice(2);
+const [dir, binary, cap = '1000', weight = '0.72', records] = process.argv.slice(2);
 const summary = JSON.parse(readFileSync(join(dir,'summary.json')));
 assert.equal(summary.revision, REVISION);
 assert.equal(summary.format, FORMAT);
@@ -97,6 +97,11 @@ try {
   }
 } finally {
   for (const p of players) p.stop();
+}
+if (records) {
+  const lines = trials.map(([n,hit0,brier0,mass0,hit1,brier1,mass1],i) =>
+    JSON.stringify({seed:summary.seed+i,n,base:[hit0,brier0,mass0],trial:[hit1,brier1,mass1]}));
+  writeFileSync(records, lines.join('\n')+'\n', {flag:'wx'});
 }
 const sum = i => trials.reduce((s,r) => s+r[i],0);
 const decisions = sum(0);

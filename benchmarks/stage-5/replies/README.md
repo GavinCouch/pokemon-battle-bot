@@ -1,0 +1,28 @@
+# Predicting an opponent's next play
+
+**A second policy evaluation improved both the most likely guess and the probability distribution.** In each game the policy sees only the public battle history and a hypothetical opponent team reconstructed from eight samples. The [implementation](../../../engine/src/guidance.rs) reuses the policy trained on self-play. A weight of 0.72 blends the estimated response into the search prior. The [learning guide](../../../docs/learning.md) describes the formula.
+
+## Replaying published matches
+
+We replayed the [guided player's Foul Play run](../foul/) and the [search player's Laplace 1.1 run](../../stage-4/laplace/). The [scorer](../../../scripts/score-replies.mjs) asks both predictors for probabilities on the **same** history and samples before reading either recorded choice. It counts the exact move and whether the player used Tera. All switches share one label. Both players must have an active move request and at least two choices. Predictions refer to intended orders, even when the Pokémon never gets to move.
+
+| Opponent | Orders | Top guess before → after | Accuracy gain with 95% interval | Brier score before → after | Probability on chosen order before → after |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [Foul Play](foul.json) | 58,990 | 41.60% → 49.24% | +7.65 points [7.04, 8.26] | 0.7314 → 0.6915 | 30.64% → 38.92% |
+| [Laplace 1.1](laplace.json) | 57,046 | 42.49% → 48.12% | +5.63 points [5.01, 6.24] | 0.7266 → 0.7005 | 29.50% → 37.48% |
+
+Lower Brier scores are better. An order missing from all eight samples has zero probability and counts as a miss. That happened 104 times against Foul Play and 103 times against Laplace. Scores cover 1,000 pairs per opponent. A pair contains two games on the same seed with seats reversed. We resample those pairs 10,000 times to preserve dependence across turns and seats. [Foul Play totals](foul.jsonl) and [Laplace totals](laplace.jsonl) give the count, then sums of correct guesses, Brier scores and assigned probabilities per pair. [Tests](../../../test/forecast.test.ts) recompute the published estimates.
+
+To score a saved run with both seats recorded, build the native worker and substitute the local run directory below.
+
+```sh
+node scripts/score-replies.mjs runs/opponent engine/target/release/hybrid 1000 0.72 runs/replies.jsonl > runs/replies.json
+```
+
+## Playing with the forecast
+
+In a separate 2,000-game comparison against the same search with the reply weight set to zero, the player with the forecast won **1,087–913** (54.35%, paired 95% interval 52.40–56.30%). It swept 251 pairs, split 585 and lost both games in 164. The engine used the same two networks, stratified sampling and Illusion detector on both sides. Each decision with a choice had a target of 1,024 simulations across eight worlds. Simulation depth and elapsed time vary. The median decision took 11.01 ms with forecasting and 9.72 ms without it. The 100 ms field in the summary is a reference for reporting overruns in this fixed-work test.
+
+[Summary](fixed/summary.json) · [Pairs](fixed/pairs.jsonl) · [Losses](fixed/losses.jsonl) · [Audit](fixed/audit.json)
+
+All 2,000 replays verified. Neither side needed a fallback move. The forecast still misses about half of all eligible choices. These historical opponents, teams and search budgets limit what the results can tell us about a different player.

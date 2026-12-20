@@ -16,6 +16,8 @@ All three comparisons used the same 128-unit policy. A [later 192-unit network](
 | Network vs Search | 0.45 / 1.77 ms | 98.64 / 111.74 ms | 0 / 20,836 |
 | Guided vs Network | 98.73 / 115.66 ms | 0.45 / 1.66 ms | 23,749 / 0 |
 
+The [reply predictor](replies/) improved both exact action forecasts and play in a separate test with fixed simulation counts.
+
 ## Guided search against Foul Play
 
 The [guided player](https://github.com/GavinCouch/pokemon-battle-bot/tree/8bdffeb/engine) won **1,397–603** against [Foul Play](https://github.com/pmariglia/foul-play/tree/8f541f80f91f960603673796559f796b10ccf0fb) on 1,000 additional team pairs. Its score was **69.85%**, with a paired 95% interval of **67.95–71.85%**. It won both seats on 471 pairs and lost both on 74. The other 455 split evenly. [Summary](foul/summary.json) · [Pair results](foul/pairs.jsonl) · [Loss review](foul/losses.jsonl) · [Audit](foul/audit.json).

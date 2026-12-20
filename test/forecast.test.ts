@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
+import { quantile } from '../src/statistics';
 
 type Category = {
   label: string; count: number; predicted: number; correct: number;
@@ -41,5 +42,57 @@ for (const name of ['foul', 'laplace']) {
     assert(Math.abs(sum(x => x.brier) - report.model.brier) < 15e-6);
     const gain = report.model.accuracy - baseline.accuracy;
     assert(report.accuracyGain95[0] <= gain && gain <= report.accuracyGain95[1]);
+  });
+}
+
+type Totals = [number, number, number];
+type PredictionPair = { seed: number; n: number; base: Totals; trial: Totals };
+for (const name of ['foul', 'laplace']) {
+  test('recalculate move predictions and paired intervals against ' + name, () => {
+    const source = load((name === 'foul' ? 'stage-5/' : 'stage-4/') + name + '/summary');
+    const saved = load('stage-5/replies/' + name);
+    const rows: PredictionPair[] = readFileSync(join(root, 'stage-5/replies', name + '.jsonl'), 'utf8')
+      .trim().split('\n').map(line => JSON.parse(line));
+    for (const key of ['seed', 'pairs', 'revision', 'format']) assert.equal(saved[key], source[key]);
+    assert.equal(saved.opponent, source.playerB.name);
+    assert.equal(saved.pairs, rows.length);
+    const total = rows.reduce((sum, row, index) => {
+      assert.equal(row.seed, saved.seed + index);
+      assert(Number.isInteger(row.n) && row.n >= 0);
+      for (const values of [row.base, row.trial]) {
+        assert(Number.isInteger(values[0]) && values[0] >= 0 && values[0] <= row.n);
+        assert(values[1] >= 0 && values[1] <= 2 * row.n);
+        assert(values[2] >= 0 && values[2] <= row.n);
+      }
+      return sum + row.n;
+    }, 0);
+    assert.equal(saved.decisions, total);
+    assert(total > 0 && total <= Math.min(source.playerA.decisions, source.playerB.decisions));
+    const keys = ['accuracy', 'brier', 'mass'];
+    const precise = (value: number) => Number(value.toFixed(7));
+    for (const side of ['base', 'trial'] as const) {
+      for (const [i, key] of keys.entries()) {
+        const sum = rows.reduce((s, row) => s + row[side][i], 0);
+        assert.equal(saved[side][key], precise(sum / total));
+      }
+    }
+    const deltas = rows.map(r => [r.n, ...r.trial.map((x, i) => x - r.base[i])]);
+    const intervals: number[][] = [[], [], []];
+    let state = 0x9708b323;
+    for (let rep = 0; rep < 10_000; rep++) {
+      const sums = [0, 0, 0, 0];
+      for (let i = 0; i < rows.length; i++) {
+        state ^= state << 13;
+        state ^= state >>> 17;
+        state ^= state << 5;
+        const row = deltas[Math.floor((state >>> 0) * rows.length / 4294967296)];
+        for (let j = 0; j < 4; j++) sums[j] += row[j];
+      }
+      if (sums[0]) intervals.forEach((values, j) => values.push(sums[j + 1] / sums[0]));
+    }
+    intervals.forEach((values, i) => {
+      values.sort((a, b) => a - b);
+      assert.deepEqual(saved.change95[keys[i]], [.025, .975].map(p => precise(quantile(values, p))));
+    });
   });
 }
