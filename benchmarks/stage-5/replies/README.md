@@ -34,3 +34,11 @@ At a soft 100 ms per decision, the same forecast scored **52.925%** (paired 95% 
 The head-to-head tests support enabling the reply model for Gen 9 Random Battle. The build uses `--stratified --illusion --reply-weight 0.72` with the two search checkpoints. This comparison measures the added forecast with stratification and disguise handling already enabled on both sides. Verification compared 687,689 protocol messages with zero mismatches and checked 71,240 decision requests against the native tracker.
 
 [Summary](clock/summary.json) · [Pairs](clock/pairs.jsonl) · [Losses](clock/losses.jsonl) · [Audit](clock/audit.json) · [Calibration](clock/calibration.json)
+
+### Focusing the opponent’s exploration
+
+The `--focus-replies` option keeps the player's first visit to every available root choice. For the opponent, it applies the same prior-guided exploration as at deeper nodes. That lets the simulated opponent repeat a likely attack early. This saves visits that would otherwise be spent forcing every unlikely switch, but can miss a surprise.
+
+At a target of 1,024 simulations over eight sampled teams, this variant won **1,072 of 2,000** against the forecast-enabled engine with the original exploration schedule. The paired 95% interval was 51.70–55.50%. We compared 694,348 protocol messages and 71,693 native decision views in the replay checks. There were no protocol mismatches. This development run used the stored Showdown pin.
+
+[Summary](focused/summary.json) · [Pairs](focused/pairs.jsonl) · [Losses](focused/losses.jsonl) · [Audit](focused/audit.json) · [Calibration](focused/calibration.json)
