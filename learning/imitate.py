@@ -25,6 +25,8 @@ def unpack(rows, device):
     if not np.isfinite(rows).all():
         raise ValueError("Non-finite example")
     valid = rows[:, 4:18]
+    if not ((valid == 0) | (valid == 1)).all():
+        raise ValueError("Invalid legal mask")
     k = rows[:, 2].astype(np.int64)
     if not ((k >= 0) & (k < 14) & (k == rows[:, 2])).all() or not valid[np.arange(len(k)), k].all():
         raise ValueError("Unavailable search action")
@@ -51,13 +53,27 @@ def evaluate(model, data, args):
                 search_brier=search/total)
 
 
+def demonstrations(file):
+    data = Data(file, WIDTH + 19)
+    if data.meta.get("kind") == "recorded-search":
+        games = data.meta["games"]
+        if games % 40 or games != 2 * data.meta["pairsPerSource"] * len(data.meta["sources"]):
+            raise ValueError("Expected complete seat-swapped pairs")
+        ids = data.rows[:, 0]
+        if not ((ids >= 0) & (ids < games) & (ids == np.floor(ids))).all() or (np.diff(ids) < 0).any():
+            raise ValueError("Expected ordered game identifiers")
+        if ids[data.split - 1] // 2 == ids[data.split] // 2:
+            raise ValueError("Split divides a pair")
+    elif not data.meta.get("nodes"):
+        raise ValueError("Provide a demonstration log from a search player")
+    return data
+
+
 def run(args):
     rng = np.random.default_rng(args.seed)
     torch.set_num_threads(args.threads)
     torch.manual_seed(args.seed)
-    data = Data(args.data, WIDTH + 19)
-    if not data.meta.get("nodes"):
-        raise ValueError("Provide a demonstration log from a search player")
+    data = demonstrations(args.data)
     model = Policy(args.width, args.prior).to(args.device)
     reference = None
     if args.init:
@@ -102,7 +118,7 @@ def run(args):
                 "revision": REVISION, "architecture": "shared-v2", "format": data.meta["format"],
                 "width": str(args.width), "prior": str(args.prior), "seed": str(args.seed),
                 "epoch": str(epoch+1), "samples": str(data.split), "search_seed": str(data.meta["seed"]),
-                "search_nodes": str(data.meta["nodes"]), "source": Path(args.init).name if args.init else "scratch"
+                "search_nodes": str(data.meta.get("nodes", "recorded")), "source": Path(args.init).name if args.init else "scratch"
             })
             path.replace(args.out)
 

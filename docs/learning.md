@@ -87,6 +87,20 @@ python learning/imitate.py runs/choices.bin --init runs/ppo-b/step-6000.safetens
 
 These commands reproduce the experiment design with the current code. The original policy was trained during development and the original value logs used 258 columns. The current generator writes 386 columns, including extra matchup features. The 128-input model reads the first 128 features of each side. Pass `--columns 258` to the value trainer only for the older files. Hardware, parallel floating-point operations and changes in simulator reconstruction can alter the trained weights. For an exact copy use the versioned checkpoints.
 
+## Learning from recorded searches
+
+Use completed **local** Gen 9 Random Battle runs recorded with `--keep all --trace`. The [converter](../scripts/replay-teacher.mjs) rebuilds each player’s history and gives the encoder only that seat’s request and visible events. It reads the recorded action after the observation is encoded, verifies legality and skips forced choices and fallbacks. The labels are the chosen action, search estimate and eventual outcome. The final result is oriented to the player during training.
+
+```sh
+npm run benchmark -- --a hybrid --b search --pairs 20 --seed 8001000 --workers 2 \
+  --budget 100 --keep all --trace --out runs/teachers
+node scripts/replay-teacher.mjs runs/teachers.bin 20 9913000 ab@runs/teachers
+python learning/imitate.py runs/teachers.bin --init models/random/policy.safetensors \
+  --out runs/student.safetensors --epochs 2 --lr 0.00015 --threads 2 --batch 1024
+```
+
+The converter takes a new file, a pair count per source, a shuffle seed and one or more paths. Use `a@` or `b@` to learn from just one search player and `ab@` for both. Each source must contain at least the requested number of pairs. Use a multiple of 20 so the 5% validation split keeps both games of each matchup together. The converter rejects overlapping seeds and checks every recorded choice, outcome and public event. Keep the entire training and validation seed range out of later head-to-head evaluations. The example is a small functional test.
+
 ## Model changes and safeguards
 
 - [The model loader](../src/models.ts) checks the packaged file size, SHA-256 digest, format, revision and architecture. Native inference also verifies metadata, tensor layouts and finite weights. Search still runs in the app if the learned files are missing or stale and the search binary is compatible.
