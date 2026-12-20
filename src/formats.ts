@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { Dex, Teams, TeamValidator } from '#showdown';
+import { loadTeamSample, sampleBase, teamSamples } from './sample-teams';
 import { FORMAT } from './data';
 
 // Adding a Showdown mod also requires a request test and a replay benchmark.
@@ -39,8 +40,11 @@ const cache = new Map<number, string>();
 // assign direct, nonwrapping indices so each seed gets two new teams.
 const extended = 1_000_000;
 const mixed = 1_000_000_000;
-export type OUPool = 'extended' | 'mixed';
+export type OUPool = 'extended' | 'mixed' | 'pokerus-teams';
 export function testFixture(seed: number, pool?: OUPool): Fixture {
+  if (pool === 'pokerus-teams') {
+    return [sampleBase + seed % teamSamples.length, testFixture(seed, 'extended')[1]];
+  }
   if (pool !== undefined) {
     assert((pool === 'extended' || pool === 'mixed') &&
       Number.isSafeInteger(seed) && seed >= 0 && seed < (mixed - extended) / 2, 'Invalid OU fixture');
@@ -71,9 +75,15 @@ export function validateOU(team: PokemonSet[]): string {
 
 export function ouTeam(index: number): string {
   assert(Number.isInteger(index) && index >= 0 && (index < TRAIN_TEAMS + TEST_TEAMS ||
-    (index >= extended && index < 2 * mixed - extended)), 'Invalid OU pool index');
+    (index >= extended && index < 2 * mixed - extended) ||
+    (index >= sampleBase && index < sampleBase + teamSamples.length)), 'Invalid OU pool index');
   const existing = cache.get(index);
   if (existing) return existing;
+  if (index >= sampleBase) {
+    const packed = loadTeamSample(index);
+    cache.set(index, packed);
+    return packed;
+  }
   for (let attempt = 0; attempt < 50; attempt++) {
     const digest = createHash('sha256').update('ou-v1/' + index + '/' + attempt).digest('hex').slice(0, 16);
     const generator = Teams.getGenerator('gen9battlefactory', ('gen5,' + digest) as PRNGSeed);
