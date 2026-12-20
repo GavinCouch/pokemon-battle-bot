@@ -35,6 +35,23 @@ function check(dir: string) {
   for (const [name, value] of Object.entries(stats)) assert.deepEqual(summary[name], value, name);
   assert.equal(turns, summary.turns);
   assert.equal(summary.verifiedReplays, stats.games);
+  for (const name of ['parity', 'native']) {
+    const file = join(dir, name + '.json');
+    if (!existsSync(file)) continue;
+    const checks = read(file);
+    for (const key of ['format', 'revision', 'seed', 'games']) assert.equal(checks[key], summary[key]);
+    if (name === 'parity') {
+      assert.equal(checks.rejections, unavailable);
+      assert.equal(checks.mismatches, 0);
+      assert(Number.isSafeInteger(checks.messages) && checks.messages >= turns);
+    } else {
+      assert.equal(checks.requests, summary.playerA.decisions - (summary.format === 'gen9ou' ? stats.games : 0));
+      for (const key of ['typeChecks', 'boostChecks', 'hiddenChecks']) {
+        assert(Number.isSafeInteger(checks[key]) && checks[key] >= 0);
+      }
+      assert(checks.typeChecks > 0 && checks.hiddenChecks > 0 && checks.hiddenChecks <= checks.requests);
+    }
+  }
   assert.equal(unavailable, summary.unavailable);
   if (existsSync(join(dir, 'fallbacks.json'))) {
     const fallback = read(join(dir, 'fallbacks.json'));
