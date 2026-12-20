@@ -1,0 +1,55 @@
+{
+  "format": "gen9randombattle",
+  "revision": "fffbaec21d70695badea6bdf6b6c2d2747c56954",
+  "checkedAt": "2026-12-20T10:08:23.406Z",
+  "seed": 202610000,
+  "pairs": 1000,
+  "workers": 6,
+  "budgetMs": 1000,
+  "playerA": {
+    "name": "damage",
+    "decisions": 47933,
+    "medianMs": 0.01,
+    "p95Ms": 0.03,
+    "maxMs": 0.453,
+    "overBudget": 0,
+    "fallbacks": 0,
+    "nodes": 0
+  },
+  "playerB": {
+    "name": "random",
+    "decisions": 54168,
+    "medianMs": 0.001,
+    "p95Ms": 0.005,
+    "maxMs": 0.431,
+    "overBudget": 0,
+    "fallbacks": 0,
+    "nodes": 0
+  },
+  "games": 2000,
+  "wins": 1967,
+  "ties": 0,
+  "losses": 33,
+  "score": 0.9835,
+  "margin": 0.967,
+  "score95": [
+    0.9775,
+    0.989
+  ],
+  "margin95": [
+    0.955,
+    0.978
+  ],
+  "replicates": 10000,
+  "degenerate": false,
+  "aheadPairs": 968,
+  "evenPairs": 31,
+  "behindPairs": 1,
+  "verifiedReplays": 2000,
+  "turns": 43570,
+  "unavailable": 20,
+  "cpu": "Apple M5 Pro",
+  "node": "v26.10.0",
+  "nodePeakKiB": 1605872,
+  "wallSeconds": 10.327
+}

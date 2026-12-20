@@ -5,10 +5,15 @@ import { Battle, PRNG, toID } from '#showdown';
 import { extractChannelMessages } from '#showdown/battle';
 import type { ChoiceRequest } from '#showdown/side';
 import { FORMAT, REVISION } from './data';
-import { chooseAction, legalChoices, type Policy } from './players';
+import { chooseAction, legalChoices, type PlayerView } from './players';
 
 export type Side = 'p1' | 'p2';
-export type Players = Record<Side, Policy>;
+export type Players<T extends string = string> = Record<Side, T>;
+export interface Offer {
+  side: Side;
+  view: PlayerView;
+  legal: readonly string[];
+}
 type Input = [Side, string];
 
 export interface Replay {
@@ -28,7 +33,7 @@ export interface Replay {
 
 // A matchup number determines independent streams for teams, battle rolls and
 // player decisions. Swapping policies does not change any of the initial rolls.
-function stream(seed: number, purpose: string): PRNGSeed {
+export function stream(seed: number, purpose: string): PRNGSeed {
   const digest = createHash('sha256').update(`${seed}/${purpose}`).digest('hex');
   return `gen5,${digest.slice(0, 16)}`;
 }
@@ -75,13 +80,11 @@ export class PlayerChannels {
   };
 }
 
-export function play(seed: number, players: Players, recorded?: Input[]): Replay {
+// Each batch is sealed before either player sees it. The driver may be a
+// synchronous test, a pair of offline workers, or a human in the local UI.
+export function* match(seed: number, players: Players): Generator<Offer[], Replay, readonly string[]> {
   assert(Number.isSafeInteger(seed) && seed >= 0, 'Invalid matchup seed');
-  for (const policy of [players.p1, players.p2]) {
-    assert(policy === 'random' || policy === 'damage', 'Unknown policy');
-  }
   const channels = new PlayerChannels();
-  const rng = { p1: new PRNG(stream(seed, 'p1-bot')), p2: new PRNG(stream(seed, 'p2-bot')) };
   const battle = new Battle({
     formatid: toID(FORMAT), send: channels.receive, seed: stream(seed, 'battle'),
     p1: { name: 'p1', seed: stream(seed, 'p1-team') },
@@ -97,19 +100,18 @@ export function play(seed: number, players: Players, recorded?: Input[]): Replay
       // restriction can synchronously requeue just the affected player.
       const current = [...channels.pending];
       channels.pending.clear();
-      for (const [side, request] of current) {
+      const options = current.map(([, request]) => legalChoices(request));
+      const actions = yield current.map(([side, request], i) => ({
+        side,
+        view: { request: structuredClone(request), events: channels.events[side].slice() },
+        legal: options[i].slice(),
+      }));
+      assert.equal(actions.length, current.length, 'Missing or extra choice');
+      for (const [i, [side, request]] of current.entries()) {
         assert(inputs.length < 20_000, 'Decision limit exceeded');
-        const view = { request, events: channels.events[side] };
-        let action: string;
-        if (recorded) {
-          const input = recorded[inputs.length];
-          assert(input && input[0] === side, `Missing or out-of-order input ${inputs.length}`);
-          action = input[1];
-        } else {
-          action = chooseAction(players[side], view, rng[side]);
-        }
+        const action = actions[i];
         // Never interpret replay data as arbitrary simulator commands.
-        assert(legalChoices(request).includes(action), `Invalid action for ${side}: ${action}`);
+        assert(options[i].includes(action), `Invalid action for ${side}: ${action}`);
         if (request.forceSwitch) forcedSwitches++;
         inputs.push([side, action]);
         const before = channels.unavailable;
@@ -122,7 +124,6 @@ export function play(seed: number, players: Players, recorded?: Input[]): Replay
       battle.sendUpdates();
     }
     assert.equal(channels.pending.size, 0, 'Unresolved requests after battle');
-    if (recorded) assert.equal(inputs.length, recorded.length, 'Extra replay inputs');
     const winner = battle.winner;
     assert(winner === 'p1' || winner === 'p2' || winner === '', 'Missing result');
     return {
@@ -132,6 +133,34 @@ export function play(seed: number, players: Players, recorded?: Input[]): Replay
     };
   } finally {
     battle.destroy();
+  }
+}
+
+export function play(seed: number, players: Players, recorded?: Input[]): Replay {
+  const rng = { p1: new PRNG(stream(seed, 'p1-bot')), p2: new PRNG(stream(seed, 'p2-bot')) };
+  const game = match(seed, players);
+  let index = 0;
+  try {
+    let batch = game.next();
+    while (!batch.done) {
+      const choices = batch.value.map(({ side, view, legal }) => {
+        if (recorded) {
+          const input = recorded[index];
+          assert(input && input[0] === side, `Missing or out-of-order input ${index}`);
+          assert(legal.includes(input[1]), `Invalid action for ${side}: ${input[1]}`);
+          index++;
+          return input[1];
+        }
+        const policy = players[side];
+        assert(policy === 'random' || policy === 'damage', 'Unknown policy');
+        return chooseAction(policy, view, rng[side]);
+      });
+      batch = game.next(choices);
+    }
+    if (recorded) assert.equal(index, recorded.length, 'Extra replay inputs');
+    return batch.value;
+  } finally {
+    game.return(undefined as never);
   }
 }
 

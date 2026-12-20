@@ -42,4 +42,6 @@ npm run battles -- --games 1000 --seed 20261220 --out runs/stage-1
 npm run replay -- benchmarks/stage-1/match-0509.json
 ```
 
+A [parallel benchmark runner](bench/README.md) now measures decision time, memory, and paired 95% intervals. With 1,000 fresh matchups per opponent, Damage won [1,967 of 2,000 against Random](benchmarks/baselines/damage-random.json) and [894 of 2,000 against poke-env SimpleHeuristics](benchmarks/baselines/damage-simple.json). All 4,000 replays verified.
+
 See [PLAN.md](PLAN.md) for tactical play, browser integration, and OU evaluation plans.

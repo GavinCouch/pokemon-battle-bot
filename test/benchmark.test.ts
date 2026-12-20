@@ -1,0 +1,74 @@
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import test from 'node:test';
+import { gunzipSync } from 'node:zlib';
+import { match, play, replay } from '../src/battle';
+import { pipePlayer } from '../src/competitor';
+import { pairedStats } from '../src/statistics';
+
+const players = { p1: 'damage', p2: 'random' };
+
+test('a player cannot rewrite the referee history, private request, or valid actions', () => {
+  const game = match(923, players);
+  const turn = game.next();
+  assert(!turn.done);
+  const [a, b] = turn.value;
+  assert.deepEqual(Object.keys(a.view).sort(), ['events', 'request']);
+  assert.equal(a.view.request.side.id, a.side);
+  assert.equal(b.view.request.side.id, b.side);
+  (a.view.events as string[]).push('private');
+  assert(!b.view.events.includes('private'));
+  (a.legal as string[]).push('win');
+  assert.throws(() => game.next(['win', b.legal[0]]), /Invalid action/);
+});
+
+test('paired intervals treat a split matchup as one draw and ties score half', () => {
+  const split = pairedStats([[1, 0], [0, 1], [.5, .5]]);
+  assert.equal(split.ties, 2);
+  assert.equal(split.score, .5);
+  assert.deepEqual(split.margin95, [0, 0]);
+  assert(split.degenerate);
+  const mixed = pairedStats([[1, 1], [0, 0], [1, 1], [.5, .5]]);
+  assert.equal(mixed.margin, .25);
+  assert(mixed.margin95[0] < 0 && mixed.margin95[1] > 0);
+  assert.deepEqual(pairedStats([[1, 1], [0, 0], [1, 1], [.5, .5]]), mixed);
+});
+
+test('parallel execution preserves old seeded decisions and verifies both sides', t => {
+  const dir = mkdtempSync(join(tmpdir(), 'local-pairs-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const output = join(dir, 'results');
+  const result = JSON.parse(execFileSync(process.execPath, [
+    join(__dirname, '../src/benchmark.js'), '--seed', '812', '--pairs', '3',
+    '--workers', '2', '--out', output,
+  ], { encoding: 'utf8', stdio: 'pipe', timeout: 30_000 }));
+  assert.equal(result.games, 6);
+  assert.equal(result.verifiedReplays, result.games);
+  assert.equal(result.playerA.fallbacks + result.playerB.fallbacks, 0);
+  const read = (id: string) => JSON.parse(gunzipSync(readFileSync(join(output, id + '.json.gz'))).toString());
+  assert.deepEqual(read('812-1'), play(812, players));
+  replay(read('814-2'));
+});
+
+test('external player must acknowledge the current request and return an offered action', async t => {
+  const game = match(1, players);
+  const turn = game.next();
+  assert(!turn.done);
+  const start = { side: 'p1' as const, format: 'gen9randombattle', seed: '1,2,3,4' as PRNGSeed };
+  for (const [id, expected] of [['data.id - 1', /stale/], ['data.id', /invalid choice/]] as const) {
+    const worker = pipePlayer([process.execPath, '-e', [
+      "require('node:readline').createInterface({input:process.stdin}).on('line', line => {",
+      "const data = JSON.parse(line); console.log(JSON.stringify({id: " + id + ", ready:true, action:'win'}));",
+      '});',
+    ].join('\n')], 10);
+    t.after(() => worker.stop());
+    await assert.rejects(async () => {
+      await worker.start(start);
+      await worker.decide(turn.value[0]);
+    }, expected);
+  }
+  game.return(undefined as never);
+});
