@@ -35,3 +35,25 @@ node scripts/audit.mjs runs/variety-example
 node scripts/parity.mjs --replays runs/variety-example
 node scripts/check-native.mjs --replays runs/variety-example
 ```
+
+## Does the existing guidance still help on these teams?
+
+On the first 2,000 held-out lineups the guided player won [1,199 of 2,000 games](guidance/summary.json). Its score was **59.95%**, with a paired 95% interval of **58.00–61.90%**. With seats reversed it won both games of 316 matchups, split 567 and lost both games of 117. The opponent used plain search. This measures the combined effect of guidance, including the OU actor, transferred value model, stratified sampling and opponent scoring.
+
+We allocated both players 1,024 simulations across eight sampled teams. The guided player used more time. Median decision latency was 27.29 ms with guidance and 11.56 ms without it. The 95th percentiles were 164.63 and 72.67 ms. The reference clock of 100 ms was used for reporting. This comparison cannot establish an improvement under a common time limit.
+
+Neither player fell back. The plain player attempted to switch while trapped in the first game of seed 88120885, then chose a legal move. We retained that game. Independent replay matched 740,918 public messages and the player-view audit checked 71,380 requests after team preview. A [separate calibration](guidance/calibration.json) trained on alternate pairs reduced Brier loss from 0.15611 to 0.15466 on 35,771 held-out decisions.
+
+[Pairs](guidance/pairs.jsonl) · [Losses](guidance/losses.jsonl) · [Audit](guidance/audit.json) · [Replay](guidance/parity.json) · [Player-view checks](guidance/native.json)
+
+Use the workers built at [211a973](https://github.com/GavinCouch/pokemon-battle-bot/tree/211a973) and the OU checkpoint at update 1,000. Run from this branch after rebuilding the pools.
+
+```sh
+npm run benchmark -- --format gen9ou --ou-teams variety --a search --b search-reference \
+  --pairs 1000 --seed 88120000 --budget 100 --workers 1 --trace --keep all --out runs/test-guidance \
+  --a-command '["engine/target/release/hybrid","--worlds","8","--nodes","1024","--ou-transfer","--ou-policy","models/ou/policy.safetensors","--value","models/random/value.safetensors","--stratified","--reply-weight","0.72"]' \
+  --b-command '["engine/target/release/search","--worlds","8","--nodes","1024"]'
+node scripts/audit.mjs runs/test-guidance
+node scripts/parity.mjs --replays runs/test-guidance --save
+node scripts/check-native.mjs --replays runs/test-guidance --save
+```
