@@ -16,7 +16,7 @@
     "mac:build": "npm run build && node scripts/package-mac.mjs",
     "benchmark": "node dist/src/benchmark.js",
     "engine:build": "node scripts/setup-engine.mjs && cargo build --release --manifest-path engine/Cargo.toml --bins --locked",
-    "engine:test": "cargo test --release --manifest-path engine/Cargo.toml --lib --locked && node scripts/parity.mjs && node scripts/check-native.mjs && node scripts/check-situations.mjs && node scripts/check-models.mjs"
+    "engine:test": "cargo test --release --manifest-path engine/Cargo.toml --lib --locked && node scripts/parity.mjs && node scripts/parity.mjs --replay benchmarks/stage-5/examples/52120957-1.json.gz && node scripts/check-native.mjs && node scripts/check-situations.mjs && node scripts/check-models.mjs"
   },
   "dependencies": {
     "ts-chacha20": "1.2.0",

@@ -11,7 +11,11 @@ const checksum = '4ca75d57cf3c7cfb2d767bf0bde76ad382bbbcd3ff50d1d1973d4c82695dba
 const helper = readFileSync('engine/restore.rs', 'utf8');
 const queue = readFileSync('engine/queue.rs', 'utf8');
 const sha256 = data => createHash('sha256').update(data).digest('hex');
-const stamp = rev + ':' + sha256(helper + queue);
+// Showdown's clearVolatile drops Illusion on exit. The accelerator also
+// calls its reset on entry, where a fresh disguise must be left alone.
+const exit = '        mon.clear_volatile_state();\n        // Off the field,';
+const reset = exit.replace('\n', '\n        mon.illusion = None;\n');
+const stamp = rev + ':' + sha256(helper + queue + reset);
 if (existsSync('.pikapro/version') && readFileSync('.pikapro/version', 'utf8') === stamp) process.exit(0);
 const temp = '.pikapro-' + process.pid;
 mkdirSync(temp);
@@ -22,7 +26,10 @@ try {
   if (sha256(archive) !== checksum) throw Error('Unexpected pikapro archive');
   execFileSync('tar', ['-xzf', '-', '-C', temp, '--strip-components=1'], { input: archive });
   appendFileSync(temp + '/crates/pikapro/src/battle.rs', '\n' + helper);
-  appendFileSync(temp + '/crates/pikapro/src/resolve/mod.rs', '\n' + queue);
+  const resolution = temp + '/crates/pikapro/src/resolve/mod.rs';
+  const source = readFileSync(resolution, 'utf8');
+  if (source.split(exit).length !== 2) throw Error('Expected exactly one switch-out reset');
+  writeFileSync(resolution, source.replace(exit, reset) + '\n' + queue);
   writeFileSync(temp + '/version', stamp);
   if (existsSync('.pikapro') && !existsSync('.pikapro/version')) throw Error('Unrecognized .pikapro directory');
   rmSync('.pikapro', { recursive: true, force: true });

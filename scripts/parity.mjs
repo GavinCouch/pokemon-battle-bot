@@ -24,13 +24,15 @@ if (summary) {
   assert.equal(summary.format, FORMAT);
   assert.equal(summary.pairs * 2, summary.games);
 }
-const count = summary?.games ?? Number(process.argv[2] || 100);
-const start = summary?.seed ?? Number(process.argv[3] || 912000);
+const single = process.argv[2] === '--replay' ? process.argv[3] : undefined;
+if (process.argv[2] === '--replay') assert(single, 'Specify a compressed replay');
+const count = single ? 1 : summary?.games ?? Number(process.argv[2] || 100);
+const start = single ? JSON.parse(gunzipSync(readFileSync(single))).seed : summary?.seed ?? Number(process.argv[3] || 912000);
 assert(Number.isSafeInteger(count) && count > 0 && Number.isSafeInteger(start));
 let mismatches = 0, messages = 0, rejections = 0;
 for (let index = 0; index < count; index++) {
   const seed = start + (dir ? Math.floor(index / 2) : index);
-  const file = dir && join(dir, seed + (index % 2 ? '-2' : '-1') + '.json.gz');
+  const file = single ?? (dir && join(dir, seed + (index % 2 ? '-2' : '-1') + '.json.gz'));
   const log = file ? JSON.parse(gunzipSync(readFileSync(file))) : play(seed, { p1: 'damage', p2: 'random' });
   assert.equal(log.seed, seed);
   assert.equal(log.revision, REVISION);
