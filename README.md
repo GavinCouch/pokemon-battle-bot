@@ -3,7 +3,22 @@
 > [!WARNING]
 > **Do not use this bot in online matches.** Doing so could get your account banned. Keep battles, training, and testing local.
 
-The goal is to choose the action most likely to win each battle. Stage 1 provides a reproducible test environment for Gen 9 Random Battle singles on [Pokémon Showdown](https://github.com/smogon/pokemon-showdown). Battles run in the local simulator without a server, browser, or account.
+An offline player for **Gen 9 Random Battle singles** on [Pokémon Showdown](https://github.com/smogon/pokemon-showdown). It uses what one player can see to estimate which action gives it the best chance of winning the game. Run reproducible matches from a terminal or use the [Mac companion](docs/mac.md) with a selected local Chrome or Edge tab.
+
+## Measured results
+
+In local, seat-swapped tests the search player won **1,237 of 2,000 games against Foul Play** (61.85%, paired 95% interval 59.75–63.90%) and **1,689 of 2,000 against our one-turn player** (84.45%). Both search bots had a soft 100 ms target against each other. Both sometimes exceeded it. The [benchmark report](benchmarks/stage-4/README.md) includes matchup data, latency, adapter settings, fallbacks and examples of losses. These scores apply only to the opponents and configurations tested.
+
+## How it works
+
+- **TypeScript and Node.js** run the pinned Showdown simulator, split private messages between players, enforce legal choices and verify replays. No account is required.
+- **Rust and Rayon** sample plausible teams and explore simultaneous decisions through a pinned Pikapro build. The Monte Carlo search tests both sides' moves, switches and Tera options under different damage rolls, then combines results across hidden teams. The [search guide](docs/search.md) covers the algorithm, build, time controls and debugging.
+- **Swift, WebSockets and a browser extension** handle the Mac app, local service and explicit tab selection. The service runs on loopback. Only a local room can receive commands.
+
+### Limitations
+
+The sampled teams can be wrong. Unknown abilities, item swaps, Illusion and pending effects can change an evaluation. The search has finite depth, uses approximate values for unfinished lines and can overestimate a predictable opponent. Prediction scores are imperfectly calibrated. Random teams, misses, critical hits and opposing decisions can all turn a game. The project has no verified global ranking or guarantee of a particular win rate.
+
 
 ## Run a pair of battles
 
@@ -52,4 +67,4 @@ npm run replay -- benchmarks/stage-1/match-0509.json
 
 A [parallel benchmark runner](bench/README.md) now measures decision time, memory, and paired 95% intervals. With 1,000 fresh matchups per opponent, Damage won [1,967 of 2,000 against Random](benchmarks/baselines/damage-random.json) and [894 of 2,000 against poke-env SimpleHeuristics](benchmarks/baselines/damage-simple.json). All 4,000 replays verified.
 
-See [PLAN.md](PLAN.md) for tactical play, browser integration, and OU evaluation plans.
+See [PLAN.md](PLAN.md) for the development stages, learning experiments and additional formats.

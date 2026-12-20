@@ -1,0 +1,27 @@
+{
+  "seed": 420183672,
+  "turn": 34,
+  "revision": "fffbaec21d70695badea6bdf6b6c2d2747c56954",
+  "rollsPerCell": 16384,
+  "rows": [
+    "Close Combat",
+    "Steel Tera + Close Combat"
+  ],
+  "columns": [
+    "Facade",
+    "Close Combat"
+  ],
+  "outcomes": [
+    [
+      0.18328857421875,
+      0.95904541015625
+    ],
+    [
+      1,
+      0
+    ]
+  ],
+  "useTera": 0.43685983364267544,
+  "facade": 0.5400769918196192,
+  "value": 0.5400769918196192
+}
