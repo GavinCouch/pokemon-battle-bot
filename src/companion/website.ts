@@ -11,7 +11,7 @@ import { legalChoices } from '../players';
 import { rank, tactical } from '../tactics/rank';
 import { observe } from '../tactics/view';
 import { advice } from './advice';
-import { presets, settingsFor, type Bundle, type Factory, type Policy, type Strength } from './engine';
+import { presets, engineMode, type Bundle, type Factory, type Policy, type Strength } from './engine';
 import { layout, widerChoices } from './layout';
 
 export type SiteGame = 'singles' | 'doubles' | 'triples' | 'multi' | 'freeforall';
@@ -214,8 +214,7 @@ export class WebsiteBattle {
     checkData();
     if (['singles', 'doubles'].includes(this.seat.gameType)) await this.open('balanced');
     const { format } = this.seat;
-    const setting = settingsFor(this.bundle, format, 'balanced');
-    const mode = setting.name === 'hybrid' ? 'Guided search' : setting.name === 'search' ? 'Search' : 'Tactical';
+    const mode = engineMode(this.bundle, format);
     return { key: this.key, engine: 'ready', mode, revision: REVISION, name: this.name,
       tested: FORMATS.includes(format) };
   }

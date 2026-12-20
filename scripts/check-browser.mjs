@@ -317,7 +317,6 @@ async function run() {
   }
   const seatLabel = await client.locator('#strength').innerText();
   if (!timed) assert.equal(seatLabel, 'Opponent · Tactical');
-  else if (values.format === 'gen9ou') assert.match(seatLabel, /^Opponent · Search · /);
   else if (values['expected-engine']) assert(seatLabel.startsWith('Opponent · ' + values['expected-engine'] + ' · '), seatLabel);
   if (values.format === 'gen9ou') {
     assert((await client.locator('#left .preview').textContent()).includes('Ting-Lu'));

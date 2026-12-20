@@ -4,7 +4,7 @@ import { createServer, type Server } from 'node:http';
 import { join } from 'node:path';
 import { WebSocket, WebSocketServer } from 'ws';
 import { FORMAT, REVISION } from '../data';
-import { formats, root, verifyEngine, limits, presets, type Factory } from './engine';
+import { formats, root, verifyEngine, limits, presets, engineMode, type Bundle, type Factory } from './engine';
 import { Room, token } from './room';
 import { receipt } from '../freshness';
 
@@ -26,7 +26,8 @@ class Tab {
   private socket?: WebSocket;
   private binding = '';
 
-  constructor(private readonly factory: Factory, private readonly title: string) {}
+  constructor(private readonly factory: Factory, private readonly title: string,
+    private readonly bundle?: Bundle) {}
 
   get connected() { return !!this.socket; }
 
@@ -42,7 +43,8 @@ class Tab {
       lost();
     });
     const tuning = presets.map(level => ({ level, ...limits(level) }));
-    send(ws, { op: 'ready', tab: this.id, binding: this.binding, formats, tuning,
+    send(ws, { op: 'ready', tab: this.id, binding: this.binding,
+      formats: formats.map(f => ({ ...f, engine: engineMode(this.bundle, f.format) })), tuning,
       engine: this.title, revision: REVISION, dataStatus });
     if (!this.active) this.create(FORMAT, 'p1', 'eco');
     else this.select(this.active);
@@ -148,7 +150,7 @@ export class Profile {
         removed.close();
         this.tabs.delete(removed.id);
       }
-      tab = new Tab(this.server.factory, this.server.title);
+      tab = new Tab(this.server.factory, this.server.title, this.server.bundle);
       this.tabs.set(tab.id, tab);
     }
     clearTimeout(this.timeout);
@@ -192,7 +194,7 @@ export class LocalServer {
   private readonly server: Server;
   origin = '';
 
-  constructor(readonly factory: Factory, readonly title: string) {
+  constructor(readonly factory: Factory, readonly title: string, readonly bundle?: Bundle) {
     const assets = new Map(Object.keys(pages).map(path => [path, readFileSync(join(root, 'client',
       path === '/' ? 'index.html' : path.slice(1)))]));
     this.server = createServer((req, res) => {

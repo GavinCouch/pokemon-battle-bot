@@ -9,7 +9,7 @@ Choose **Connect to battle**. The extension detects your seat and the rules in t
 
 | Website layout | How decisions work |
 | --- | --- |
-| Singles | **Gen 9 OU** is the main training target. OU and Gen 9 Random Battle have search support. Other singles use tactical scoring. |
+| Singles | **Gen 9 OU** is the main training target. OU and Gen 9 Random Battle each have a dedicated policy for guided search. Other singles use tactical scoring. |
 | Doubles | Evaluate joint moves, switches and targets. When preview specifies a smaller team, choose that many members. |
 | Triples | Account for adjacent targets, the order of opposing slots and simultaneous replacements. |
 | Multi and Free-For-All | Control one seat, including P3 or P4. Distinguish a teammate from a third opponent. Ignore private ally requests. |
@@ -26,7 +26,7 @@ Pick a format in [Local practice](mac.md) or pass its ID to `--format`. The runn
 | Format ID | Available strategy |
 | --- | --- |
 | `gen9randombattle` | Tactical, inference, [search](search.md), [policy or guided search](learning.md) |
-| `gen9ou` | Tactical previews, then Tactical or search |
+| `gen9ou` | Tactical previews, then Tactical, search, [OU policy or guided search](ou-learning.md) |
 | `gen9championsrandombattle` | Tactical with Champions rules |
 | `gen1randombattle` through `gen8randombattle` | Tactical using each generation's rules |
 | `gen9randomdoublesbattle` and `gen9championsrandomdoublesbattle` | Tactical with joint commands and targets |
@@ -49,7 +49,7 @@ The referee draws two lineups from Showdown's OU Battle Factory pool and validat
 
 At preview, the player compares its six leads with the six revealed species. The [lead scorer](../src/tactics/lead.ts) uses the chance that an opponent usually leads with a given species. The estimates come from the November 2026 [usage](https://www.smogon.com/stats/2026-11/chaos/gen9ou-1695.json) and [lead](https://www.smogon.com/stats/2026-11/leads/gen9ou-1695.txt) tables at the 1695 cutoff. The reduced profile covers 194 species. Usage informs predictions. The Showdown validator decides which teams are legal.
 
-When supplying a custom native command for OU, name the player `search` with `--a search` or `--b search`. This routes preview to the lead selector. Sending a team order straight to the battle worker is an error.
+The `policy`, `hybrid`, `search` and `search-reference` players route preview to the same lead selector. An explicit worker command must support Gen 9 OU. Sending a team order straight to the battle worker is an error.
 
 After preview, search draws complete sets for the visible roster. Its [OU table](../models/ou.json.gz) comes from an independent stream of 125,000 valid generated teams. We rejected 42,687 candidates. The table contains 592 distinct sets for 55 species, including natures, moves, items, abilities, Tera types, EVs and IVs. This is a narrow pool. It does not cover every legal OU strategy or the full distribution of human-built teams.
 
