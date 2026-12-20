@@ -5,6 +5,7 @@ import { Battle, PRNG, toID } from '#showdown';
 import { extractChannelMessages } from '#showdown/battle';
 import type { ChoiceRequest } from '#showdown/side';
 import { FORMAT, REVISION } from './data';
+import { ouTeam, rules, testFixture, type Fixture } from './formats';
 import { chooseAction, legalChoices, type PlayerView } from './players';
 
 export type Side = 'p1' | 'p2';
@@ -17,7 +18,10 @@ export interface Offer {
 type Input = [Side, string];
 
 export interface Replay {
-  version: 1;
+  version: 1 | 2;
+  mod?: string;
+  gen?: number;
+  fixture?: Fixture;
   format: string;
   revision: string;
   seed: number;
@@ -82,15 +86,17 @@ export class PlayerChannels {
 
 // Each batch is sealed before either player sees it. The driver may be a
 // synchronous test, a pair of offline workers, or a human in the local UI.
-export function* match(seed: number, players: Players, format = FORMAT,
+export function* match(seed: number, players: Players, format = FORMAT, fixture?: Fixture,
     onPublic?: (events: readonly string[]) => void): Generator<Offer[], Replay, readonly string[]> {
   assert(Number.isSafeInteger(seed) && seed >= 0, 'Invalid matchup seed');
-  assert.equal(format, FORMAT, 'Unsupported format');
+  const { gen, mod } = rules(format);
+  assert(!fixture || (format === 'gen9ou' && fixture.length === 2), 'Unexpected team fixture');
+  if (format === 'gen9ou') fixture ??= testFixture(seed);
   const channels = new PlayerChannels();
   const battle = new Battle({
-    formatid: toID(FORMAT), send: channels.receive, seed: stream(seed, 'battle'),
-    p1: { name: 'p1', seed: stream(seed, 'p1-team') },
-    p2: { name: 'p2', seed: stream(seed, 'p2-team') },
+    formatid: toID(format), send: channels.receive, seed: stream(seed, 'battle'),
+    p1: { name: 'p1', seed: stream(seed, 'p1-team'), team: fixture ? ouTeam(fixture[0]) : undefined },
+    p2: { name: 'p2', seed: stream(seed, 'p2-team'), team: fixture ? ouTeam(fixture[1]) : undefined },
   });
   const inputs: Input[] = [];
   let forcedSwitches = 0;
@@ -130,7 +136,7 @@ export function* match(seed: number, players: Players, format = FORMAT,
     const winner = battle.winner;
     assert(winner === 'p1' || winner === 'p2' || winner === '', 'Missing result');
     return {
-      version: 1, format: FORMAT, revision: REVISION, seed, players, inputs,
+      version: 2, format, mod, gen, ...(fixture && { fixture }), revision: REVISION, seed, players, inputs,
       events: channels.events.public, winner: winner || 'tie', turns: battle.turn,
       waits: channels.waits, forcedSwitches, unavailable: channels.unavailable,
     };
@@ -139,9 +145,9 @@ export function* match(seed: number, players: Players, format = FORMAT,
   }
 }
 
-export function play(seed: number, players: Players, recorded?: Input[]): Replay {
+export function play(seed: number, players: Players, recorded?: Input[], format = FORMAT, fixture?: Fixture): Replay {
   const rng = { p1: new PRNG(stream(seed, 'p1-bot')), p2: new PRNG(stream(seed, 'p2-bot')) };
-  const game = match(seed, players);
+  const game = match(seed, players, format, fixture);
   let index = 0;
   try {
     let batch = game.next();
@@ -156,7 +162,7 @@ export function play(seed: number, players: Players, recorded?: Input[]): Replay
         }
         const policy = players[side];
         assert(policy === 'random' || policy === 'damage', 'Unknown policy');
-        return chooseAction(policy, view, rng[side]);
+        return chooseAction(policy, view, rng[side], format);
       });
       batch = game.next(choices);
     }
@@ -168,9 +174,14 @@ export function play(seed: number, players: Players, recorded?: Input[]): Replay
 }
 
 export function replay(log: Replay): void {
-  assert(log.version === 1 && log.format === FORMAT, 'Unsupported recording');
+  assert(log.version === 2 || (log.version === 1 && log.format === FORMAT), 'Unsupported recording');
   assert.equal(log.revision, REVISION, 'Recording needs a different Showdown revision');
   assert(Array.isArray(log.inputs), 'Missing recorded actions');
-  const result = play(log.seed, log.players, log.inputs);
+  const result = play(log.seed, log.players, log.inputs, log.format, log.fixture);
+  if (log.version === 1) {
+    result.version = 1;
+    delete result.gen;
+    delete result.mod;
+  }
   assert(isDeepStrictEqual(result, log), 'Replay diverged from the saved match');
 }

@@ -2,6 +2,7 @@
 (() => {
   if (globalThis.battleStudioLoaded) return;
   globalThis.battleStudioLoaded = true;
+  const api = globalThis.browser ?? chrome;
   const by = id => document.getElementById(id);
   const panel = by('battle'), toolbar = by('controller');
   if (!panel || !toolbar) return;
@@ -40,7 +41,7 @@
 
   function send(op, body = {}) {
     if (!scope) return Promise.reject(Error('Control released'));
-    return chrome.runtime.sendMessage({ from: 'controller', ...scope, op, ...body })
+    return api.runtime.sendMessage({ from: 'controller', ...scope, op, ...body })
       .then(reply => {
         if (!reply || reply.error) throw Error(reply?.error ?? 'No connection');
         return reply;
@@ -87,12 +88,54 @@
     if (data.phase !== 'waiting') throw Error('The client did not accept the click.');
   }
 
+  function showAdvice(answer, mode) {
+    const actions = new Map([...by('actions').querySelectorAll('button[data-action]')]
+      .map(el => [el.dataset.action, el]));
+    const label = el => [el.querySelector('strong').textContent, el.querySelector('span')?.textContent]
+      .filter(Boolean).join(' · ');
+    const name = action => {
+      const first = action.includes(', ') ?
+        [...by('first').children].find(el => el.dataset.first === action.split(', ')[0]) : undefined;
+      return (first ? label(first) + ' + ' : '') + label(actions.get(action));
+    };
+    const chosen = name(answer.action);
+    output.textContent = answer.reason.startsWith(chosen) ? answer.reason : chosen + ' — ' + answer.reason;
+    if (mode !== 'suggest' || !answer.alternatives) return;
+    const ranked = document.createElement('ol');
+    ranked.ariaLabel = 'Ranked choices and estimated search scores';
+    for (const { action, mean } of answer.alternatives) {
+      const item = document.createElement('li');
+      const text = document.createElement('span');
+      text.textContent = name(action);
+      const value = document.createElement('b');
+      value.textContent = Math.round(100 * mean) + '%';
+      item.append(text, value);
+      ranked.append(item);
+    }
+    const note = document.createElement('small');
+    note.textContent = 'Scores depend on hidden sets. Visits also affect the ranking.';
+    output.append(ranked);
+    if (answer.replyVisits) {
+      const { move, tera, switch: changes } = answer.replyVisits;
+      const total = move + tera + changes;
+      const plain = Math.round(100 * move / total);
+      const attacks = Math.round(100 * (move + tera) / total);
+      const replies = document.createElement('small');
+      replies.className = 'simulated';
+      replies.textContent = 'Simulated replies · Move ' + plain + '% · Move with Tera ' +
+        (attacks - plain) + '% · Switch ' + (100 - attacks) + '%';
+      output.append(replies);
+    }
+    output.append(note);
+  }
+
   async function decide(mode) {
     if (!scope || busy || awaiting) return;
     const epoch = ++run;
     busy = true;
     automatic = mode === 'auto';
     summary.textContent = automatic ? 'Autoplay' : 'Thinking…';
+    if (!automatic) output.replaceChildren();
     try {
       const before = read();
       if (!sameRoom()) throw Error('Battle changed.');
@@ -105,13 +148,7 @@
           by('choices').innerHTML !== markup || !after.proof.legal.includes(answer.action)) {
         throw Error('Request or visible controls changed.');
       }
-      const item = [...by('actions').querySelectorAll('button[data-action]')].find(el => el.dataset.action === answer.action);
-      const first = answer.action.includes(', ') ?
-        [...by('first').children].find(el => el.dataset.first === answer.action.split(', ')[0]) : undefined;
-      const label = el => [el.querySelector('strong').textContent, el.querySelector('span')?.textContent]
-        .filter(Boolean).join(' · ');
-      const name = (first ? label(first) + ' + ' : '') + label(item);
-      output.textContent = answer.reason.startsWith(name) ? answer.reason : name + ' — ' + answer.reason;
+      showAdvice(answer, mode);
       if (mode === 'suggest') {
         summary.textContent = 'Suggestion';
       } else {
@@ -165,9 +202,11 @@
     summary.textContent = 'Paused';
     const controls = document.createElement('div');
     level = document.createElement('select');
-    level.ariaLabel = 'Thinking time';
-    for (const name of ['Eco', 'Balanced', 'Maximum']) level.add(new Option(name, name.toLowerCase()));
-    level.value = 'balanced';
+    level.ariaLabel = 'Your bot’s thinking time';
+    for (const option of by('opponent').options) level.add(option.cloneNode(true));
+    level.hidden = data.timed !== 'true';
+    level.value = level.hidden ? 'eco' : 'balanced';
+    level.title = level.ariaLabel;
     level.addEventListener('change', () => pause('Strength changed. Choose a mode to continue.'));
     controls.append(level);
     output = document.createElement('output');
@@ -202,8 +241,8 @@
     }, true);
   }
   window.addEventListener('pagehide', () => stop(''));
-  chrome.runtime.onMessage.addListener((message, sender, reply) => {
-    if (sender.id !== chrome.runtime.id) return false;
+  api.runtime.onMessage.addListener((message, sender, reply) => {
+    if (sender.id !== api.runtime.id) return false;
     try {
       if (message.op === 'probe') { reply(read()); return false; }
       if (message.op === 'enable') enable(message);

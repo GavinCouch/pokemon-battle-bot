@@ -3,7 +3,8 @@ import test from 'node:test';
 import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { bundledEngine, limits } from '../src/companion/engine';
+import { FORMATS } from '../src/formats';
+import { bundledEngine, limits, settingsFor } from '../src/companion/engine';
 import { checkpoint, hybridCommand, nativeCommand } from '../src/models';
 
 test('bind automatic model selection to the evaluated bytes and current rules', () => {
@@ -50,4 +51,22 @@ test('the maximum preset uses available CPU cores for independent searches', () 
   assert.equal(limits('maximum', 28).threads, 26);
   assert.equal(limits('maximum', 1).threads, 1);
   assert.equal(limits('maximum', 128).threads, 64);
+});
+
+test('Mac settings select a verified engine for every format and budget', () => {
+  const bundle = { search: '/search', hybrid: ['/guided', '--policy', 'weights'], title: 'Guided search' };
+  for (const format of FORMATS) {
+    for (const preset of ['eco', 'balanced', 'maximum'] as const) {
+      const { threads, worlds, budgetMs } = limits(preset);
+      const flags = ['--threads', String(threads), '--worlds', String(worlds)];
+      const tactics = { name: 'tactical', budgetMs };
+      const ordinary = { name: 'search', command: [bundle.search, ...flags], budgetMs };
+      const guided = { name: 'hybrid', command: [...bundle.hybrid, ...flags], budgetMs };
+      const native = format === 'gen9randombattle' || format === 'gen9ou';
+      assert.deepEqual(settingsFor(bundle, format, preset),
+        format === 'gen9randombattle' ? guided : native ? ordinary : tactics);
+      assert.deepEqual(settingsFor({ ...bundle, hybrid: undefined }, format, preset), native ? ordinary : tactics);
+      assert.deepEqual(settingsFor(undefined, format, preset), tactics);
+    }
+  }
 });

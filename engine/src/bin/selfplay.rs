@@ -5,14 +5,14 @@ use battle_engine::{
     features::{Features, WIDTH},
     guidance::Guidance,
     model::Network,
-    priors::{REVISION, priors},
+    priors::{REVISION, ou_priors, priors},
     protocol,
     search::{self, Information, Options},
     value::{self, Input},
 };
 use pikapro::{
     Battle, BattleEvent, BattleOptions, BattleRng, Choice, Format, Request, Seed, SideId,
-    SlotAction,
+    SlotAction, Team,
 };
 use pikapro_protocol::{Perspective, Renderer};
 use pikapro_rl::{
@@ -33,9 +33,31 @@ use std::{
     time::Instant,
 };
 
+#[derive(serde::Deserialize)]
+struct Pool {
+    revision: String,
+    format: String,
+    split: String,
+    teams: Vec<String>,
+}
+
+enum Source {
+    Random(Box<TeamGenerator>),
+    Ou(Vec<Team>),
+}
+
+impl Source {
+    fn team(&self, rng: &mut BattleRng) -> Team {
+        match self {
+            Source::Random(g) => g.team(draw_u64(rng)).unwrap(),
+            Source::Ou(pool) => pool[rng.random(pool.len() as u32) as usize].clone(),
+        }
+    }
+}
+
 struct Config {
     tables: Tables,
-    generator: TeamGenerator,
+    generator: Source,
     policy: Network,
     critic: Option<value::Value>,
     options: Options,
@@ -139,9 +161,13 @@ fn play(cfg: &Config, index: usize) -> Trial {
         cfg.seed
             .wrapping_add(0x9e3779b97f4a7c15u64.wrapping_mul(index as u64)),
     ));
-    let format = Format::gen9_random_battle();
+    let format = if matches!(cfg.generator, Source::Ou(_)) {
+        Format::gen9_ou()
+    } else {
+        Format::gen9_random_battle()
+    };
     let mut tracker = PublicTracker::for_format(&format);
-    let teams = std::array::from_fn(|_| cfg.generator.team(draw_u64(&mut rng)).unwrap());
+    let teams = std::array::from_fn(|_| cfg.generator.team(&mut rng));
     let mut own = teams
         .each_ref()
         .map(|team| OwnTeam::from_team(team, &format));
@@ -189,6 +215,15 @@ fn play(cfg: &Config, index: usize) -> Trial {
                 None => 0.,
             };
             return result;
+        }
+        if let Request::TeamPreview { bring } = b.request(SideId::P1) {
+            assert_eq!(bring, 6);
+            for side in SideId::BOTH {
+                let mut order = [0, 1, 2, 3, 4, 5];
+                players[side.index()].rng.shuffle(&mut order);
+                b.submit(side, Choice::team(&order)).unwrap();
+            }
+            continue;
         }
         result.turns = b.state().turn as usize;
         if result.turns >= 200 {
@@ -257,10 +292,24 @@ fn floats(dst: &mut impl Write, row: &[f32]) -> std::io::Result<()> {
 
 fn main() -> Result<(), Box<dyn Error>> {
     let mut a: Vec<_> = env::args().skip(1).collect();
+    let ou_pool = if let Some(i) = a.iter().position(|a| a == "--ou-pool") {
+        a.remove(i);
+        if i >= a.len() {
+            return Err("Missing OU training pool".into());
+        }
+        Some(a.remove(i))
+    } else {
+        None
+    };
+    let format_id = if ou_pool.is_some() {
+        "gen9ou"
+    } else {
+        "gen9randombattle"
+    };
     let critic = if let Some(i) = a.iter().position(|a| a == "--value") {
         a.remove(i);
         let path = a.get(i).ok_or("Expected path after --value")?;
-        let v = value::Value::load(Path::new(path))?;
+        let v = value::Value::load_for(Path::new(path), format_id)?;
         a.remove(i);
         Some(v)
     } else {
@@ -268,7 +317,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     };
     if a.len() != 8 && a.len() != 9 {
         return Err(
-            "Expected POLICY OUTPUT GAMES SEED THREADS STRIDE NODES WORLDS [DEMONSTRATIONS] [--value CHECKPOINT]".into(),
+            "Expected POLICY OUTPUT GAMES SEED THREADS STRIDE NODES WORLDS [DEMONSTRATIONS] [--value CHECKPOINT] [--ou-pool TRAINING_SET]".into(),
         );
     }
     let count: usize = a[2].parse()?;
@@ -292,12 +341,30 @@ fn main() -> Result<(), Box<dyn Error>> {
         .num_threads(threads)
         .stack_size(4 * 1024 * 1024)
         .build_global()?;
-    priors();
-    let format = Format::gen9_random_battle();
+    let (format, generator) = if let Some(path) = ou_pool {
+        ou_priors();
+        let file = flate2::read::GzDecoder::new(File::open(path)?);
+        let data: Pool = serde_json::from_reader(file)?;
+        if data.format != format_id || data.revision != REVISION || data.split != "train" {
+            return Err("Expected a matching OU training split".into());
+        }
+        let format = Format::gen9_ou();
+        let (pool, rejects) = pikapro_rl::teams::import_pool(&data.teams, &format);
+        if pool.is_empty() || !rejects.is_empty() {
+            return Err("Invalid OU training pool".into());
+        }
+        let teams = pool.into_iter().map(|sheet| sheet.team).collect();
+        (format, Source::Ou(teams))
+    } else {
+        priors();
+        let format = Format::gen9_random_battle();
+        let g = TeamGenerator::new(&format, Mode::Sets)?;
+        (format, Source::Random(Box::new(g)))
+    };
     let cfg = Config {
-        policy: Network::load(Path::new(&a[0]))?,
+        policy: Network::load_for(Path::new(&a[0]), format_id)?,
         critic,
-        generator: TeamGenerator::new(&format, Mode::Sets)?,
+        generator,
         tables: Tables::for_format(&format),
         options,
         stride,
@@ -309,7 +376,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         writeln!(
             out,
             "{}",
-            json!({"revision":REVISION,"format":"gen9randombattle","columns":columns,
+            json!({"revision":REVISION,"format":format_id,"columns":columns,
             "games":count,"seed":cfg.seed,"stride":cfg.stride,"nodes":cfg.options.nodes,
             "worlds":cfg.options.worlds,"dtype":"<f4", "value_guide":cfg.critic.is_some(),
              "schema":"matchups-v2"})

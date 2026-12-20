@@ -11,7 +11,7 @@ use pikapro::{
 use serde_json::json;
 
 fn main() {
-    protocol::run(|pos| {
+    protocol::run_search(false, |pos| {
         let mut rng = BattleRng::new(Seed::fast(pos.seed));
         let ctx = pos.channel.view_ctx();
         let mut missing = vec![];

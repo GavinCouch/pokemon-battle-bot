@@ -3,13 +3,14 @@
 use std::{collections::HashMap, sync::OnceLock};
 
 use flate2::read::GzDecoder;
-use pikapro::data::{AbilityId, ItemId, MoveId, SpeciesId, Stats, Type, gen9::DEX};
+use pikapro::data::{AbilityId, ItemId, MoveId, Nature, SpeciesId, Stats, Type, gen9::DEX};
 use pikapro::{Investment, PokemonSet};
 use pikapro_rl::encode::MonRef;
 use pikapro_view::ItemState;
 use serde::Deserialize;
 
-type Draw = (
+#[derive(Deserialize)]
+struct Draw(
     u32,
     u8,
     String,
@@ -18,6 +19,7 @@ type Draw = (
     Vec<String>,
     [u8; 6],
     [u8; 6],
+    #[serde(default)] Option<String>,
 );
 
 #[derive(Deserialize)]
@@ -49,71 +51,138 @@ pub struct Priors {
 }
 
 static PRIORS: OnceLock<Priors> = OnceLock::new();
+static OU: OnceLock<Priors> = OnceLock::new();
 
 pub const REVISION: &str = "fffbaec21d70695badea6bdf6b6c2d2747c56954";
 
 pub fn priors() -> &'static Priors {
     PRIORS.get_or_init(|| {
-        let buf = include_bytes!("../../models/sets.json.gz");
-        let file: File =
-            serde_json::from_reader(GzDecoder::new(buf.as_slice())).expect("Invalid set sample");
-        assert_eq!(file.format, "gen9randombattle");
-        assert_eq!(
-            file.revision, REVISION,
-            "Rebuild the set sample for this revision"
-        );
-        let ids: Vec<_> = file
-            .names
-            .iter()
-            .map(|s| DEX.species_by_name(s).expect(s))
-            .collect();
-        let mut entries: Vec<Option<Entry>> = (0..DEX.species.len()).map(|_| None).collect();
-        let mut total = 0;
-        for (&species, name) in ids.iter().zip(&file.names) {
-            let record = &file.species[name];
+        decode(
+            "gen9randombattle",
+            include_bytes!("../../models/sets.json.gz"),
+        )
+    })
+}
+
+pub fn ou_priors() -> &'static Priors {
+    OU.get_or_init(|| decode("gen9ou", include_bytes!("../../models/ou.json.gz")))
+}
+
+fn make_set(species: SpeciesId, draw: &Draw) -> PokemonSet {
+    let Draw(_, level, ability, item, tera, moves, evs, ivs, nature) = draw;
+    let moves: Vec<_> = moves
+        .iter()
+        .map(|s| DEX.move_by_name(s).expect(s))
+        .collect();
+    let mut set = PokemonSet::new(species)
+        .with_level(*level)
+        .with_ability(DEX.ability_by_name(ability).expect(ability))
+        .with_tera_type(Type::from_name(tera).expect(tera))
+        .with_investment(Investment::Evs {
+            evs: Stats(*evs),
+            ivs: Stats(*ivs),
+        })
+        .with_moves(&moves);
+    if let Some(name) = nature {
+        set.nature = Nature::from_name(name).expect(name);
+    }
+    if !item.is_empty() {
+        set.item = Some(DEX.item_by_name(item).expect(item));
+    }
+    set
+}
+
+#[derive(Deserialize)]
+struct UsageFile {
+    format: String,
+    revision: String,
+    month: String,
+    species: HashMap<String, UsageBucket>,
+}
+
+#[derive(Deserialize)]
+struct UsageBucket {
+    usage: f32,
+    total: u32,
+    sets: Vec<Draw>,
+}
+
+// The usage table contains aggregate frequencies, not a measured joint
+// distribution. Its hypotheses are a fallback for species and clues the
+// Battle Factory sample cannot explain. Never use it for Random Battles.
+fn ou_usage() -> &'static [Option<Entry>] {
+    static USAGE: OnceLock<Vec<Option<Entry>>> = OnceLock::new();
+    USAGE.get_or_init(|| {
+        let bytes = include_bytes!("../../models/ou-usage.json.gz");
+        let file: UsageFile =
+            serde_json::from_reader(GzDecoder::new(&bytes[..])).expect("Invalid OU usage sample");
+        assert_eq!(file.revision, REVISION);
+        assert_eq!(file.format, "gen9ou");
+        assert_eq!(file.month, "2026-11");
+        let mut entries: Vec<_> = (0..DEX.species.len()).map(|_| None).collect();
+        for (name, record) in file.species {
+            let id = DEX.species_by_name(&name).expect(&name);
             let mut sets = Vec::new();
-            let mut sum = 0;
-            for (n, level, ability, item, tera, moves, evs, ivs) in &record.sets {
-                let moves: Vec<_> = moves
-                    .iter()
-                    .map(|s| DEX.move_by_name(s).expect(s))
-                    .collect();
-                let mut set = PokemonSet::new(species)
-                    .with_level(*level)
-                    .with_ability(DEX.ability_by_name(ability).expect(ability))
-                    .with_tera_type(Type::from_name(tera).expect(tera))
-                    .with_investment(Investment::Evs {
-                        evs: Stats(*evs),
-                        ivs: Stats(*ivs),
-                    })
-                    .with_moves(&moves);
-                if !item.is_empty() {
-                    set.item = Some(DEX.item_by_name(item).expect(item));
-                }
-                sets.push((set, *n));
-                sum += n;
+            assert_eq!(record.total, record.sets.iter().map(|d| d.0).sum::<u32>());
+            for draw in &record.sets {
+                assert!(draw.1 == 100 && draw.8.is_some());
+                sets.push((make_set(id, draw), draw.0));
             }
-            total += sum;
-            assert_eq!(sum, record.total);
-            assert_eq!(record.partners.len(), ids.len());
-            assert_eq!(record.partners.iter().sum::<u32>(), 5 * sum);
-            entries[species.index()] = Some(Entry {
+            assert!(!sets.is_empty() && entries[id.index()].is_none());
+            entries[id.index()] = Some(Entry {
                 sets,
-                frequency: sum as f32 / file.size as f32,
-                partners: record
-                    .partners
-                    .iter()
-                    .map(|&x| x as f32 / sum as f32)
-                    .collect(),
+                partners: vec![],
+                frequency: record.usage,
             });
         }
-        assert_eq!(total, 6 * file.size);
-        Priors { ids, entries }
+        entries
     })
+}
+
+fn decode(format: &str, buf: &[u8]) -> Priors {
+    let file: File = serde_json::from_reader(GzDecoder::new(buf)).expect("Invalid set sample");
+    assert_eq!(file.format, format);
+    assert_eq!(
+        file.revision, REVISION,
+        "Rebuild the set sample for this revision"
+    );
+    let ids: Vec<_> = file
+        .names
+        .iter()
+        .map(|s| DEX.species_by_name(s).expect(s))
+        .collect();
+    let mut entries: Vec<Option<Entry>> = (0..DEX.species.len()).map(|_| None).collect();
+    let mut total = 0;
+    for (&species, name) in ids.iter().zip(&file.names) {
+        let record = &file.species[name];
+        let mut sets = Vec::new();
+        let mut sum = 0;
+        for draw in &record.sets {
+            assert_eq!(draw.8.is_some(), format == "gen9ou");
+            sets.push((make_set(species, draw), draw.0));
+            sum += draw.0;
+        }
+        total += sum;
+        assert_eq!(sum, record.total);
+        assert_eq!(record.partners.len(), ids.len());
+        assert_eq!(record.partners.iter().sum::<u32>(), 5 * sum);
+        entries[species.index()] = Some(Entry {
+            sets,
+            frequency: sum as f32 / file.size as f32,
+            partners: record
+                .partners
+                .iter()
+                .map(|&x| x as f32 / sum as f32)
+                .collect(),
+        });
+    }
+    assert_eq!(total, 6 * file.size);
+    Priors { ids, entries }
 }
 
 #[derive(Default, Clone, Copy, Debug)]
 pub struct Evidence {
+    pub ou: bool,
     pub species: SpeciesId,
     pub level: u8,
     pub ability: Option<AbilityId>,
@@ -123,7 +192,7 @@ pub struct Evidence {
 }
 
 impl Evidence {
-    pub fn from_mon(mon: &MonRef<'_>) -> Self {
+    pub fn from_mon(mon: &MonRef<'_>, format: &str) -> Self {
         let ability = mon.base_ability().known();
         let item = match mon.item() {
             ItemState::Known(id) if !mon.active.is_some_and(|a| a.item_received) => Some(id),
@@ -131,6 +200,7 @@ impl Evidence {
             _ => None,
         };
         Self {
+            ou: format == "gen9ou",
             species: mon.species().unwrap_or_default(),
             level: mon.level(),
             ability,
@@ -141,11 +211,40 @@ impl Evidence {
     }
 
     pub fn bucket(&self) -> Option<&'static Entry> {
-        let db = priors();
+        let db = if self.ou { ou_priors() } else { priors() };
         let base = DEX.species(self.species).base_species;
-        db.entries[self.species.index()]
-            .as_ref()
-            .or_else(|| db.entries[base.index()].as_ref())
+        let normal = |id: SpeciesId| -> Option<&'static Entry> {
+            let exact = db.entries[id.index()].as_ref();
+            if !self.ou {
+                return exact;
+            }
+            let Some(original) = exact else {
+                return ou_usage()[id.index()].as_ref();
+            };
+            // Preserve the observed joint draws whenever one fits all
+            // public evidence. The extra sample may cover an unusual set.
+            let penalty = |b: &Entry| {
+                b.sets
+                    .iter()
+                    .map(|(s, _)| self.penalty(s))
+                    .min()
+                    .unwrap_or(usize::MAX)
+            };
+            let best = penalty(original);
+            if best > 0
+                && let Some(wider) = &ou_usage()[id.index()]
+                && penalty(wider) < best
+            {
+                return Some(wider);
+            }
+            exact
+        };
+        normal(self.species)
+            .or_else(|| {
+                let name = DEX.species(self.species).name.strip_suffix("-Tera")?;
+                normal(DEX.species_by_name(name)?)
+            })
+            .or_else(|| normal(base))
     }
 
     fn penalty(&self, set: &PokemonSet) -> usize {
@@ -191,6 +290,68 @@ impl Evidence {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn ou_uses_separate_level_100_sets_and_natures() {
+        let species = DEX.species_by_name("Kingambit").unwrap();
+        let ou = Evidence {
+            species,
+            ou: true,
+            ..Evidence::default()
+        };
+        let db = ou_priors();
+        assert_eq!(db.ids.len(), 55);
+        let banned = DEX.move_by_name("terablast").unwrap();
+        assert!(
+            db.entries
+                .iter()
+                .flatten()
+                .flat_map(|e| &e.sets)
+                .all(|(s, _)| !s.moves.contains(&banned))
+        );
+        assert!(ou.candidates().all(|(s, _)| s.level == 100));
+        assert!(ou.candidates().any(|(s, _)| s.nature == Nature::Jolly));
+        let random = Evidence { ou: false, ..ou };
+        assert!(random.candidates().any(|(s, _)| s.level < 100));
+    }
+
+    #[test]
+    fn usage_expands_ou_without_replacing_existing_joint_sets() {
+        let db = ou_usage();
+        let banned = DEX.move_by_name("terablast").unwrap();
+        let all: Vec<_> = db.iter().flatten().collect();
+        assert_eq!(all.len(), 291);
+        assert!(
+            all.iter()
+                .flat_map(|entry| &entry.sets)
+                .all(|(set, n)| *n > 0
+                    && set.level == 100
+                    && !set.moves.is_empty()
+                    && !set.moves.contains(&banned))
+        );
+        assert!(db[DEX.species_by_name("Roaring Moon").unwrap().index()].is_none());
+        let ditto = Evidence {
+            species: DEX.species_by_name("Ditto").unwrap(),
+            ou: true,
+            ..Default::default()
+        };
+        assert!(
+            ditto
+                .mode()
+                .unwrap()
+                .moves
+                .contains(&DEX.move_by_name("Transform").unwrap())
+        );
+        for &id in &ou_priors().ids {
+            let proof = Evidence {
+                species: id,
+                ou: true,
+                ..Default::default()
+            };
+            let entry = ou_priors().entries[id.index()].as_ref().unwrap();
+            assert!(std::ptr::eq(proof.bucket().unwrap(), entry));
+        }
+    }
+
     #[test]
     fn empirical_sets_are_joint_and_conditioned() {
         assert_eq!(priors().ids.len(), 563);

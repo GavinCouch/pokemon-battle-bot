@@ -3,25 +3,31 @@ import SwiftUI
 import Darwin
 
 private let name = "com.gavincouch.battlestudio"
+private let firefoxID = "battle-studio@gavincouch.local"
 private let origin = "chrome-extension://hnkdneieeochebeomaimnfekbmmjpcgo/"
 private let files = FileManager.default
 private let resources = Bundle.main.resourceURL!
 private let launcher = Bundle.main.executableURL!
 private let extensionURL = resources.appendingPathComponent("Extension")
+private let firefoxManifest = resources.appendingPathComponent("Firefox/manifest.json")
 private let browsers = [
-    ("Google Chrome", "Google/Chrome"),
+    // On macOS Brave reads Chrome's native host directory.
+    ("Chrome and Brave", "Google/Chrome"),
     ("Microsoft Edge", "Microsoft Edge"),
+    ("Firefox", "Mozilla"),
 ]
 
 private func manifest(_ profile: URL) -> URL {
     profile.appendingPathComponent("NativeMessagingHosts").appendingPathComponent(name + ".json")
 }
 
-private func change(_ profile: URL, installing: Bool) throws {
+private func change(_ profile: URL, installing: Bool, firefox: Bool = false) throws {
+    let allow = firefox ? "allowed_extensions" : "allowed_origins"
+    let identifier = firefox ? firefoxID : origin
     let path = manifest(profile)
     if files.fileExists(atPath: path.path) {
         let json = try JSONSerialization.jsonObject(with: Data(contentsOf: path)) as? [String: Any]
-        guard json?["name"] as? String == name, json?["allowed_origins"] as? [String] == [origin] else {
+        guard json?["name"] as? String == name, json?[allow] as? [String] == [identifier] else {
             throw NSError(domain: name, code: 1, userInfo: [NSLocalizedDescriptionKey: "An unrelated file already occupies " + path.path])
         }
         if !installing {
@@ -32,7 +38,7 @@ private func change(_ profile: URL, installing: Bool) throws {
     guard installing else { return }
     let json: [String: Any] = [
         "name": name, "description": "Battle Studio local helper",
-        "type": "stdio", "path": launcher.path, "allowed_origins": [origin]
+        "type": "stdio", "path": launcher.path, allow: [identifier]
     ]
     let bytes = try JSONSerialization.data(withJSONObject: json, options: [.prettyPrinted, .sortedKeys])
     try files.createDirectory(at: path.deletingLastPathComponent(), withIntermediateDirectories: true)
@@ -42,7 +48,7 @@ private func change(_ profile: URL, installing: Bool) throws {
 // The same executable handles registration and the private stdio bridge.
 // Replace the host process so disconnecting the browser closes the pipe.
 private func nativeHost(_ extensionOrigin: String) -> Never {
-    guard extensionOrigin == origin else { exit(64) }
+    guard extensionOrigin == origin || extensionOrigin == firefoxID else { exit(64) }
     unsetenv("NODE_OPTIONS")
     unsetenv("NODE_PATH")
     let node = launcher.deletingLastPathComponent().appendingPathComponent("node").path
@@ -57,14 +63,14 @@ private func nativeHost(_ extensionOrigin: String) -> Never {
 
 struct Setup: View {
     @State private var selected = Set([0, 1])
-    @State private var note = "Choose the browsers you want to use."
+    @State private var note = "Chrome and Brave share one helper. Load the extension only in the profiles you choose."
     @State private var failed = false
     private let support = files.urls(for: .applicationSupportDirectory, in: .userDomainMask).first!
 
     private func apply(_ install: Bool) {
         do {
             for i in selected.sorted() {
-                try change(support.appendingPathComponent(browsers[i].1), installing: install)
+                try change(support.appendingPathComponent(browsers[i].1), installing: install, firefox: browsers[i].1 == "Mozilla")
             }
             failed = false
             note = install ? "Helper installed. Load the extension once in each selected browser." :
@@ -98,7 +104,7 @@ struct Setup: View {
             Text(note).foregroundStyle(failed ? Color.red : .secondary).fixedSize(horizontal: false, vertical: true)
             Divider()
             Text("2. Load the extension").font(.title3.weight(.semibold))
-            Text("Open chrome://extensions or edge://extensions and enable Developer mode. Click Load unpacked and select the Extension folder. Use ⇧⌘G to paste its path.")
+            Text("Open chrome://extensions, brave://extensions or edge://extensions and enable Developer mode. Click Load unpacked and select the Extension folder. Use ⇧⌘G to paste its path.")
                 .fixedSize(horizontal: false, vertical: true)
             HStack {
                 Button("Copy folder path") {
@@ -107,11 +113,19 @@ struct Setup: View {
                 }
                 Button("Show folder") { NSWorkspace.shared.activateFileViewerSelecting([extensionURL]) }
             }
+            Group {
+                Text("Firefox uses a temporary add-on. Open about:debugging#/runtime/this-firefox and choose Load Temporary Add-on. Repeat after restarting Firefox.")
+                    .fixedSize(horizontal: false, vertical: true)
+                Button("Copy Firefox manifest path") {
+                    NSPasteboard.general.clearContents()
+                    NSPasteboard.general.setString(firefoxManifest.path, forType: .string)
+                }
+            }
             Text("3. Choose Start Bot in the extension").font(.title3.weight(.semibold))
             Text("You can close this window. The extension launches the engine and local server on demand. Select a room to give the bot control.")
                 .fixedSize(horizontal: false, vertical: true)
             Text("Do not use bots in online matches. You risk an account ban.").fontWeight(.medium).foregroundStyle(.orange)
-        }.padding(30).frame(width: 560)
+        }.padding(26).frame(width: 610)
     }
 }
 
@@ -120,9 +134,16 @@ struct Studio {
     @MainActor static func main() throws {
         let args = CommandLine.arguments
         if args.count > 1 && args[1].hasPrefix("chrome-extension://") { nativeHost(args[1]) }
+        // Firefox sends the absolute manifest path followed by the add-on ID.
+        if args.count >= 2 && args[1].hasPrefix("/") {
+            guard args.count == 3, args[2] == firefoxID,
+                  URL(fileURLWithPath: args[1]).lastPathComponent == name + ".json" else { exit(64) }
+            nativeHost(args[2])
+        }
         // Exercise exactly the same registration path in isolated test profiles.
-        if args.count == 3 && ["--register-profile", "--remove-profile"].contains(args[1]) {
-            try change(URL(fileURLWithPath: args[2]), installing: args[1] == "--register-profile")
+        if args.count == 3 && ["--register-profile", "--remove-profile", "--register-firefox", "--remove-firefox"].contains(args[1]) {
+            try change(URL(fileURLWithPath: args[2]), installing: args[1].hasPrefix("--register-"),
+                       firefox: args[1].hasSuffix("-firefox"))
             return
         }
         let app = NSApplication.shared

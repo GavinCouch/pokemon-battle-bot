@@ -67,6 +67,9 @@ pub(crate) fn likelihood(ctx: &ViewCtx<'_>, other: &MonRef<'_>, set: &PokemonSet
     let field = Field::from_view(ctx);
     let own = Unit::read(us, ctx.tables);
     let mut foe = Unit::read(other, ctx.tables);
+    if ctx.tables.format == "gen9ou" {
+        foe.use_spread(set);
+    }
     if other.item() == ItemState::Unknown {
         foe.item = set.item;
     }
@@ -107,7 +110,7 @@ fn observed(
     rng: &mut BattleRng,
     clues: Option<crate::evidence::Draw<'_>>,
 ) -> PokemonSet {
-    let proof = Evidence::from_mon(mon);
+    let proof = Evidence::from_mon(mon, ctx.tables.format);
     let mut set = if mon.own {
         PokemonSet::new(proof.species).with_investment(Investment::Evs {
             evs: Stats([85; 6]),
@@ -706,8 +709,18 @@ pub fn draw(
     let foes = foe_order(ctx);
     let ours = own.iter().map(|m| observed(ctx, m, rng, clues)).collect();
     let mut theirs: Vec<_> = foes.iter().map(|m| observed(ctx, m, rng, clues)).collect();
+    let expected = ctx.sides[1].team_size.clamp(1, 6);
+    // OU exposes every species during preview. An incomplete observation
+    // must never be filled with partners from Random Battle.
+    if ctx.tables.format == "gen9ou" && theirs.len() != expected as usize {
+        return Err(TeamError::Size {
+            len: theirs.len(),
+            min: expected,
+            max: expected,
+        });
+    }
     let mut roster = clues.and_then(|c| c.roster).cloned();
-    while theirs.len() < ctx.sides[1].team_size.clamp(1, 6) as usize {
+    while theirs.len() < expected as usize {
         let proof = if let Some(r) = &mut roster {
             let id = r.sample(unit(rng)).unwrap_or_else(|| partner(&theirs, rng));
             r.add(id);
@@ -721,7 +734,11 @@ pub fn draw(
         theirs.push(choose(&proof, rng));
     }
     let seed = Seed::fast(rng.next_u32() as u64);
-    let format = Format::gen9_random_battle();
+    let format = if ctx.tables.format == "gen9ou" {
+        Format::gen9_ou()
+    } else {
+        Format::gen9_random_battle()
+    };
     Battle::from_sample(
         format,
         [Team::new(ours), Team::new(theirs)],

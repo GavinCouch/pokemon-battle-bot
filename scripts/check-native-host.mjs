@@ -1,16 +1,18 @@
-// Exercise the same executable the two browsers launch, without touching
+// Exercise the same executable the browsers launch, without touching
 // a user's browser configuration. No protocol bytes are printed to stdout.
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { once } from 'node:events';
+import { mkdtempSync, existsSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import native from '../dist/src/companion/native.js';
 
 const app = resolve(process.argv[2], 'Contents/MacOS/Studio');
 const children = new Set();
-async function open() {
-  const child = spawn(app, [native.origin], { stdio: ['pipe', 'pipe', 'pipe'] });
+async function open(args = [native.origin]) {
+  const child = spawn(app, args, { stdio: ['pipe', 'pipe', 'pipe'] });
   children.add(child);
   const errors = [];
   child.stderr.on('data', chunk => errors.push(chunk.toString()));
@@ -40,10 +42,21 @@ async function open() {
   return { ...start, close };
 }
 
+const profile = mkdtempSync(resolve(tmpdir(),'studio-registration-'));
+const firefox = resolve(profile, 'NativeMessagingHosts/com.gavincouch.battlestudio.json');
 try {
+  const register = flag => spawnSync(app, [flag,profile], {encoding:'utf8'});
+  assert.equal(register('--register-firefox').status,0);
+  const manifest = JSON.parse(readFileSync(firefox));
+  assert.deepEqual(manifest.allowed_extensions,[native.firefoxId]);
+  assert.equal(manifest.allowed_origins,undefined);
+  assert.equal(manifest.path,app);
+  for (const args of [[firefox,'unknown@local.test'], [firefox + '.bak',native.firefoxId]]) {
+    assert.equal(spawnSync(app,args).status,64);
+  }
   const denied = spawn(app, ['chrome-extension://unapproved/'], { stdio: 'ignore' });
   assert.equal((await once(denied, 'exit'))[0], 64);
-  const [a, b] = await Promise.all([open(), open()]);
+  const [a, b] = await Promise.all([open(), open([firefox,native.firefoxId])]);
   assert.equal(a.url, b.url);
   assert.notEqual(a.ticket, b.ticket);
   assert.match(a.url, /^http:\/\/127\.0\.0\.1:\d+\/$/);
@@ -53,7 +66,10 @@ try {
   await b.close();
   await delay(1800);
   await assert.rejects(fetch(a.url, { signal: AbortSignal.timeout(2000) }));
-  console.log('Origin checks, simultaneous startup, session reuse and last-session shutdown passed');
+  assert.equal(register('--remove-firefox').status,0);
+  assert(!existsSync(firefox));
+  console.log('Origin checks, Chrome and Firefox sharing a service, session reuse and last-session shutdown passed');
 } finally {
   for (const child of children) child.kill();
+  rmSync(profile,{recursive:true,force:true});
 }

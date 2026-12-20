@@ -1,5 +1,5 @@
 //! Local newline-delimited JSON protocol. The engine never opens a socket.
-use crate::priors::{REVISION, priors};
+use crate::priors::{REVISION, ou_priors, priors};
 use pikapro::{Gimmick, SideId, SlotAction};
 use pikapro_rl::session::{ChannelSession, SessionOptions};
 use pikapro_rl::vec::{MaskLayout, SwitchBy};
@@ -91,11 +91,26 @@ struct Game {
     seed: u64,
 }
 
+/// A trained worker only accepts the rules its weights were tested on.
 pub fn run(decide: impl FnMut(Position<'_>) -> Result<Value, String>) {
     run_projected(false, decide);
 }
 
-pub fn run_projected(
+pub fn run_projected(illusion: bool, decide: impl FnMut(Position<'_>) -> Result<Value, String>) {
+    run_inner(&["gen9randombattle"], illusion, decide);
+}
+
+/// Unguided search also supports post-preview OU with its own set prior.
+pub fn run_search(illusion: bool, decide: impl FnMut(Position<'_>) -> Result<Value, String>) {
+    run_inner(&["gen9randombattle", "gen9ou"], illusion, decide);
+}
+
+pub fn run_ou(illusion: bool, decide: impl FnMut(Position<'_>) -> Result<Value, String>) {
+    run_inner(&["gen9ou"], illusion, decide);
+}
+
+fn run_inner(
+    allowed: &[&str],
     illusion: bool,
     mut decide: impl FnMut(Position<'_>) -> Result<Value, String>,
 ) {
@@ -115,7 +130,7 @@ pub fn run_projected(
                     seed,
                 } => {
                     game = None;
-                    if format != "gen9randombattle" || revision != REVISION {
+                    if !allowed.contains(&format.as_str()) || revision != REVISION {
                         return Err("Engine format or rules revision mismatch".into());
                     }
                     let player = match side.as_str() {
@@ -135,7 +150,11 @@ pub fn run_projected(
                         16,
                     )
                     .map_err(|e| e.to_string())?;
-                    priors();
+                    if format == "gen9ou" {
+                        ou_priors();
+                    } else {
+                        priors();
+                    }
                     game = Some(Game {
                         channel,
                         side,
@@ -157,6 +176,11 @@ pub fn run_projected(
                         || !(1..=600_000).contains(&budget_ms)
                     {
                         return Err("Invalid or stale local request".into());
+                    }
+                    if request["teamPreview"] == true
+                        || legal.iter().any(|action| action.starts_with("team "))
+                    {
+                        return Err("Team preview requires the search player’s lead selector. Use --a search or --b search for this worker.".into());
                     }
                     let channel = &mut current.channel;
                     if illusion {

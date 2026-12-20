@@ -4,7 +4,9 @@ import { gunzipSync } from 'node:zlib';
 import { dirname, join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { play, replay, type Players, type Replay } from './battle';
-import { checkData, checkUpstream, FORMAT, REVISION } from './data';
+import { rules } from './formats';
+import { checkData, FORMAT, REVISION } from './data';
+import { current } from './freshness';
 
 function verifyFile(path: string): Replay {
   const raw = readFileSync(path);
@@ -13,22 +15,18 @@ function verifyFile(path: string): Replay {
   return log;
 }
 
-async function currentRevision(): Promise<string> {
-  const latest = await checkUpstream();
-  assert.equal(REVISION, latest, 'New Showdown revision available. Review it before labeling a run current.');
-  return new Date().toISOString();
-}
-
 async function batch(args: string[]) {
   const { values } = parseArgs({
     args,
     options: {
+      format: { type: 'string', default: FORMAT },
       games: { type: 'string', default: '2' },
       seed: { type: 'string', default: '1' },
       out: { type: 'string' },
       current: { type: 'boolean', default: false },
     },
   });
+  const selected = rules(values.format);
   const games = Number(values.games);
   const seed = Number(values.seed);
   assert(Number.isSafeInteger(games) && games > 0 && games % 2 === 0,
@@ -36,12 +34,13 @@ async function batch(args: string[]) {
   assert(Number.isSafeInteger(seed) && seed >= 0 && Number.isSafeInteger(seed + games / 2),
     '--seed must start a safe nonnegative integer range');
 
-  const checkedAt = values.current ? await currentRevision() : null;
+  if (!values.current) checkData();
+  const checkedAt = values.current ? (await current(selected.format)).checkedAt : null;
   const dir = values.out ?? join('runs', new Date().toISOString().replaceAll(':', '-'));
   mkdirSync(dirname(dir), { recursive: true });
   mkdirSync(dir); // Never overwrite an earlier experiment.
   const stats = {
-    format: FORMAT, revision: REVISION, checkedAt, firstSeed: seed, pairs: games / 2,
+    ...selected, revision: REVISION, checkedAt, firstSeed: seed, pairs: games / 2,
     completed: 0, verifiedReplays: 0, wins: { damage: 0, random: 0 }, ties: 0,
     turns: 0, longestBattle: 0, acceptedActions: 0, forcedSwitches: 0, waits: 0,
     unavailableChoices: 0, criticalHits: 0,
@@ -51,7 +50,7 @@ async function batch(args: string[]) {
     const players: Players<'random' | 'damage'> = index % 2 === 0 ?
       { p1: 'damage', p2: 'random' } : { p1: 'random', p2: 'damage' };
     try {
-      const log = play(matchup, players);
+      const log = play(matchup, players, undefined, selected.format);
       const path = join(dir, `match-${String(index + 1).padStart(4, '0')}.json`);
       writeFileSync(path, JSON.stringify(log) + '\n', { flag: 'wx' });
       stats.completed++;
@@ -79,21 +78,22 @@ async function batch(args: string[]) {
 
 async function main() {
   const [command, ...args] = process.argv.slice(2);
-  checkData();
   if (command === 'run') return batch(args);
   if (command === 'replay' && args.length === 1) {
+    checkData();
     const log = verifyFile(args[0]);
     console.log(`Verified ${log.format} seed ${log.seed}, ${log.turns} turns, result: ${log.winner}`);
     return;
   }
   if (command === 'check-data' && !args.length) {
-    console.log(`${FORMAT} is current at ${REVISION} (checked ${await currentRevision()})`);
+    console.log(JSON.stringify(await current(), null, 2));
     return;
   }
   throw new Error('Expected run [--games N --seed N --out DIR --current], replay FILE, or check-data');
 }
 
 main().catch(error => {
+  if (process.argv[2] === 'check-data') console.error('Data check failed. Treat the installed pin as unverified.');
   console.error(error.message);
   process.exitCode = 1;
 });

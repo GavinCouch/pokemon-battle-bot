@@ -1,5 +1,7 @@
 # Learning from local games
 
+For the primary training format see [Gen 9 OU training, validation and comparisons](ou-learning.md). The guide below covers Gen 9 Random Battle.
+
 Guided search uses two [checkpoints](../models/random/) totaling about 1.2 MB. Policy-only play uses a separate 1.8 MB network. Rust runs all three on the CPU. PyTorch is needed only to train or to compare the two implementations. All examples run offline once the dependencies are installed.
 
 ## Play with the shipped weights

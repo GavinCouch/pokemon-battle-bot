@@ -3,27 +3,34 @@
 > [!WARNING]
 > **Do not use this bot in online matches.** Your account could be banned. Battle Studio only controls its own local rooms.
 
-![A local battle with the extension paused and one visible move suggestion](local-control.png)
+![A local Random Battle with three ranked actions and simulated opponent replies in the control panel](local-control.png)
 
 ## Build and install once
 
-The app targets macOS 13.5 or newer. The tested build runs on Apple silicon. Use a current Chrome or Edge installation. Safari and Firefox are unsupported.
+The app targets macOS 13.5 or newer. The tested build runs on Apple silicon. Chrome, Edge and Brave can keep the unpacked extension installed. Firefox supports a temporary install for the current browser session. Safari is unsupported.
 
 1. In a checkout on your Mac, install Node.js 22.18 or newer, npm and the Xcode Command Line Tools. Run the commands below. This step downloads the pinned simulator and a checksum-verified Node.js 24 runtime.
 2. Unzip the archive from the new output directory and put **Battle Studio.app** in Applications. Local builds are ad hoc signed. They have no Apple Developer ID or notarization. If macOS rejects a downloaded build, build from the source you reviewed.
-3. Open Battle Studio, check only the browsers you want and choose **Install helper**. The app registers one native messaging host per selected browser for your macOS account. Use **Copy folder path**.
-4. Open `chrome://extensions` or `edge://extensions`. Enable **Developer mode** and choose **Load unpacked**. Press ⇧⌘G, paste the folder path and select **Extension**. Repeat in each browser profile where you want the bot. Pin its toolbar icon.
-5. Close the setup window. No additional Terminal commands or manual server launch are needed for play.
+3. Open Battle Studio and choose **Chrome and Brave**, **Microsoft Edge**, **Firefox**, or a combination. Select **Install helper**. The app registers one native messaging host per selected browser for your macOS account.
+4. For Chrome, Brave or Edge, select **Copy folder path** in the Mac app. Open `chrome://extensions`, `brave://extensions` or `edge://extensions`. Enable **Developer mode** and choose **Load unpacked**. Press ⇧⌘G, paste the folder path and select **Extension**. Repeat in each browser profile where you want the bot. Pin its toolbar icon.
+5. For Firefox, use **Copy Firefox manifest path** in the Mac app. Open `about:debugging#/runtime/this-firefox` and select **Load Temporary Add-on**. Press ⇧⌘G and paste the path to `Firefox/manifest.json`. Repeat this step after each browser restart. The [temporary installation](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/Temporary_Installation_in_Firefox) lasts only for the current Firefox session. Helper registration persists.
+6. Close the setup window. No additional Terminal commands or manual server launch are needed for play.
 
 ```sh
 npm ci
 npm test
 npm run engine:build
 npm run engine:test
-npm run mac:build -- --out runs/mac --search engine/target/release/search --hybrid engine/target/release/hybrid
+npm run mac:build -- --current --out runs/mac --search engine/target/release/search --hybrid engine/target/release/hybrid
 ```
 
-These commands include [guided search](learning.md) and a separate search binary for use if the model check fails. Install Rust with Cargo and a C linker before building and adjust the binary paths if you set `CARGO_TARGET_DIR`. No Python installation or cloud AI service is needed to play. To build just the tactical player, omit the two engine steps and both binary flags. The tactical player makes the same calculation at each strength.
+On macOS, [Brave looks for native helpers in Chrome's folder](https://github.com/brave/brave-core/blob/master/app/brave_main_delegate.cc). Installing or removing that helper affects both browsers. Install the extension only in profiles where you want it. Each profile still needs its own active-tab grant.
+
+Firefox uses [Mozilla's native messaging protocol](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/Native_messaging) and a [separate registration directory](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/Native_manifests#macos). Its add-on ID is `battle-studio@gavincouch.local`. Use the Firefox manifest for Firefox and the Extension folder for the other browsers. Both builds request only active tab access, script injection and native messaging.
+
+The `--current` flag verifies the simulator and OU tables and dates the app's [data status](formats.md#keeping-rules-and-estimates-current). If you need an offline build after installing the dependencies, omit `--current`. The game then labels the data as an offline pin. Gameplay runs locally in either case.
+
+These commands include [guided search](learning.md) and a separate search binary for use if the model check fails. Install Rust with Cargo and a C linker before building and adjust the binary paths if you set `CARGO_TARGET_DIR`. No Python installation or cloud AI service is needed to play. To build just the tactical player, omit the two engine steps and both binary flags. The tactical player makes the same calculation at each strength. The [format list](formats.md) shows which strategies are available in each ruleset.
 
 | Search preset | Target time per decision | CPU threads | Sampled teams |
 | --- | ---: | ---: | ---: |
@@ -36,8 +43,10 @@ On a high-core-count Mac Studio, use Maximum to explore more opponent teams in p
 ## Play a battle
 
 - Click **Start Bot** in the extension. Wait for **AI engine** and **Showdown** to say **Ready**. The new tab opens with control off. Starting again reuses a healthy session.
-- Select **New battle**, a side and a computer opponent. Click moves and switches to play manually, or choose **Watch two bots** to spectate.
-- For assistance on a playable turn, click the extension in that tab, then **Control this tab**. **Suggest** explains a move without clicking it. **Play one turn** submits one choice and pauses. A forced switch can be a separate choice on the same turn. **Autoplay** continues after each accepted choice.
+- Select **New battle**, a [format](formats.md), a side and a computer opponent. Click moves and switches to play manually, or choose **Watch two bots** to spectate. For OU, you can optionally assign the team tournament winner to one side.
+- For assistance on a playable turn, click the extension in that tab, then **Control this tab**. **Suggest** explains a move without clicking it. Search also shows up to three ranked choices. The percentages are estimates from simulated positions and can be poorly calibrated. The rank accounts for how often search revisited each option, so two rounded scores can tie. **Play one turn** submits one choice and pauses. A forced switch can be a separate choice on the same turn. **Autoplay** continues after each accepted choice.
+- **Simulated replies** summarizes the first choice made for the opposing side in each search trial. It groups ordinary moves, moves with Tera and switches. The engine explores uncertain actions on purpose. These percentages describe the simulations and cannot predict a particular opponent’s choices with certainty.
+- The thinking time selector in the toolbar belongs to **your** bot. The opponent's setting is shown alongside the move prompt. These controls appear only for search. Tactical formats use a single setting.
 - **Pause**, switch tabs, press Escape or make a manual choice to take over. **Stop** or **Release control** gives up the selected room. Changing rooms, reloading or reconnecting requires a new selection. A choice already received by Showdown cannot be undone.
 - **End local session** closes this profile's games. The last native connection closing shuts down the shared service after a short grace period. Matches are held in memory.
 
@@ -51,7 +60,7 @@ Battle Studio runs Showdown's battle simulator with a small text client. It omit
 
 ## Verification
 
-From a built checkout, set `APP` to the extracted app path and `BROWSER` to a Chrome for Testing or Edge **executable**. Tests use disposable profiles and the packaged extension. Run the native test with other sessions for this build closed so it can check shutdown.
+From a built checkout, set `APP` to the extracted app path and `BROWSER` to a Chrome for Testing, Edge or Brave **executable**. Tests use disposable profiles and the packaged extension. Run the native test with other sessions for this build closed so it can check shutdown.
 
 ```sh
 codesign --verify --deep --strict "$APP"
@@ -61,5 +70,22 @@ node scripts/check-browser.mjs --app "$APP" --browser "$BROWSER"
 ```
 
 On December 20, 2026 the packaged tactical build completed a 28-turn Player 2 game in Chrome for Testing 161 and an 18-turn game in Microsoft Edge 159. The browser tests matched all 56 automated clicks to accepted choices, including seven forced replacements and two Tera moves. They checked manual takeover, a second tab and room, a mismatched remote endpoint, reload, spectator refusal and disconnect. Native tests covered simultaneous launches, session isolation and shutdown. The Node suite also exercises busy ports, failed engine readiness and late replies after a pause or stop.
+
+With the search build on December 20, Brave 1.101.67 completed 17 turns using 26 accepted extension choices, including seven replacements and one Tera. Chrome for Testing completed a 41-turn OU game with 53 accepted choices. Edge completed 12 turns in Champions Random Doubles with 18 accepted choices. Tests used temporary browser profiles and local rooms. The suite checks that the three displayed search choices match the current buttons. In Chrome and Brave it also stopped a Maximum search during calculation and checked that the pending move was never played.
+
+In the guided build with simulated replies, Chrome for Testing 161 showed the three suggestions and the reply mix, cancelled a Maximum search, then completed a 44-turn Gen 9 OU game with 57 accepted choices. Ten were forced replacements and one used Tera. Reloading revoked control.
+
+### Firefox browser checks
+
+On December 20, 2026, Firefox 162.0.1 completed a 22-turn tactical game and a 55-turn OU game with the search build. Both tests exercised the toolbar, automatic startup, tab and room isolation, manual takeover and shutdown. The OU test also cancelled an in-flight three-second search. In Gen 9 Random Doubles the extension completed a 16-turn game. Each of its 20 clicks matched a new legal offer, including four replacement requests and one Tera. A separate test of startup with no native helper showed the setup error and Retry action.
+
+For repeatable UI checks, use a local [geckodriver](https://github.com/mozilla/geckodriver/releases) and Firefox executable. The tested driver version was 0.37.1. The script enables [browser UI access](https://firefox-source-docs.mozilla.org/testing/geckodriver/Flags.html#allow-system-access) for the toolbar test. It launches headless Firefox under a temporary home and binds the driver to a random loopback port. Run on a trusted machine where other users cannot connect to the driver.
+
+```sh
+FIREFOX=/Applications/Firefox.app/Contents/MacOS/firefox
+DRIVER="$(command -v geckodriver)"
+node scripts/check-firefox.mjs --app "$APP" --browser "$FIREFOX" --driver "$DRIVER" --missing-helper
+node scripts/check-firefox.mjs --app "$APP" --browser "$FIREFOX" --driver "$DRIVER" --format gen9ou
+```
 
 The guided build also completed a 25-turn Chrome game with 32 automated clicks and a 23-turn Edge game with 25 clicks. Across those two games the tests checked six forced replacements and two Tera moves. A separate Chrome run with the value weights removed confirmed that the app switched to search.

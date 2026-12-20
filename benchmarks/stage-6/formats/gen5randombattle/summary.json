@@ -1,0 +1,59 @@
+{
+  "format": "gen5randombattle",
+  "gen": 5,
+  "mod": "gen5",
+  "gameType": "singles",
+  "name": "[Gen 5] Random Battle",
+  "revision": "fffbaec21d70695badea6bdf6b6c2d2747c56954",
+  "checkedAt": "2026-12-20T11:34:38.773Z",
+  "seed": 64132000,
+  "pairs": 1000,
+  "workers": 2,
+  "budgetMs": 1000,
+  "playerA": {
+    "name": "tactical",
+    "decisions": 46222,
+    "medianMs": 0.198,
+    "p95Ms": 0.511,
+    "maxMs": 48.541,
+    "overBudget": 0,
+    "fallbacks": 0,
+    "nodes": 0
+  },
+  "playerB": {
+    "name": "damage",
+    "decisions": 50147,
+    "medianMs": 0.015,
+    "p95Ms": 0.051,
+    "maxMs": 26.223,
+    "overBudget": 0,
+    "fallbacks": 0,
+    "nodes": 0
+  },
+  "games": 2000,
+  "wins": 1706,
+  "ties": 0,
+  "losses": 294,
+  "score": 0.853,
+  "margin": 0.706,
+  "score95": [
+    0.8375,
+    0.868
+  ],
+  "margin95": [
+    0.675,
+    0.736
+  ],
+  "replicates": 10000,
+  "degenerate": false,
+  "aheadPairs": 719,
+  "evenPairs": 268,
+  "behindPairs": 13,
+  "verifiedReplays": 2000,
+  "turns": 40092,
+  "unavailable": 31,
+  "cpu": "Apple M5 Pro",
+  "node": "v26.10.0",
+  "nodePeakKiB": 720448,
+  "wallSeconds": 55.206
+}

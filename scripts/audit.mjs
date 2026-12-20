@@ -13,7 +13,7 @@ assert(dir, 'Pass a complete --keep all --trace benchmark directory');
 const summary = JSON.parse(readFileSync(join(dir, 'summary.json')));
 const read = path => JSON.parse(gunzipSync(readFileSync(path)));
 const rows = readFileSync(join(dir, 'pairs.jsonl'), 'utf8').trim().split('\n').map(x => JSON.parse(x));
-const reasons = {}, fallbackReasons = [{}, {}], losses = [];
+const reasons = {}, fallbackReasons = [{}, {}], losses = [], fallbackRecords = [];
 const cal = Array.from({ length: 10 }, () => ({ n: 0, predicted: 0, actual: 0 }));
 const round = x => Number(x.toFixed(5));
 const add = (o, k) => { o[k] = (o[k] ?? 0) + 1; };
@@ -44,8 +44,8 @@ function auditGame(seed, swap, actual) {
   assert.equal(log.players[side], summary.playerA.name);
   assert.equal(log.inputs.length, trace.length);
   assert.equal(log.winner === 'tie' ? .5 : Number(log.winner === side), actual);
-  const g = battle.match(log.seed, log.players, log.format);
-  const fallback = [false, false];
+  const g = battle.match(log.seed, log.players, log.format, log.fixture);
+  const fallback = [0, 0];
   const points = [];
   let t = g.next(), index = 0, at = 0, last = [];
   while (!t.done) {
@@ -57,7 +57,7 @@ function auditGame(seed, swap, actual) {
       const who = Number(o.side !== side);
       if (d.fallback) {
         add(fallbackReasons[who], d.reason ?? 'unspecified');
-        fallback[who] = true;
+        fallback[who]++;
       }
       if (o.side !== side) return d.action;
       const { request, events } = o.view;
@@ -83,6 +83,7 @@ function auditGame(seed, swap, actual) {
   assert.equal(t.value.winner, log.winner);
   assert.equal(index, trace.length);
   for (const i of [0, 1]) if (fallback[i]) fallbackGames[i]++;
+  if (fallback.some(Boolean)) fallbackRecords.push({ seed, side, player: fallback[0], opponent: fallback[1] });
   if (actual === 0) {
     if (!log.events.some(s => s.startsWith('|-terastallize|' + side))) unspent++;
     // End-of-game events are public. Count private correction lines separately
@@ -100,7 +101,9 @@ function auditGame(seed, swap, actual) {
       loss = { seed, side, turn: point.at, tag, action: point.action, name: point.name,
         before: round(point.p), after: round(next?.p ?? 0), drop: round(drop) };
     }
-    if (loss) losses.push(loss);
+    // A tactical player reports no probability. Retain the result with
+    // its final turn, without assigning blame to any particular decision.
+    losses.push(loss ?? { seed, side, turn: log.turns, tag: 'noEstimate' });
     add(reasons, loss?.tag ?? 'noEstimate');
   }
   // Sensitivity check. Award the opponent the game if it ever needed a
@@ -116,7 +119,10 @@ const report = { format: summary.format, revision: summary.revision, seed: summa
   player: summary.playerA.name, opponent: summary.playerB.name, fallbackGames, fallbackReasons,
   countingOpponentFallbacksAsLosses: stats.pairedStats(adjusted), lossesWithoutTera: unspent,
   largestDeclineByEvent: reasons, predictions: observed, brier: observed ? round(brier / observed) : null, bins };
-assert.equal(losses.length + (reasons.noEstimate ?? 0), summary.losses);
+assert.equal(losses.length, summary.losses);
+assert.equal(fallbackRecords.reduce((n, r) => n + r.player, 0), summary.playerA.fallbacks);
+assert.equal(fallbackRecords.reduce((n, r) => n + r.opponent, 0), summary.playerB.fallbacks);
+writeFileSync(join(dir, 'fallbacks.jsonl'), fallbackRecords.map(r => JSON.stringify(r) + '\n').join(''));
 writeFileSync(join(dir, 'audit.json'), JSON.stringify(report, null, 2) + '\n');
 writeFileSync(join(dir, 'losses.jsonl'), losses.map(row => JSON.stringify(row)).join('\n') + '\n');
 console.log(report);

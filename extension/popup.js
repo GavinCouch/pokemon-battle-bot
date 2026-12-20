@@ -2,7 +2,8 @@
 
 const by = id => document.getElementById(id);
 let busy = false;
-const browser = navigator.userAgent.includes('Edg/') ? 'Edge' : 'Chrome / Chromium';
+const api = globalThis.browser ?? chrome;
+const browserName = navigator.userAgent.includes('Firefox/') ? 'Firefox' : navigator.userAgent.includes('Edg/') ? 'Edge' : navigator.brave ? 'Brave' : 'Chrome / Chromium';
 function show(state) {
   const ready = state.engine === 'ready' && state.server === 'ready';
   for (const id of ['engine', 'server']) {
@@ -10,7 +11,7 @@ function show(state) {
     by(id).textContent = status === 'ready' ? 'Ready' : status === 'failed' ? 'Failed' : 'Off';
     by(id).classList.toggle('ready', status === 'ready');
   }
-  by('detail').textContent = ready ? browser + ' · ' + new URL(state.url).host +
+  by('detail').textContent = ready ? browserName + ' · ' + new URL(state.url).host +
     (state.selection ? ' · ' + state.selection : ' · Choose an active local battle.') : 'Start both services on this Mac.';
   by('start').textContent = ready ? 'Open local battles' : state.error ? 'Retry' : 'Start Bot';
   by('control').disabled = !ready || busy;
@@ -28,7 +29,7 @@ async function run(op) {
     by('server').textContent = 'Checking';
   }
   try {
-    const state = await chrome.runtime.sendMessage({ from: 'popup', op });
+    const state = await api.runtime.sendMessage({ from: 'popup', op });
     busy = false;
     show(state);
     if (op === 'control' && !state.error) window.close();

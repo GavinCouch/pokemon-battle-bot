@@ -2,6 +2,9 @@ import { hit, grounded, speed, stat, types, type Hit } from './damage';
 import { observe, probableMoves, type Board, type Mon } from './view';
 import { knownTrap, type PlayerView } from '../players';
 import type { Offer } from '../battle';
+import { rankDoubles } from './doubles';
+import { selectLead } from './lead';
+import { transform } from './forms';
 import { FORMAT } from '../data';
 
 interface Threat { id: string; weight: number; attack: Hit }
@@ -27,10 +30,10 @@ const percent = (x: number) => Math.round(x * 100) + '%';
 
 function forecast(board: Board, enemy: Mon, target: Mon): Threat[] {
   const moves = probableMoves(board, enemy);
-  if ((board.format !== FORMAT && enemy.moves.length < 4) || !moves.size) {
+  if ((board.format !== FORMAT && board.dex.gen > 2 && enemy.moves.length < 4) || !moves.size) {
     for (const type of enemy.types) {
       const id = common[type]?.[physical(enemy) ? 0 : 1];
-      if (id && !moves.has(id)) moves.set(id, .6);
+      if (id && !moves.has(id) && board.dex.moves.get(id).gen <= board.dex.gen) moves.set(id, .6);
     }
   }
   const results: Threat[] = [];
@@ -101,6 +104,9 @@ function switchScore(board: Board, ally: Mon, foe: Mon, incoming: Threat[], forc
   const hp = (reviving ? .5 : ally.hp) - hazard;
   if (hp <= 0) return { action: '', score: -5, reason: 'Would faint on entry' };
   const user = { ...ally, hp };
+  if (board.dex.gen === 1 && user.status === 'frz') {
+    return { action: '', score: forced ? -3 : -2, reason: 'Frozen teammate cannot act on its own' };
+  }
   const offense = strongest(board, user, foe, true, user.moves);
   if (reviving) return { action: '', score: offense + speed(board, user, true) / 500, reason: 'Revive an attacker' };
   let cost = 0;
@@ -147,6 +153,7 @@ function utility(board: Board, a: Mon, d: Mon, x: Hit, incoming: number, fast: n
     return .34 * (count(own) - count(theirs)) + (id === 'tidyup' ? .37 : 0);
   }
   if (['reflect', 'lightscreen', 'auroraveil', 'tailwind'].includes(id)) {
+    if (board.dex.gen === 1 && a.effects.has(id)) return -1;
     if (own[id] || (id === 'auroraveil' && !['snowscape', 'hail'].includes(board.weather))) return -1;
     return id === 'auroraveil' ? .68 : id === 'tailwind' ? .18 :
       physical(d) === (id === 'reflect') ? .51 : .31;
@@ -175,7 +182,7 @@ function utility(board: Board, a: Mon, d: Mon, x: Hit, incoming: number, fast: n
       return id === 'yawn' ? .38 : .87;
     }
     if (m.status === 'par') {
-      if (types(d).includes('Electric') || (id === 'thunderwave' && types(d).includes('Ground'))) return -1;
+      if ((board.dex.gen >= 6 && types(d).includes('Electric')) || (id === 'thunderwave' && types(d).includes('Ground'))) return -1;
       return .33 + (1 - fast) * .24 + behind;
     }
     if (m.status === 'brn') {
@@ -225,7 +232,7 @@ function attackBonus(board: Board, a: Mon, d: Mon, x: Hit, fast: number) {
     value -= Math.min(a.hp, expected(x, d) * d.max / a.max * m.recoil[0] / m.recoil[1]) * .72;
   }
   if (m.selfdestruct) value -= a.hp + .17;
-  if (m.flags.recharge) value -= .36;
+  if (m.flags.recharge) value -= .36 * (board.dex.gen === 1 ? Math.max(0, x.accuracy - x.ko) : 1);
   if (a.item.startsWith('choice') && (!m.selfSwitch || board.us.filter(v => v.hp).length === 1)) {
     // Avoid locking our last Pokémon into an attack that can barely hurt the bench.
     value += Math.min(.16, (m.basePower || 0) * .001) - (m.self?.boosts ? .06 : 0);
@@ -262,7 +269,8 @@ function moveScore(board: Board, our: Mon, foe: Mon, x: Hit, threats: Threat[], 
     const firstKO = (1 - before) * attack.ko;
     const prevents = x.move.id === 'fakeout' && !['innerfocus', 'shielddust'].includes(foe.ability) ? x.accuracy :
       x.move.status === 'slp' && !foe.status ? x.accuracy : x.ko;
-    const risk = (1 - before * prevents) * (foe.status === 'slp' && attack.move.id !== 'sleeptalk' ? .4 : 1);
+    const risk = board.dex.gen === 1 && ['slp', 'frz'].includes(foe.status) ? 0 :
+      (1 - before * prevents) * (foe.status === 'slp' && attack.move.id !== 'sleeptalk' ? .4 : 1);
     fast += weight * before;
     incoming += weight * expected(attack, our);
     harm += weight * risk * expected(attack, our);
@@ -275,6 +283,10 @@ function moveScore(board: Board, our: Mon, foe: Mon, x: Hit, threats: Threat[], 
   let score = gain * (1 - interrupted) - .8 * harm - (.39 + reserve) * knockedOut;
   if (x.move.id === 'sleeptalk' && our.status === 'slp') score += 1;
   if (our.status === 'slp' && x.move.id !== 'sleeptalk') score -= .42;
+  if (board.dex.gen === 1) {
+    if (our.status === 'frz') return { score: -3.9, reason: 'Frozen with no automatic thaw' };
+    if (foe.status === 'frz' && x.move.type === 'Fire' && !status) score -= .65 * (1 - x.ko);
+  }
   if (our.effects.has('leechseed') || our.effects.has('saltcure')) score -= .22;
   if (our.effects.has('perish1')) score -= 1.3;
   if (x.move.id === 'struggle') score -= .15;
@@ -285,6 +297,8 @@ function moveScore(board: Board, our: Mon, foe: Mon, x: Hit, threats: Threat[], 
 }
 
 export function rank(view: PlayerView, legal: readonly string[], board: Board): Option[] {
+  if (board.format.includes('doubles')) return rankDoubles(view, legal, board);
+  if (view.request.teamPreview) return selectLead(board, legal);
   const foe = board.active[board.foe + 'a'];
   const original = board.us[0];
   const forced = !!view.request.forceSwitch;
@@ -292,8 +306,7 @@ export function rank(view: PlayerView, legal: readonly string[], board: Board): 
   const trapped = knownTrap(view);
   const incoming = foe?.hp ? forecast(board, foe, original) : [];
   const values = endgame(board);
-  const teraUser = { ...original, tera: original.teraType };
-  const afterTera = incoming.map(t => ({ ...t, attack: hit(board, foe!, teraUser, t.id, false) }));
+  const variants = new Map<string, { user: Mon; threats: Threat[] }>();
   const living = board.us.filter(m => m.hp).length;
   const ranking: Option[] = [];
   for (const action of legal) {
@@ -310,14 +323,32 @@ export function rank(view: PlayerView, legal: readonly string[], board: Board): 
       const result = switchScore(board, ally, foe, incoming, forced, values.get(ally) ?? 0, reviving);
       ranking.push({ ...result, action });
     } else if (kind === 'move' && foe && 'active' in view.request) {
-      const id = view.request.active[0].moves[index].id;
-      const tera = mechanic === 'terastallize';
-      const us = tera ? teraUser : original;
-      const attack = hit(board, us, foe, id, true);
-      const result = moveScore(board, us, foe, attack, tera ? afterTera : incoming, values.get(original) ?? 0);
-      if (tera) {
+      const active = view.request.active[0];
+      const id = active.moves[index].id;
+      const mode = mechanic || (active.maxMoves && !active.canDynamax ? 'dynamax' : '');
+      if (!variants.has(mode)) {
+        const user = transform(board, original, mode);
+        const threats = user === original ? incoming :
+          incoming.map(t => ({ ...t, attack: hit(board, foe!, user, t.id, false) }));
+        variants.set(mode, { user, threats });
+      }
+      const { user: us, threats } = variants.get(mode)!;
+      const attack = hit(board, us, foe, id, true, mode);
+      const result = moveScore(board, us, foe, attack, threats, values.get(original) ?? 0);
+      if (mechanic === 'terastallize') {
         result.score -= Math.min(.31, .06 * (living - 1)) + .015;
         result.reason += ' after Terastallizing into ' + us.tera;
+      } else if (mechanic?.startsWith('mega') || mechanic === 'ultra') {
+        const competitors = board.us.filter(m => m.hp && board.dex.items.get(m.item).megaStone).length;
+        result.score += competitors <= 1 ? .14 : .035;
+        result.reason += ' as ' + us.species;
+      } else if (mechanic === 'dynamax') {
+        result.score += (original.hp - .6) * .18 - .027 * (living - 1);
+        if (attack.move.category === 'Status') result.score -= .8;
+        result.reason += ' after Dynamaxing';
+      } else if (mechanic === 'zmove') {
+        result.score -= .04;
+        result.reason += ' using a Z-Move';
       }
       ranking.push({ ...result, action });
     }

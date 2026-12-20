@@ -1,0 +1,59 @@
+{
+  "format": "gen9championsrandomdoublesbattle",
+  "gen": 9,
+  "mod": "champions",
+  "gameType": "doubles",
+  "name": "[Gen 9 Champions] Random Doubles Battle",
+  "revision": "fffbaec21d70695badea6bdf6b6c2d2747c56954",
+  "checkedAt": "2026-12-20T14:18:19.260Z",
+  "seed": 65416000,
+  "pairs": 1000,
+  "workers": 1,
+  "budgetMs": 1000,
+  "playerA": {
+    "name": "tactical",
+    "decisions": 22707,
+    "medianMs": 0.795,
+    "p95Ms": 4.898,
+    "maxMs": 87.8,
+    "overBudget": 0,
+    "fallbacks": 0,
+    "nodes": 0
+  },
+  "playerB": {
+    "name": "damage",
+    "decisions": 24168,
+    "medianMs": 0.048,
+    "p95Ms": 0.117,
+    "maxMs": 51.807,
+    "overBudget": 0,
+    "fallbacks": 0,
+    "nodes": 0
+  },
+  "games": 2000,
+  "wins": 1721,
+  "ties": 0,
+  "losses": 279,
+  "score": 0.8605,
+  "margin": 0.721,
+  "score95": [
+    0.845,
+    0.8755
+  ],
+  "margin95": [
+    0.69,
+    0.751
+  ],
+  "replicates": 10000,
+  "degenerate": false,
+  "aheadPairs": 734,
+  "evenPairs": 253,
+  "behindPairs": 13,
+  "verifiedReplays": 2000,
+  "turns": 17073,
+  "unavailable": 0,
+  "cpu": "Apple M5 Pro",
+  "node": "v26.10.0",
+  "nodePeakKiB": 328176,
+  "wallSeconds": 178.392
+}

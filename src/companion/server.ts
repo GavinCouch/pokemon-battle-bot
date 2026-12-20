@@ -1,11 +1,15 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { createServer, type Server } from 'node:http';
 import { join } from 'node:path';
 import { WebSocket, WebSocketServer } from 'ws';
 import { FORMAT, REVISION } from '../data';
-import { formats, root, verifyEngine, type Factory } from './engine';
+import { formats, root, verifyEngine, limits, presets, type Factory } from './engine';
 import { Room, token } from './room';
+import { receipt } from '../freshness';
+
+const verified = join(root, '.showdown/verified.json');
+const dataStatus = receipt(existsSync(verified) ? readFileSync(verified, 'utf8') : '');
 
 const pages: Record<string, string> = {
   '/': 'text/html', '/studio.css': 'text/css', '/studio.js': 'text/javascript',
@@ -37,7 +41,9 @@ class Tab {
       this.active?.setVisible(false);
       lost();
     });
-    send(ws, { op: 'ready', tab: this.id, binding: this.binding, formats, engine: this.title, revision: REVISION });
+    const tuning = presets.map(level => ({ level, ...limits(level) }));
+    send(ws, { op: 'ready', tab: this.id, binding: this.binding, formats, tuning,
+      engine: this.title, revision: REVISION, dataStatus });
     if (!this.active) this.create(FORMAT, 'p1', 'eco');
     else this.select(this.active);
   }
@@ -48,9 +54,9 @@ class Tab {
     send(this.socket, { op: 'state', ...this.active.snapshot(), rooms });
   };
 
-  private create(format: string, seat: any, strength: any) {
+  private create(format: string, seat: any, strength: any, selectedTeam?: unknown) {
     assert(this.rooms.size < 6, 'Close a battle before starting another');
-    const room = new Room(format, seat, strength, this.factory, this.publish);
+    const room = new Room(format, seat, strength, this.factory, this.publish, undefined, selectedTeam);
     this.rooms.set(room.id, room);
     this.select(room);
   }
@@ -67,7 +73,7 @@ class Tab {
     assert(this.active && this.socket, 'No active room');
     switch (message.op) {
     case 'new':
-      return this.create(message.format, message.seat, message.strength);
+      return this.create(message.format, message.seat, message.strength, message.selectedTeam);
     case 'select':
       return this.select(this.rooms.get(message.room)!);
     case 'close': {

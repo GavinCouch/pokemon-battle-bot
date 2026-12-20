@@ -224,7 +224,7 @@ impl Posterior {
             if !mon.present() || mon.is_fainted() {
                 continue;
             }
-            let proof = Evidence::from_mon(mon);
+            let proof = Evidence::from_mon(mon, ctx.tables.format);
             let clues = observations
                 .get(&proof.species)
                 .copied()

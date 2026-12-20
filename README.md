@@ -3,7 +3,7 @@
 > [!WARNING]
 > **Do not use this bot in online matches.** Doing so could get your account banned. Keep battles, training, and testing local.
 
-An offline player for **Gen 9 Random Battle singles** on [Pokémon Showdown](https://github.com/smogon/pokemon-showdown). It uses what one player can see to estimate which action gives it the best chance of winning the game. Run reproducible matches from a terminal or use the [Mac companion](docs/mac.md) with a selected local Chrome or Edge tab.
+Battle Studio plays **[13 local formats](docs/formats.md)** using [Pokémon Showdown](https://github.com/smogon/pokemon-showdown). Its strongest tested strategy for Gen 9 Random Battle combines self-play training with search. It chooses actions from the information available to its own player. [Build the Mac app](docs/mac.md) or run a reproducible match from the terminal.
 
 ## Measured results
 
@@ -17,16 +17,18 @@ The [disguise detector](benchmarks/stage-5/illusion/) improved win rate by 4.9 a
 
 In earlier local tests the search player won **1,237 of 2,000 games against Foul Play** (61.85%, paired 95% interval 59.75–63.90%), **1,521 of 2,000 against Laplace 1.1** (76.05%, 74.25–77.85%) and **1,689 of 2,000 against our one-turn player** (84.45%). Each player in the public-bot comparisons had a soft 100 ms target. All sometimes exceeded it. The [benchmark report](benchmarks/stage-4/README.md) includes matchup data, latency, adapter settings, fallbacks and examples of losses. These scores apply only to the opponents and configurations tested.
 
+In [Gen 9 OU](benchmarks/stage-6/#search-after-ou-preview), search won **1,773 of 2,000** against Tactical after team preview. The [doubles tests](benchmarks/stage-6/#gen-9-doubles-against-public-players) include a separate comparison after correcting the opposing player's empty-slot behavior. Those results measure specific matchups on local teams.
+
 ## How it works
 
 - **TypeScript and Node.js** run the pinned Showdown simulator, split private messages between players, enforce legal choices and verify replays. No account is required.
 - **Rust and Rayon** sample plausible teams and explore simultaneous decisions through a pinned Pikapro build. The Monte Carlo search tests both sides' moves, switches and Tera options under different damage rolls, then combines results across hidden teams. The [search guide](docs/search.md) covers the algorithm, build, time controls and debugging.
-- **Python, PyTorch and NumPy** train on local self-play. A policy network ranks choices and forecasts the opponent's next action category. A second model estimates the chance of winning from sampled positions. The [learning guide](docs/learning.md) covers PPO, search guidance, model verification and training. The [shipped models](models/random/) run directly in Rust.
+- **Python, PyTorch and NumPy** train on local self-play. A policy network ranks choices and forecasts the opponent's next action category. A second model estimates the chance of winning from sampled positions. The [reply predictor](benchmarks/stage-5/replies/) also estimates exact moves, Tera and switches from the opponent’s perspective using sampled sets. The [learning guide](docs/learning.md) covers PPO, search guidance, model verification and training. The [shipped models](models/random/) run directly in Rust.
 - **Swift, WebSockets and a browser extension** handle the Mac app, local service and explicit tab selection. The service runs on loopback. Only a local room can receive commands.
 
 ### Limitations
 
-The learned weights are specific to the tested Gen 9 Random Battle rules. The sampled teams can be wrong. Unknown abilities, item swaps, Illusion and pending effects can change an evaluation. The search has finite depth, uses approximate values for unfinished lines and can overestimate a predictable opponent. Prediction scores are imperfectly calibrated. Random teams, misses, critical hits and opposing decisions can all turn a game. The project has no verified global ranking or guarantee of a particular win rate.
+Console games, public matchmaking and unrelated browser tabs are outside the supported [formats and clients](docs/formats.md). The learned weights are specific to the tested Gen 9 Random Battle rules. The sampled teams can be wrong. Unknown abilities, item swaps, Illusion and pending effects can change an evaluation. The search has finite depth, uses approximate values for unfinished lines and can overestimate a predictable opponent. Prediction scores are imperfectly calibrated. Random teams, misses, critical hits and opposing decisions can all turn a game. The project has no verified global ranking or guarantee of a particular win rate.
 
 
 ## Run a pair of battles
@@ -49,7 +51,7 @@ Each matchup runs twice. The policies switch sides while both starting teams and
 
 Only the referee knows both teams and the simulator seed. Each player receives its own choice request and filtered battle events. Replays include the matchup seed, ordered choices, outcome, and spectator log. They omit wall-clock timestamps. Invalid actions, unresolved requests, and replay differences stop the run with a nonzero exit status.
 
-## Use the strongest tested player
+## Use guided search for Gen 9 Random Battles
 
 With Rust and Cargo installed, build the native engine and run a small local comparison. The trained model files are included. Training is optional.
 
@@ -59,21 +61,23 @@ npm run engine:test
 npm run benchmark -- --a hybrid --b search --pairs 10 --workers 2 --budget 100 --seed 90254 --out runs/guided
 ```
 
+For Gen 9 OU use `npm run benchmark -- --format gen9ou --a search --b tactical --pairs 10 --budget 100`. Both players choose a lead from team preview. The other 11 [supported formats](docs/formats.md) use generation-specific tactical estimates or joint actions for doubles.
+
 ## Tactical play
 
 Run `npm run benchmark -- --a tactical --b damage --pairs 10` after building. The one-turn policy estimates incoming attacks, scores knockouts and support moves, compares switches and saves Tera for matchups where it changes the outcome. It won **87.35% against Damage** and **87.05% against poke-env SimpleHeuristics**. See [the 6,000-game evaluation](benchmarks/stage-2/README.md) for results, methods, and limitations.
 
 ## Play locally on a Mac
 
-[Install Battle Studio for Chrome or Edge](docs/mac.md). **Start Bot** launches the bundled engine and local Showdown server together. You can play either side, spectate, or grant control in one selected tab. Ask for a suggestion, play a single choice or turn on Autoplay. The app runs an offline text client and requires one-time setup for each browser. Local builds are ad hoc signed.
+[Install Battle Studio for Chrome, Brave, Edge or Firefox](docs/mac.md). **Start Bot** launches the bundled engine and local Showdown server together. You can play either side, spectate, or grant control in one selected tab. Ask for a suggestion, play a single choice or turn on Autoplay. The app runs an offline text client and requires one-time setup for each browser. Local builds are ad hoc signed. Firefox uses a temporary extension that must be loaded again after a browser restart.
 
 ## Check the data
 
-The offline checks verify the installed revision, format rules, and a generated team against Showdown's Dex. Run `npm run check:data` with Git installed to compare the pin against the upstream branch. Adding `--current` to a batch requires that check to pass before play. A daily GitHub Actions check flags newer revisions. Updates require reviewing the new pin and archive checksum in `package.json`, reinstalling, and retesting. Keep the old revision available for earlier recordings.
+The offline checks verify the installed revision, format rules, and a generated team against Showdown's Dex. Run `npm run check:data` with Git installed to compare the pin against the upstream branch, scan for a newer generation, check all 13 formats and confirm the latest complete OU usage and lead tables. Add `--current` to require the relevant checks for a batch or to mark the [Mac build](docs/mac.md) with a successful check date. A daily GitHub Actions check flags newer revisions. Updates require reviewing the new pin and archive checksum in `package.json`, reinstalling, and retesting. Keep the old revision available for earlier recordings.
 
 ## Stage 1 results
 
-[1,000 battles and 1,000 verified replays](benchmarks/stage-1/summary.json) across 500 matchups on December 20, 2026. Damage won 987 games, Random won 13, and none ended in a tie. Damage won both games in 487 pairs and split the other 13. This measures performance against a random player in Random Battle. Competitive OU strength remains untested.
+[1,000 battles and 1,000 verified replays](benchmarks/stage-1/summary.json) across 500 matchups on December 20, 2026. Damage won 987 games, Random won 13, and none ended in a tie. Damage won both games in 487 pairs and split the other 13. This measures performance against a random player in Random Battle. OU uses separate teams and separate comparisons.
 
 The run covered 21,716 turns, 50,908 accepted decisions, and 1,192 critical hits. Eight previously hidden trapping effects prompted a corrected request. All eight were resolved. There were zero crashes, unresolved requests, or invalid choices.
 

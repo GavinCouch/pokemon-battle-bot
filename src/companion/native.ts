@@ -10,6 +10,8 @@ import { REVISION } from '../data';
 
 export const origin = 'chrome-extension://hnkdneieeochebeomaimnfekbmmjpcgo/';
 
+export const firefoxId = 'battle-studio@gavincouch.local';
+
 export function frame(message: unknown) {
   const body = Buffer.from(JSON.stringify(message));
   assert(body.length <= 1_048_576, 'Oversized native reply');
@@ -111,7 +113,7 @@ export async function openCompanion() {
 }
 
 async function main() {
-  assert(process.argv[2] === origin, 'Unknown browser extension');
+  assert(process.argv[2] === origin || process.argv[2] === firefoxId, 'Unknown browser extension');
   const socket = await openCompanion();
   socket.on('error', () => socket.destroy());
   process.stdout.on('error', () => socket.destroy());

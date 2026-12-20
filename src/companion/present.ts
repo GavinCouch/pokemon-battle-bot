@@ -10,7 +10,7 @@ export function present(format: string, seat: Side | 'watch', events: readonly s
   const active = (id: Side) => ['a', 'b'].map(x => board.active[id + x])
     .filter((x): x is Mon => !!x);
   const card = (m: Mon) => ({
-    name: m.species, hp: Math.round(100 * m.hp), types: m.tera ? [m.tera] : m.types,
+    name: m.species, hp: Math.round(100 * m.hp), types: m.tera && m.tera !== 'Stellar' ? [m.tera] : m.types,
     status: m.status, level: m.level, tera: m.tera, boosts: m.boosts,
   });
   const foes = active(board.foe);

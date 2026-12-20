@@ -6,6 +6,7 @@ import { pairedStats } from '../src/statistics';
 
 type Game = { score: number; turns: number; unavailable: number };
 type Pair = { seed: number; games: [Game, Game] };
+type Fallback = { seed: number; side: 'p1' | 'p2'; player: number; opponent: number };
 type Drop = { seed: number; side: 'p1' | 'p2'; turn: number; tag: string };
 
 const root = join(__dirname, '../../benchmarks');
@@ -82,6 +83,29 @@ function check(dir: string) {
   }
   assert.equal(losses.size, 0);
   assert.deepEqual(counts, audit.largestDeclineByEvent);
+  const file = join(dir, 'fallbacks.jsonl');
+  if (!existsSync(file)) return;
+  const adjusted = scores.map(row => row.slice());
+  const byGame = new Set<string>();
+  const used = [0, 0], affected = [0, 0];
+  for (const row of lines<Fallback>(file)) {
+    const i = row.seed - summary.seed;
+    assert.equal(rows[i].seed, row.seed);
+    assert(row.side === 'p1' || row.side === 'p2');
+    const key = row.seed + '-' + row.side;
+    assert(!byGame.has(key));
+    byGame.add(key);
+    assert(row.player || row.opponent);
+    for (const [j, count] of [row.player, row.opponent].entries()) {
+      assert(Number.isSafeInteger(count) && count >= 0);
+      used[j] += count;
+      affected[j] += Number(count > 0);
+    }
+    if (row.opponent) adjusted[i][Number(row.side === 'p2')] = 0;
+  }
+  assert.deepEqual(used, [summary.playerA.fallbacks, summary.playerB.fallbacks]);
+  assert.deepEqual(affected, audit.fallbackGames);
+  assert.deepEqual(pairedStats(adjusted), audit.countingOpponentFallbacksAsLosses);
 }
 
 const reports = readdirSync(root, { recursive: true, encoding: 'utf8' })

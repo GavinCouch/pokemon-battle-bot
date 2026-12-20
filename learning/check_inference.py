@@ -16,8 +16,8 @@ def verify(binary, checkpoint):
         metadata = data.metadata()
     model = Policy(int(metadata["width"]), float(metadata["prior"]))
     model.load_state_dict(load_file(checkpoint))
-    requests = subprocess.check_output(["node", "scripts/observations.mjs"])
-    lines = subprocess.check_output([binary, checkpoint, "--inspect"], input=requests)
+    requests = subprocess.check_output(["node", "scripts/observations.mjs", "12", metadata["format"]])
+    lines = subprocess.check_output([binary, checkpoint, "--inspect"] + (["--ou"] if metadata["format"] == "gen9ou" else []), input=requests)
     responses = [json.loads(line) for line in lines.splitlines()]
     assert len(responses) == len(requests.splitlines())
     for response, raw in zip(responses, requests.splitlines()):

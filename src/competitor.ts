@@ -4,7 +4,7 @@ import { nativeCommand } from './models';
 import { createInterface } from 'node:readline';
 import { PRNG } from '#showdown';
 import type { Offer, Side } from './battle';
-import { REVISION } from './data';
+import { FORMAT, REVISION } from './data';
 import { chooseAction } from './players';
 import { inference } from './tactics/inference';
 import { tactical } from './tactics/rank';
@@ -27,6 +27,8 @@ export interface Decision {
   fallback?: boolean;
   probability?: number;
   nodes?: number;
+  replyVisits?: { move: number; tera: number; switch: number };
+  alternatives?: { action: string; mean: number }[];
 }
 
 export interface Competitor {
@@ -105,12 +107,28 @@ export function pipePlayer(command: string[], budgetMs: number): Competitor {
 }
 
 export function competitor({ name, command, budgetMs }: Settings): Competitor {
-  if (command) return pipePlayer(command, budgetMs);
-  if (name === 'policy' || name === 'hybrid' || name === 'search') {
-    return pipePlayer(nativeCommand(name), budgetMs);
+  if (name === 'search' || (name === 'search-reference' && command)) {
+    const engine = pipePlayer(command ?? nativeCommand('search'), budgetMs);
+    let format: string;
+    return {
+      start(game) {
+        format = game.format;
+        assert(format === FORMAT || format === 'gen9ou', 'Unsupported search format ' + format);
+        return engine.start(game);
+      },
+      decide(offer) {
+        // A preview asks for a permutation, outside the 14 battle choices.
+        // The first regular request carries the entire public preview log.
+        if (offer.view.request.teamPreview) return tactical(offer, format);
+        return engine.decide(offer);
+      },
+      stop: engine.stop,
+    };
   }
+  if (command) return pipePlayer(command, budgetMs);
+  if (name === 'policy' || name === 'hybrid') return pipePlayer(nativeCommand(name), budgetMs);
   if (name === 'inference') {
-    return { start() {}, decide: inference, stop() {} };
+    return { start(game) { assert.equal(game.format, FORMAT, 'Unsupported inference format'); }, decide: inference, stop() {} };
   }
   if (name === 'tactical') {
     let format: string;
@@ -122,10 +140,11 @@ export function competitor({ name, command, budgetMs }: Settings): Competitor {
   }
   assert(name === 'random' || name === 'damage', 'Unknown player ' + name);
   const policy = name;
+  let format: string;
   let rng: PRNG;
   return {
-    start(game) { rng = new PRNG(game.seed); },
-    decide({ view }) { return { action: chooseAction(policy, view, rng) }; },
+    start(game) { rng = new PRNG(game.seed); format = game.format; },
+    decide({ view }) { return { action: chooseAction(policy, view, rng, format) }; },
     stop() {},
   };
 }

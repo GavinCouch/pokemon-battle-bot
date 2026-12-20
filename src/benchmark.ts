@@ -8,10 +8,14 @@ import { isMainThread, parentPort, Worker, workerData } from 'node:worker_thread
 import { gzipSync, gunzipSync } from 'node:zlib';
 import { match, replay, stream, type Replay, type Side } from './battle';
 import { competitor, type Competitor, type Decision, type Settings } from './competitor';
-import { checkData, checkUpstream, FORMAT, REVISION } from './data';
+import { checkData, FORMAT, REVISION } from './data';
+import { current, ouStats } from './freshness';
+import { rules, testFixture, type OUPool } from './formats';
 import { pairedStats, timing } from './statistics';
 
 interface Config {
+  pool?: OUPool;
+  format: string;
   a: Settings;
   b: Settings;
   dir: string;
@@ -67,8 +71,8 @@ function save(path: string, value: unknown) {
 function prepare(config: Config, current: string | null) {
   const file = join(config.dir, 'run.json');
   const identity = createHash('sha256').update(JSON.stringify({
-    format: FORMAT, revision: REVISION, seed: config.seed, pairs: config.pairs,
-    a: config.a, b: config.b, trace: config.trace, keep: config.keep,
+    format: config.format, revision: REVISION, seed: config.seed, pairs: config.pairs,
+    pool: config.pool, a: config.a, b: config.b, trace: config.trace, keep: config.keep,
     node: process.version, cpu: cpus()[0]?.model,
   })).digest('hex');
   if (config.resume) {
@@ -95,7 +99,8 @@ async function runGame(config: Config, seed: number, swap: boolean,
     const read = (suffix: string) => JSON.parse(gunzipSync(readFileSync(path + suffix)).toString());
     const log: Replay = read('.json.gz');
     assert.equal(log.seed, seed);
-    assert.equal(log.format, FORMAT);
+    assert.equal(log.format, config.format);
+    if (config.format === 'gen9ou') assert.deepEqual(log.fixture, testFixture(seed, config.pool));
     assert.deepEqual(log.players, players);
     replay(log);
     const trace: { side: Side; decision: Decision; ms: number }[] = read('.trace.json.gz');
@@ -117,9 +122,9 @@ async function runGame(config: Config, seed: number, swap: boolean,
     renameSync(path + '.trace.json.gz', path + '.' + randomUUID() + '.partial.gz');
   }
   for (const s of ['p1', 'p2'] as const) {
-    await bots[side[s]].start({ side: s, format: FORMAT, seed: stream(seed, s + '-bot') });
+    await bots[side[s]].start({ side: s, format: config.format, seed: stream(seed, s + '-bot') });
   }
-  const game = match(seed, players);
+  const game = match(seed, players, config.format, config.pool ? testFixture(seed, config.pool) : undefined);
   const trace: { side: Side; decision: Decision; ms: number }[] = [];
   let log: Replay;
   try {
@@ -200,6 +205,8 @@ export async function benchmark(args: string[]) {
   const { values: v } = parseArgs({ args, options: {
     a: { type: 'string', default: 'damage' }, b: { type: 'string', default: 'random' },
     'a-command': { type: 'string' }, 'b-command': { type: 'string' },
+    format: { type: 'string', default: FORMAT },
+    'ou-teams': { type: 'string' },
     budget: { type: 'string', default: '1000' },
     pairs: { type: 'string', default: '10' }, workers: { type: 'string', default: '1' },
     seed: { type: 'string', default: '1' }, out: { type: 'string' },
@@ -213,15 +220,22 @@ export async function benchmark(args: string[]) {
   assert(Number.isSafeInteger(seed) && seed >= 0 && Number.isSafeInteger(seed + pairs));
   assert(v.a !== v.b && [v.a, v.b].every(s => /^[\w.-]{1,80}$/.test(s)), 'Use distinct player labels');
   assert(['all', 'losses', 'none'].includes(v.keep));
+  const teamPool = v['ou-teams'];
+  if (teamPool !== undefined) {
+    assert(v.format === 'gen9ou' && (teamPool === 'extended' || teamPool === 'mixed'),
+      'Choose extended or mixed teams for Gen 9 OU only');
+    testFixture(seed + pairs - 1, teamPool);
+  }
   const config: Config = {
+    pool: teamPool,
+    format: rules(v.format).format,
     a: { name: v.a, command: v['a-command'] && JSON.parse(v['a-command']), budgetMs },
     b: { name: v.b, command: v['b-command'] && JSON.parse(v['b-command']), budgetMs },
     dir: v.out ?? join('runs', new Date().toISOString().replaceAll(':', '-')),
     resume: v.resume, pairs, seed, workers: Math.min(workers, pairs), trace: v.trace, keep: v.keep,
   };
-  checkData();
-  if (v.current) assert.equal(await checkUpstream(), REVISION, 'Review the new Showdown revision');
-  const latest = v.current ? new Date().toISOString() : null;
+  if (!v.current) checkData();
+  const latest = v.current ? (await current(config.format)).checkedAt : null;
   const { checkedAt, start: firstStart } = prepare(config, latest);
   const start = performance.now();
   let completed = 0;
@@ -257,7 +271,8 @@ export async function benchmark(args: string[]) {
   });
   const games = rows.flatMap(r => r.games);
   const report = {
-    format: FORMAT, revision: REVISION, checkedAt, seed, pairs, workers: config.workers, budgetMs,
+    ...rules(config.format), revision: REVISION, checkedAt,
+    ...(config.format === 'gen9ou' ? { usage: ouStats, pool: config.pool } : {}), seed, pairs, workers: config.workers, budgetMs,
     ...(config.resume && { restoredGames: chunks.reduce((n, c) => n + c.restored, 0),
       resumeCheckedAt: latest, secondsIncludingInterruptions: (Date.now() - firstStart) / 1000 }),
     playerA: totals('a'), playerB: totals('b'), ...pairedStats(rows.map(r => r.games.map(g => g.score))),

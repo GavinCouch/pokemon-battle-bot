@@ -61,11 +61,13 @@
         <option value="p2">Play as Player 2</option>
         <option value="watch">Watch two bots</option>
       </select></label>
-      <label>Computer strength<select id="opponent">
-        <option value="eco">Eco</option>
-        <option value="balanced">Balanced</option>
-        <option value="maximum">Maximum</option>
+      <label id="lineup" hidden>OU tournament winner<select id="selection">
+        <option value="none">Use two random OU teams</option>
+        <option value="p1">Give Player 1 the winning team</option>
+        <option value="p2">Give Player 2 the winning team</option>
       </select></label>
+      <label id="timing">Computer thinking time<select id="opponent"></select></label>
+      <p id="fixed" hidden>The tactical player compares one turn at a time. It uses the same calculation on every setting.</p>
       <p>To automate your own moves, choose <b>Control this tab</b> in the extension after the battle opens.</p>
       <div class="row"><button id="cancel" type="button">Cancel</button><button class="primary">Start battle</button></div>
     </form>

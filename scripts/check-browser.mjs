@@ -3,7 +3,7 @@
 // and its DOM/input interfaces for that popup, then Playwright for the tab.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
@@ -11,6 +11,7 @@ import { parseArgs } from 'node:util';
 import { chromium } from 'playwright-core';
 
 const { values } = parseArgs({ options: {
+  format: { type: 'string', default: 'gen9randombattle' },
   app: { type: 'string' }, browser: { type: 'string' }, capture: { type: 'string' },
   'missing-helper': { type: 'boolean' }, quick: { type: 'boolean' }, 'expected-engine': { type: 'string' },
 } });
@@ -20,7 +21,9 @@ const extension = join(app, 'Resources/Extension');
 const studio = join(app, 'MacOS/Studio');
 const id = 'hnkdneieeochebeomaimnfekbmmjpcgo';
 const home = mkdtempSync(join(tmpdir(), 'studio-profile-'));
-const profile = join(home, 'browser');
+const brave = values.browser.endsWith('/Brave Browser');
+const profile = brave ? join(home, 'Library', 'Application Support', 'BraveSoftware', 'Brave-Browser') :
+  join(home, 'browser');
 const popupUrl = 'chrome-extension://' + id + '/popup.html';
 let ctx, browser;
 const faults = [];
@@ -95,7 +98,10 @@ async function popup(page, selector, errorText) {
 }
 
 async function run() {
-  if (!values['missing-helper']) execFileSync(studio, ['--register-profile', profile]);
+  // Brave on macOS always reads the Chrome host directory, even with a
+  // different user data directory. Both paths stay inside this fixture.
+  const host = brave ? join(home, 'Library', 'Application Support', 'Google', 'Chrome') : profile;
+  if (!values['missing-helper']) execFileSync(studio, ['--register-profile', host]);
   ctx = await chromium.launchPersistentContext(profile, {
     executablePath: values.browser, headless: true,
     env: { ...process.env, HOME: home, CFFIXED_USER_HOME: home },
@@ -109,7 +115,7 @@ async function run() {
   ctx.on('console', message => { if (message.type() === 'error') faults.push(message.text().slice(0, 120)); });
   browser = await ctx.browser().newBrowserCDPSession();
   const version = (await browser.send('Browser.getVersion')).product;
-  console.log('Testing', version);
+  console.log('Testing', brave ? 'Brave ' + version : version);
   const blank = ctx.pages()[0];
   await blank.goto('about:blank');
   await until(async () => (await browser.send('Extensions.getExtensions')).extensions
@@ -154,9 +160,17 @@ async function run() {
   const base = client.url();
   const initial = await request();
   assert(await client.locator('#controller').isHidden());
+  const data = await client.locator('#revision').innerText();
+  const receipt = join(app, 'Resources/runtime/.showdown/verified.json');
+  if (existsSync(receipt)) {
+    const review = JSON.parse(readFileSync(receipt, 'utf8'));
+    assert(data.includes(review.revision.slice(0, 9)));
+    assert(data.includes(review.usage.month));
+    assert(data.includes(review.checkedAt.slice(0, 10)));
+  } else assert(data.includes('Offline pin'));
   const label = await client.locator('#strength').innerText();
-  if (values['expected-engine']) assert(label.startsWith(values['expected-engine'] + ' · '), label);
-  console.log('Cold start successful. Control is off.', label);
+  if (values['expected-engine']) assert(label.split(' · ').slice(1).join(' · ').startsWith(values['expected-engine']), label);
+  console.log('Cold start successful. Control is off.', label, data);
   await popup(client, '#start');
   assert.equal(ctx.pages().length, 2);
   assert.equal(client.url(), base);
@@ -171,7 +185,27 @@ async function run() {
   await press('suggest');
   await until(async () => await note.innerText(), 'No recommendation');
   assert.equal(initial, await request());
-  console.log('Suggestion made without playing');
+  const ranked = note.locator('li');
+  const search = existsSync(join(app, 'Resources/runtime/bin/search'));
+  if (search && await buttons.count() > 1) {
+    const labels = await buttons.evaluateAll(all => all.map(el => [
+      el.querySelector('strong').textContent, el.querySelector('span')?.textContent,
+    ].filter(Boolean).join(' · ')));
+    const choices = await ranked.locator('span').allTextContents();
+    assert.equal(choices.length, Math.min(3, labels.length));
+    assert.equal(new Set(choices).size, choices.length);
+    assert(choices.every(name => labels.includes(name)));
+    assert((await note.innerText()).startsWith(choices[0]));
+    const simulated = await note.locator('.simulated').innerText();
+    const groups = /^Simulated replies · Move (\d+)% · Move with Tera (\d+)% · Switch (\d+)%$/.exec(simulated);
+    assert(groups, simulated);
+    assert.equal(groups.slice(1).reduce((total, value) => total + Number(value), 0), 100);
+    console.log(simulated);
+    for (const score of await ranked.locator('b').allTextContents()) {
+      assert.match(score, /^(100|[0-9]{1,2})%$/);
+    }
+  } else assert.equal(await ranked.count(), 0);
+  console.log('Suggestion made without playing, ranked actions', await ranked.count());
   if (values.capture) {
     mkdirSync(values.capture, { recursive: true });
     await client.screenshot({ path: join(values.capture, 'control.png'), fullPage: true });
@@ -183,9 +217,24 @@ async function run() {
   await delay(1000);
   assert.equal(advanced, await request());
   assert.equal(await client.locator('#controller p').innerText(), 'Paused');
+  assert.equal(await ranked.count(), 0);
+  assert.equal(await note.locator('.simulated').count(), 0);
   console.log('One turn confirmed, then paused');
+  const pending = search && !values.quick && await buttons.count() > 1;
+  if (pending) {
+    await client.locator('#controller select').selectOption('maximum');
+    await press('once');
+    await until(async () => (await client.locator('#controller p').innerText()) === 'Thinking…',
+      'Expected a pending search');
+    await delay(150);
+  }
   await press('stop');
   await client.locator('#controller').waitFor({ state: 'hidden' });
+  if (pending) {
+    await delay(3400);
+    assert.equal(advanced, await request());
+    console.log('Stop cancelled an in-flight maximum search before it could play');
+  }
   if (values.quick) return;
   await client.reload();
   await ready();
@@ -230,15 +279,43 @@ async function run() {
   console.log('Second tab received no actions. Remote endpoint was refused');
   await client.locator('#new').click();
   await client.locator('#seat').selectOption('p2');
+  await client.locator('#rules').selectOption(values.format);
+  assert.equal(await client.locator('#lineup').isVisible(), values.format === 'gen9ou');
+  if (values.format === 'gen9ou') await client.locator('#selection').selectOption('p2');
+  assert.equal(await client.locator('#timing').isVisible(),
+    search && ['gen9ou', 'gen9randombattle'].includes(values.format));
   await client.locator('#create .primary').click();
   await client.locator('#battle[data-seat=p2]').waitFor();
   assert(await client.locator('#controller button').count() === 0);
   await control();
-  await client.locator('#controller select').selectOption('eco');
+  const timed = search && ['gen9ou', 'gen9randombattle'].includes(values.format);
+  const picker = client.locator('#controller select');
+  assert.equal(await picker.isVisible(), timed);
+  if (timed) {
+    assert.deepEqual(await picker.locator('option').allTextContents(),
+      ['Eco · 120 ms', 'Balanced · 750 ms', 'Maximum · 3 s']);
+    await picker.selectOption('eco');
+  }
+  const seatLabel = await client.locator('#strength').innerText();
+  if (!timed) assert.equal(seatLabel, 'Opponent · Tactical');
+  else if (values.format === 'gen9ou') assert.match(seatLabel, /^Opponent · Search · /);
+  else if (values['expected-engine']) assert(seatLabel.startsWith('Opponent · ' + values['expected-engine'] + ' · '), seatLabel);
+  if (values.format === 'gen9ou') {
+    assert((await client.locator('#left .preview').textContent()).includes('Ting-Lu'));
+    assert.equal(await client.locator('#right .preview > div').count(), 6);
+    assert.equal(await client.locator('#left .preview > div').count(), 6);
+    assert.equal(await client.locator('#actions [data-action^=team]').count(), 6);
+  }
+  if (values.format.includes('doubles')) {
+    assert(await client.locator('#first').isVisible());
+    assert(await client.locator('#actions.joint').isVisible());
+    assert((await buttons.first().getAttribute('data-action')).includes(', '));
+  }
+  if (values.capture) await client.screenshot({ path: join(values.capture, values.format + '.png'), fullPage: true });
   await press('auto');
   const over = client.locator('#battle[data-phase=ended]');
   await over.waitFor({ timeout: 200000 });
-  console.log('Finished Player 2 game', await client.locator('#result').textContent());
+  console.log('Finished Player 2 game', values.format, await client.locator('#result').textContent());
   console.log('Confirmed extension choices', { clicked, forced, tera });
   assert(clicked > 0);
   await client.getByRole('button', { name: /Battle 1 / }).click();

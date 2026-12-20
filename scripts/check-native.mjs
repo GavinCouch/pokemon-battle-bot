@@ -8,7 +8,7 @@ import { join } from 'node:path';
 
 const require = createRequire(import.meta.url);
 const { match, play, stream } = require('../dist/src/battle.js');
-const { pipePlayer } = require('../dist/src/competitor.js');
+const { competitor, pipePlayer } = require('../dist/src/competitor.js');
 const { FORMAT, REVISION } = require('../dist/src/data.js');
 const target = process.env.CARGO_TARGET_DIR || 'engine/target';
 const engine = name => join(target, 'release', name);
@@ -88,14 +88,35 @@ function checkBoosts(side) {
 
 const dir = process.argv[2] === '--replays' ? process.argv[3] : undefined;
 const summary = dir ? JSON.parse(readFileSync(join(dir, 'summary.json'))) : undefined;
+const format = summary?.format ?? (process.argv.includes('--ou') ? 'gen9ou' : FORMAT);
+assert([FORMAT, 'gen9ou'].includes(format));
 if (summary) {
   assert.equal(summary.revision, REVISION);
-  assert.equal(summary.format, FORMAT);
   assert.equal(summary.pairs * 2, summary.games);
 }
 const count = summary?.games ?? Number(process.argv[2] ?? 12);
 assert(Number.isSafeInteger(count) && count > 0);
 const players = { p1: 'damage', p2: 'random' };
+if (format === 'gen9ou') {
+  // The native battle worker has a 14-option mask. A preview must go
+  // through the lead policy even for a custom --a-command.
+  const command = [engine('search'), '--nodes', '144'];
+  const direct = pipePlayer(command, 1000);
+  const full = competitor({name: 'search', command, budgetMs: 1000});
+  const lead = competitor({name: 'tactical', budgetMs: 1000});
+  try {
+    const start = {side: 'p1', format, seed: stream(22, 'p1-bot')};
+    const offer = match(22, players, format).next().value.find(o => o.side === 'p1');
+    assert(offer.view.request.teamPreview);
+    await Promise.all([direct, full, lead].map(bot => bot.start(start)));
+    await assert.rejects(direct.decide(offer), /Team preview requires/);
+    const preview = await full.decide(offer);
+    assert(!preview.fallback && offer.legal.includes(preview.action));
+    assert.deepEqual(preview, await lead.decide(offer));
+  } finally {
+    for (const bot of [direct, full, lead]) bot.stop();
+  }
+}
 const checker = pipePlayer([engine('sample_check')], 1000);
 const search = [1, 3].map(n => pipePlayer([engine('search'), '--nodes', '144',
   '--worlds', '3', '--threads', String(n)], 1000));
@@ -106,18 +127,18 @@ try {
     const side = dir ? (n % 2 ? 'p2' : 'p1') : seed % 2 ? 'p1' : 'p2';
     const file = dir && join(dir, seed + (n % 2 ? '-2' : '-1') + '.json.gz');
     const verify = checkBoosts(side);
-    const start = { side, format: FORMAT, seed: stream(seed, side + '-bot') };
+    const start = { side, format, seed: stream(seed, side + '-bot') };
     await Promise.all([checker, ...search].map(bot => bot.start(start)));
-    const record = file ? JSON.parse(gunzipSync(readFileSync(file))) : play(seed, players);
+    const record = file ? JSON.parse(gunzipSync(readFileSync(file))) : play(seed, players, undefined, format);
     assert.equal(record.seed, seed);
     assert.equal(record.revision, REVISION);
-    assert.equal(record.format, FORMAT);
-    const game = match(seed, record.players);
+    assert.equal(record.format, format);
+    const game = match(seed, record.players, format, record.fixture);
     let i = 0, turn = game.next();
     while (!turn.done) {
       const offer = turn.value.find(x => x.side === side);
       const rival = turn.value.find(x => x.side !== side);
-      if (offer) {
+      if (offer && !offer.view.request.teamPreview) {
         const check = await checker.decide(offer).catch(e => {
           throw Error('Seed ' + seed + ', ' + side + ', input ' + i, { cause: e });
         });
@@ -150,7 +171,7 @@ try {
   }
   assert(hiddenChecks > 0);
   assert(typeChecks > 0);
-  console.log({ games: count, requests, typeChecks, boostChecks, hiddenChecks });
+  console.log({ format, games: count, requests, typeChecks, boostChecks, hiddenChecks });
 } finally {
   for (const bot of [checker, ...search]) bot.stop();
 }

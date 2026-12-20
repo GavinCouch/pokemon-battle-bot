@@ -259,6 +259,13 @@ pub struct Value {
 
 impl Value {
     pub fn load(path: &Path) -> Result<Self, Box<dyn Error>> {
+        Self::load_for(path, "gen9randombattle")
+    }
+
+    pub fn load_for(path: &Path, format: &str) -> Result<Self, Box<dyn Error>> {
+        if !matches!(format, "gen9randombattle" | "gen9ou") {
+            return Err("Unsupported model format".into());
+        }
         let data = std::fs::read(path)?;
         let (_, header) = SafeTensors::read_metadata(&data)?;
         let metadata = header.metadata().as_ref().ok_or("Missing value manifest")?;
@@ -267,7 +274,7 @@ impl Value {
             Some("value-v2") => SIDE,
             _ => return Err("Invalid evaluator architecture".into()),
         };
-        for (key, expected) in [("revision", REVISION), ("format", "gen9randombattle")] {
+        for (key, expected) in [("revision", REVISION), ("format", format)] {
             if metadata.get(key).map(String::as_str) != Some(expected) {
                 return Err(format!("Value {key} mismatch").into());
             }

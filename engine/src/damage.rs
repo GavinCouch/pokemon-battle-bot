@@ -95,10 +95,18 @@ pub(crate) fn paradox_bonus(stats: &mut [f32; 6], stat: u8) {
 }
 
 impl Unit {
+    pub fn use_spread(&mut self, set: &pikapro::PokemonSet) {
+        let base = DEX.species(self.id).base_stats;
+        let (evs, ivs) = set.investment.effective();
+        self.stats = pikapro::data::Stat::ALL.map(|st| {
+            pikapro::stats::calc_stat(st, base[st], ivs[st], evs[st], self.level, set.nature) as f32
+        })
+    }
+
     pub fn read(mon: &MonRef<'_>, tables: &Tables) -> Self {
         let id = mon.species().unwrap_or_default();
         let species = DEX.species(id);
-        let evidence = Evidence::from_mon(mon);
+        let evidence = Evidence::from_mon(mon, tables.format);
         let set = if !mon.own && mon.present() {
             evidence.mode()
         } else {
@@ -143,7 +151,7 @@ impl Unit {
             }
         }
         let types = mon.types(tables).map_or(species.types, |t| t.set);
-        Self {
+        let mut result = Self {
             side: usize::from(!mon.own),
             id,
             level,
@@ -163,7 +171,13 @@ impl Unit {
             effects: mon.active.map(|s| s.volatiles).unwrap_or_default(),
             last: mon.active.and_then(|s| s.last_move),
             turns: mon.active.map_or(0, |s| s.turns_active),
+        };
+        if evidence.ou
+            && let Some(s) = set
+        {
+            result.use_spread(s);
         }
+        result
     }
 
     pub fn tera(mut self) -> Self {

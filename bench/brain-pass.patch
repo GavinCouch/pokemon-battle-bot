@@ -1,0 +1,53 @@
+diff --git a/src/sb/agent_doubles.py b/src/sb/agent_doubles.py
+index f94fff6..6cb1783 100644
+--- a/src/sb/agent_doubles.py
++++ b/src/sb/agent_doubles.py
+@@ -329,6 +329,9 @@ class VsAgentDoubles(Player):
+             cands = []  # (rough_power, name, kind, payload)
+             if not force:
+                 for m in moves:
++                    if (len(moves) > 1 and battle.active_pokemon[1 - i] is None
++                            and T.MOVES.get(m.id, {}).get("target") == "adjacentAlly"):
++                        continue
+                     cands.append((T.MOVES.get(m.id, {}).get("power") or 0,
+                                   f"move:{m.id}", "move", m))
+             for s in switches:
+@@ -336,13 +339,9 @@ class VsAgentDoubles(Player):
+             cands.sort(key=lambda c: c[0], reverse=True)
+             cands = cands[:MAX_CANDIDATES_PER_SLOT]
+             if not cands:
+-                # empty slot with no legal orders: passable only during forced
+-                # replacement; otherwise random fallback keeps the joint order legal
+-                if force:
+-                    slot_orders.append(PassBattleOrder())
+-                    slot_log.append({"chosen": "pass", "forced_pass": True})
+-                else:
+-                    return Player.choose_random_doubles_move(battle)
++                # Leave the empty slot vacant, preserving the other decision.
++                slot_orders.append(PassBattleOrder())
++                slot_log.append({"chosen": "pass", "forced_pass": True})
+                 continue
+             opts, err, dmg_by_name = [], None, {}
+             for _, name, kind, payload in cands:
+@@ -357,7 +356,7 @@ class VsAgentDoubles(Player):
+                             # can't express ally slots, so a bare order is
+                             # rejected and re-requested until the timer floods
+                             ally = battle.active_pokemon[1 - i]
+-                            if ally is not None:
++                            if ally is not None or t_class == 'adjacentAlly':
+                                 move_target = (battle.POKEMON_2_POSITION if i == 0
+                                                else battle.POKEMON_1_POSITION)
+                             else:  # adjacentAllyOrSelf: self is always legal
+@@ -404,6 +403,12 @@ class VsAgentDoubles(Player):
+                 slot_orders[0] = slot_opts[0][1][2]
+                 slot_log[0]["chosen"] = slot_opts[0][1][0]
+                 slot_log[0]["demoted_duplicate"] = True
++        # A double knockout with one reserve permits only one replacement.
++        if (all(battle.force_switch) and len(slot_opts) == 2
++                and len(slot_opts[0]) == len(slot_opts[1]) == 1
++                and slot_orders[0].order is slot_orders[1].order):
++            slot_orders[1] = PassBattleOrder()
++            slot_log[1]["chosen"] = "pass"
+         self._sw["my"] += sum(1 for e in slot_log if e["chosen"].startswith("switch:"))
+         if self._log:
+             self._log.write(json.dumps({
