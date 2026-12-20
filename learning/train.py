@@ -42,12 +42,19 @@ def act(logits, rng, sample=True):
     return scores.argmax(axis=1)
 
 
+def terminal_scores(winners):
+    """Rollout scores from seat zero. Report turn cuts separately."""
+    if not np.isin(winners, [-1, 0, 1, 2]).all():
+        raise ValueError("Unknown rollout result")
+    return np.where(winners == 0, 1., np.where(winners == 1, 0., 0.5))
+
+
 @torch.no_grad()
 def evaluation(policy, device, bots, seed, threads, count, n, rival=None):
     # Use the same number of *started* battles on all runs. Freeze each
     # result the first time its vector slot terminates to avoid length bias.
     total = np.zeros(3, dtype=np.int64)
-    maxsteps = 0
+    maxsteps = cuts = 0
     for start in range(0, count, n):
         k = min(n, count - start)
         env = Rollouts(k, threads, bots, seed + start, 180)
@@ -62,16 +69,19 @@ def evaluation(policy, device, bots, seed, threads, count, n, rival=None):
                 rival_logits, _, _ = rival(tensor(obs[1::2].copy(), device), tensor(mask[1::2].copy(), device))
                 moves[1::2] = act(rival_logits, None, False)
             obs, mask, _, done, _, winner = unpack(env.step(moves))
-            total += np.bincount(winner[playing & (done != 0)] + 1, minlength=3)
+            finished = playing & (done != 0)
+            scores = terminal_scores(winner[finished])
+            cuts += np.count_nonzero(finished & (done == 4))
+            total += np.bincount((2 * scores).astype(np.int64), minlength=3)
             playing &= done == 0
             if not playing.any():
                 break
         if playing.any():
             raise RuntimeError("Unresolved evaluation move")
         maxsteps = max(maxsteps, step + 1)
-    ties, wins, losses = map(int, total)
-    return {"wins": wins, "losses": losses, "ties": ties,
-            "score": round((wins + 0.5 * ties) / count, 5), "longest": maxsteps}
+    losses, even, wins = map(int, total)
+    return {"wins": wins, "losses": losses, "ties": even - cuts, "cuts": int(cuts),
+            "score": round((wins + 0.5 * even) / count, 5), "longest": maxsteps}
 
 
 def advantages(values, rewards, ends, gamma, decay):

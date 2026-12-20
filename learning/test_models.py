@@ -6,7 +6,7 @@ import numpy as np
 import torch
 
 from network import Policy, expand, GLOBAL, ROW
-from train import Rollouts, unpack, aux_labels, aux_loss, advantages
+from train import Rollouts, unpack, aux_labels, aux_loss, advantages, terminal_scores
 from train_value import Value
 
 
@@ -14,6 +14,11 @@ class Tests(unittest.TestCase):
     def setUp(self):
         torch.set_num_threads(1)
         torch.manual_seed(917)
+
+    def test_winner_codes_include_native_draw_and_turn_cut(self):
+        np.testing.assert_equal(terminal_scores(np.array([0, 1, 2, -1])), [1., 0., 0.5, 0.5])
+        with self.assertRaises(ValueError):
+            terminal_scores(np.array([3]))
 
     def test_widen_preserves_each_prediction(self):
         small, large = Policy(32), Policy(48)
