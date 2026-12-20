@@ -79,6 +79,36 @@ npm run benchmark -- --format gen9ou --a search --b foul --pairs 1 --budget 1000
 
 The OU adapter calls the upstream Standard Battle preview with all six public opponent species, the bot's own private request, and its normal OU datasets. It captures the selected lead in memory. Both players know their own exact stats through the request. The adapter supplies no original import string, opponent set, match seed or other private information. Foul Play uses its normal damage inference and runs one or two searches serially. The adapter splits the remaining allowance between those searches, leaving 20 ms for overhead and requesting at least 8 ms per state. Inference alone can exceed the allowance in some positions. Report wall times alongside results.
 
+### Fouler Play
+
+[Fouler Play](https://github.com/RJW34/fouler-play/tree/d17126135127aac0404c5badf9a7d832ba702375) is a separate fork. Its [local adapter](fouler_play.py) calls the fork's preview selector in memory and its standard `eval` policy on the player's own requests. The fork can use forced lines, an endgame solver, MCTS or a blend of MCTS and a one-turn evaluation. No language model or remote service participates. The adapter blocks outgoing Python sockets, resets the opponent model between games and records the decision mode on each searched turn.
+
+Set up the two Foul Play caches above first. The adapter verifies the prepared files and uses the November 2026 usage snapshot even when run in another month. Use another Python environment for the fork's engine version.
+
+```sh
+D=runs/opponents
+git clone https://github.com/RJW34/fouler-play.git "$D/fouler"
+git -C "$D/fouler" checkout --detach d17126135127aac0404c5badf9a7d832ba702375
+python3.12 -m venv "$D/fouler-env"
+"$D/fouler-env/bin/python" -m pip install --upgrade pip
+"$D/fouler-env/bin/python" -m pip install 'requests==2.33.0' 'websockets==14.1' \
+  'python-dateutil==2.8.0' 'psutil==6.1.1' 'aiohttp==3.10.11' \
+  'python-dotenv==1.0.1' 'cryptography==49.0.0'
+"$D/fouler-env/bin/python" -m pip install --no-binary=poke-engine 'poke-engine==0.0.46' \
+  '--config-settings=build-args=--features poke-engine/gen9,poke-engine/terastallization --no-default-features'
+mkdir -p "$D/fouler-data/pkmn_sets_cache" "$D/fouler-data/smogon_stats_cache"
+cp -R "$D/foul/fp/data/pkmn_sets_cache/gen9ou" "$D/fouler-data/pkmn_sets_cache/"
+cp "$D/foul/fp/data/pkmn_sets_cache/gen9randombattle.json" "$D/fouler-data/pkmn_sets_cache/"
+cp "$D/foul/fp/data/smogon_stats_cache/gen9ou-0.json" "$D/fouler-data/smogon_stats_cache/2026-11-gen9ou-0.json"
+npm run benchmark -- --format gen9ou --a search --b fouler --pairs 1 --budget 1000 --keep all --trace \
+  --b-command '["runs/opponents/fouler-env/bin/python","bench/fouler_play.py","runs/opponents/fouler","runs/opponents/fouler-data"]' \
+  --out runs/check-fouler
+```
+
+The adapter requests one worker. It gives the upstream decision loop the remaining local allowance after 12 ms for transport and the time already spent updating its view. Sampling, evaluation and cleanup sometimes overrun. The adapter counts the fork's own emergency decisions and forced-switch overrides as fallbacks. If the fork orders a disabled move, the adapter asks its own request-aware emergency policy for a replacement and logs the rejected order. The referee still checks the resulting command against the live legal list.
+
+### Example Random Battles
+
 After building the engine, try two local games against each Random Battle opponent. Change the output directory before repeating.
 
 ```sh
