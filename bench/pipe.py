@@ -42,6 +42,11 @@ def choice(command, request):
         for i, mon in enumerate(request["side"]["pokemon"], 1):
             if key(mon["ident"].split(": ", 1)[1]) == key(content):
                 return f"switch {i}"
+        # Some clients send the full forme while Showdown displays its base name.
+        matches = [i for i, mon in enumerate(request["side"]["pokemon"], 1)
+                   if key(mon["details"].split(",", 1)[0]) == key(content)]
+        if len(matches) == 1:
+            return f"switch {matches[0]}"
     if kind == "move":
         name, space, suffix = content.partition(" ")
         for i, move in enumerate(request["active"][0]["moves"], 1):
