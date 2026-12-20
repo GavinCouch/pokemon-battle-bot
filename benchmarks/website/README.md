@@ -53,4 +53,24 @@ We ran the same 40 additional formats using each client. This covers all 52 buil
 
 The [browser harness](../../scripts/check-showdown.mjs) now records the selected player's corrected orders separately from corrections to other players. The test requires a changed decision after a rejected order. No games in the table needed one. For a reproducible trap example, see the [separate correction test](../../test/website.test.ts).
 
+### Supplied teams through both clients
+
+The packaged Mac helper and extension completed **594 local games** through [the official client at 68f2552](https://github.com/smogon/pokemon-showdown-client/tree/68f2552964a316ce16430ac6c39ab2f594211016). One game per supplied-team format ran in each client. The selected seats submitted **10,415 orders**, including 735 with explicit targets. The [report test](../../test/format-coverage.test.ts) checks both lists against the installed simulator, including all 297 unique format IDs and each row's browser, seat and order counts.
+
+| Client | Player seat | Games | Turns | Orders | Replacements | Tera | Explicit targets | Corrections |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| [Current, Chrome for Testing 161](supplied-current.json) | P1 | 297 | 4,024 | 5,385 | 1,113 | 41 | 365 | 0 |
+| [Classic, Edge 159](supplied-classic.json) | P2 | 297 | 4,012 | 5,030 | 775 | 53 | 370 | 0 |
+
+The original test decoded only one lead in Doubles Custom Game and Champions Doubles Custom Game. Both clients had submitted the complete preview order. We [fixed the local referee](../../scripts/check-showdown.mjs) to retain every lead in an extended preview, [tested that rule](../../test/client-order.test.ts) and reran those two formats in both browsers. The table includes one successful run per format and client. The extension and playing algorithms stayed the same.
+
+To reproduce a case, follow the [offline setup](../../docs/website.md#verify-without-contacting-the-website) and use the format ID from either report. The two runs use the same fixture seed and opposite seats. Browser scheduling and time-limited decisions can vary.
+
+```sh
+node scripts/check-browser.mjs --app "$APP" --browser "$CHROME" --client "$CLIENT" \
+  --showdown new --seat p1 --format gen9doublescustomgame --supplied --seed 4808201
+node scripts/check-browser.mjs --app "$APP" --browser "$EDGE" --client "$CLIENT" \
+  --showdown old --seat p2 --format gen9doublescustomgame --supplied --seed 4808201
+```
+
 The website uses changing client code and server rules. Passing these checks cannot establish compatibility with every combination of room, mechanic and browser.

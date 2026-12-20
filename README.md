@@ -76,7 +76,7 @@ npm run benchmark -- --format gen9ou --a hybrid --b search --pairs 10 --workers 
 npm run benchmark -- --format gen9randombattle --a hybrid --b search --pairs 10 --workers 2 --budget 100 --seed 90274 --out runs/guided
 ```
 
-In Gen 9 OU both players choose a lead from team preview. The other 11 [practice presets](docs/formats.md) use generation-specific tactical estimates or joint actions for doubles. The [extension handles a wider range of formats](benchmarks/website/).
+In Gen 9 OU both players choose a lead from team preview. The other 11 [practice presets](docs/formats.md) use generation-specific tactical estimates or joint actions for doubles. The [local compatibility checks](benchmarks/website/) cover all 349 formats listed by the installed simulator. Across the 297 formats where players supply teams, the extension submitted 10,415 accepted orders in 594 offline games through the current and classic clients. These checks measure compatibility. Win rates apply only to the named matchups.
 
 ## Tactical play
 

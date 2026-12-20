@@ -66,3 +66,32 @@ test('a newly revealed restriction in Gen 3 ADV 200 gets a different legal order
     for (const session of sessions.values()) session.close();
   }
 });
+
+for (const [client, side, browser, totals] of [
+  ['current', 'p1', 'Chrome/', [4024, 5385, 1113, 41, 365, 0]],
+  ['classic', 'p2', 'Edg/', [4012, 5030, 775, 53, 370, 0]],
+] as const) {
+  test(client + ' client replayed a supplied-team game in every eligible format', () => {
+    const expected = Dex.formats.all().filter(f => f.exists && !f.team).map(f => f.id).sort();
+    const rows = report('supplied-' + client);
+    assert(Array.isArray(rows));
+    assert.deepEqual(rows.map(row => row.format).sort(), expected);
+    const fields = ['turns', 'requests', 'forced', 'tera', 'targets', 'unavailable'];
+    assert.deepEqual(fields.map(k => rows.reduce((sum, row) => sum + row[k], 0)), totals);
+    for (const row of rows) {
+      assert.equal(row.side, side);
+      assert.equal(row.client, client);
+      assert(row.browser.startsWith(browser));
+      assert(['p1', 'p2', 'p3', 'p4', 'tie'].includes(row.result));
+      assert(Number.isSafeInteger(row.turns) && row.turns > 0);
+      assert(Number.isSafeInteger(row.requests) && row.requests > 0);
+      for (const key of ['forced', 'tera', 'switches', 'targets', 'correctedOrders',
+        'otherCorrections', 'unavailable']) {
+        assert(Number.isSafeInteger(row[key]) && row[key] >= 0, row.format + ' ' + key);
+      }
+      assert(row.forced <= row.requests && row.tera <= 1);
+      assert(row.correctedOrders <= row.requests);
+      assert.equal(row.correctedOrders + row.otherCorrections, row.unavailable);
+    }
+  });
+}
