@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { gunzipSync } from 'node:zlib';
+import { gunzipSync, gzipSync } from 'node:zlib';
 import { match, play, replay } from '../src/battle';
 import { pipePlayer } from '../src/competitor';
 import { pairedStats } from '../src/statistics';
@@ -71,4 +71,36 @@ test('external player must acknowledge the current request and return an offered
     }, expected);
   }
   game.return(undefined as never);
+});
+
+test('resume validates and replays finished games, including a partially saved pair', t => {
+  const dir = mkdtempSync(join(tmpdir(), 'resume-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const output = join(dir, 'records');
+  function run(...args: string[]) {
+    const stdout = execFileSync(process.execPath, [
+      join(__dirname, '../src/benchmark.js'), '--seed', '912', '--pairs', '2', '--out', output, '--trace',
+      ...args,
+    ], { encoding: 'utf8', stdio: 'pipe', timeout: 30000 });
+    return JSON.parse(stdout);
+  }
+  const recorded = run();
+  const path = (name: string) => join(output, name);
+  const original = readFileSync(path('pairs.jsonl'), 'utf8');
+  assert.throws(() => run('--resume'), /already complete/);
+  for (const name of ['summary.json', 'pairs.jsonl', '913-2.json.gz']) rmSync(path(name));
+  assert.throws(() => run('--resume', '--budget', '5'), /original matchup/);
+  const file = path('912-1.trace.json.gz');
+  const trace = readFileSync(file);
+  const tampered = JSON.parse(gunzipSync(trace).toString());
+  tampered[0].decision.action = 'switch 99';
+  writeFileSync(file, gzipSync(JSON.stringify(tampered)));
+  assert.throws(() => run('--resume'), /Trace diverged/);
+  writeFileSync(file, trace);
+  const resumed = run('--resume', '--workers', '2');
+  assert.equal(resumed.restoredGames, 3);
+  assert.equal(resumed.verifiedReplays, 4);
+  assert.equal(resumed.playerA.decisions, recorded.playerA.decisions);
+  assert.equal(resumed.playerB.decisions, recorded.playerB.decisions);
+  assert.equal(readFileSync(path('pairs.jsonl'), 'utf8'), original);
 });

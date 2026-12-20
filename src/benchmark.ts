@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { createHash, randomUUID } from 'node:crypto';
+import { existsSync, linkSync, mkdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs';
 import { cpus } from 'node:os';
 import { dirname, join } from 'node:path';
 import { parseArgs } from 'node:util';
@@ -8,7 +9,7 @@ import { gzipSync, gunzipSync } from 'node:zlib';
 import { match, replay, stream, type Replay, type Side } from './battle';
 import { competitor, type Competitor, type Decision, type Settings } from './competitor';
 import { checkData, checkUpstream, FORMAT, REVISION } from './data';
-import { rules } from './formats';
+import { rules, testFixture } from './formats';
 import { pairedStats, timing } from './statistics';
 
 interface Config {
@@ -21,6 +22,7 @@ interface Config {
   workers: number;
   trace: boolean;
   keep: string;
+  resume: boolean;
 }
 
 interface Totals {
@@ -42,13 +44,48 @@ interface Row {
 }
 
 interface Chunk {
+  restored: number;
   rows: Row[];
   a: Totals;
   b: Totals;
 }
 
+// Publish complete files only. The replay is the commit point for each
+// game. Interrupted temporary files are ignored, never scored.
+function publish(path: string, data: string | Buffer) {
+  const tmp = path + '.' + randomUUID() + '.tmp';
+  writeFileSync(tmp, data, { flag: 'wx' });
+  try {
+    linkSync(tmp, path); // Fail if a concurrent writer already published this file.
+  } finally {
+    unlinkSync(tmp);
+  }
+}
+
 function save(path: string, value: unknown) {
-  writeFileSync(path, JSON.stringify(value, null, 2) + '\n', { flag: 'wx' });
+  publish(path, JSON.stringify(value, null, 2) + '\n');
+}
+
+function prepare(config: Config, current: string | null) {
+  const file = join(config.dir, 'run.json');
+  const identity = createHash('sha256').update(JSON.stringify({
+    format: config.format, revision: REVISION, seed: config.seed, pairs: config.pairs,
+    a: config.a, b: config.b, trace: config.trace, keep: config.keep,
+    node: process.version, cpu: cpus()[0]?.model,
+  })).digest('hex');
+  if (config.resume) {
+    assert(config.trace && config.keep === 'all', 'Resume requires --trace and --keep all');
+    assert(!existsSync(join(config.dir, 'summary.json')), 'Benchmark is already complete');
+    const previous = JSON.parse(readFileSync(file, 'utf8'));
+    assert.equal(previous.identity, identity, 'Must resume the original matchup and settings');
+    assert(Number.isSafeInteger(previous.start), 'Invalid run timestamp');
+    return previous as { start: number; checkedAt: string | null };
+  }
+  mkdirSync(dirname(config.dir), { recursive: true });
+  mkdirSync(config.dir);
+  const run = { start: Date.now(), checkedAt: current, identity };
+  if (config.trace && config.keep === 'all') save(file, run);
+  return run;
 }
 
 async function runGame(config: Config, seed: number, swap: boolean,
@@ -56,6 +93,32 @@ async function runGame(config: Config, seed: number, swap: boolean,
   const side = swap ? { p1: 'b', p2: 'a' } as const : { p1: 'a', p2: 'b' } as const;
   const players = { p1: config[side.p1].name, p2: config[side.p2].name };
   const path = join(config.dir, String(seed) + (swap ? '-2' : '-1'));
+  if (config.resume && existsSync(path + '.json.gz')) {
+    const read = (suffix: string) => JSON.parse(gunzipSync(readFileSync(path + suffix)).toString());
+    const log: Replay = read('.json.gz');
+    assert.equal(log.seed, seed);
+    assert.equal(log.format, config.format);
+    if (config.format === 'gen9ou') assert.deepEqual(log.fixture, testFixture(seed));
+    assert.deepEqual(log.players, players);
+    replay(log);
+    const trace: { side: Side; decision: Decision; ms: number }[] = read('.trace.json.gz');
+    assert(Array.isArray(trace) && trace.length === log.inputs.length);
+    for (const [i, input] of log.inputs.entries()) {
+      const { side: seat, decision, ms } = trace[i];
+      assert.deepEqual([seat, decision.action], input, 'Trace diverged from the replay');
+      assert(Number.isFinite(ms) && ms >= 0, 'Invalid decision time');
+      assert(Number.isSafeInteger(decision.nodes ?? 0) && (decision.nodes ?? 0) >= 0);
+      const stats = chunk[side[input[0]]];
+      stats.durations.push(ms);
+      stats.fallbacks += Number(!!decision.fallback);
+      stats.nodes += decision.nodes ?? 0;
+    }
+    chunk.restored++;
+    return result(log, side);
+  }
+  if (config.resume && existsSync(path + '.trace.json.gz')) {
+    renameSync(path + '.trace.json.gz', path + '.' + randomUUID() + '.partial.gz');
+  }
   for (const s of ['p1', 'p2'] as const) {
     await bots[side[s]].start({ side: s, format: config.format, seed: stream(seed, s + '-bot') });
   }
@@ -88,10 +151,15 @@ async function runGame(config: Config, seed: number, swap: boolean,
   const keep = config.keep === 'all' || (config.keep === 'losses' && score === 0);
   const data = gzipSync(JSON.stringify(log), { level: 1 });
   if (keep) {
-    writeFileSync(path + '.json.gz', data, { flag: 'wx' });
-    if (config.trace) writeFileSync(path + '.trace.json.gz', gzipSync(JSON.stringify(trace)), { flag: 'wx' });
+    if (config.trace) publish(path + '.trace.json.gz', gzipSync(JSON.stringify(trace)));
+    publish(path + '.json.gz', data);
   }
   replay(JSON.parse(gunzipSync(keep ? readFileSync(path + '.json.gz') : data).toString()));
+  return result(log, side);
+}
+
+function result(log: Replay, side: Record<Side, 'a' | 'b'>): GameResult {
+  const score = log.winner === 'tie' ? .5 : side[log.winner] === 'a' ? 1 : 0;
   const events: Record<string, number> = {};
   for (const line of log.events) {
     const [, kind, who] = line.split('|');
@@ -106,7 +174,7 @@ async function runGame(config: Config, seed: number, swap: boolean,
 
 async function runWorker(config: Config, index: number) {
   const stats = (): Totals => ({ durations: [], fallbacks: 0, nodes: 0 });
-  const chunk: Chunk = { rows: [], a: stats(), b: stats() };
+  const chunk: Chunk = { restored: 0, rows: [], a: stats(), b: stats() };
   const a = competitor(config.a);
   let b: Competitor | undefined;
   try {
@@ -139,6 +207,7 @@ export async function benchmark(args: string[]) {
     budget: { type: 'string', default: '1000' },
     pairs: { type: 'string', default: '10' }, workers: { type: 'string', default: '1' },
     seed: { type: 'string', default: '1' }, out: { type: 'string' },
+    resume: { type: 'boolean', default: false },
     current: { type: 'boolean', default: false }, trace: { type: 'boolean', default: false },
     keep: { type: 'string', default: 'all' },
   } });
@@ -153,14 +222,13 @@ export async function benchmark(args: string[]) {
     a: { name: v.a, command: v['a-command'] && JSON.parse(v['a-command']), budgetMs },
     b: { name: v.b, command: v['b-command'] && JSON.parse(v['b-command']), budgetMs },
     dir: v.out ?? join('runs', new Date().toISOString().replaceAll(':', '-')),
-    pairs, seed, workers: Math.min(workers, pairs), trace: v.trace, keep: v.keep,
+    resume: v.resume, pairs, seed, workers: Math.min(workers, pairs), trace: v.trace, keep: v.keep,
   };
   checkData();
   if (v.current) assert.equal(await checkUpstream(), REVISION, 'Review the new Showdown revision');
-  const checkedAt = v.current ? new Date().toISOString() : null;
+  const latest = v.current ? new Date().toISOString() : null;
+  const { checkedAt, start: firstStart } = prepare(config, latest);
   const start = performance.now();
-  mkdirSync(dirname(config.dir), { recursive: true });
-  mkdirSync(config.dir);
   let completed = 0;
   const pool: Worker[] = [];
   let chunks: Chunk[];
@@ -195,13 +263,18 @@ export async function benchmark(args: string[]) {
   const games = rows.flatMap(r => r.games);
   const report = {
     ...rules(config.format), revision: REVISION, checkedAt, seed, pairs, workers: config.workers, budgetMs,
+    ...(config.resume && { restoredGames: chunks.reduce((n, c) => n + c.restored, 0),
+      resumeCheckedAt: latest, secondsIncludingInterruptions: (Date.now() - firstStart) / 1000 }),
     playerA: totals('a'), playerB: totals('b'), ...pairedStats(rows.map(r => r.games.map(g => g.score))),
     verifiedReplays: games.length, turns: games.reduce((n, g) => n + g.turns, 0),
     unavailable: games.reduce((n, g) => n + g.unavailable, 0),
     cpu: cpus()[0]?.model, node: process.version, nodePeakKiB: process.resourceUsage().maxRSS,
     wallSeconds: Number(((performance.now() - start) / 1000).toFixed(3)),
   };
-  writeFileSync(join(config.dir, 'pairs.jsonl'), rows.map(r => JSON.stringify(r)).join('\n') + '\n', { flag: 'wx' });
+  const pairsFile = join(config.dir, 'pairs.jsonl');
+  const lines = rows.map(r => JSON.stringify(r)).join('\n') + '\n';
+  if (config.resume && existsSync(pairsFile)) assert.equal(readFileSync(pairsFile, 'utf8'), lines);
+  else publish(pairsFile, lines);
   save(join(config.dir, 'summary.json'), report);
   console.log(JSON.stringify(report, null, 2));
 }
