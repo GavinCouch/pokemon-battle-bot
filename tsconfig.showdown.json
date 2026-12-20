@@ -1,0 +1,9 @@
+{
+  "extends": "./.showdown/sim/tsconfig.json",
+  "compilerOptions": {
+    "noCheck": true,
+    "rootDir": ".showdown",
+    "outDir": ".showdown/dist"
+  },
+  "include": [".showdown/sim/*.ts", ".showdown/lib/*.ts"]
+}

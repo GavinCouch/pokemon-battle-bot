@@ -1,0 +1,33 @@
+{
+  "name": "pokemon-battle-bot",
+  "version": "0.1.0",
+  "private": true,
+  "type": "commonjs",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "postinstall": "node scripts/setup-showdown.mjs",
+    "build": "tsc -p tsconfig.json",
+    "test": "npm run build && node --test dist/test/*.test.js",
+    "battles": "node dist/src/cli.js run",
+    "replay": "node dist/src/cli.js replay",
+    "check:data": "node dist/src/cli.js check-data"
+  },
+  "dependencies": {
+    "ts-chacha20": "1.2.0"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "typescript": "7.1.2",
+    "esbuild": "0.25.12"
+  },
+  "imports": {
+    "#showdown": "./.showdown/dist/sim/index.js",
+    "#showdown/*": "./.showdown/dist/sim/*.js"
+  },
+  "showdown": {
+    "revision": "fffbaec21d70695badea6bdf6b6c2d2747c56954",
+    "integrity": "sha512-j1amjp6q+hKV7+1iAPJa2HmUD1xz7Jwt4AG2p6ft1kT7ReHk5YaSteGa4vJ+NTbI3LjP4qXbj70LXyEdfBuFRw=="
+  }
+}
