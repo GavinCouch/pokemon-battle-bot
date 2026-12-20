@@ -5,6 +5,7 @@ mod habits;
 pub fn attack_samples(history: &[String], foe: SideId, worlds: usize) -> usize {
     habits::count(history, foe, worlds)
 }
+mod information;
 mod matrix;
 use crate::{
     evaluate::{self, Evaluation},
@@ -26,6 +27,7 @@ pub struct Options {
     pub threads: usize,
     pub depth: usize,
     pub exploration: f32,
+    pub information_sets: bool,
     pub focus_replies: bool,
     pub inspect: bool,
     pub hints: bool,
@@ -44,6 +46,7 @@ impl Default for Options {
             threads: 1,
             depth: 18,
             exploration: 0.48,
+            information_sets: false,
             focus_replies: false,
             inspect: false,
             hints: false,
@@ -93,6 +96,11 @@ impl Options {
                 o.hints = true;
                 continue;
             }
+            if flag == "--information-sets" {
+                o.information_sets = true;
+                o.hints = true;
+                continue;
+            }
             if flag == "--focus-replies" {
                 o.focus_replies = true;
                 continue;
@@ -118,6 +126,11 @@ impl Options {
                 "--depth" => o.depth = n,
                 _ => return Err(format!("Unknown argument {flag}")),
             }
+        }
+        if o.information_sets && (o.matrix || o.habits || o.illusion) {
+            return Err(
+                "Run information-set search separately from matrix, habits and illusion".into(),
+            );
         }
         if !(1..=64).contains(&o.threads)
             || !(1..=512).contains(&o.worlds)
@@ -674,7 +687,7 @@ pub fn consider(pos: &Information<'_, '_>, opt: &Options, scorer: &dyn Scorer) -
     let mut clues = opt
         .hints
         .then(|| crate::evidence::Posterior::from_view(ctx, pos.history, true));
-    if opt.speed
+    if (opt.speed || opt.information_sets)
         && let Some(prior) = clues.as_mut()
     {
         prior.apply_speed(ctx, pos.history);
@@ -708,6 +721,74 @@ pub fn consider(pos: &Information<'_, '_>, opt: &Options, scorer: &dyn Scorer) -
     } else {
         0
     };
+    let draw_world = |w: usize| {
+        let seed = pos
+            .seed
+            .wrapping_add((w as u64).wrapping_mul(0xa0761d6478bd642f));
+        let mut rng = BattleRng::new(Seed::fast(seed));
+        let draw = clues.as_ref().map(|posterior| crate::evidence::Draw {
+            posterior,
+            roster: roster.as_ref(),
+            strata: plan.as_ref().map(|samples| &samples[w]),
+        });
+        let mut b = sample::draw(ctx, &mut rng, pos.mid_turn, activations, draw).ok()?;
+        if pos.mid_turn {
+            sample::pivot(&mut b, ctx, &mut rng);
+        }
+        if b.request(SideId::P1) == Request::Wait {
+            return None;
+        }
+
+        Some((b, rng))
+    };
+    if opt.information_sets {
+        // Fixed-count groups are independent of the worker count. Use
+        // one group per lane under a clock, with at least two hypotheses
+        // per tree whenever the budget permits.
+        let groups = if opt.nodes > 0 {
+            worlds.div_ceil(16)
+        } else {
+            opt.threads.min((worlds / 2).max(1))
+        };
+        let solve = |lane: usize| {
+            let draws = (lane..worlds)
+                .step_by(groups)
+                .filter_map(draw_world)
+                .collect();
+            let schedule = if opt.nodes == 0 {
+                (usize::MAX, Some(end))
+            } else {
+                (
+                    opt.nodes / groups + usize::from(lane < opt.nodes % groups),
+                    None,
+                )
+            };
+            information::run(
+                draws,
+                mask,
+                scorer,
+                opt,
+                ctx,
+                schedule,
+                pos.seed ^ lane as u64,
+            )
+        };
+        let samples: Vec<_> = if groups == 1 {
+            solve(0)
+        } else {
+            (0..groups)
+                .into_par_iter()
+                .map(solve)
+                .collect::<Vec<_>>()
+                .into_iter()
+                .flatten()
+                .collect()
+        };
+        if let Some(mut result) = pick(&samples, mask, opt.inspect) {
+            result["informationSets"] = json!(true);
+            return Some(result);
+        }
+    }
     let threads = opt.threads.min(worlds);
     let run = |lane: usize| {
         let mut output = vec![];
@@ -728,24 +809,9 @@ pub fn consider(pos: &Information<'_, '_>, opt: &Options, scorer: &dyn Scorer) -
                     None,
                 )
             };
-            let seed = pos
-                .seed
-                .wrapping_add((w as u64).wrapping_mul(0xa0761d6478bd642f));
-            let mut rng = BattleRng::new(Seed::fast(seed));
-            let draw = clues.as_ref().map(|posterior| crate::evidence::Draw {
-                posterior,
-                roster: roster.as_ref(),
-                strata: plan.as_ref().map(|samples| &samples[w]),
-            });
-            let Ok(mut b) = sample::draw(ctx, &mut rng, pos.mid_turn, activations, draw) else {
+            let Some((b, mut rng)) = draw_world(w) else {
                 continue;
             };
-            if pos.mid_turn {
-                sample::pivot(&mut b, ctx, &mut rng);
-            }
-            if b.request(SideId::P1) == Request::Wait {
-                continue;
-            }
             let predictable = ((w + 1) * habitual / worlds) != (w * habitual / worlds);
             if let Some(summary) = simulate(
                 &b,
