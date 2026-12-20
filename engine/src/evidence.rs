@@ -209,6 +209,7 @@ fn scan(lines: &[String], foe: SideId) -> HashMap<SpeciesId, Clues> {
 
 #[derive(Default)]
 pub struct Posterior {
+    pub(crate) bounds: Option<HashMap<SpeciesId, crate::speed::Bounds>>,
     variants: HashMap<u8, Vec<(&'static PokemonSet, f32)>>,
 }
 

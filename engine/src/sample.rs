@@ -130,6 +130,14 @@ fn observed(
         }
         sample
     };
+    if !mon.own
+        && let Some(ranges) = clues.and_then(|d| d.posterior.bounds.as_ref())
+    {
+        let bound = ranges.get(&proof.species).copied().unwrap_or_default();
+        if let Some(alternative) = crate::spreads::refine(ctx, mon, rng, &set, bound) {
+            set = alternative;
+        }
+    }
     set.species = proof.species;
     set.level = mon.level().clamp(1, 100);
     set.gender = Some(mon.gender());

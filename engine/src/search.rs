@@ -26,6 +26,7 @@ pub struct Options {
     pub threads: usize,
     pub depth: usize,
     pub exploration: f32,
+    pub spread_beliefs: bool,
     pub focus_replies: bool,
     pub inspect: bool,
     pub hints: bool,
@@ -44,6 +45,7 @@ impl Default for Options {
             threads: 1,
             depth: 18,
             exploration: 0.48,
+            spread_beliefs: false,
             focus_replies: false,
             inspect: false,
             hints: false,
@@ -90,6 +92,11 @@ impl Options {
                 continue;
             }
             if flag == "--hints" {
+                o.hints = true;
+                continue;
+            }
+            if flag == "--spread-beliefs" {
+                o.spread_beliefs = true;
                 o.hints = true;
                 continue;
             }
@@ -674,6 +681,12 @@ pub fn consider(pos: &Information<'_, '_>, opt: &Options, scorer: &dyn Scorer) -
     let mut clues = opt
         .hints
         .then(|| crate::evidence::Posterior::from_view(ctx, pos.history, true));
+    if opt.spread_beliefs
+        && ctx.tables.format == "gen9ou"
+        && let Some(prior) = clues.as_mut()
+    {
+        prior.bounds = Some(crate::speed::observations(ctx, pos.history));
+    }
     if opt.speed
         && let Some(prior) = clues.as_mut()
     {
