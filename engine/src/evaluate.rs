@@ -9,7 +9,7 @@ use pikapro::state::{SideCondition as C, Volatiles as V};
 use pikapro::{Battle, Gimmick, PokemonState, Request, SideId, Status};
 use pikapro_view::{PublicVolatiles as P, StatusKind};
 
-fn unit(p: &PokemonState, k: usize) -> Unit {
+pub(crate) fn unit(p: &PokemonState, k: usize) -> Unit {
     let b = p.boosts;
     let mut effects = P::default();
     if p.volatiles.has(V::SUBSTITUTE) {
@@ -65,7 +65,7 @@ fn unit(p: &PokemonState, k: usize) -> Unit {
     }
 }
 
-fn best(f: &Field, u: &Unit, v: &Unit) -> (Hit, Option<MoveId>) {
+pub(crate) fn best(f: &Field, u: &Unit, v: &Unit) -> (Hit, Option<MoveId>) {
     let mut hit = Hit::default();
     let mut m = None;
     if u.hp <= 0. || v.hp <= 0. || u.effects.has(P::MUST_RECHARGE) {
@@ -84,7 +84,7 @@ fn best(f: &Field, u: &Unit, v: &Unit) -> (Hit, Option<MoveId>) {
     (hit, m)
 }
 
-fn status_loss(p: &PokemonState) -> f32 {
+pub(crate) fn status_loss(p: &PokemonState) -> f32 {
     if matches!(p.ability, a::COMATOSE | a::GUTS) {
         return -0.05;
     }
@@ -106,7 +106,7 @@ fn status_loss(p: &PokemonState) -> f32 {
     }
 }
 
-fn material(b: &Battle, k: usize) -> f32 {
+pub(crate) fn material(b: &Battle, k: usize) -> f32 {
     let s = &b.state().sides[k];
     let mut total = 0.;
     let mut alive = 0;
@@ -229,7 +229,7 @@ fn first(f: &Field, u: &Unit, v: &Unit, h: Hit, r: Hit) -> f32 {
     }
 }
 
-fn threat(f: &Field, u: &Unit, v: &Unit, h: Hit, r: Hit) -> f32 {
+pub(crate) fn threat(f: &Field, u: &Unit, v: &Unit, h: Hit, r: Hit) -> f32 {
     let can_move = match u.status {
         StatusKind::Paralysis => 0.75,
         StatusKind::Sleep | StatusKind::Freeze => 0.26,

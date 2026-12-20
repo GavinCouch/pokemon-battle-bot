@@ -23,13 +23,18 @@ fn read(file: &SafeTensors<'_>, name: &str, shape: &[usize]) -> Result<Vec<f32>>
     Ok(data)
 }
 
-struct Linear {
+pub(crate) struct Linear {
     matrix: Vec<f32>,
     bias: Vec<f32>,
 }
 
 impl Linear {
-    fn load(file: &SafeTensors<'_>, name: &str, input: usize, output: usize) -> Result<Self> {
+    pub(crate) fn load(
+        file: &SafeTensors<'_>,
+        name: &str,
+        input: usize,
+        output: usize,
+    ) -> Result<Self> {
         let w = read(file, &format!("{name}.weight"), &[output, input])?;
         let bias = if name == "actor" {
             vec![0.; output]
@@ -45,7 +50,7 @@ impl Linear {
         Ok(Self { matrix, bias })
     }
 
-    fn apply(&self, x: &[f32], y: &mut [f32]) {
+    pub(crate) fn apply(&self, x: &[f32], y: &mut [f32]) {
         let n = y.len();
         y.copy_from_slice(&self.bias);
         for (&a, row) in x.iter().zip(self.matrix.chunks_exact(n)) {
