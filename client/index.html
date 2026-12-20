@@ -66,11 +66,8 @@
         <option value="p1">Give Player 1 the winning team</option>
         <option value="p2">Give Player 2 the winning team</option>
       </select></label>
-      <label>Computer strength<select id="opponent">
-        <option value="eco">Eco</option>
-        <option value="balanced">Balanced</option>
-        <option value="maximum">Maximum</option>
-      </select></label>
+      <label id="timing">Computer thinking time<select id="opponent"></select></label>
+      <p id="fixed" hidden>The tactical player compares one turn at a time. It uses the same calculation on every setting.</p>
       <p>To automate your own moves, choose <b>Control this tab</b> in the extension after the battle opens.</p>
       <div class="row"><button id="cancel" type="button">Cancel</button><button class="primary">Start battle</button></div>
     </form>

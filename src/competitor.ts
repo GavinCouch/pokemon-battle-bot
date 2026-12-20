@@ -28,6 +28,7 @@ export interface Decision {
   fallback?: boolean;
   probability?: number;
   nodes?: number;
+  alternatives?: { action: string; mean: number }[];
 }
 
 export interface Competitor {

@@ -127,14 +127,23 @@ function propose(el) {
   notify();
 }
 
+function engineFor(format) {
+  if (engine === 'Tactical') return engine;
+  if (format === 'gen9ou') return 'Search';
+  return format === 'gen9randombattle' ? engine : 'Tactical';
+}
+
 function choices() {
   const first = by('first'), actions = by('actions'), prompt = by('prompt');
   const request = current.view?.request;
   first.replaceChildren();
   actions.replaceChildren();
   by('choices').hidden = !!current.done;
-  by('strength').textContent = current.seat === 'watch' ? 'Spectating' :
-    (['gen9randombattle', 'gen9ou'].includes(current.format) ? engine : 'Tactical') + ' · ' + title(current.opponent);
+  const player = engineFor(current.format);
+  const timed = player !== 'Tactical';
+  panel.dataset.timed = String(timed);
+  by('strength').textContent = (current.seat === 'watch' ? 'Spectating' : 'Opponent') + ' · ' +
+    player + (timed ? ' · ' + title(current.opponent) : '');
   if (!request) {
     prompt.textContent = current.seat === 'watch' ? 'Spectator view' : 'Waiting for the opponent…';
     return;
@@ -297,6 +306,13 @@ if (identity && location.hostname === '127.0.0.1') {
       by('revision').textContent = 'Showdown ' + msg.revision.slice(0, 9) + ' · OU ' + month + ' · ' + check;
       by('new').disabled = by('extra').disabled = false;
       for (const f of formats) by('rules').add(new Option(formatName(f.format), f.format));
+      for (const { level, threads, worlds, budgetMs } of msg.tuning) {
+        const time = budgetMs >= 1000 ? budgetMs / 1000 + ' s' : budgetMs + ' ms';
+        const opt = new Option(title(level) + ' · ' + time, level);
+        opt.title = 'Up to ' + threads + (threads === 1 ? ' thread' : ' threads') + ' · ' + worlds + ' samples';
+        by('opponent').add(opt);
+      }
+      setupFormat();
     } else if (msg.op === 'state') render(msg);
     else if (msg.op === 'error') {
       if (current) render(current);
@@ -317,10 +333,13 @@ if (identity && location.hostname === '127.0.0.1') {
 by('extra').addEventListener('click', () => window.open('/#' + identity, '_blank', 'noopener'));
 by('new').addEventListener('click', () => by('setup').showModal());
 by('cancel').addEventListener('click', () => by('setup').close());
-by('rules').addEventListener('change', () => {
+function setupFormat() {
+  by('timing').hidden = engineFor(by('rules').value) === 'Tactical';
+  by('fixed').hidden = !by('timing').hidden;
   by('lineup').hidden = by('rules').value !== 'gen9ou';
   if (by('lineup').hidden) by('selection').value = 'none';
-});
+}
+by('rules').addEventListener('change', setupFormat);
 by('create').addEventListener('submit', event => {
   event.preventDefault();
   send({ op: 'new', seat: by('seat').value, format: by('rules').value, strength: by('opponent').value,

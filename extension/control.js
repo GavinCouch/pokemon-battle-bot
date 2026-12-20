@@ -87,12 +87,42 @@
     if (data.phase !== 'waiting') throw Error('The client did not accept the click.');
   }
 
+  function showAdvice(answer, mode) {
+    const actions = new Map([...by('actions').querySelectorAll('button[data-action]')]
+      .map(el => [el.dataset.action, el]));
+    const label = el => [el.querySelector('strong').textContent, el.querySelector('span')?.textContent]
+      .filter(Boolean).join(' · ');
+    const name = action => {
+      const first = action.includes(', ') ?
+        [...by('first').children].find(el => el.dataset.first === action.split(', ')[0]) : undefined;
+      return (first ? label(first) + ' + ' : '') + label(actions.get(action));
+    };
+    const chosen = name(answer.action);
+    output.textContent = answer.reason.startsWith(chosen) ? answer.reason : chosen + ' — ' + answer.reason;
+    if (mode !== 'suggest' || !answer.alternatives) return;
+    const ranked = document.createElement('ol');
+    ranked.ariaLabel = 'Ranked choices and estimated search scores';
+    for (const { action, mean } of answer.alternatives) {
+      const item = document.createElement('li');
+      const text = document.createElement('span');
+      text.textContent = name(action);
+      const value = document.createElement('b');
+      value.textContent = Math.round(100 * mean) + '%';
+      item.append(text, value);
+      ranked.append(item);
+    }
+    const note = document.createElement('small');
+    note.textContent = 'Search estimates depend on hidden sets and possible replies. The ranking also weighs simulation visits.';
+    output.append(ranked, note);
+  }
+
   async function decide(mode) {
     if (!scope || busy || awaiting) return;
     const epoch = ++run;
     busy = true;
     automatic = mode === 'auto';
     summary.textContent = automatic ? 'Autoplay' : 'Thinking…';
+    if (!automatic) output.replaceChildren();
     try {
       const before = read();
       if (!sameRoom()) throw Error('Battle changed.');
@@ -105,13 +135,7 @@
           by('choices').innerHTML !== markup || !after.proof.legal.includes(answer.action)) {
         throw Error('Request or visible controls changed.');
       }
-      const item = [...by('actions').querySelectorAll('button[data-action]')].find(el => el.dataset.action === answer.action);
-      const first = answer.action.includes(', ') ?
-        [...by('first').children].find(el => el.dataset.first === answer.action.split(', ')[0]) : undefined;
-      const label = el => [el.querySelector('strong').textContent, el.querySelector('span')?.textContent]
-        .filter(Boolean).join(' · ');
-      const name = (first ? label(first) + ' + ' : '') + label(item);
-      output.textContent = answer.reason.startsWith(name) ? answer.reason : name + ' — ' + answer.reason;
+      showAdvice(answer, mode);
       if (mode === 'suggest') {
         summary.textContent = 'Suggestion';
       } else {
@@ -165,9 +189,11 @@
     summary.textContent = 'Paused';
     const controls = document.createElement('div');
     level = document.createElement('select');
-    level.ariaLabel = 'Thinking time';
-    for (const name of ['Eco', 'Balanced', 'Maximum']) level.add(new Option(name, name.toLowerCase()));
-    level.value = 'balanced';
+    level.ariaLabel = 'Your bot’s thinking time';
+    for (const option of by('opponent').options) level.add(option.cloneNode(true));
+    level.hidden = data.timed !== 'true';
+    level.value = level.hidden ? 'eco' : 'balanced';
+    level.title = level.ariaLabel;
     level.addEventListener('change', () => pause('Strength changed. Choose a mode to continue.'));
     controls.append(level);
     output = document.createElement('output');

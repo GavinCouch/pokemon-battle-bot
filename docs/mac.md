@@ -26,8 +26,9 @@ The default build uses the tactical policy. A search-enabled build can use separ
 ## Play a battle
 
 - Click **Start Bot** in the extension. Wait for **AI engine** and **Showdown** to say **Ready**. The new tab opens with control off. Starting again reuses a healthy session.
-- Select **New battle**, a side and a computer opponent. Click moves and switches to play manually, or choose **Watch two bots** to spectate.
-- For assistance on a playable turn, click the extension in that tab, then **Control this tab**. **Suggest** explains a move without clicking it. **Play one turn** submits one choice and pauses. A forced switch can be a separate choice on the same turn. **Autoplay** continues after each accepted choice.
+- Select **New battle**, a [format](formats.md), a side and a computer opponent. Click moves and switches to play manually, or choose **Watch two bots** to spectate. For OU, you can optionally assign the team tournament winner to one side.
+- For assistance on a playable turn, click the extension in that tab, then **Control this tab**. **Suggest** explains a move without clicking it. Search also shows up to three ranked choices. The percentages are estimates from simulated positions and can be poorly calibrated. The rank accounts for how often search revisited each option, so two rounded scores can tie. **Play one turn** submits one choice and pauses. A forced switch can be a separate choice on the same turn. **Autoplay** continues after each accepted choice.
+- The thinking time selector in the toolbar belongs to **your** bot. The opponent's setting is shown alongside the move prompt. These controls appear only for search. Tactical formats use a single setting.
 - **Pause**, switch tabs, press Escape or make a manual choice to take over. **Stop** or **Release control** gives up the selected room. Changing rooms, reloading or reconnecting requires a new selection. A choice already received by Showdown cannot be undone.
 - **End local session** closes this profile's games. The last native connection closing shuts down the shared service after a short grace period. Matches are held in memory.
 

@@ -127,6 +127,11 @@ dialog .row { justify-content:flex-end; margin-top:1.5rem }
 #controller button[data-id=stop] { color:#ffae9d }
 #controller strong { color:var(--accent) }
 #controller output { width:100%; font-size:.91rem }
+#controller ol { list-style:none; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(18rem,100%),1fr)); margin:.7rem 0 .42rem; padding:0; gap:.5rem }
+#controller li { display:flex; gap:.7rem; align-items:center; justify-content:space-between; background:#10211f; border:1px solid #314b46; border-radius:9px; padding:.58rem .8rem }
+#controller li:first-child { border-color:#68cea8; background:#173e33; color:var(--accent) }
+#controller li b { font-variant-numeric:tabular-nums }
+#controller output small { color:#b5cfc6; font-size:.86rem }
 @media(max-width:930px) {
   .wrap { width:94vw }
   #battle { grid-template-columns:1fr }

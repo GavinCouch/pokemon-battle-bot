@@ -178,7 +178,22 @@ async function run() {
   await press('suggest');
   await until(async () => await note.innerText(), 'No recommendation');
   assert.equal(initial, await request());
-  console.log('Suggestion made without playing');
+  const ranked = note.locator('li');
+  const search = existsSync(join(app, 'Resources/runtime/bin/search'));
+  if (search && await buttons.count() > 1) {
+    const labels = await buttons.evaluateAll(all => all.map(el => [
+      el.querySelector('strong').textContent, el.querySelector('span')?.textContent,
+    ].filter(Boolean).join(' · ')));
+    const choices = await ranked.locator('span').allTextContents();
+    assert.equal(choices.length, Math.min(3, labels.length));
+    assert.equal(new Set(choices).size, choices.length);
+    assert(choices.every(name => labels.includes(name)));
+    assert((await note.innerText()).startsWith(choices[0]));
+    for (const score of await ranked.locator('b').allTextContents()) {
+      assert.match(score, /^(100|[0-9]{1,2})%$/);
+    }
+  } else assert.equal(await ranked.count(), 0);
+  console.log('Suggestion made without playing, ranked actions', await ranked.count());
   if (values.capture) {
     mkdirSync(values.capture, { recursive: true });
     await client.screenshot({ path: join(values.capture, 'control.png'), fullPage: true });
@@ -190,9 +205,23 @@ async function run() {
   await delay(1000);
   assert.equal(advanced, await request());
   assert.equal(await client.locator('#controller p').innerText(), 'Paused');
+  assert.equal(await ranked.count(), 0);
   console.log('One turn confirmed, then paused');
+  const pending = search && !values.quick && await buttons.count() > 1;
+  if (pending) {
+    await client.locator('#controller select').selectOption('maximum');
+    await press('once');
+    await until(async () => (await client.locator('#controller p').innerText()) === 'Thinking…',
+      'Expected a pending search');
+    await delay(150);
+  }
   await press('stop');
   await client.locator('#controller').waitFor({ state: 'hidden' });
+  if (pending) {
+    await delay(3400);
+    assert.equal(advanced, await request());
+    console.log('Stop cancelled an in-flight maximum search before it could play');
+  }
   if (values.quick) return;
   await client.reload();
   await ready();
@@ -240,11 +269,21 @@ async function run() {
   await client.locator('#rules').selectOption(values.format);
   assert.equal(await client.locator('#lineup').isVisible(), values.format === 'gen9ou');
   if (values.format === 'gen9ou') await client.locator('#selection').selectOption('p2');
+  assert.equal(await client.locator('#timing').isVisible(),
+    search && ['gen9ou', 'gen9randombattle'].includes(values.format));
   await client.locator('#create .primary').click();
   await client.locator('#battle[data-seat=p2]').waitFor();
   assert(await client.locator('#controller button').count() === 0);
   await control();
-  await client.locator('#controller select').selectOption('eco');
+  const timed = search && ['gen9ou', 'gen9randombattle'].includes(values.format);
+  const picker = client.locator('#controller select');
+  assert.equal(await picker.isVisible(), timed);
+  if (timed) {
+    assert.deepEqual(await picker.locator('option').allTextContents(),
+      ['Eco · 120 ms', 'Balanced · 750 ms', 'Maximum · 3 s']);
+    await picker.selectOption('eco');
+  }
+  assert.match(await client.locator('#strength').innerText(), /^Opponent · /);
   if (values.format === 'gen9ou') {
     assert((await client.locator('#left .preview').textContent()).includes('Ting-Lu'));
     assert.equal(await client.locator('#right .preview > div').count(), 6);

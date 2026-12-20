@@ -4,7 +4,7 @@ import { createServer, type Server } from 'node:http';
 import { join } from 'node:path';
 import { WebSocket, WebSocketServer } from 'ws';
 import { FORMAT, REVISION } from '../data';
-import { formats, root, verifyEngine, type Factory } from './engine';
+import { formats, root, verifyEngine, limits, presets, type Factory } from './engine';
 import { Room, token } from './room';
 import { receipt } from '../freshness';
 
@@ -41,7 +41,9 @@ class Tab {
       this.active?.setVisible(false);
       lost();
     });
-    send(ws, { op: 'ready', tab: this.id, binding: this.binding, formats, engine: this.title, revision: REVISION, dataStatus });
+    const tuning = presets.map(level => ({ level, ...limits(level) }));
+    send(ws, { op: 'ready', tab: this.id, binding: this.binding, formats, tuning,
+      engine: this.title, revision: REVISION, dataStatus });
     if (!this.active) this.create(FORMAT, 'p1', 'eco');
     else this.select(this.active);
   }
