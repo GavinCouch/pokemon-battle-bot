@@ -146,7 +146,7 @@ async function continueAt(log: Replay, side: Side, point: Point, replace: string
     }
     assert(used && offset === batch.value.inputs.length);
     replay(batch.value);
-    return {score:batch.value.winner === side ? 1 : batch.value.winner === 'tie' ? .5 : 0,
+    return {record:batch.value, score:batch.value.winner === side ? 1 : batch.value.winner === 'tie' ? .5 : 0,
       inputs:offset - point.offset - 2, corrected:batch.value.unavailable};
   } finally {
     game.return(undefined as never);
@@ -154,7 +154,8 @@ async function continueAt(log: Replay, side: Side, point: Point, replace: string
 }
 
 export async function probe(log: Replay, side: Side, mode: Mode, trace: readonly Reading[] | undefined,
-    candidates: [Competitor,Competitor], after: Record<Side, Competitor>) {
+    candidates: [Competitor,Competitor], after: Record<Side, Competitor>,
+    collect?: (a: Replay, b: Replay) => void) {
   const row = await locate(log, side, mode, trace, candidates);
   if (row.point) {
     const { point } = row;
@@ -163,6 +164,7 @@ export async function probe(log: Replay, side: Side, mode: Mode, trace: readonly
     row.outcomes = [a.score, b.score];
     row.suffixInputs = [a.inputs, b.inputs];
     row.corrections = [a.corrected, b.corrected];
+    collect?.(a.record, b.record);
   }
   return row;
 }

@@ -18,11 +18,18 @@ We found at least one eligible decision in **154 of 2,000 source games**. The en
 
 The orders differed in 44 games. Both alternatives were then played out to the finish, giving 88 continuations with 324 later orders and zero corrections. The change improved three results, worsened two and left 39 unchanged. Its estimated impact was **+0.05 percentage points per original start** with a paired 95% interval of **−0.15 to +0.25 points**. The evidence is inconclusive.
 
-[Summary](../../benchmarks/research/decisions/point-last4k.json) · [Every original pair and changed order](../../benchmarks/research/decisions/point-last4k.jsonl)
+[Summary](../../benchmarks/research/decisions/point-last4k.json) · [Every original pair and changed order](../../benchmarks/research/decisions/point-last4k.jsonl) · [Starting teams and orders](../../benchmarks/research/decisions/point-last4k.orders.jsonl)
 
 ## Reproduce locally
 
-Build the branch and the two native executables following [the learning guide](../learning.md). Place the saved source games, traces and summary in `runs/ou-focus1000`. See the [fixed-work OU experiment](https://github.com/GavinCouch/pokemon-battle-bot/tree/stage-6-ou-reply-tests/benchmarks/stage-6/ou/guidance) for details. The command below uses the [endgame candidate](https://github.com/GavinCouch/pokemon-battle-bot/tree/b86d699) and [reference](https://github.com/GavinCouch/pokemon-battle-bot/tree/a166b85) at 4,096 simulations for selection, then 512 for continuations. All commands share eight hidden-team samples and one CPU thread per worker.
+To replay the 88 continuations on this branch, install the project dependencies and prepare the pinned simulator. The [verifier](../../scripts/archive-forks.mjs) restores the common prefix, checks both first orders and compares outcomes, corrections and hashes of all 43,696 public events. It needs no training checkpoints or external players.
+
+```sh
+npm run build
+node scripts/archive-forks.mjs benchmarks/research/decisions/point-last4k
+```
+
+To repeat position selection, build the branch and the two native executables following [the learning guide](../learning.md). Place the saved source games, traces and summary in `runs/ou-focus1000`. See the [fixed-work OU experiment](https://github.com/GavinCouch/pokemon-battle-bot/tree/stage-6-ou-reply-tests/benchmarks/stage-6/ou/guidance) for details. The command below uses the [endgame candidate](https://github.com/GavinCouch/pokemon-battle-bot/tree/b86d699) and [reference](https://github.com/GavinCouch/pokemon-battle-bot/tree/a166b85) at 4,096 simulations for selection, then 512 for continuations. All commands share eight hidden-team samples and one CPU thread per worker.
 
 ```sh
 npm run build
