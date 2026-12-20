@@ -44,7 +44,7 @@ node scripts/positions.mjs benchmarks/stage-5/examples/52106183-1.json.gz p1 | \
 
 ## Faster opponents
 
-[Five comparisons over 10,000 games](fixed/) used eight sampled teams and 1,024 simulations at each decision with multiple choices. Guided search won 98.30% against Showdown Brain, 97.10% against poke-env SimpleHeuristicsPlayer, 99.70% against its MaxBasePowerPlayer, 98.25% against immediate damage and all 2,000 games against random legal actions. The report includes timing, replay checks, coverage of the opponent's public release and paired intervals.
+[Seven comparisons over 14,000 games](fixed/) used eight sampled teams and 1,024 simulations at each decision with multiple choices. Guided search won 98.30% against Showdown Brain, 97.10% against poke-env SimpleHeuristicsPlayer, 99.70% against its MaxBasePowerPlayer, 99.05% against ps-autobattler, 97.75% against taksehi/pokemon-ai, 98.25% against immediate damage and all 2,000 games against random legal actions. The report includes timing, replay checks, coverage of the opponent's public release and paired intervals.
 
 ## Replay checks
 

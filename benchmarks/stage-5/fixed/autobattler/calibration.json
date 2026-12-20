@@ -1,0 +1,19 @@
+{
+  "format": "gen9randombattle",
+  "revision": "fffbaec21d70695badea6bdf6b6c2d2747c56954",
+  "seed": 52130000,
+  "player": "guided",
+  "opponent": "autobattler",
+  "fitPairs": 500,
+  "testPairs": 500,
+  "fitPositions": 18954,
+  "testPositions": 19067,
+  "slope": 3.3072351139388054,
+  "rawBrier": 0.08709044995553496,
+  "adjustedBrier": 0.06401558289311547,
+  "difference": -0.023074867062419478,
+  "difference95": [
+    -0.026046139805539638,
+    -0.019801447240571066
+  ]
+}
