@@ -27,6 +27,12 @@ In earlier local tests the search player won **1,237 of 2,000 games against Foul
 
 In [Gen 9 OU](benchmarks/stage-6/#search-after-ou-preview), search won **1,773 of 2,000** against Tactical after team preview. The [doubles tests](benchmarks/stage-6/#gen-9-doubles-against-public-players) include a separate comparison after correcting the opposing player's empty-slot behavior. Those results measure specific matchups on local teams.
 
+### Current Gen 9 OU experiments
+
+The [experiment register](benchmarks/research/) links to each branch and its local test. It covers transformer policies, simultaneous search, opponent modeling, hidden sets, Tera timing, unusual EV spreads, population training, learned dynamics and team building. The checkpoints in the first comparison account for **1,413,731 local training games**, including 590 cut short at the turn limit. The shared starting run counts once. A candidate needs two independently positive 1,000-pair comparisons and a regression review before release.
+
+**Pokerus remains unverified.** The [author describes a private player](https://www.smogon.com/forums/threads/pokerus-selfplay-teambuilder-bot-reached-1-on-gen9-ou-ladder.3790884/). We can test published teams against available players, but we have no runnable copy for a direct local comparison.
+
 ## How it works
 
 - **TypeScript and Node.js** run the pinned Showdown simulator, split private messages between players, enforce legal choices and verify replays. No account is required.
