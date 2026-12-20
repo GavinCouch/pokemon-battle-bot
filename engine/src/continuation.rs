@@ -159,7 +159,9 @@ pub struct Continuation {
 
 impl Continuation {
     pub fn load(path: &Path, format: &str) -> Result<Self, Box<dyn Error>> {
-        if !matches!(format, "gen9ou" | "gen9randombattle") || std::fs::metadata(path)?.len() > 65_536 {
+        if !matches!(format, "gen9ou" | "gen9randombattle")
+            || std::fs::metadata(path)?.len() > 65_536
+        {
             return Err("Invalid continuation format or checkpoint size".into());
         }
         let data = std::fs::read(path)?;
@@ -212,7 +214,7 @@ impl Continuation {
                 let prior = self.predict(&encode(board, e, k, i));
                 let base = e.logits[k][i];
                 if prior.is_finite() {
-                    e.logits[k][i] = base + weight * (prior.clamp(-30., 30.) - base);
+                    e.logits[k][i] = base + weight * (prior - base);
                 }
             }
         }

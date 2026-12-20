@@ -1,0 +1,19 @@
+{"data": {"columns": 688, "dtype": "<f4", "format": "gen9ou", "games": 32768, "nodes": 0, "revision": "fffbaec21d70695badea6bdf6b6c2d2747c56954", "schema": "continuation-v1", "seed": 88000000, "stride": 4, "value_guide": false, "worlds": 4}, "config": {"source": "runs/prior-32k-actions.bin", "out": "runs/prior-small.safetensors", "verify": "engine/target/release/continuation_check", "format": "gen9ou", "epochs": 16, "seed": 57712, "threads": 1, "lr": 0.004, "batch": 2048}}
+{"epoch": 0, "training": 636128, "validation": 34169, "cross_entropy": 1.6493887932807827, "squared": 0.5107705936816183, "agreement": 0.41446925575814336}
+{"epoch": 1, "training": 636128, "validation": 34169, "cross_entropy": 1.3214772924818057, "squared": 0.4042670724231899, "agreement": 0.5245690538207147}
+{"epoch": 2, "training": 636128, "validation": 34169, "cross_entropy": 1.2791478734201056, "squared": 0.3883379900012175, "agreement": 0.5417776346981181}
+{"epoch": 3, "training": 636128, "validation": 34169, "cross_entropy": 1.2661477334037556, "squared": 0.38430330068587687, "agreement": 0.5456115192133221}
+{"epoch": 4, "training": 636128, "validation": 34169, "cross_entropy": 1.2599749382408605, "squared": 0.38221196316814, "agreement": 0.5460212473294507}
+{"epoch": 5, "training": 636128, "validation": 34169, "cross_entropy": 1.2561386594908561, "squared": 0.3806073766579378, "agreement": 0.5494161374345167}
+{"epoch": 6, "training": 636128, "validation": 34169, "cross_entropy": 1.2529545982568373, "squared": 0.3795230324708399, "agreement": 0.549474670022535}
+{"epoch": 7, "training": 636128, "validation": 34169, "cross_entropy": 1.2505285023613228, "squared": 0.37882874324794497, "agreement": 0.5497380666686178}
+{"epoch": 8, "training": 636128, "validation": 34169, "cross_entropy": 1.2495804038470593, "squared": 0.37829468710469477, "agreement": 0.5512599139570956}
+{"epoch": 9, "training": 636128, "validation": 34169, "cross_entropy": 1.2480759577283602, "squared": 0.37791074650716544, "agreement": 0.5500307296087097}
+{"epoch": 10, "training": 636128, "validation": 34169, "cross_entropy": 1.2470084199189917, "squared": 0.3771144469306256, "agreement": 0.5519623050133161}
+{"epoch": 11, "training": 636128, "validation": 34169, "cross_entropy": 1.2457430625308985, "squared": 0.37694928260402466, "agreement": 0.5523135005414265}
+{"epoch": 12, "training": 636128, "validation": 34169, "cross_entropy": 1.245116149219708, "squared": 0.37643674391179077, "agreement": 0.5525476308935}
+{"epoch": 13, "training": 636128, "validation": 34169, "cross_entropy": 1.244381870403963, "squared": 0.37604521539749874, "agreement": 0.5524305657174632}
+{"epoch": 14, "training": 636128, "validation": 34169, "cross_entropy": 1.2443381686992303, "squared": 0.37613048177352454, "agreement": 0.553015891597647}
+{"epoch": 15, "training": 636128, "validation": 34169, "cross_entropy": 1.2442166349057862, "squared": 0.37608381609153974, "agreement": 0.5536597500658491}
+{"epoch": 16, "training": 636128, "validation": 34169, "cross_entropy": 1.2431168051408141, "squared": 0.37569278805685913, "agreement": 0.5524305657174632}
+{"actions": 2155, "max_error": 2.86102294921875e-06}

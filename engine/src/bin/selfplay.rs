@@ -474,6 +474,43 @@ mod tests {
     use super::*;
 
     #[test]
+    fn action_examples_intersect_masks_and_keep_only_real_choices() {
+        use battle_engine::continuation::{COLUMNS, WIDTH as DIM, demonstration};
+        let fmt = Format::gen9_random_battle();
+        let genr = TeamGenerator::new(&fmt, Mode::Sets).unwrap();
+        let teams = [genr.team(401).unwrap(), genr.team(739).unwrap()];
+        let b = Battle::new(fmt, teams, BattleOptions::new(Seed::fast(95))).unwrap();
+        for side in SideId::BOTH {
+            let valid: Vec<_> = b
+                .legal_actions(side)
+                .slot(0)
+                .iter()
+                .map(|&act| protocol::index(act))
+                .filter(|&i| i < 14)
+                .collect();
+            let mut logits = [-1e4; 14];
+            logits[8] = 100.; // A switch to the current active is never legal.
+            logits[valid[0]] = 5.;
+            assert!(demonstration(&b, side, &logits).is_none());
+            logits[valid[1]] = -72.;
+            let row = demonstration(&b, side, &logits).unwrap();
+            assert_eq!(row.len() + 2, COLUMNS);
+            assert!(row.iter().all(|x| x.is_finite()));
+            assert_eq!((row[valid[0]], row[valid[1]]), (0., -20.));
+            for (i, &label) in row[..14].iter().enumerate() {
+                if i != valid[0] && i != valid[1] {
+                    assert_eq!(label, -100.);
+                    assert!(
+                        row[14 + i * DIM..14 + (i + 1) * DIM]
+                            .iter()
+                            .all(|v| *v == 0.)
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
     fn last_standing_revival_chooses_a_fainted_teammate() {
         let revival = 0b111111000000000;
         assert_eq!(protocol::playable(revival), 0b011111000000000);

@@ -95,7 +95,7 @@ def verify(args, data):
 
 
 def check_split(data):
-    ids = data.rows[:, 0]
+    ids = data.rows[:, 0].copy()
     if (not np.isfinite(ids).all() or (ids != np.floor(ids)).any() or ids[0] < 0
             or ids[-1] >= data.meta["games"] or (ids[1:] < ids[:-1]).any()
             or ids[data.split - 1] >= ids[data.split]):
