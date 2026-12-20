@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Battle Studio</title>
+<link rel="stylesheet" href="popup.css">
+<script src="popup.js" defer></script>
+</head>
+<body>
+  <header><i></i><h1>Battle Studio</h1><span>LOCAL</span></header>
+  <section>
+    <p>AI engine <strong id="engine">Off</strong></p>
+    <p>Showdown <strong id="server">Off</strong></p>
+    <p id="detail">Start both services on this Mac.</p>
+  </section>
+  <button id="start" class="primary">Start Bot</button>
+  <button id="control" disabled>Control this tab</button>
+  <button id="stop" hidden>Release control</button>
+  <button id="quit" hidden>End local session</button>
+  <p role="alert" id="error" hidden></p>
+  <footer>Do not use bots in online matches. You risk an account ban.</footer>
+</body>
+</html>

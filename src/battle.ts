@@ -86,7 +86,8 @@ export class PlayerChannels {
 
 // Each batch is sealed before either player sees it. The driver may be a
 // synchronous test, a pair of offline workers, or a human in the local UI.
-export function* match(seed: number, players: Players, format = FORMAT, fixture?: Fixture): Generator<Offer[], Replay, readonly string[]> {
+export function* match(seed: number, players: Players, format = FORMAT, fixture?: Fixture,
+    onPublic?: (events: readonly string[]) => void): Generator<Offer[], Replay, readonly string[]> {
   assert(Number.isSafeInteger(seed) && seed >= 0, 'Invalid matchup seed');
   const { gen, mod } = rules(format);
   assert(!fixture || (format === 'gen9ou' && fixture.length === 2), 'Unexpected team fixture');
@@ -102,6 +103,7 @@ export function* match(seed: number, players: Players, format = FORMAT, fixture?
   try {
     battle.sendUpdates();
     while (!battle.ended) {
+      onPublic?.(channels.events.public.slice());
       assert(channels.pending.size, 'Battle stalled without an actionable request');
       // Only a completed round can advance the shared history. A hidden
       // restriction can synchronously requeue just the affected player.
