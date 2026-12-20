@@ -11,13 +11,14 @@ import { parseArgs } from 'node:util';
 import { chromium } from 'playwright-core';
 
 const { values } = parseArgs({ options: {
+  guards: { type: 'boolean' }, showdown: { type: 'string' }, 'dev-extension': { type: 'boolean' }, client: { type: 'string' }, seat: { type: 'string' }, seed: { type: 'string' },
   format: { type: 'string', default: 'gen9randombattle' },
   app: { type: 'string' }, browser: { type: 'string' }, capture: { type: 'string' },
   'missing-helper': { type: 'boolean' }, quick: { type: 'boolean' }, 'expected-engine': { type: 'string' },
 } });
 assert(values.app && values.browser, 'Pass the --app path and the --browser executable');
 const app = resolve(values.app, 'Contents');
-const extension = join(app, 'Resources/Extension');
+const extension = values['dev-extension'] ? resolve('extension') : join(app, 'Resources/Extension');
 const studio = join(app, 'MacOS/Studio');
 const id = 'hnkdneieeochebeomaimnfekbmmjpcgo';
 const home = mkdtempSync(join(tmpdir(), 'studio-profile-'));
@@ -69,12 +70,24 @@ async function popup(page, selector, errorText) {
     });
   }
   try {
-    const { root } = await command('DOM.getDocument');
-    const node = async css => (await command('DOM.querySelector', { nodeId: root.nodeId, selector: css })).nodeId;
-    const html = async () => (await command('DOM.getOuterHTML', { nodeId: root.nodeId })).outerHTML;
-    const button = await until(() => node(selector + ':enabled:not([hidden])'), 'Popup control unavailable ' + selector);
-    await delay(100);
-    const box = (await command('DOM.getBoxModel', { nodeId: button })).model.border;
+    // The toolbar target can still be on its initial blank document.
+    // Reacquire the root and control together, never retry the click.
+    const read = async fn => {
+      try {
+        const { root } = await command('DOM.getDocument');
+        return await fn(root.nodeId);
+      } catch (e) {
+        if (!/Could not find node|No node with given id|Could not compute box model/.test(e.message)) throw e;
+        return undefined;
+      }
+    };
+    const html = async () => (await read(async nodeId =>
+      (await command('DOM.getOuterHTML', { nodeId })).outerHTML)) ?? '';
+    const box = await until(() => read(async nodeId => {
+      const button = await command('DOM.querySelector', { nodeId, selector: selector + ':enabled:not([hidden])' });
+      if (!button.nodeId) return;
+      return (await command('DOM.getBoxModel', { nodeId: button.nodeId })).model.border;
+    }), 'Popup control unavailable ' + selector);
     for (const type of ['mousePressed', 'mouseReleased']) {
       await command('Input.dispatchMouseEvent', { type, x: (box[0] + box[2]) / 2,
         y: (box[1] + box[5]) / 2, button: 'left', clickCount: 1 }).catch(async error => {
@@ -106,7 +119,9 @@ async function run() {
     executablePath: values.browser, headless: true,
     env: { ...process.env, HOME: home, CFFIXED_USER_HOME: home },
     viewport: { width: 1430, height: 1090 }, ignoreDefaultArgs: ['--disable-extensions'],
-    args: ['--no-first-run', '--no-default-browser-check', '--disable-background-networking',
+    serviceWorkers: values.showdown ? 'block' : 'allow',
+    args: [...(values.showdown ? ['--host-resolver-rules=MAP * ~NOTFOUND', '--disable-quic'] : []),
+      '--no-first-run', '--no-default-browser-check', '--disable-background-networking',
       '--disable-component-update', '--disable-sync', '--enable-unsafe-extension-debugging',
       '--load-extension=' + extension, '--disable-extensions-except=' + extension],
   });
@@ -120,6 +135,10 @@ async function run() {
   await blank.goto('about:blank');
   await until(async () => (await browser.send('Extensions.getExtensions')).extensions
     .some(item => item.id === id && item.enabled), 'Extension was not loaded');
+  if (values.showdown) {
+    const { checkShowdown } = await import('./check-showdown.mjs');
+    return checkShowdown({ ctx, page: blank, values, popup, until, faults });
+  }
   if (values['missing-helper']) {
     await popup(blank, '#start', 'install its helper');
     assert.equal(ctx.pages().length, 1);

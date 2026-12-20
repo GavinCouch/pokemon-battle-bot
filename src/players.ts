@@ -31,7 +31,8 @@ export function targets(type: string | undefined, slot: number): number[] {
   }
 }
 
-export function slotActions(request: ChoiceRequest, slot: number): Action[] {
+export function slotActions(request: ChoiceRequest, slot: number,
+  locations?: (type: string | undefined, slot: number) => number[]): Action[] {
   if (request.wait || request.teamPreview) return [];
   const team = request.side.pokemon;
   const width = (request.forceSwitch ?? request.active).length;
@@ -45,7 +46,7 @@ export function slotActions(request: ChoiceRequest, slot: number): Action[] {
     for (const [index, move] of active.moves.entries()) {
       // Struggle, recharge, and locked moves can omit PP and use slot 1.
       const add = (mechanic = '', type = move.target) => {
-        for (const target of width === 2 ? targets(type, slot) : [0]) {
+        for (const target of locations ? locations(type, slot) : width === 2 ? targets(type, slot) : [0]) {
           const location = target > 0 ? ' +' + target : target < 0 ? ' ' + target : '';
           const command = 'move ' + (index + 1) + location + (mechanic ? ' ' + mechanic : '');
           options.push({ command, slot, move: move.id, target, mechanic,

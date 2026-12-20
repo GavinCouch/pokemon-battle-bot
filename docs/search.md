@@ -1,7 +1,7 @@
 # Searching Gen 9 Random Battles
 
 > [!WARNING]
-> Keep all matches local. Using this bot in online matches could get your account banned.
+> **Unauthorized online automation can get your account banned.** Follow [Showdown’s bot policy](https://www.smogon.com/forums/threads/initial-policy-on-bots.3789528/), register your bot as required and respect opponent consent. Never use AI help in tournaments or other prohibited matches. The extension does not check your registration. You are responsible for permission before using suggestions or automated play.
 
 Showdown generates both teams and resolves every actual turn. Only the match runner has both teams or the simulator seed. The search executable reads newline-delimited messages from its own player channel and works offline.
 

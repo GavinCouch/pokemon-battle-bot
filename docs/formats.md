@@ -1,9 +1,27 @@
-# Supported local battles
+# Battle formats
 
 > [!WARNING]
-> Use the bot only in local matches. Using a bot in online matches could get your account banned.
+> **Unauthorized online automation can get your account banned.** Follow [Showdown’s bot policy](https://www.smogon.com/forums/threads/initial-policy-on-bots.3789528/), register your bot as required and respect opponent consent. Never use AI help in tournaments or other prohibited matches. The extension does not check your registration. You are responsible for permission before using suggestions or automated play.
 
-Pick a format in the [Mac app](mac.md) or pass its ID to `--format`. The runner, the computer opponent and selected-tab control share a player interface. [Mode tests](../test/modes.test.ts) replay the same player observations through all three paths in every supported format. They compare tactical choices with fixed randomness. A clock-based search can choose different moves on repeated runs.
+## Website battles
+
+Choose **Connect to battle**. The extension detects your seat and the rules in the active [Showdown room](website.md). There is no preset selector on the website. The installed Showdown rules must recognize the room ID and player layout. The 13 local practice presets below have their own strength benchmarks. The panel labels additional formats experimental.
+
+| Website layout | How decisions work |
+| --- | --- |
+| Singles | **Gen 9 OU** is the main training target. OU and Gen 9 Random Battle have search support. Other singles use tactical scoring. |
+| Doubles | Evaluate joint moves, switches and targets. When preview specifies a smaller team, choose that many members. |
+| Triples | Account for adjacent targets, the order of opposing slots and simultaneous replacements. |
+| Multi and Free-For-All | Control one seat, including P3 or P4. Distinguish a teammate from a third opponent. Ignore private ally requests. |
+| Large and modified teams | Read move slots from the current request. The broader scorer accepts up to 24 members and 24 moves per member, subject to the team limit for the format. |
+
+For triples, four-player battles or unusually large move lists the [tactical scorer](../src/companion/layout.ts) estimates damage, spread, friendly fire, move priority and replacement safety. It retains up to 48 combinations after each active slot to bound work. It can miss a strong combination or a special option such as shifting positions. Extra moves granted by a mod use the same scorer. It does not apply a four-move neural network to those positions.
+
+[Local coverage checks](../benchmarks/website/) show which layouts have completed matches. Custom rules, moves and effects may change legality or break an estimate. Hidden restrictions can require a new choice. If the panel pauses, review the latest request and play manually. A spectator, replay or unknown format has no supported player connection.
+
+## Local practice and benchmarks
+
+Pick a format in [Local practice](mac.md) or pass its ID to `--format`. The runner, the computer opponent and selected-tab control share a player interface. [Mode tests](../test/modes.test.ts) replay the same player observations through all three paths in every supported format. They compare tactical choices with fixed randomness. A clock-based search can choose different moves on repeated runs.
 
 | Format ID | Available strategy |
 | --- | --- |

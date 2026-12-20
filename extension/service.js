@@ -1,10 +1,13 @@
 'use strict';
 
+// Firefox loads these as background scripts in the packaged manifest.
+if (typeof importScripts === 'function') importScripts('showdown.js', 'site-worker.js');
+
 const api = globalThis.browser ?? chrome;
 const host = 'com.gavincouch.battlestudio';
 const setup = 'Open the Battle Studio Mac app and install its helper for this browser. Then choose Retry.';
 const requests = new Map();
-let port, service, opening, home, selected, error;
+let port, service, opening, home, selected, error, attaching;
 let sequence = 0;
 
 function tell(tab, message) {
@@ -14,9 +17,11 @@ function status() {
   const problem = error ?? '';
   return {
     server: service?.server ?? (problem.includes('Showdown') ? 'failed' : 'off'),
-    engine: service?.engine ?? (problem.includes('Engine') ? 'failed' : 'off'),
+    engine: selected?.site ? 'ready' : service?.engine ?? (problem.includes('Engine') ? 'failed' : 'off'),
+    website: !!selected?.site,
     url: service?.url,
-    selection: selected && 'Room ' + selected.room.slice(0, 6) + ' · ' + selected.seat.toUpperCase(),
+    selection: selected && (selected.site ? selected.room + ' · ' + selected.mode :
+      'Room ' + selected.room.slice(0, 6)) + ' · ' + selected.seat.toUpperCase(),
     error,
   };
 }
@@ -24,7 +29,7 @@ function status() {
 function lost(reason) {
   const old = selected;
   selected = undefined;
-  if (old) void tell(old.id, { op: 'disable', reason });
+  if (old) void tell(old.id, { op: old.site ? 'site-disable' : 'disable', binding: old.binding, reason });
   for (const r of requests.values()) r.reject(Error(reason || 'Disconnected'));
   requests.clear();
   service = undefined;
@@ -38,7 +43,7 @@ function connect() {
   port = instance;
   instance.onDisconnect.addListener(() => {
     const missing = instance.error?.message || api.runtime.lastError?.message;
-    if (port === instance) lost(missing ? setup : 'Connection ended. Click Start Bot to reconnect.');
+    if (port === instance) lost(missing ? setup : 'Connection ended. Select the battle or open practice again.');
   });
   instance.onMessage.addListener(answer => {
     if (port !== instance) return;
@@ -94,6 +99,12 @@ async function release(reason = '') {
   selected = undefined;
   if (!c) return;
   c.epoch++;
+  if (c.site) {
+    await Promise.all([tell(c.id, { op: 'site-disable', reason, binding: c.binding }),
+      rpc({ op: 'site-close', key: c.key }).catch(() => {})]);
+    disconnectIdle();
+    return;
+  }
   await Promise.all([tell(c.id, { op: 'disable', reason }),
     rpc({ ...identity(c), op: 'release' }).catch(() => {})]);
 }
@@ -120,7 +131,10 @@ async function claim() {
 async function fromPopup(op) {
   if (op !== 'status') error = undefined;
   try {
-    if (op === 'start') {
+    if (op === 'connect') {
+      attaching ??= connectSite().finally(() => { attaching = undefined; });
+      await attaching;
+    } else if (op === 'start') {
       opening ??= launch().finally(() => { opening = undefined; });
       await opening;
     } else if (op === 'control') await claim();
@@ -133,18 +147,20 @@ async function fromPopup(op) {
     }
   } catch (e) {
     error = e.message;
-    if (op === 'start' && !service) {
+    if ((op === 'start' || op === 'connect') && !service && !selected) {
       const old = port;
       lost(error);
       old?.disconnect();
     }
   }
-  return status();
+  const tab = await foreground();
+  return { ...status(), onSite: isShowdown(tab?.url), onLocal: !!service && tab?.url === service.url,
+    here: !!selected && selected.id === tab?.id };
 }
 
 async function page(message, sender) {
   const c = selected;
-  if (!c || !service || sender.frameId !== 0 || sender.tab?.id !== c.id || sender.url !== service.url ||
+  if (!c || c.site || !service || sender.frameId !== 0 || sender.tab?.id !== c.id || sender.url !== service.url ||
       message.binding !== c.binding || message.room !== c.room || message.seat !== c.seat) {
     throw Error('Select this tab and room again.');
   }
@@ -168,6 +184,8 @@ api.runtime.onMessage.addListener((message, sender, send) => {
   if (sender.id !== api.runtime.id) return false;
   if (sender.url === api.runtime.getURL('popup.html') && message.from === 'popup') {
     fromPopup(message.op).then(send, e => send({ error: e.message }));
+  } else if (message.from === 'site') {
+    siteMessage(message, sender).then(send, e => send({ error: e.message }));
   } else if (message.from === 'controller') {
     page(message, sender).then(send, e => send({ error: e.message }));
   } else return false;
@@ -180,7 +198,7 @@ api.tabs.onRemoved.addListener(id => {
 });
 api.tabs.onUpdated.addListener((id, change) => {
   if (change.status === 'loading' || (change.url && change.url !== service?.url)) {
-    if (id === selected?.id) void release();
+    if (id === selected?.id && (change.status === 'loading' || change.url !== selected?.url)) void release();
     if (id === home && change.url && change.url !== service?.url + '#' + service?.ticket &&
         change.url !== service?.url) home = undefined;
   }
@@ -189,7 +207,12 @@ api.tabs.onActivated.addListener(({ tabId }) => {
   const c = selected;
   if (c && c.id !== tabId) {
     c.epoch++;
-    void rpc({ op: 'pause', ...identity(c) }).catch(() => {});
-    void tell(c.id, { op: 'pause', reason: 'Paused after switching tabs.' });
+    if (c.site) {
+      void rpc({ op: 'site-pause', key: c.key }).catch(() => {});
+      void tell(c.id, { op: 'site-pause', binding: c.binding, reason: 'Paused after switching tabs.' });
+    } else {
+      void rpc({ op: 'pause', ...identity(c) }).catch(() => {});
+      void tell(c.id, { op: 'pause', reason: 'Paused after switching tabs.' });
+    }
   }
 });

@@ -297,8 +297,8 @@ function moveScore(board: Board, our: Mon, foe: Mon, x: Hit, threats: Threat[], 
 }
 
 export function rank(view: PlayerView, legal: readonly string[], board: Board): Option[] {
-  if (board.format.includes('doubles')) return rankDoubles(view, legal, board);
   if (view.request.teamPreview) return selectLead(board, legal);
+  if (board.doubles || board.format.includes('doubles')) return rankDoubles(view, legal, board);
   const foe = board.active[board.foe + 'a'];
   const original = board.us[0];
   const forced = !!view.request.forceSwitch;

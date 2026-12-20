@@ -1,9 +1,15 @@
 # Pokémon Battle Bot
 
 > [!WARNING]
-> **Do not use this bot in online matches.** Doing so could get your account banned. Keep battles, training, and testing local.
+> **Unauthorized online automation can get your account banned.** Follow [Showdown’s bot policy](https://www.smogon.com/forums/threads/initial-policy-on-bots.3789528/), register your bot as required and respect opponent consent. Never use AI help in tournaments or other prohibited matches. The extension does not check your registration. You are responsible for permission before using suggestions or automated play.
 
-Battle Studio plays **[13 local formats](docs/formats.md)** using [Pokémon Showdown](https://github.com/smogon/pokemon-showdown). Its strongest tested strategy for Gen 9 Random Battle combines self-play training with search. It chooses actions from the information available to its own player. [Build the Mac app](docs/mac.md) or run a reproducible match from the terminal.
+**Battle Studio** brings a local battle AI to your selected [Pokémon Showdown](https://play.pokemonshowdown.com/) tab. [Install the Mac companion](docs/mac.md), open the extension in your battle and choose **Connect to battle**. The browser starts the AI on your Mac. There is no separate Showdown server to run. Training is focused on **Gen 9 OU**. The engine also supports Random Battles and [other battle formats](docs/formats.md), including doubles, triples and four-player matches.
+
+<img src="docs/showdown-panel.png" alt="The Battle Studio extension in a Gen 9 OU match shows a recommended move, alternatives, simulated replies and manual controls" width="338">
+
+Use **Suggest** for advice or **Suggest each turn** to keep it current without submitting anything. **Play one turn** submits the current decision and pauses. **Autoplay** is off until you enable it and stays with that seat in that tab. Press **Escape** or **Pause** to take over. **Stop** releases the connection. [See how the extension handles your battle](docs/website.md).
+
+All automated tests, training and benchmarks use local simulations. **Local practice** is optional.
 
 ## Measured results
 
@@ -24,11 +30,11 @@ In [Gen 9 OU](benchmarks/stage-6/#search-after-ou-preview), search won **1,773 o
 - **TypeScript and Node.js** run the pinned Showdown simulator, split private messages between players, enforce legal choices and verify replays. No account is required.
 - **Rust and Rayon** sample plausible teams and explore simultaneous decisions through a pinned Pikapro build. The Monte Carlo search tests both sides' moves, switches and Tera options under different damage rolls, then combines results across hidden teams. The [search guide](docs/search.md) covers the algorithm, build, time controls and debugging.
 - **Python, PyTorch and NumPy** train on local self-play. A policy network ranks choices and forecasts the opponent's next action category. A second model estimates the chance of winning from sampled positions. The [reply predictor](benchmarks/stage-5/replies/) also estimates exact moves, Tera and switches from the opponent’s perspective using sampled sets. The [learning guide](docs/learning.md) covers PPO, search guidance, model verification and training. The [shipped models](models/random/) run directly in Rust.
-- **Swift, WebSockets and a browser extension** handle the Mac app, local service and explicit tab selection. The service runs on loopback. Only a local room can receive commands.
+- **Swift and a Manifest V3 extension** connect a selected browser tab to the engine using native messaging. Showdown handles the match. A separate loopback HTTP and WebSocket service starts only for local practice.
 
 ### Limitations
 
-Console games, public matchmaking and unrelated browser tabs are outside the supported [formats and clients](docs/formats.md). The learned weights are specific to the tested Gen 9 Random Battle rules. The sampled teams can be wrong. Unknown abilities, item swaps, Illusion and pending effects can change an evaluation. The search has finite depth, uses approximate values for unfinished lines and can overestimate a predictable opponent. Prediction scores are imperfectly calibrated. Random teams, misses, critical hits and opposing decisions can all turn a game. The project has no verified global ranking or guarantee of a particular win rate.
+The extension works with an existing player seat. It cannot sign you in, queue for battles or play console games. Changes to Showdown’s client or rules may break the integration. Search covers Gen 9 OU and Random Battle. Most other formats use tactical scoring. [Experimental layouts](benchmarks/website/) have less testing, and custom rules may require manual play. The first shipped neural weights are specific to Gen 9 Random Battle. The sampled teams can be wrong. Unknown abilities, item swaps, Illusion and pending effects can change an evaluation. The search has finite depth, uses approximate values for unfinished lines and can overestimate a predictable opponent. Prediction scores are imperfectly calibrated. Random teams, misses, critical hits and opposing decisions can all turn a game. The project has no verified global ranking or guarantee of a particular win rate.
 
 
 ## Run a pair of battles
@@ -67,9 +73,9 @@ For Gen 9 OU use `npm run benchmark -- --format gen9ou --a search --b tactical -
 
 Run `npm run benchmark -- --a tactical --b damage --pairs 10` after building. The one-turn policy estimates incoming attacks, scores knockouts and support moves, compares switches and saves Tera for matchups where it changes the outcome. It won **87.35% against Damage** and **87.05% against poke-env SimpleHeuristics**. See [the 6,000-game evaluation](benchmarks/stage-2/README.md) for results, methods, and limitations.
 
-## Play locally on a Mac
+## Practice offline on a Mac
 
-[Install Battle Studio for Chrome, Brave, Edge or Firefox](docs/mac.md). **Start Bot** launches the bundled engine and local Showdown server together. You can play either side, spectate, or grant control in one selected tab. Ask for a suggestion, play a single choice or turn on Autoplay. The app runs an offline text client and requires one-time setup for each browser. Local builds are ad hoc signed. Firefox uses a temporary extension that must be loaded again after a browser restart.
+Select **Local practice** in the extension to start the bundled simulator and practice room. Play either side, watch the bots or grant control with **Control this tab**. Only practice needs this service. [Mac setup and verification](docs/mac.md) cover Chrome, Brave, Edge and the temporary Firefox add-on. Builds are ad hoc signed.
 
 ## Check the data
 
