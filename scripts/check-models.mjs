@@ -89,6 +89,12 @@ async function compare(flags, begin) {
             if (rival?.view.request.active && own.view.request.active &&
                 own.view.events.at(-1) === '|turn|1') assert(first.replyVisits);
             assert.equal(first.alternatives[0].action, first.action);
+            let remaining = first.simulations;
+            for (const { visits, ownFaints, foeFaints } of first.alternatives) {
+              assert(Number.isSafeInteger(visits) && visits > 0 && visits <= remaining);
+              remaining -= visits;
+              assert([ownFaints, foeFaints].every(n => Number.isSafeInteger(n) && n >= 0 && n <= visits));
+            }
             assert(first.probability >= 0 && first.probability <= 1);
             searched++;
           }
