@@ -3,7 +3,7 @@
 // and its DOM/input interfaces for that popup, then Playwright for the tab.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
@@ -155,7 +155,15 @@ async function run() {
   const base = client.url();
   const initial = await request();
   assert(await client.locator('#controller').isHidden());
-  console.log('Cold start successful. Control is off');
+  const data = await client.locator('#revision').innerText();
+  const receipt = join(app, 'Resources/runtime/.showdown/verified.json');
+  if (existsSync(receipt)) {
+    const review = JSON.parse(readFileSync(receipt, 'utf8'));
+    assert(data.includes(review.revision.slice(0, 9)));
+    assert(data.includes(review.usage.month));
+    assert(data.includes(review.checkedAt.slice(0, 10)));
+  } else assert(data.includes('Offline pin'));
+  console.log('Cold start successful. Control is off', data);
   await popup(client, '#start');
   assert.equal(ctx.pages().length, 2);
   assert.equal(client.url(), base);

@@ -11,8 +11,10 @@ assert.equal(process.platform, 'darwin', 'Build the app on macOS');
 const { values } = parseArgs({ options: {
   out: { type: 'string', default: 'runs/mac-' + Date.now() },
   node: { type: 'string' },
+  current: { type: 'boolean', default: false },
   search: { type: 'string' },
 } });
+const checked = values.current ? await (await import('../dist/src/freshness.js')).current() : null;
 const runtime = 'node-v24.24.0-darwin-' + process.arch;
 const hashes = {
   arm64: 'a729e07b7a04780eaf657544ab0a6d6c25a64a06f835cbc4caf50d9fe4126e14',
@@ -48,6 +50,10 @@ cpSync('extension', join(resources, 'Extension'), { recursive: true });
 for (const src of ['package.json', 'dist/src', 'client', 'models/ou.json', 'models/gen1.json', '.showdown/dist', '.showdown/LICENSE',
   '.showdown/package.json', '.showdown/pin.json', 'node_modules/ts-chacha20', 'node_modules/ws']) {
   cpSync(src, join(root, src), { recursive: true, filter: f => !/\.map$|\.d\.ts$|\.DS_Store$/.test(f) });
+}
+if (checked) {
+  // Bundle a dated verification receipt. The app itself never calls out.
+  writeFileSync(join(root, '.showdown/verified.json'), JSON.stringify(checked) + '\n');
 }
 if (values.search) {
   mkdirSync(join(root, 'bin'));

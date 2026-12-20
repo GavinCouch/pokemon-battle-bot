@@ -105,3 +105,22 @@ node scripts/ou-experiment.mjs --out runs/teams.json --selection runs/cup.json -
 ```
 
 The [evidence tests](../../test/format-results.test.ts) verify disjoint pool indices, the winning lineup, selection scores, trial intervals and lead comparison. The [benchmark tests](../../test/results.test.ts) recalculate all paired results from the individual game scores.
+
+## Search after OU preview
+
+[Search beat Tactical 1,773–227](ou/search/) on 1,000 new pairs with no ties. The score was **88.65%** with a paired 95% interval of **87.25–90.00%**. Both players used the same preview code and neither received the selected tournament lineup by design. The score describes the [validated Factory pool](../../docs/formats.md), which is narrower than the range of human-built OU teams.
+
+The players had a soft 100 ms target per decision, with one search thread and eight sampled sets of opponents per turn. Search used a median of 100.07 ms and a 95th percentile of 125.46 ms. Of 63,824 decisions, 32,246 exceeded the target. Neither player used a fallback. Replaying all 2,000 games through a second Showdown interface matched 663,925 public messages. The native checks covered 61,824 post-preview requests and 357,003 move types.
+
+The [audit](ou/search/audit.json) groups the largest decline in each lost game by visible event. The raw search scores underestimate outcomes against this weaker opponent. For example, the 11,940 estimates between 0.50 and 0.60 averaged 0.548, and their games scored 0.852. Repeated turns in the same game are correlated.
+
+To repeat with [the search implementation used here](https://github.com/GavinCouch/pokemon-battle-bot/tree/c543546) after building both parts, run the following from the repo root. Later versions can change play. A time limit allows the number of explored positions to vary between runs.
+
+```sh
+npm run benchmark -- --format gen9ou --a search --b tactical --pairs 1000 --workers 2 \
+  --a-command '["engine/target/release/search","--worlds","8"]' \
+  --budget 100 --seed 8194048 --keep all --trace --out runs/ou-search
+node scripts/audit.mjs runs/ou-search
+node scripts/parity.mjs --replays runs/ou-search
+node scripts/check-native.mjs --replays runs/ou-search
+```

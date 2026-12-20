@@ -5,19 +5,14 @@ import { dirname, join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { play, replay, type Players, type Replay } from './battle';
 import { rules } from './formats';
-import { checkData, checkUpstream, FORMAT, REVISION } from './data';
+import { checkData, FORMAT, REVISION } from './data';
+import { current } from './freshness';
 
 function verifyFile(path: string): Replay {
   const raw = readFileSync(path);
   const log: Replay = JSON.parse((path.endsWith('.gz') ? gunzipSync(raw) : raw).toString());
   replay(log);
   return log;
-}
-
-async function currentRevision(): Promise<string> {
-  const latest = await checkUpstream();
-  assert.equal(REVISION, latest, 'New Showdown revision available. Review it before labeling a run current.');
-  return new Date().toISOString();
 }
 
 async function batch(args: string[]) {
@@ -39,7 +34,8 @@ async function batch(args: string[]) {
   assert(Number.isSafeInteger(seed) && seed >= 0 && Number.isSafeInteger(seed + games / 2),
     '--seed must start a safe nonnegative integer range');
 
-  const checkedAt = values.current ? await currentRevision() : null;
+  if (!values.current) checkData();
+  const checkedAt = values.current ? (await current(selected.format)).checkedAt : null;
   const dir = values.out ?? join('runs', new Date().toISOString().replaceAll(':', '-'));
   mkdirSync(dirname(dir), { recursive: true });
   mkdirSync(dir); // Never overwrite an earlier experiment.
@@ -82,21 +78,22 @@ async function batch(args: string[]) {
 
 async function main() {
   const [command, ...args] = process.argv.slice(2);
-  checkData();
   if (command === 'run') return batch(args);
   if (command === 'replay' && args.length === 1) {
+    checkData();
     const log = verifyFile(args[0]);
     console.log(`Verified ${log.format} seed ${log.seed}, ${log.turns} turns, result: ${log.winner}`);
     return;
   }
   if (command === 'check-data' && !args.length) {
-    console.log(`${FORMAT} is current at ${REVISION} (checked ${await currentRevision()})`);
+    console.log(JSON.stringify(await current(), null, 2));
     return;
   }
   throw new Error('Expected run [--games N --seed N --out DIR --current], replay FILE, or check-data');
 }
 
 main().catch(error => {
+  if (process.argv[2] === 'check-data') console.error('Data check failed. Treat the installed pin as unverified.');
   console.error(error.message);
   process.exitCode = 1;
 });

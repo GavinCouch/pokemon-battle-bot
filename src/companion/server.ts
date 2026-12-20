@@ -1,11 +1,15 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { createServer, type Server } from 'node:http';
 import { join } from 'node:path';
 import { WebSocket, WebSocketServer } from 'ws';
 import { FORMAT, REVISION } from '../data';
 import { formats, root, verifyEngine, type Factory } from './engine';
 import { Room, token } from './room';
+import { receipt } from '../freshness';
+
+const verified = join(root, '.showdown/verified.json');
+const dataStatus = receipt(existsSync(verified) ? readFileSync(verified, 'utf8') : '');
 
 const pages: Record<string, string> = {
   '/': 'text/html', '/studio.css': 'text/css', '/studio.js': 'text/javascript',
@@ -37,7 +41,7 @@ class Tab {
       this.active?.setVisible(false);
       lost();
     });
-    send(ws, { op: 'ready', tab: this.id, binding: this.binding, formats, engine: this.title, revision: REVISION });
+    send(ws, { op: 'ready', tab: this.id, binding: this.binding, formats, engine: this.title, revision: REVISION, dataStatus });
     if (!this.active) this.create(FORMAT, 'p1', 'eco');
     else this.select(this.active);
   }

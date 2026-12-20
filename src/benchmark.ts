@@ -8,7 +8,8 @@ import { isMainThread, parentPort, Worker, workerData } from 'node:worker_thread
 import { gzipSync, gunzipSync } from 'node:zlib';
 import { match, replay, stream, type Replay, type Side } from './battle';
 import { competitor, type Competitor, type Decision, type Settings } from './competitor';
-import { checkData, checkUpstream, FORMAT, REVISION } from './data';
+import { checkData, FORMAT, REVISION } from './data';
+import { current, ouStats } from './freshness';
 import { rules, testFixture } from './formats';
 import { pairedStats, timing } from './statistics';
 
@@ -224,9 +225,8 @@ export async function benchmark(args: string[]) {
     dir: v.out ?? join('runs', new Date().toISOString().replaceAll(':', '-')),
     resume: v.resume, pairs, seed, workers: Math.min(workers, pairs), trace: v.trace, keep: v.keep,
   };
-  checkData();
-  if (v.current) assert.equal(await checkUpstream(), REVISION, 'Review the new Showdown revision');
-  const latest = v.current ? new Date().toISOString() : null;
+  if (!v.current) checkData();
+  const latest = v.current ? (await current(config.format)).checkedAt : null;
   const { checkedAt, start: firstStart } = prepare(config, latest);
   const start = performance.now();
   let completed = 0;
@@ -262,7 +262,8 @@ export async function benchmark(args: string[]) {
   });
   const games = rows.flatMap(r => r.games);
   const report = {
-    ...rules(config.format), revision: REVISION, checkedAt, seed, pairs, workers: config.workers, budgetMs,
+    ...rules(config.format), revision: REVISION, checkedAt,
+    ...(config.format === 'gen9ou' ? { usage: ouStats } : {}), seed, pairs, workers: config.workers, budgetMs,
     ...(config.resume && { restoredGames: chunks.reduce((n, c) => n + c.restored, 0),
       resumeCheckedAt: latest, secondsIncludingInterruptions: (Date.now() - firstStart) / 1000 }),
     playerA: totals('a'), playerB: totals('b'), ...pairedStats(rows.map(r => r.games.map(g => g.score))),

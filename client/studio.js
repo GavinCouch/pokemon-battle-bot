@@ -292,7 +292,9 @@ if (identity && location.hostname === '127.0.0.1') {
       Object.assign(panel.dataset, { tab: msg.tab, binding: msg.binding, endpoint: socket.url, revision: msg.revision });
       by('connection').textContent = 'Local · Connected';
       by('connection').classList.add('online');
-      by('revision').textContent = 'SHOWDOWN / ' + msg.revision.slice(0, 9);
+      const { month, checkedAt, stale } = msg.dataStatus;
+      const check = checkedAt ? (stale ? 'Recheck due · ' : 'Checked ') + checkedAt.slice(0, 10) + ' UTC' : 'Offline pin';
+      by('revision').textContent = 'Showdown ' + msg.revision.slice(0, 9) + ' · OU ' + month + ' · ' + check;
       by('new').disabled = by('extra').disabled = false;
       for (const f of formats) by('rules').add(new Option(formatName(f.format), f.format));
     } else if (msg.op === 'state') render(msg);

@@ -64,14 +64,9 @@ async function build() {
 }
 
 if (process.argv[2] === '--check') {
-  const listing = await get(base);
-  const months = [...listing.matchAll(/href="(20\d\d-\d\d)\/"/g)].map(m => m[1]).sort();
-  assert(months.includes(month), 'Cannot determine Smogon statistics date');
-  for (const candidate of months.filter(m => m > month).reverse()) {
-    const [chaos, leads] = await Promise.all(['chaos/', 'leads/'].map(d => get(base + candidate + '/' + d)));
-    assert(!(chaos.includes(file + '.json') && leads.includes(file + '.txt')),
-      'New OU statistics available for ' + candidate + '. Review both tables and retrain the lead selector.');
-  }
+  const { verifyOU } = await import('../dist/src/freshness.js');
+  const latest = await verifyOU();
+  assert.deepEqual(latest, { format, cutoff, month });
   console.log('Latest complete OU statistics', month, 'at', cutoff);
 } else {
   await build();

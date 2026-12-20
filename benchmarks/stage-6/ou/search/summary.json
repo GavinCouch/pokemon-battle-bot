@@ -1,0 +1,59 @@
+{
+  "format": "gen9ou",
+  "gen": 9,
+  "mod": "gen9",
+  "gameType": "singles",
+  "name": "[Gen 9] OU",
+  "revision": "fffbaec21d70695badea6bdf6b6c2d2747c56954",
+  "checkedAt": "2026-12-20T13:34:30.164Z",
+  "seed": 8194048,
+  "pairs": 1000,
+  "workers": 2,
+  "budgetMs": 100,
+  "playerA": {
+    "name": "search",
+    "decisions": 63824,
+    "medianMs": 100.067,
+    "p95Ms": 125.456,
+    "maxMs": 295.959,
+    "overBudget": 32246,
+    "fallbacks": 0,
+    "nodes": 1780743022
+  },
+  "playerB": {
+    "name": "tactical",
+    "decisions": 69106,
+    "medianMs": 0.481,
+    "p95Ms": 0.754,
+    "maxMs": 35.753,
+    "overBudget": 0,
+    "fallbacks": 0,
+    "nodes": 0
+  },
+  "games": 2000,
+  "wins": 1773,
+  "ties": 0,
+  "losses": 227,
+  "score": 0.8865,
+  "margin": 0.773,
+  "score95": [
+    0.8725,
+    0.9
+  ],
+  "margin95": [
+    0.745,
+    0.8
+  ],
+  "replicates": 10000,
+  "degenerate": false,
+  "aheadPairs": 780,
+  "evenPairs": 213,
+  "behindPairs": 7,
+  "verifiedReplays": 2000,
+  "turns": 55535,
+  "unavailable": 0,
+  "cpu": "Apple M5 Pro",
+  "node": "v26.10.0",
+  "nodePeakKiB": 448704,
+  "wallSeconds": 3323.283
+}
