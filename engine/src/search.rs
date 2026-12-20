@@ -29,6 +29,7 @@ pub struct Options {
     pub focus_replies: bool,
     pub inspect: bool,
     pub hints: bool,
+    pub speed: bool,
     pub matrix: bool,
     pub stratified: bool,
     pub composition: bool,
@@ -46,6 +47,7 @@ impl Default for Options {
             focus_replies: false,
             inspect: false,
             hints: false,
+            speed: false,
             matrix: false,
             stratified: false,
             composition: false,
@@ -80,6 +82,11 @@ impl Options {
             }
             if flag == "--matrix" {
                 o.matrix = true;
+                continue;
+            }
+            if flag == "--speed" {
+                o.speed = true;
+                o.hints = true;
                 continue;
             }
             if flag == "--hints" {
@@ -602,6 +609,11 @@ pub fn consider(pos: &Information<'_, '_>, opt: &Options, scorer: &dyn Scorer) -
     let mut clues = opt
         .hints
         .then(|| crate::evidence::Posterior::from_view(ctx, pos.history, true));
+    if opt.speed
+        && let Some(prior) = clues.as_mut()
+    {
+        prior.apply_speed(ctx, pos.history);
+    }
     let mut worlds = opt.worlds;
     if opt.nodes > 0 {
         worlds = worlds.min(opt.nodes);
