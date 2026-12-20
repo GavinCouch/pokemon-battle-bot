@@ -44,7 +44,7 @@ fn choose(proof: &Evidence, rng: &mut BattleRng) -> PokemonSet {
 // Use observed speed order only when both original actors stayed in, used
 // equal-priority moves and have no obvious speed-changing effects. Damage
 // is a soft likelihood too. A roll outside our estimate is not a proof.
-fn likelihood(ctx: &ViewCtx<'_>, other: &MonRef<'_>, set: &PokemonSet) -> f32 {
+pub(crate) fn likelihood(ctx: &ViewCtx<'_>, other: &MonRef<'_>, set: &PokemonSet) -> f32 {
     let Some(us) = ctx.active_in(0, 0) else {
         return 1.;
     };
@@ -101,13 +101,20 @@ fn likelihood(ctx: &ViewCtx<'_>, other: &MonRef<'_>, set: &PokemonSet) -> f32 {
     w
 }
 
-fn observed(ctx: &ViewCtx<'_>, mon: &MonRef<'_>, rng: &mut BattleRng) -> PokemonSet {
+fn observed(
+    ctx: &ViewCtx<'_>,
+    mon: &MonRef<'_>,
+    rng: &mut BattleRng,
+    clues: Option<&crate::evidence::Posterior>,
+) -> PokemonSet {
     let proof = Evidence::from_mon(mon);
     let mut set = if mon.own {
         PokemonSet::new(proof.species).with_investment(Investment::Evs {
             evs: Stats([85; 6]),
             ivs: Stats([31; 6]),
         })
+    } else if let Some(set) = clues.and_then(|c| c.sample(mon, rng)) {
+        set
     } else {
         let mut sample = choose(&proof, rng);
         if mon.is_active() && proof.bucket().is_some_and(|entry| entry.sets.len() > 1) {
@@ -506,7 +513,12 @@ pub fn before_upkeep(history: &[String]) -> bool {
 }
 
 /// Construct an independent sample with our own side consistently at P1.
-pub fn draw(ctx: &ViewCtx<'_>, rng: &mut BattleRng, mid_turn: bool) -> Result<Battle, TeamError> {
+pub fn draw(
+    ctx: &ViewCtx<'_>,
+    rng: &mut BattleRng,
+    mid_turn: bool,
+    clues: Option<&crate::evidence::Posterior>,
+) -> Result<Battle, TeamError> {
     let mut own: Vec<_> = ctx.mons[0]
         .iter()
         .filter(|m| m.team_pos.is_some())
@@ -514,8 +526,8 @@ pub fn draw(ctx: &ViewCtx<'_>, rng: &mut BattleRng, mid_turn: bool) -> Result<Ba
     own.sort_by_key(|p| p.team_pos);
     let mut foes: Vec<_> = ctx.mons[1].iter().filter(|p| p.present()).collect();
     foes.sort_by_key(|p| (!p.is_active(), !p.is_fainted()));
-    let ours = own.iter().map(|m| observed(ctx, m, rng)).collect();
-    let mut theirs: Vec<_> = foes.iter().map(|m| observed(ctx, m, rng)).collect();
+    let ours = own.iter().map(|m| observed(ctx, m, rng, clues)).collect();
+    let mut theirs: Vec<_> = foes.iter().map(|m| observed(ctx, m, rng, clues)).collect();
     while theirs.len() < ctx.sides[1].team_size.clamp(1, 6) as usize {
         let species = partner(&theirs, rng);
         theirs.push(choose(

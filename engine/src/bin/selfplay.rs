@@ -84,6 +84,7 @@ impl Agent<'_> {
             let ctx = ViewCtx::new(&view, &cfg.tables);
             let info = Information {
                 ctx: &ctx,
+                history: None,
                 mask,
                 mid_turn,
                 seed: draw_u64(&mut self.rng),

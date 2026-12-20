@@ -1,3 +1,4 @@
+pub mod evidence;
 pub mod features;
 pub mod model;
 pub mod priors;

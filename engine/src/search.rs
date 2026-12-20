@@ -20,6 +20,7 @@ pub struct Options {
     pub depth: usize,
     pub exploration: f32,
     pub inspect: bool,
+    pub hints: bool,
 }
 impl Default for Options {
     fn default() -> Self {
@@ -30,6 +31,7 @@ impl Default for Options {
             depth: 18,
             exploration: 0.48,
             inspect: false,
+            hints: false,
         }
     }
 }
@@ -39,6 +41,10 @@ impl Options {
         let mut o = Self::default();
         let mut args = args.iter();
         while let Some(flag) = args.next() {
+            if flag == "--hints" {
+                o.hints = true;
+                continue;
+            }
             if flag == "--inspect" {
                 o.inspect = true;
                 continue;
@@ -469,6 +475,7 @@ pub fn search(pos: Position<'_>, opt: &Options, scorer: &dyn Scorer) -> Result<V
     ) && sample::before_upkeep(pos.history);
     let observation = Information {
         ctx: &ctx,
+        history: Some(pos.history),
         mask,
         mid_turn,
         seed: pos.seed,
@@ -485,6 +492,7 @@ pub fn search(pos: Position<'_>, opt: &Options, scorer: &dyn Scorer) -> Result<V
 /// and random seed. This also lets self-play use the same search path.
 pub struct Information<'a, 'v> {
     pub ctx: &'a pikapro_rl::encode::ViewCtx<'v>,
+    pub history: Option<&'a [String]>,
     pub mask: u16,
     pub mid_turn: bool,
     pub seed: u64,
@@ -495,6 +503,10 @@ pub struct Information<'a, 'v> {
 pub fn consider(pos: &Information<'_, '_>, opt: &Options, scorer: &dyn Scorer) -> Option<Value> {
     let ctx = pos.ctx;
     let mask = pos.mask;
+    let clues = pos
+        .history
+        .filter(|_| opt.hints)
+        .map(|lines| crate::evidence::Posterior::from_view(ctx, lines, true));
     let mut worlds = opt.worlds;
     if opt.nodes > 0 {
         worlds = worlds.min(opt.nodes);
@@ -525,7 +537,7 @@ pub fn consider(pos: &Information<'_, '_>, opt: &Options, scorer: &dyn Scorer) -
                 .seed
                 .wrapping_add((w as u64).wrapping_mul(0xa0761d6478bd642f));
             let mut rng = BattleRng::new(Seed::fast(seed));
-            let Ok(mut b) = sample::draw(ctx, &mut rng, pos.mid_turn) else {
+            let Ok(mut b) = sample::draw(ctx, &mut rng, pos.mid_turn, clues.as_ref()) else {
                 continue;
             };
             if pos.mid_turn {

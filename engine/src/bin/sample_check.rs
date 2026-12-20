@@ -19,7 +19,7 @@ fn main() {
         let mut type_checks = 0;
         let mut slots = vec![];
         for draw in 0..3 {
-            let mut b = sample::draw(&ctx, &mut rng, sample::before_upkeep(pos.history))
+            let mut b = sample::draw(&ctx, &mut rng, sample::before_upkeep(pos.history), None)
                 .map_err(|e| format!("{e:?}"))?;
             for k in 0..2 {
                 let side = &b.state().sides[k];
