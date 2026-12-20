@@ -5,6 +5,7 @@ mod habits;
 pub fn attack_samples(history: &[String], foe: SideId, worlds: usize) -> usize {
     habits::count(history, foe, worlds)
 }
+mod cfr;
 mod matrix;
 use crate::{
     evaluate::{self, Evaluation},
@@ -26,6 +27,7 @@ pub struct Options {
     pub threads: usize,
     pub depth: usize,
     pub exploration: f32,
+    pub cfr: bool,
     pub focus_replies: bool,
     pub inspect: bool,
     pub hints: bool,
@@ -44,6 +46,7 @@ impl Default for Options {
             threads: 1,
             depth: 18,
             exploration: 0.48,
+            cfr: false,
             focus_replies: false,
             inspect: false,
             hints: false,
@@ -91,6 +94,10 @@ impl Options {
             }
             if flag == "--hints" {
                 o.hints = true;
+                continue;
+            }
+            if flag == "--cfr" {
+                o.cfr = true;
                 continue;
             }
             if flag == "--focus-replies" {
@@ -315,6 +322,7 @@ fn play(b: &mut Battle, pair: [usize; 2]) -> bool {
 
 #[derive(Clone)]
 struct Summary {
+    payoffs: Option<Box<cfr::Returns>>,
     root: Node,
     // One entry per legal root action. Each column counts trials with
     // at least one faint on our side or theirs before the next input.
@@ -383,6 +391,7 @@ fn simulate(
     nodes.push(Node::new(legal, scorer.evaluate(b, observation)));
     let mut solver = (opt.matrix && legal.iter().all(|actions| !actions.is_power_of_two()))
         .then(|| matrix::Matrix::new(&nodes[0]));
+    let mut payoffs = opt.cfr.then(|| Box::new(cfr::Returns::default()));
     let mut children: HashMap<Edge, usize> = HashMap::with_capacity(limit.min(2048));
     let mut faints = [[0; 2]; N];
     let mut edges = 0;
@@ -461,12 +470,16 @@ fn simulate(
         if let Some(game) = &mut solver {
             game.update(&nodes[0], path[0].1, result);
         }
+        if let Some(table) = &mut payoffs {
+            table.record(path[0].1, result);
+        }
         i += 1;
     }
     if let Some(game) = solver {
         game.finish(&mut nodes[0]);
     }
     Some(Summary {
+        payoffs,
         analysis: opt.inspect.then(|| inspect(b, &nodes[0])),
         reply_names: reply_names(b, legal[1]),
         root: nodes.swap_remove(0),
@@ -769,6 +782,9 @@ pub fn consider(pos: &Information<'_, '_>, opt: &Options, scorer: &dyn Scorer) -
     items.sort_by_key(|(i, _)| *i);
     let samples: Vec<_> = items.into_iter().map(|(_, s)| s).collect();
     let mut result = pick(&samples, mask, opt.inspect)?;
+    if opt.cfr {
+        cfr::refine(&mut result, &samples, pos.seed);
+    }
     if opt.habits {
         result["habitWorlds"] = json!(habitual);
     }
