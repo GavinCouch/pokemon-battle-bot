@@ -12,6 +12,7 @@ use crate::{
     sample,
 };
 use pikapro::{Battle, BattleRng, Choice, Request, Seed, SideId};
+use pikapro_rl::encode::ViewCtx;
 use rayon::prelude::*;
 use serde_json::{Value, json};
 use std::{
@@ -118,11 +119,11 @@ impl Options {
 }
 
 pub trait Scorer: Sync {
-    fn evaluate(&self, b: &Battle, root: bool) -> Evaluation;
+    fn evaluate(&self, b: &Battle, root: Option<&ViewCtx<'_>>) -> Evaluation;
 }
 pub struct Heuristic;
 impl Scorer for Heuristic {
-    fn evaluate(&self, b: &Battle, _: bool) -> Evaluation {
+    fn evaluate(&self, b: &Battle, _: Option<&ViewCtx<'_>>) -> Evaluation {
         evaluate::evaluate(b)
     }
 }
@@ -347,7 +348,7 @@ fn simulate(
     scorer: &dyn Scorer,
     opt: &Options,
     (limit, deadline): (usize, Option<Instant>),
-    predictable: bool,
+    (predictable, observation): (bool, Option<&ViewCtx<'_>>),
 ) -> Option<Summary> {
     let choices_for = |b: &Battle| {
         let mut pair = choices(b);
@@ -362,7 +363,7 @@ fn simulate(
         return None;
     }
     let mut nodes = Vec::with_capacity(limit.clamp(16, 2048));
-    nodes.push(Node::new(legal, scorer.evaluate(b, true)));
+    nodes.push(Node::new(legal, scorer.evaluate(b, observation)));
     let mut solver = (opt.matrix && legal.iter().all(|actions| !actions.is_power_of_two()))
         .then(|| matrix::Matrix::new(&nodes[0]));
     let mut children: HashMap<Edge, usize> = HashMap::with_capacity(limit.min(2048));
@@ -414,7 +415,7 @@ fn simulate(
                 n = id;
                 continue;
             }
-            let eval = scorer.evaluate(&state, false);
+            let eval = scorer.evaluate(&state, None);
             let v = eval.value;
             // Bound memory independently of a long clock or a fixed run.
             if nodes.len() < 80_000 {
@@ -644,7 +645,7 @@ pub fn consider(pos: &Information<'_, '_>, opt: &Options, scorer: &dyn Scorer) -
                 scorer,
                 opt,
                 (limit, deadline),
-                predictable,
+                (predictable, Some(ctx)),
             ) {
                 output.push((w, summary));
             }
@@ -740,7 +741,7 @@ mod tests {
                         &Heuristic,
                         &Options::default(),
                         (800, None),
-                        false,
+                        (false, None),
                     )
                     .unwrap(),
                 );

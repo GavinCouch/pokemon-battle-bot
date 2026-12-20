@@ -41,6 +41,10 @@ fn main() -> Result<(), Box<dyn Error>> {
         .transpose()?;
     let policy_weight = weight(&mut args, "--policy-weight", 0.57)?;
     let rival_weight = weight(&mut args, "--rival-weight", 0.3)?;
+    let reply_weight = weight(&mut args, "--reply-weight", 0.)?;
+    if reply_weight > 0. && policy.is_none() {
+        return Err("Opponent projection needs a policy".into());
+    }
     let blend = weight(&mut args, "--blend", 0.65)?;
     let options = Options::parse(&args)?;
     search::configure(&options)?;
@@ -66,6 +70,10 @@ fn main() -> Result<(), Box<dyn Error>> {
             });
         let guidance = Guidance {
             prediction,
+            reply: policy
+                .as_ref()
+                .filter(|_| reply_weight > 0.)
+                .map(|p| (p, reply_weight)),
             value: value.as_ref(),
             policy_weight,
             rival_weight,

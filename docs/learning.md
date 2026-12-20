@@ -26,6 +26,12 @@ The benchmark supports `policy` for the network alone, `search` for Monte Carlo 
 
 **Combining the scores.** [Guided search](../engine/src/guidance.rs) adjusts the root exploration weights using the actor and opposing category scores. The default policy and rival coefficients are 0.57 and 0.30. It gives the symmetric value estimate 65% weight and the handcrafted evaluation 35% at unfinished nodes. A terminal win, loss or draw overrides both. The private-view actor's own result estimate is reported in policy-only mode. The hybrid uses the tree's estimate for the selected action. Those probabilities need calibration against the actual opponent.
 
+### Predicting a move from the other seat
+
+The native worker accepts `--reply-weight 0.72` alongside `--policy`. On each sampled team it builds a new view for the rival. This gets the public tracker and the rival's hypothetical private request. Revealed Pokémon keep their public identities across switches. A second pass of the same policy predicts individual actions in this view. At the search root each predicted logit relative to the best is clipped to [−10, 0] and weighted by 0.53 times the reply weight. The old score retains a fraction of 1 minus 0.65 times the weight. The distribution used for exploration includes 19% uniform mass on legal choices. The rival's search still explores responses and updates their scores as simulated outcomes arrive.
+
+To compare both sets of priors on a complete saved run, use `node scripts/score-replies.mjs runs/opponent`. This requires both seat recordings for every pair. Each predictor sees the same observations and samples before the scorer reads either actual choice. The script counts a switch as one category and scores each attack with and without Tera separately. It keeps choices missing from all sampled teams as misses. The different statistic in [the category forecast](../benchmarks/stage-5/opponent/) groups many moves into broader classes.
+
 ### Opponents that repeat attacks
 
 Pass `--habits` to the native worker to model a player who keeps selecting the same damaging move. It learns from the current game's public history and keeps ordinary strategic replies in at least one sample. It improved results against one predictable opponent in [matched games](../benchmarks/stage-5/habits/). It remains optional because players who switch plans can punish this assumption.

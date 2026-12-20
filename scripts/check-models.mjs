@@ -158,3 +158,4 @@ await compare(['--stratified'], 53100300);
 await compare(['--stratified', '--composition'], 53100400);
 await compare(['--hints'], 53100500);
 await compare(['--stratified', '--habits'], 53100600);
+await compare(['--stratified', '--reply-weight', '0.72'], 53100700);

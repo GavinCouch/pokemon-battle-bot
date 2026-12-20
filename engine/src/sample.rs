@@ -684,6 +684,12 @@ pub fn before_upkeep(history: &[String]) -> bool {
         .any(|s| s == "|upkeep")
 }
 
+pub(crate) fn foe_order<'a, 'b>(ctx: &'a ViewCtx<'b>) -> Vec<&'a MonRef<'b>> {
+    let mut foes: Vec<_> = ctx.mons[1].iter().filter(|p| p.present()).collect();
+    foes.sort_by_key(|p| (!p.is_active(), !p.is_fainted()));
+    foes
+}
+
 /// Construct an independent sample with our own side consistently at P1.
 pub fn draw(
     ctx: &ViewCtx<'_>,
@@ -697,8 +703,7 @@ pub fn draw(
         .filter(|m| m.team_pos.is_some())
         .collect();
     own.sort_by_key(|p| p.team_pos);
-    let mut foes: Vec<_> = ctx.mons[1].iter().filter(|p| p.present()).collect();
-    foes.sort_by_key(|p| (!p.is_active(), !p.is_fainted()));
+    let foes = foe_order(ctx);
     let ours = own.iter().map(|m| observed(ctx, m, rng, clues)).collect();
     let mut theirs: Vec<_> = foes.iter().map(|m| observed(ctx, m, rng, clues)).collect();
     let mut roster = clues.and_then(|c| c.roster).cloned();

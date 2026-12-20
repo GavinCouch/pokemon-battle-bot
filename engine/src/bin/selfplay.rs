@@ -95,6 +95,7 @@ impl Agent<'_> {
             };
             let guide = Guidance {
                 prediction: Some(prediction),
+                reply: None,
                 value: cfg.critic.as_ref(),
                 policy_weight: 0.57,
                 rival_weight: 0.3,
