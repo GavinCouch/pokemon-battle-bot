@@ -105,7 +105,7 @@ fn observed(
     ctx: &ViewCtx<'_>,
     mon: &MonRef<'_>,
     rng: &mut BattleRng,
-    clues: Option<&crate::evidence::Posterior>,
+    clues: Option<crate::evidence::Draw<'_>>,
 ) -> PokemonSet {
     let proof = Evidence::from_mon(mon);
     let mut set = if mon.own {
@@ -436,6 +436,123 @@ fn restore_mon(mon: &MonRef<'_>, p: &mut PokemonState, side: SideId, rng: &mut B
     }
 }
 
+// A request still reports the user's own base stats while Transform
+// temporarily copies the target's non-HP stats, types and attacks. The
+// target can already have left the field, so identify it by public row.
+fn restore_transforms(ctx: &ViewCtx<'_>, state: &mut BattleState, teams: [&[&MonRef<'_>]; 2]) {
+    use pikapro::{MoveSlot, data::gen9::species, state::TransformBase};
+    for (k, team) in teams.iter().enumerate() {
+        let Some(mon) = team.first() else { continue };
+        let Some(active) = mon.active else { continue };
+        let Some(t) = active.transformed.filter(|_| !mon.is_fainted()) else {
+            continue;
+        };
+        let other = usize::from(t.side != ctx.view.me);
+        let source = teams[other]
+            .iter()
+            .position(|target| {
+                let row = if target.own {
+                    ctx.view.own_row(target.row)
+                } else {
+                    Some(target.row)
+                };
+                row == Some(t.row)
+            })
+            .map(|i| state.sides[other].team[i]);
+        let p = &mut state.sides[k].team[0];
+        let mut base = TransformBase {
+            species: t.species,
+            own_species: p.species,
+            stats: p.set_stats,
+            types: p.base_types,
+            base_types: p.base_types,
+            moves: p.moves,
+        };
+        if p.species == species::DITTO {
+            let max_pp = DEX.move_(m::TRANSFORM).pp * 8 / 5;
+            let pp = mon
+                .team
+                .filter(|team| team.moves.first() == Some(&m::TRANSFORM))
+                .and_then(|team| team.last_pp(0))
+                .unwrap_or(max_pp);
+            base.moves.clear();
+            base.moves.push(MoveSlot {
+                id: m::TRANSFORM,
+                pp,
+                max_pp,
+                ..Default::default()
+            });
+        } else if mon.own
+            && let Some(team) = mon.team.filter(|team| !team.moves.is_empty())
+        {
+            base.moves = team
+                .moves
+                .iter()
+                .enumerate()
+                .map(|(i, &id)| {
+                    let max_pp = team.max_pp[i].max(DEX.move_(id).pp);
+                    MoveSlot {
+                        id,
+                        max_pp,
+                        pp: team.last_pp(i).unwrap_or(max_pp),
+                        ..Default::default()
+                    }
+                })
+                .collect();
+        }
+        p.volatiles.set(V::TRANSFORMED);
+        p.volatile_counters.transform = Some(base);
+        p.base_types = active
+            .types
+            .unwrap_or_else(|| ctx.tables.species_types(t.species));
+        p.volatile_counters.types = Some(p.base_types);
+        if let Some(target) = source {
+            p.stats.0[1..].copy_from_slice(&target.stats.0[1..]);
+            if !mon.own {
+                // Our opponent copied a member of our own team. Its moves
+                // are known to us even if that opponent has not used them.
+                p.moves = target
+                    .moves
+                    .iter()
+                    .map(|slot| {
+                        let pp = DEX.move_(slot.id).pp.min(5);
+                        MoveSlot {
+                            id: slot.id,
+                            pp,
+                            max_pp: pp,
+                            target: slot.target,
+                            disabled: false,
+                        }
+                    })
+                    .collect();
+                if mon.ability().known().is_none() {
+                    p.ability = target.ability;
+                }
+                if let Some(id) = active.choice_move.or(active.last_move)
+                    && p.moves.iter().any(|slot| slot.id == id)
+                    && matches!(
+                        p.item,
+                        Some(i::CHOICE_SCARF | i::CHOICE_BAND | i::CHOICE_SPECS)
+                    )
+                    && !active.item_received
+                {
+                    p.volatiles.set(V::CHOICE_LOCK);
+                    p.volatile_counters.choice_lock = id;
+                    for slot in p.moves.iter_mut() {
+                        slot.disabled = slot.id != id;
+                    }
+                }
+            }
+        }
+        if mon.own {
+            for slot in p.moves.iter_mut() {
+                slot.max_pp = DEX.move_(slot.id).pp.min(5);
+                slot.pp = slot.pp.min(slot.max_pp);
+            }
+        }
+    }
+}
+
 /// Prefer a known user of a delayed move over an unrevealed teammate
 /// that happened to draw it. A called move may leave no known source.
 fn source(team: &[&MonRef<'_>], id: pikapro::data::MoveId) -> usize {
@@ -517,7 +634,7 @@ pub fn draw(
     ctx: &ViewCtx<'_>,
     rng: &mut BattleRng,
     mid_turn: bool,
-    clues: Option<&crate::evidence::Posterior>,
+    clues: Option<crate::evidence::Draw<'_>>,
 ) -> Result<Battle, TeamError> {
     let mut own: Vec<_> = ctx.mons[0]
         .iter()
@@ -633,6 +750,7 @@ pub fn draw(
                     }
                 }
             }
+            restore_transforms(ctx, state, [&own, &foes]);
             pending(ctx, state, [&own, &foes], forced && !mid_turn);
             req
         },

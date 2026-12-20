@@ -41,57 +41,63 @@ function checkRejection() {
 }
 
 checkRejection();
-const fixed = n => [...nativeCommand('hybrid'), '--nodes', '192', '--worlds', '3', '--threads', String(n)];
-const policy = competitor({ name: 'policy', budgetMs: 100 });
-const a = competitor({ name: 'hybrid', command: fixed(1), budgetMs: 100 });
-const b = competitor({ name: 'hybrid', command: fixed(3), budgetMs: 100 });
-const players = [policy, a, b];
-let decisions = 0, blindChecks = 0, searched = 0;
-try {
-  for (let seed = 53100200; seed < 53100208; seed++) {
-    const side = seed % 2 ? 'p1' : 'p2';
-    const input = { format: FORMAT, side, seed: stream(seed, side + '-bot') };
-    await Promise.all(players.map(p => p.start(input)));
-    const game = match(seed, { p1: 'model', p2: 'model' });
-    let batch = game.next();
-    while (!batch.done) {
-      const own = batch.value.find(x => x.side === side);
-      const rival = batch.value.find(x => x.side !== side);
-      let picked;
-      if (own) {
-        const learned = await policy.decide(own);
-        assert(own.legal.includes(learned.action));
-        assert(learned.probability >= 0 && learned.probability <= 1);
-        const first = await a.decide(own);
-        if (rival) {
-          // Change only the rival's private copy of the request.
-          rival.view.request.side.pokemon.reverse();
-          rival.view.request.side.pokemon[0].item = 'laggingtail';
-          blindChecks++;
+
+async function compare(flags, begin) {
+  const fixed = n => [...nativeCommand('hybrid'), '--nodes', '192', '--worlds', '3', '--threads', String(n), ...flags];
+  const policy = competitor({ name: 'policy', budgetMs: 100 });
+  const a = competitor({ name: 'hybrid', command: fixed(1), budgetMs: 100 });
+  const b = competitor({ name: 'hybrid', command: fixed(3), budgetMs: 100 });
+  const players = [policy, a, b];
+  let decisions = 0, blindChecks = 0, searched = 0;
+  try {
+    for (let seed = begin; seed < begin + 8; seed++) {
+      const side = seed % 2 ? 'p1' : 'p2';
+      const input = { format: FORMAT, side, seed: stream(seed, side + '-bot') };
+      await Promise.all(players.map(p => p.start(input)));
+      const game = match(seed, { p1: 'model', p2: 'model' });
+      let batch = game.next();
+      while (!batch.done) {
+        const own = batch.value.find(x => x.side === side);
+        const rival = batch.value.find(x => x.side !== side);
+        let picked;
+        if (own) {
+          const learned = await policy.decide(own);
+          assert(own.legal.includes(learned.action));
+          assert(learned.probability >= 0 && learned.probability <= 1);
+          const first = await a.decide(own);
+          if (rival) {
+            // Change only the rival's private copy of the request.
+            rival.view.request.side.pokemon.reverse();
+            rival.view.request.side.pokemon[0].item = 'laggingtail';
+            blindChecks++;
+          }
+          const second = await b.decide(own);
+          assert.deepEqual(first, second);
+          assert(own.legal.includes(first.action) && !first.fallback);
+          if (own.legal.length > 1) {
+            assert.equal(first.simulations, 192);
+            assert.equal(first.worlds, 3);
+            assert.equal(first.alternatives[0].action, first.action);
+            assert(first.probability >= 0 && first.probability <= 1);
+            searched++;
+          }
+          decisions++;
+          picked = first.action;
         }
-        const second = await b.decide(own);
-        assert.deepEqual(first, second);
-        assert(own.legal.includes(first.action) && !first.fallback);
-        if (own.legal.length > 1) {
-          assert.equal(first.simulations, 192);
-          assert.equal(first.worlds, 3);
-          assert.equal(first.alternatives[0].action, first.action);
-          assert(first.probability >= 0 && first.probability <= 1);
-          searched++;
-        }
-        decisions++;
-        picked = first.action;
+        batch = game.next(batch.value.map(o => o.side === side ? picked : o.legal[0]));
       }
-      batch = game.next(batch.value.map(o => o.side === side ? picked : o.legal[0]));
     }
+    assert(searched > 50 && blindChecks > 50);
+    for (const player of players) {
+      await assert.rejects(async () => player.start({
+        format: 'gen9ou', side: 'p1', seed: stream(19, 'p1-bot'),
+      }), /format or rules revision mismatch/);
+    }
+    console.log({ flags, decisions, searched, blindChecks, threads: [1, 3] });
+  } finally {
+    for (const player of players) player.stop();
   }
-  assert(searched > 50 && blindChecks > 50);
-  for (const player of players) {
-    await assert.rejects(async () => player.start({
-      format: 'gen9ou', side: 'p1', seed: stream(19, 'p1-bot'),
-    }), /format or rules revision mismatch/);
-  }
-  console.log({ decisions, searched, blindChecks, threads: [1, 3] });
-} finally {
-  for (const player of players) player.stop();
 }
+
+await compare([], 53100200);
+await compare(['--stratified'], 53100300);

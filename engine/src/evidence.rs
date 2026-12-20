@@ -255,9 +255,51 @@ impl Posterior {
         self.variants.get(&mon.row).map_or(&[], Vec::as_slice)
     }
 
+    // Keep whole movesets together. Nearby quantiles should usually
+    // agree on the item, ability, and defensive Tera type.
+    pub fn group(&mut self) {
+        for options in self.variants.values_mut() {
+            options.sort_by_key(|(s, _)| (s.item, s.ability, s.tera_type.map(|v| v as u8)));
+        }
+    }
+}
+
+#[derive(Clone, Copy)]
+pub struct Draw<'a> {
+    pub posterior: &'a Posterior,
+    pub strata: Option<&'a [f32; 6]>,
+}
+
+fn uniform(rng: &mut BattleRng) -> f32 {
+    (rng.next_u32() >> 8) as f32 / 16777216.
+}
+
+// Latin hypercube sampling gives each known team member an independent
+// random permutation, including when worlds are distributed across threads.
+// The side cannot see which unrevealed set the referee actually generated.
+pub fn strata(seed: u64, n: usize) -> Vec<[f32; 6]> {
+    let mut rng = BattleRng::new(pikapro::Seed::fast(seed ^ 0x62efdb9e46a2c38b));
+    let columns: [Vec<f32>; 6] = std::array::from_fn(|_| {
+        let mut column = vec![0.; n];
+        for i in 0..n {
+            let j = rng.random((i + 1) as u32) as usize;
+            column[i] = column[j];
+            column[j] = (i as f32 + uniform(&mut rng)) / n as f32;
+        }
+        column
+    });
+    (0..n)
+        .map(|i| std::array::from_fn(|slot| columns[slot][i]))
+        .collect()
+}
+
+impl Draw<'_> {
     pub fn sample(&self, mon: &MonRef<'_>, rng: &mut BattleRng) -> Option<PokemonSet> {
-        let members = self.weights(mon);
-        let mut draw = (rng.next_u32() >> 8) as f32 / 16777216.;
+        let members = self.posterior.weights(mon);
+        let mut draw = self
+            .strata
+            .and_then(|r| r.get(mon.row as usize).copied())
+            .unwrap_or_else(|| uniform(rng));
         for (s, mass) in members {
             draw -= mass;
             if draw <= 0. {
@@ -271,6 +313,24 @@ impl Posterior {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn independent_strata_cover_every_row_and_repeat_by_seed() {
+        for n in [1, 6, 8, 19, 24, 128, 512] {
+            let data = strata(17, n);
+            assert_eq!(data, strata(17, n));
+            assert_ne!(data, strata(118, n));
+            for slot in 0..6 {
+                let mut bins = data
+                    .iter()
+                    .map(|r| (r[slot] * n as f32) as usize)
+                    .collect::<Vec<_>>();
+                bins.sort_unstable();
+                assert_eq!(bins, (0..n).collect::<Vec<_>>());
+            }
+            assert!(data.iter().any(|r| r[1] != r[0]));
+        }
+    }
 
     fn clues(text: &str) -> Clues {
         let id = DEX.species_by_name("Hydrapple").unwrap();

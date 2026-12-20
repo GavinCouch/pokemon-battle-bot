@@ -10,8 +10,8 @@ import data from '../dist/src/data.js';
 
 const target = process.env.CARGO_TARGET_DIR || 'engine/target';
 const bot = players.pipePlayer([join(target, 'release/sample_check')], 1000);
-async function positions(id, side) {
-  const file = join('benchmarks/stage-4/examples', id + '.json.gz');
+async function positions(id, side, stage = 4) {
+  const file = join('benchmarks/stage-' + stage + '/examples', id + '.json.gz');
   const log = JSON.parse(gunzipSync(readFileSync(file)));
   battle.replay(log);
   await bot.start({ side, format: data.FORMAT, seed: battle.stream(log.seed, side + '-bot') });
@@ -59,7 +59,21 @@ try {
   // the original regression against Tera Steel at turn 37.
   const tera = await positions('420083004-1', 'p1');
   assert(tera(37));
-  console.log('Verified delayed effects, replacements, Roost and Tera across six saved games');
+  // On this recorded turn Ditto has copied Terapagos-Terastal.
+  // It keeps its HP and cannot choose Tera until it switches out.
+  for (const side of ['p1', 'p2']) {
+    const copy = await positions('52104624-1', side, 5);
+    const k = Number(side === 'p2');
+    const ditto = copy(16)[k], target = copy(16)[1 - k];
+    assert.equal(ditto.transformed, 'Terapagos-Terastal');
+    assert.deepEqual(ditto.originalMoves, ['Transform']);
+    assert.deepEqual(ditto.stats.slice(1), target.stats.slice(1));
+    assert.equal(ditto.stats[0], ditto.baseStats[0]);
+    assert.notDeepEqual(ditto.stats, ditto.baseStats);
+    if (k === 1) assert.deepEqual(ditto.moves, target.moves);
+    assert.equal(copy(17)[k].transformed, null);
+  }
+  console.log('Verified delayed effects, replacements, Roost, Tera and Transform across seven saved games');
 } finally {
   bot.stop();
 }

@@ -23,6 +23,7 @@ pub struct Options {
     pub inspect: bool,
     pub hints: bool,
     pub matrix: bool,
+    pub stratified: bool,
 }
 impl Default for Options {
     fn default() -> Self {
@@ -35,6 +36,7 @@ impl Default for Options {
             inspect: false,
             hints: false,
             matrix: false,
+            stratified: false,
         }
     }
 }
@@ -44,6 +46,11 @@ impl Options {
         let mut o = Self::default();
         let mut args = args.iter();
         while let Some(flag) = args.next() {
+            if flag == "--stratified" {
+                o.hints = true;
+                o.stratified = true;
+                continue;
+            }
             if flag == "--matrix" {
                 o.matrix = true;
                 continue;
@@ -522,7 +529,7 @@ pub struct Information<'a, 'v> {
 pub fn consider(pos: &Information<'_, '_>, opt: &Options, scorer: &dyn Scorer) -> Option<Value> {
     let ctx = pos.ctx;
     let mask = pos.mask;
-    let clues = pos
+    let mut clues = pos
         .history
         .filter(|_| opt.hints)
         .map(|lines| crate::evidence::Posterior::from_view(ctx, lines, true));
@@ -530,6 +537,12 @@ pub fn consider(pos: &Information<'_, '_>, opt: &Options, scorer: &dyn Scorer) -
     if opt.nodes > 0 {
         worlds = worlds.min(opt.nodes);
     }
+    let plan = opt.stratified.then(|| {
+        if let Some(prior) = clues.as_mut() {
+            prior.group();
+        }
+        crate::evidence::strata(pos.seed, worlds)
+    });
     let available = Duration::from_micros((pos.budget_ms * 1000).saturating_sub(1800).max(250));
     let end = pos.start + available;
     let threads = opt.threads.min(worlds);
@@ -556,7 +569,11 @@ pub fn consider(pos: &Information<'_, '_>, opt: &Options, scorer: &dyn Scorer) -
                 .seed
                 .wrapping_add((w as u64).wrapping_mul(0xa0761d6478bd642f));
             let mut rng = BattleRng::new(Seed::fast(seed));
-            let Ok(mut b) = sample::draw(ctx, &mut rng, pos.mid_turn, clues.as_ref()) else {
+            let draw = clues.as_ref().map(|posterior| crate::evidence::Draw {
+                posterior,
+                strata: plan.as_ref().map(|samples| &samples[w]),
+            });
+            let Ok(mut b) = sample::draw(ctx, &mut rng, pos.mid_turn, draw) else {
                 continue;
             };
             if pos.mid_turn {

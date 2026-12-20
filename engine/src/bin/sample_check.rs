@@ -27,7 +27,8 @@ fn main() {
                     roster.push(json!({
                         "name": DEX.species(p.species).name,
                         "hp": p.hp,
-                        "stats":p.stats.0,
+                        // A request shows the original stats during Transform.
+                        "stats":p.volatile_counters.transform.map_or(p.stats.0, |t| t.stats.0),
                         "ability":DEX.ability(p.ability).name,
                         "item":p.item.map_or("", |id|DEX.item(id).name),
                         "moves":p.moves.iter().map(|mv| (DEX.move_(mv.id).name,mv.pp)).collect::<Vec<_>>()
@@ -46,6 +47,11 @@ fn main() {
                         "healingWish":slot.has(C::HealingWish),
                         "lunarDance":slot.has(C::LunarDance),
                         "reviving":slot.has(C::RevivalBlessing),
+                        "transformed":active.volatile_counters.transform.map(|t|DEX.species(t.species).name),
+                        "originalMoves":active.volatile_counters.transform.map(|t| t.moves.iter().map(|m|DEX.move_(m.id).name).collect::<Vec<_>>()),
+                        "stats":active.stats.0,
+                        "baseStats":active.set_stats.0,
+                        "moves":active.moves.iter().map(|m|DEX.move_(m.id).name).collect::<Vec<_>>(),
                         "foreseen":future.map(|f| f.ending_turn+1),
                         "roost":active.volatiles.has(Volatiles::ROOST),
                         "flying": active.types.contains(pikapro::data::Type::Flying)

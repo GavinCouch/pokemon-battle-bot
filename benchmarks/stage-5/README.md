@@ -16,6 +16,16 @@ The two searches used eight independently sampled teams and one search thread. E
 | Network vs Search | 0.45 / 1.77 ms | 98.64 / 111.74 ms | 0 / 20,836 |
 | Guided vs Network | 98.73 / 115.66 ms | 0.45 / 1.66 ms | 23,749 / 0 |
 
+## Replay checks
+
+The accelerated simulator reproduced all 2,037,387 public messages from the three comparisons. On a private-view check we found an extra set of simulated Tera choices when [Ditto copied Terapagos](examples/52104624-1.json.gz). The live root mask had excluded the unavailable actions. We restored the temporary transformation in the sampled positions and checked both seats of that game. The original timed outcomes above remain unchanged. Repeating the full private-view checks with the fix covered 211,819 requests and 1,197,285 defensive types with no discrepancies. See the [reconstruction notes](../../docs/search.md#temporary-forms).
+
+| Run | Public messages | Player requests | Defensive type checks |
+| --- | ---: | ---: | ---: |
+| Guided vs Search | 706,831 | 73,563 | 416,571 |
+| Network vs Search | 660,230 | 69,782 | 391,860 |
+| Guided vs Network | 670,326 | 68,474 | 388,854 |
+
 ## What training contributed
 
 The [training log](training/training.jsonl) contains 8,000 PPO updates and 458,752,000 learner examples. The [configuration](training/config.json) used 1,024 simultaneous synthetic matches. There were 6,935,854 episode endings, including 721 turn limits. These figures describe the training effort. The [periodic development games](training/development.jsonl) reuse seeds and are excluded from the Showdown results.
@@ -67,4 +77,4 @@ node scripts/check-native.mjs --replays runs/guided-vs-search
 python learning/calibration.py runs/guided-vs-search
 ```
 
-For the prediction experiments, repeat the Stage 4 opponents with `--trace --keep all`, then give each complete directory to `node scripts/score-opponent.mjs` and `node scripts/score-items.mjs`. The scripts need local recordings. The versioned pair files carry results for auditing and omit the private training-sized logs.
+For the prediction experiments, repeat the Stage 4 opponents with `--trace --keep all`, then give each complete directory to `node scripts/score-opponent.mjs` and `node scripts/score-items.mjs`. The scripts need local recordings. The published pair files contain the individual outcomes. Recreate each full trace locally to inspect individual positions.
