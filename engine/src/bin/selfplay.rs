@@ -36,6 +36,7 @@ struct Config {
     tables: Tables,
     generator: TeamGenerator,
     policy: Network,
+    critic: Option<value::Value>,
     options: Options,
     stride: usize,
     demonstrations: bool,
@@ -91,10 +92,10 @@ impl Agent<'_> {
             };
             let guide = Guidance {
                 prediction: Some(prediction),
-                value: None,
+                value: cfg.critic.as_ref(),
                 policy_weight: 0.57,
                 rival_weight: 0.3,
-                blend: 0.,
+                blend: 0.65,
             };
             if let Some(result) = search::consider(&info, &cfg.options, &guide) {
                 let k = (0..14)
@@ -225,7 +226,7 @@ fn play(cfg: &Config, index: usize) -> Trial {
         // This observer is the only non-referee reader of the full state.
         // The decisions above are already final and have no handle to it.
         if save {
-            result.states.push(value::encode(&b));
+            result.states.push(value::encode(&b, true));
         }
         for (side, choice) in SideId::BOTH.into_iter().zip(choices) {
             if let Some(c) = choice {
@@ -245,10 +246,19 @@ fn floats(dst: &mut impl Write, row: &[f32]) -> std::io::Result<()> {
 }
 
 fn main() -> Result<(), Box<dyn Error>> {
-    let a: Vec<_> = env::args().skip(1).collect();
+    let mut a: Vec<_> = env::args().skip(1).collect();
+    let critic = if let Some(i) = a.iter().position(|a| a == "--value") {
+        a.remove(i);
+        let path = a.get(i).ok_or("Expected path after --value")?;
+        let v = value::Value::load(Path::new(path))?;
+        a.remove(i);
+        Some(v)
+    } else {
+        None
+    };
     if a.len() != 8 && a.len() != 9 {
         return Err(
-            "Expected POLICY OUTPUT GAMES SEED THREADS STRIDE NODES WORLDS [DEMONSTRATIONS]".into(),
+            "Expected POLICY OUTPUT GAMES SEED THREADS STRIDE NODES WORLDS [DEMONSTRATIONS] [--value CHECKPOINT]".into(),
         );
     }
     let count: usize = a[2].parse()?;
@@ -276,6 +286,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     let format = Format::gen9_random_battle();
     let cfg = Config {
         policy: Network::load(Path::new(&a[0]))?,
+        critic,
         generator: TeamGenerator::new(&format, Mode::Sets)?,
         tables: Tables::for_format(&format),
         options,
@@ -290,7 +301,8 @@ fn main() -> Result<(), Box<dyn Error>> {
             "{}",
             json!({"revision":REVISION,"format":"gen9randombattle","columns":columns,
             "games":count,"seed":cfg.seed,"stride":cfg.stride,"nodes":cfg.options.nodes,
-            "worlds":cfg.options.worlds,"dtype":"<f4"})
+            "worlds":cfg.options.worlds,"dtype":"<f4", "value_guide":cfg.critic.is_some(),
+             "schema":"matchups-v2"})
         )?;
         Ok(out)
     };

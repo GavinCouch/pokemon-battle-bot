@@ -17,9 +17,9 @@ REVISION = json.loads((ROOT / "package.json").read_text())["showdown"]["revision
 
 
 class Value(nn.Module):
-    def __init__(self):
+    def __init__(self, width=128):
         super().__init__()
-        self.shared = nn.Linear(128, 64)
+        self.shared = nn.Linear(width, 64)
         self.compare = nn.Linear(128, 32)
         self.output = nn.Linear(32, 1)
 
@@ -62,16 +62,16 @@ class Data:
                     yield x[order[i:i + size]]
 
 
-def prepare(rows, device):
+def prepare(rows, device, width):
     x = torch.from_numpy(rows).to(device)
-    return x[:, 2:].reshape(-1, 2, 128), (x[:, 1] + 1.) / 2.
+    return x[:, 2:].reshape(len(x), 2, -1)[:, :, :width], (x[:, 1] + 1.) / 2.
 
 
 @torch.no_grad()
 def evaluate(model, data, args):
     total = right = loss = brier = baseline = 0
     for rows in data.batches(args.batch):
-        x, y = prepare(rows, args.device)
+        x, y = prepare(rows, args.device, args.width)
         value = model(x)
         torch.testing.assert_close(model(x.flip(1)), -value, rtol=1e-5, atol=1e-6)
         p = torch.sigmoid(2 * value)
@@ -91,9 +91,13 @@ def main(args):
     torch.manual_seed(args.seed)
     rng = np.random.default_rng(args.seed)
     device = args.device
-    model = Value().to(device)
+    model = Value(args.width).to(device)
     optimizer = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=0.0003)
-    data = [Data(path, 258) for path in args.data]
+    data = [Data(path, args.columns) for path in args.data]
+    if args.columns < 2 * args.width + 2:
+        raise ValueError("Matchup network needs the extended training log")
+    if args.columns == 386 and any(d.meta.get("schema") != "matchups-v2" for d in data):
+        raise ValueError("Wrong matchup encoding")
     seeds = [d.meta["seed"] for d in data]
     if len(set(seeds)) != len(seeds):
         raise ValueError("Repeated self-play seed")
@@ -103,7 +107,7 @@ def main(args):
         optimizer.param_groups[0]["lr"] = args.lr * (.12 + .88 * math.cos(epoch / args.epochs * math.pi / 2))
         for log in data:
             for rows in log.batches(args.batch, rng):
-                x, y = prepare(rows, device)
+                x, y = prepare(rows, device, args.width)
                 prediction = model(x)
                 loss = F.binary_cross_entropy_with_logits(2 * prediction, y)
                 optimizer.zero_grad(set_to_none=True)
@@ -120,7 +124,7 @@ def main(args):
             best = report["log_loss"]
             temp = Path(args.out).with_suffix(".tmp")
             save_file({k: t.cpu() for k, t in model.state_dict().items()}, temp, metadata={
-                "architecture": "value-v1", "revision": REVISION, "format": "gen9randombattle",
+                "architecture": "value-v2" if args.width == 192 else "value-v1", "revision": REVISION, "format": "gen9randombattle",
                 "seed": str(args.seed), "epoch": str(epoch+1), "training_seeds": json.dumps(seeds),
                 "samples": str(sum(d.split for d in data)),
             })
@@ -137,4 +141,6 @@ if __name__ == "__main__":
     parser.add_argument("--epochs", type=int, default=12)
     parser.add_argument("--batch", type=int, default=4096)
     parser.add_argument("--lr", type=float, default=.003)
+    parser.add_argument("--columns", type=int, choices=(258, 386), default=386)
+    parser.add_argument("--width", type=int, choices=(128, 192), default=192)
     main(parser.parse_args())

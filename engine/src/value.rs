@@ -17,7 +17,8 @@ use pikapro::{
 use safetensors::SafeTensors;
 use std::{error::Error, path::Path};
 
-pub const SIDE: usize = 128;
+mod coverage;
+pub const SIDE: usize = 192;
 pub type Input = [[f32; SIDE]; 2];
 
 fn tactics(u: &Unit, f: &Field, out: &mut [f32]) {
@@ -132,7 +133,7 @@ fn active(b: &Battle, f: &Field, u: &Unit, foe: &Unit, h: Hit, r: Hit, row: &mut
     row[111] = flag(matches!(u.ability, a::MULTISCALE | a::SHADOW_SHIELD));
 }
 
-pub fn encode(b: &Battle) -> Input {
+pub fn encode(b: &Battle, full: bool) -> Input {
     let mut obs = [[0.; SIDE]; 2];
     let sides = &b.state().sides;
     let f = &b.state().field;
@@ -243,10 +244,14 @@ pub fn encode(b: &Battle) -> Input {
             }
         }
     }
+    if full {
+        coverage::encode(b, &field, &mut obs);
+    }
     obs
 }
 
 pub struct Value {
+    pub width: usize,
     shared: Linear,
     compare: Linear,
     output: Linear,
@@ -257,18 +262,20 @@ impl Value {
         let data = std::fs::read(path)?;
         let (_, header) = SafeTensors::read_metadata(&data)?;
         let metadata = header.metadata().as_ref().ok_or("Missing value manifest")?;
-        for (key, expected) in [
-            ("architecture", "value-v1"),
-            ("revision", REVISION),
-            ("format", "gen9randombattle"),
-        ] {
+        let width = match metadata.get("architecture").map(String::as_str) {
+            Some("value-v1") => 128,
+            Some("value-v2") => SIDE,
+            _ => return Err("Invalid evaluator architecture".into()),
+        };
+        for (key, expected) in [("revision", REVISION), ("format", "gen9randombattle")] {
             if metadata.get(key).map(String::as_str) != Some(expected) {
                 return Err(format!("Value {key} mismatch").into());
             }
         }
         let file = SafeTensors::deserialize(&data)?;
         Ok(Self {
-            shared: Linear::load(&file, "shared", SIDE, 64)?,
+            width,
+            shared: Linear::load(&file, "shared", width, 64)?,
             compare: Linear::load(&file, "compare", 128, 32)?,
             output: Linear::load(&file, "output", 32, 1)?,
         })
@@ -277,7 +284,8 @@ impl Value {
     pub fn predict(&self, x: &Input) -> f32 {
         let mut h = [0.; 128];
         for k in 0..2 {
-            self.shared.apply(&x[k], &mut h[k * 64..(k + 1) * 64]);
+            self.shared
+                .apply(&x[k][..self.width], &mut h[k * 64..(k + 1) * 64]);
         }
         for a in h.iter_mut() {
             *a = a.max(0.);

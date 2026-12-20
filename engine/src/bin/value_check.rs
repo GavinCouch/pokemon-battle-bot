@@ -11,10 +11,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let model = Value::load(&path)?;
     for line in io::stdin().lock().lines() {
         let row: Vec<f32> = serde_json::from_str(&line?)?;
-        if row.len() != SIDE * 2 || row.iter().any(|v| !v.is_finite()) {
+        if row.len() != model.width * 2 || row.iter().any(|v| !v.is_finite()) {
             return Err("Expected two finite input rows".into());
         }
-        let mut x = [row[..SIDE].try_into()?, row[SIDE..].try_into()?];
+        let mut x = [[0.; SIDE]; 2];
+        for (side, v) in x.iter_mut().zip(row.chunks_exact(model.width)) {
+            side[..model.width].copy_from_slice(v);
+        }
         let value = model.predict(&x);
         x.swap(0, 1);
         let reverse = model.predict(&x);

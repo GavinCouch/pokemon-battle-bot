@@ -64,7 +64,7 @@ impl Scorer for Guidance<'_> {
         if let Some(value) = self.value
             && self.blend > 0.
         {
-            let learned = value.predict(&value::encode(b));
+            let learned = value.predict(&value::encode(b, value.width == value::SIDE));
             e.value += self.blend * (learned - e.value);
         }
         if !root {

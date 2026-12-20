@@ -15,15 +15,22 @@ from train_value import Data, Value
 @torch.no_grad()
 def verify(binary, checkpoint, log=None):
     torch.set_num_threads(2)
-    value = Value().eval()
-    value.load_state_dict(load_file(checkpoint))
+    weights = load_file(checkpoint)
+    width = weights["shared.weight"].shape[1]
+    value = Value(width).eval()
+    value.load_state_dict(weights)
     if log:
-        data = Data(log, 258)
+        with Path(log).open("rb") as f:
+            columns = json.loads(f.readline())["columns"]
+        if columns not in (258, 386) or columns <= width * 2:
+            raise ValueError("Unexpected data width")
+        data = Data(log, columns)
         x = data.rows[data.split::max(1, (len(data.rows) - data.split) // 1024), 2:].copy()
+        x = x.reshape(len(x), 2, -1)[:, :, :width].reshape(-1, 2 * width)
     else:
-        x = np.random.default_rng(73).normal(size=(256, 256)).astype(np.float32)
-    x = np.concatenate([x, np.zeros((1, 256), dtype=np.float32)])
-    expected = value(torch.from_numpy(x).view(-1, 2, 128)).tanh()
+        x = np.random.default_rng(73).normal(size=(256, 2 * width)).astype(np.float32)
+    x = np.concatenate([x, np.zeros((1, 2 * width), dtype=np.float32)])
+    expected = value(torch.from_numpy(x).view(-1, 2, width)).tanh()
     inputs = "".join(json.dumps(row.tolist(), allow_nan=False) + "\n" for row in x)
     result = subprocess.check_output([binary, checkpoint], text=True, input=inputs)
     actual = torch.tensor([float(n) for n in result.splitlines()])
