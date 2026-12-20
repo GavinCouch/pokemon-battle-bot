@@ -157,6 +157,10 @@ impl Agent<'_> {
 }
 
 fn play(cfg: &Config, index: usize) -> Trial {
+    play_pair(cfg, index, None)
+}
+
+fn play_pair(cfg: &Config, index: usize, fixture: Option<[Team; 2]>) -> Trial {
     let mut rng = BattleRng::new(Seed::fast(
         cfg.seed
             .wrapping_add(0x9e3779b97f4a7c15u64.wrapping_mul(index as u64)),
@@ -167,7 +171,8 @@ fn play(cfg: &Config, index: usize) -> Trial {
         Format::gen9_random_battle()
     };
     let mut tracker = PublicTracker::for_format(&format);
-    let teams = std::array::from_fn(|_| cfg.generator.team(&mut rng));
+    let generate = fixture.is_none();
+    let teams = fixture.unwrap_or_else(|| std::array::from_fn(|_| cfg.generator.team(&mut rng)));
     let mut own = teams
         .each_ref()
         .map(|team| OwnTeam::from_team(team, &format));
@@ -229,7 +234,7 @@ fn play(cfg: &Config, index: usize) -> Trial {
         if result.turns >= 200 {
             break;
         }
-        let save = step % cfg.stride == offset;
+        let save = generate && step % cfg.stride == offset;
         let mut choices = [None, None];
         for side in SideId::BOTH {
             let i = side.index();
@@ -290,8 +295,85 @@ fn floats(dst: &mut impl Write, row: &[f32]) -> std::io::Result<()> {
     Ok(())
 }
 
+// The caller selects entire legal teams. The decision policy, game seed,
+// preview randomization and opponent set are common to every candidate.
+#[derive(serde::Deserialize)]
+struct League {
+    format: String,
+    revision: String,
+    seed: u64,
+    candidates: Vec<String>,
+    opponents: Vec<String>,
+}
+
+fn rank_teams(args: &[String]) -> Result<(), Box<dyn Error>> {
+    if args.len() != 4 {
+        return Err("Expected --rank-teams POLICY INPUT THREADS".into());
+    }
+    let league: League = serde_json::from_reader(File::open(&args[2])?)?;
+    let threads: usize = args[3].parse()?;
+    if league.format != "gen9ou"
+        || league.revision != REVISION
+        || !(1..=64).contains(&threads)
+        || league.candidates.is_empty()
+        || league.opponents.is_empty()
+        || league
+            .candidates
+            .len()
+            .saturating_mul(league.opponents.len())
+            > 500_000
+    {
+        return Err("Invalid OU tournament".into());
+    }
+    rayon::ThreadPoolBuilder::new()
+        .num_threads(threads)
+        .stack_size(4 * 1024 * 1024)
+        .build_global()?;
+    let format = Format::gen9_ou();
+    let (candidates, bad) = pikapro_rl::teams::import_pool(&league.candidates, &format);
+    let (opponents, other) = pikapro_rl::teams::import_pool(&league.opponents, &format);
+    if !bad.is_empty() || !other.is_empty() {
+        return Err("Invalid OU team in league".into());
+    }
+    let cfg = Config {
+        policy: Network::load_for(Path::new(&args[1]), "gen9ou")?,
+        critic: None,
+        generator: Source::Ou(vec![]),
+        tables: Tables::for_format(&format),
+        options: Options::default(),
+        stride: 1,
+        demonstrations: false,
+        seed: league.seed,
+    };
+    let rows: Vec<_> = candidates.par_iter().enumerate().map(|(i, candidate)| {
+        let (mut wins, mut losses, mut cuts, mut rejections) = (0,0,0,0);
+        let mut paired = Vec::new();
+        for (j, opponent) in opponents.iter().enumerate() {
+            let mut points = 0;
+            for reverse in [false, true] {
+                let mut teams = [candidate.team.clone(), opponent.team.clone()];
+                if reverse { teams.swap(0,1); }
+                let game = play_pair(&cfg,j,Some(teams));
+                let score = if reverse { -game.score } else { game.score };
+                wins += usize::from(score > 0.);
+                losses += usize::from(score < 0.);
+                cuts += game.cuts;
+                rejections += game.rejected;
+                points += (score + 1.) as u8;
+            }
+            paired.push(points);
+        }
+        json!({"candidate":i, "wins":wins, "losses":losses, "cuts":cuts, "rejections":rejections, "halfPoints":paired})
+    }).collect();
+    println!("{}", serde_json::to_string(&rows)?);
+    Ok(())
+}
+
 fn main() -> Result<(), Box<dyn Error>> {
     let mut a: Vec<_> = env::args().skip(1).collect();
+    if a.first().is_some_and(|x| x == "--rank-teams") {
+        return rank_teams(&a);
+    }
     let ou_pool = if let Some(i) = a.iter().position(|a| a == "--ou-pool") {
         a.remove(i);
         if i >= a.len() {

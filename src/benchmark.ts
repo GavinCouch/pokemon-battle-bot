@@ -100,7 +100,7 @@ async function runGame(config: Config, seed: number, swap: boolean,
     const log: Replay = read('.json.gz');
     assert.equal(log.seed, seed);
     assert.equal(log.format, config.format);
-    if (config.format === 'gen9ou') assert.deepEqual(log.fixture, testFixture(seed, config.pool));
+    if (config.format === 'gen9ou') assert.deepEqual(log.fixture, testFixture(seed, config.pool, swap));
     assert.deepEqual(log.players, players);
     replay(log);
     const trace: { side: Side; decision: Decision; ms: number }[] = read('.trace.json.gz');
@@ -124,7 +124,7 @@ async function runGame(config: Config, seed: number, swap: boolean,
   for (const s of ['p1', 'p2'] as const) {
     await bots[side[s]].start({ side: s, format: config.format, seed: stream(seed, s + '-bot') });
   }
-  const game = match(seed, players, config.format, config.pool ? testFixture(seed, config.pool) : undefined);
+  const game = match(seed, players, config.format, config.pool ? testFixture(seed, config.pool, swap) : undefined);
   const trace: { side: Side; decision: Decision; ms: number }[] = [];
   let log: Replay;
   try {
@@ -222,9 +222,14 @@ export async function benchmark(args: string[]) {
   assert(['all', 'losses', 'none'].includes(v.keep));
   const teamPool = v['ou-teams'];
   if (teamPool !== undefined) {
-    assert(v.format === 'gen9ou' && (teamPool === 'extended' || teamPool === 'mixed'),
-      'Choose extended or mixed teams for Gen 9 OU only');
+    assert(v.format === 'gen9ou' && (teamPool === 'extended' || teamPool === 'mixed' ||
+      teamPool === 'evolved' || teamPool === 'selected'),
+      'Unknown team pool or unsupported format');
     testFixture(seed + pairs - 1, teamPool);
+    if (teamPool === 'evolved' || teamPool === 'selected') {
+      assert(v['a-command'] && v['a-command'] === v['b-command'],
+        'Team comparisons require the identical engine command for each seat');
+    }
   }
   const config: Config = {
     pool: teamPool,

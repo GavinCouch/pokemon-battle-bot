@@ -1,0 +1,26 @@
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { join } from 'node:path';
+
+const require = createRequire(import.meta.url);
+const { Teams } = require('#showdown');
+const { validateOU, ouTeam, OU_SELECTION } = require('../dist/src/formats.js');
+const output = process.argv[2];
+assert(output, 'Pass the completed evolution directory');
+const hash = s => createHash('sha256').update(s).digest('hex');
+const get = name => JSON.parse(readFileSync(join(output, name + '.json')));
+const config = get('config');
+assert.equal(config.actorHash, hash(readFileSync('models/ou/policy.safetensors')));
+assert.equal(config.revision, require('../package.json').showdown.revision);
+const { winner, reference, retained } = get('selection');
+assert(!retained, 'Baseline retained. No new team to benchmark.');
+const input = get('validation-input');
+const text = readFileSync(join(output, 'team.txt'), 'utf8');
+assert.equal(input.candidates[winner.candidate], text);
+assert.equal(hash(text), winner.team);
+validateOU(Teams.import(text));
+assert.equal(reference.team, hash(Teams.export(Teams.unpack(ouTeam(OU_SELECTION)))));
+const data = { sha256: winner.team, text, config, reference: reference.team };
+writeFileSync('models/evolution.json', JSON.stringify(data, null, 2) + '\n', {flag:'wx'});

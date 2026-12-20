@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import { findPackageJSON } from 'node:module';
+import { dirname, join } from 'node:path';
 import { createHash } from 'node:crypto';
 import { Dex, Teams, TeamValidator } from '#showdown';
 import { FORMAT } from './data';
@@ -39,8 +41,16 @@ const cache = new Map<number, string>();
 // assign direct, nonwrapping indices so each seed gets two new teams.
 const extended = 1_000_000;
 const mixed = 1_000_000_000;
-export type OUPool = 'extended' | 'mixed';
-export function testFixture(seed: number, pool?: OUPool): Fixture {
+const evolved = 2_000_000_000;
+export type OUPool = 'extended' | 'mixed' | 'evolved' | 'selected';
+export function testFixture(seed: number, pool?: OUPool, swap = false): Fixture {
+  // In a team-quality comparison A keeps its lineup when it changes
+  // seats. Its competitor uses the same engine on a fresh benchmark team.
+  if (pool === 'evolved' || pool === 'selected') {
+    const [other] = testFixture(seed, 'extended');
+    const candidate = pool === 'evolved' ? evolved : OU_SELECTION;
+    return swap ? [other, candidate] : [candidate, other];
+  }
   if (pool !== undefined) {
     assert((pool === 'extended' || pool === 'mixed') &&
       Number.isSafeInteger(seed) && seed >= 0 && seed < (mixed - extended) / 2, 'Invalid OU fixture');
@@ -70,6 +80,14 @@ export function validateOU(team: PokemonSet[]): string {
 }
 
 export function ouTeam(index: number): string {
+  if (index === evolved) {
+    const root = dirname(findPackageJSON('./', __filename)!);
+    const { text, sha256 } = require(join(root, 'models/evolution.json'));
+    assert.equal(createHash('sha256').update(text).digest('hex'), sha256, 'Changed selection');
+    const team = Teams.import(text);
+    assert(team);
+    return validateOU(team);
+  }
   assert(Number.isInteger(index) && index >= 0 && (index < TRAIN_TEAMS + TEST_TEAMS ||
     (index >= extended && index < 2 * mixed - extended)), 'Invalid OU pool index');
   const existing = cache.get(index);
