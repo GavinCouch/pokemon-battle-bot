@@ -1,6 +1,7 @@
 // Offline evaluation. The native predictor receives one seat's observations.
 // The evaluator reads labels from the opposing preview only after replay.
 import assert from 'node:assert/strict';
+import { speedStatistics } from './speed-stats.mjs';
 import { createRequire } from 'node:module';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
@@ -21,7 +22,6 @@ assert(Number.isSafeInteger(pairs) && pairs > 0 && pairs <= summary.pairs);
 const predictor = pipePlayer([join(process.env.CARGO_TARGET_DIR || 'engine/target', 'release', 'posterior'),
   '--ou-speed'], 1000);
 const rows = [];
-const metrics = ['speedBrier', 'speedAccuracy', 'itemBrier', 'moveBrier'];
 let decisions = 0, uncertain = 0, changed = 0, excluded = 0;
 
 function scores(sets, label, col) {
@@ -101,29 +101,6 @@ try {
   }
 } finally { predictor.stop(); }
 
-const count = changed - excluded;
-assert(count > 0 && count === rows.reduce((s, row) => s + row[0], 0));
+const report = speedStatistics(rows, {revision, format, seed, pairs, decisions, uncertain, changed, excluded});
 writeFileSync(output, rows.map(a => JSON.stringify(a) + '\n').join(''));
-const deltas = metrics.map(() => []);
-let bits = 0x57c0fbea;
-for (let i = 0; i < 10000; i++) {
-  const totals = metrics.map(() => 0);
-  let n = 0;
-  for (let j = 0; j < pairs; j++) {
-    bits ^= bits << 13;
-    bits ^= bits >>> 17;
-    bits ^= bits << 5;
-    const row = rows[Math.floor((bits >>> 0) / 2 ** 32 * pairs)];
-    n += row[0];
-    for (let k = 0; k < metrics.length; k++) totals[k] += row[k + 1 + metrics.length] - row[k + 1];
-  }
-  if (n) totals.forEach((s, k) => deltas[k].push(s / n));
-}
-const mean = column => rows.reduce((s, row) => s + row[column], 0) / count;
-const report = { revision, format, seed, pairs, decisions, uncertain, changed, excluded, count };
-metrics.forEach((name, j) => {
-  const sorted = deltas[j].sort((a, b) => a - b);
-  report[name] = { before: mean(j + 1), after: mean(j + 1 + metrics.length),
-    delta95: [.025, .975].map(q => sorted[Math.ceil(q * sorted.length) - 1]) };
-});
 console.log(JSON.stringify(report, null, 2));
