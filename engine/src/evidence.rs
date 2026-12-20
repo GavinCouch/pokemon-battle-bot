@@ -251,6 +251,31 @@ impl Posterior {
         table
     }
 
+    /// Reweight complete OU sets using order evidence accumulated over
+    /// previous exchanges. The same bounds apply when a Pokémon returns.
+    pub fn apply_speed(&mut self, ctx: &ViewCtx<'_>, lines: &[String]) {
+        let ranges = crate::speed::observations(ctx, lines);
+        for mon in &ctx.mons[1] {
+            let Some(range) = mon.species().and_then(|id| ranges.get(&id)) else {
+                continue;
+            };
+            let Some(choices) = self.variants.get_mut(&mon.row) else {
+                continue;
+            };
+            if choices.len() < 2 {
+                continue;
+            }
+            let mut total = 0.;
+            for (set, mass) in choices.iter_mut() {
+                *mass *= range.weight(set);
+                total += *mass;
+            }
+            for (_, mass) in choices.iter_mut() {
+                *mass /= total;
+            }
+        }
+    }
+
     pub fn weights(&self, mon: &MonRef<'_>) -> &[(&'static PokemonSet, f32)] {
         self.variants.get(&mon.row).map_or(&[], Vec::as_slice)
     }
