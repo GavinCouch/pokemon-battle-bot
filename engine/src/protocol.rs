@@ -167,6 +167,11 @@ fn run_inner(ou: bool, mut decide: impl FnMut(Position<'_>) -> Result<Value, Str
                     {
                         return Err("Invalid or stale local request".into());
                     }
+                    if request["teamPreview"] == true
+                        || legal.iter().any(|action| action.starts_with("team "))
+                    {
+                        return Err("Team preview requires the search player’s lead selector. Use --a search or --b search for this worker.".into());
+                    }
                     let channel = &mut current.channel;
                     channel.feed_many(&events[current.events.len()..]);
                     channel.feed(&format!("|request|{request}"));

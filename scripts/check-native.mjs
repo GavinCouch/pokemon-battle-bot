@@ -8,7 +8,7 @@ import { join } from 'node:path';
 
 const require = createRequire(import.meta.url);
 const { match, play, stream } = require('../dist/src/battle.js');
-const { pipePlayer } = require('../dist/src/competitor.js');
+const { competitor, pipePlayer } = require('../dist/src/competitor.js');
 const { FORMAT, REVISION } = require('../dist/src/data.js');
 const target = process.env.CARGO_TARGET_DIR || 'engine/target';
 const engine = name => join(target, 'release', name);
@@ -63,6 +63,26 @@ if (summary) {
 const count = summary?.games ?? Number(process.argv[2] ?? 12);
 assert(Number.isSafeInteger(count) && count > 0);
 const players = { p1: 'damage', p2: 'random' };
+if (format === 'gen9ou') {
+  // The native battle worker has a 14-option mask. A preview must go
+  // through the lead policy even for a custom --a-command.
+  const command = [engine('search'), '--nodes', '144'];
+  const direct = pipePlayer(command, 1000);
+  const full = competitor({name: 'search', command, budgetMs: 1000});
+  const lead = competitor({name: 'tactical', budgetMs: 1000});
+  try {
+    const start = {side: 'p1', format, seed: stream(22, 'p1-bot')};
+    const offer = match(22, players, format).next().value.find(o => o.side === 'p1');
+    assert(offer.view.request.teamPreview);
+    await Promise.all([direct, full, lead].map(bot => bot.start(start)));
+    await assert.rejects(direct.decide(offer), /Team preview requires/);
+    const preview = await full.decide(offer);
+    assert(!preview.fallback && offer.legal.includes(preview.action));
+    assert.deepEqual(preview, await lead.decide(offer));
+  } finally {
+    for (const bot of [direct, full, lead]) bot.stop();
+  }
+}
 const checker = pipePlayer([engine('sample_check')], 1000);
 const search = [1, 3].map(n => pipePlayer([engine('search'), '--nodes', '144',
   '--worlds', '3', '--threads', String(n)], 1000));

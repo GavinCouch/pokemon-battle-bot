@@ -31,6 +31,8 @@ The referee draws two lineups from Showdown's OU Battle Factory pool and validat
 
 At preview, the player compares its six leads with the six revealed species. The [lead scorer](../src/tactics/lead.ts) uses the chance that an opponent usually leads with a given species. The estimates come from the November 2026 [usage](https://www.smogon.com/stats/2026-11/chaos/gen9ou-1695.json) and [lead](https://www.smogon.com/stats/2026-11/leads/gen9ou-1695.txt) tables at the 1695 cutoff. The reduced profile covers 194 species. Usage informs predictions. The Showdown validator decides which teams are legal.
 
+When supplying a custom native command for OU, name the player `search` with `--a search` or `--b search`. This routes preview to the lead selector. Sending a team order straight to the battle worker is an error.
+
 After preview, search draws complete sets for the visible roster. Its [OU table](../models/ou.json.gz) comes from an independent stream of 125,000 valid generated teams. We rejected 42,687 candidates. The table contains 592 distinct sets for 55 species, including natures, moves, items, abilities, Tera types, EVs and IVs. This is a narrow pool. It does not cover every legal OU strategy or the full distribution of human-built teams.
 
 The app can give one seat the winning lineup from the [team tournament](../benchmarks/stage-6/#does-choosing-a-team-help-in-ou). Standard benchmarks never force that lineup. The lead model and team choices were evaluated separately.
