@@ -1,0 +1,64 @@
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import test from 'node:test';
+import { pairedStats } from '../src/statistics';
+
+type Game = { score: number; turns: number; unavailable: number };
+type Pair = { seed: number; games: [Game, Game] };
+type Drop = { seed: number; side: 'p1' | 'p2'; turn: number; tag: string };
+
+const root = join(__dirname, '../../benchmarks');
+const read = (path: string) => JSON.parse(readFileSync(path, 'utf8'));
+const lines = <T>(path: string): T[] => {
+  const data = readFileSync(path, 'utf8').trim();
+  return data ? data.split('\n').map(line => JSON.parse(line)) : [];
+};
+
+function check(dir: string) {
+  const summary = read(join(dir, 'summary.json'));
+  const rows = lines<Pair>(join(dir, 'pairs.jsonl'));
+  assert.equal(rows.length, summary.pairs);
+  const losses = new Map<string, number>();
+  let turns = 0, unavailable = 0;
+  const scores = rows.map((pair, i) => {
+    assert.equal(pair.seed, summary.seed + i);
+    return pair.games.map((g, j) => {
+      turns += g.turns;
+      unavailable += g.unavailable;
+      if (g.score === 0) losses.set(pair.seed + '-p' + (j + 1), g.turns);
+      return g.score;
+    });
+  });
+  const stats = pairedStats(scores);
+  for (const [name, value] of Object.entries(stats)) assert.deepEqual(summary[name], value, name);
+  assert.equal(turns, summary.turns);
+  assert.equal(summary.verifiedReplays, stats.games);
+  assert.equal(unavailable, summary.unavailable);
+  if (!existsSync(join(dir, 'audit.json'))) return;
+  const audit = read(join(dir, 'audit.json'));
+  assert.equal(audit.seed, summary.seed);
+  assert.equal(audit.revision, summary.revision);
+  assert.equal(audit.player, summary.playerA.name);
+  assert.equal(audit.opponent, summary.playerB.name);
+  assert.equal(audit.bins.reduce((s: number, x: { n: number }) => s + x.n, 0), audit.predictions);
+  const counts: Record<string, number> = {};
+  for (const loss of lines<Drop>(join(dir, 'losses.jsonl'))) {
+    const key = loss.seed + '-' + loss.side;
+    assert(losses.has(key), 'Wrong or repeated loss ' + key);
+    assert(loss.turn >= 0 && loss.turn <= losses.get(key)!);
+    counts[loss.tag] = (counts[loss.tag] ?? 0) + 1;
+    losses.delete(key);
+  }
+  assert.equal(losses.size, 0);
+  assert.deepEqual(counts, audit.largestDeclineByEvent);
+}
+
+const reports = readdirSync(root, { recursive: true, encoding: 'utf8' })
+  .filter(name => name.endsWith('pairs.jsonl'));
+test('published paired benchmarks have game-level records', () => assert(reports.length > 0));
+for (const file of reports) {
+  test('recompute the score, paired interval and counts in ' + file, () => {
+    check(join(root, file, '..'));
+  });
+}
