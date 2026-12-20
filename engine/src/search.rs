@@ -6,6 +6,7 @@ pub fn attack_samples(history: &[String], foe: SideId, worlds: usize) -> usize {
     habits::count(history, foe, worlds)
 }
 mod matrix;
+mod style;
 use crate::{
     evaluate::{self, Evaluation},
     protocol::{self, Position},
@@ -26,6 +27,7 @@ pub struct Options {
     pub threads: usize,
     pub depth: usize,
     pub exploration: f32,
+    pub style: bool,
     pub focus_replies: bool,
     pub inspect: bool,
     pub hints: bool,
@@ -44,6 +46,7 @@ impl Default for Options {
             threads: 1,
             depth: 18,
             exploration: 0.48,
+            style: false,
             focus_replies: false,
             inspect: false,
             hints: false,
@@ -93,6 +96,10 @@ impl Options {
                 o.hints = true;
                 continue;
             }
+            if flag == "--opponent-style" {
+                o.style = true;
+                continue;
+            }
             if flag == "--focus-replies" {
                 o.focus_replies = true;
                 continue;
@@ -132,6 +139,9 @@ impl Options {
 }
 
 pub trait Scorer: Sync {
+    fn behavior_weight(&self) -> f32 {
+        0.
+    }
     fn evaluate(&self, b: &Battle, root: Option<&ViewCtx<'_>>) -> Evaluation;
 }
 pub struct Heuristic;
@@ -390,6 +400,7 @@ fn simulate(
     let mut path = Vec::with_capacity(opt.depth);
     let mut depth = 0;
     let mut i = 0;
+    let behavior = scorer.behavior_weight();
     while i < limit {
         if i > 0 && i % 4 == 0 && deadline.is_some_and(|end| Instant::now() >= end) {
             break;
@@ -408,7 +419,24 @@ fn simulate(
                     // Cover every legal action of our own at the root. On
                     // the other side, optionally let the prior guide early
                     // visits just as it does deeper in the tree.
-                    node.select(1, exploration, n == 0 && !opt.focus_replies),
+                    if n == 0
+                        && behavior > 0.
+                        && !node.mask[1].is_power_of_two()
+                        && ((rng.next_u32() >> 8) as f32) < 16777216. * behavior
+                    {
+                        let mut draw = (rng.next_u32() >> 8) as f32 / 16777216.;
+                        let mut selected = PASS;
+                        for a in indices(node.mask[1]) {
+                            selected = a;
+                            draw -= node.stats[1][a].prior;
+                            if draw < 0. {
+                                break;
+                            }
+                        }
+                        selected
+                    } else {
+                        node.select(1, exploration, n == 0 && !opt.focus_replies)
+                    },
                 ]
             };
             path.push((n, pair));
@@ -669,6 +697,11 @@ pub fn consider(pos: &Information<'_, '_>, opt: &Options, scorer: &dyn Scorer) -
         .as_deref()
         .map(|p| crate::illusion::projected(pos.ctx, p));
     let ctx = inferred.as_ref().unwrap_or(pos.ctx);
+    let adapt = opt.style.then(|| style::Adaptive {
+        inner: scorer,
+        style: style::Profile::read(pos.history, ctx.view.me.foe()),
+    });
+    let scorer: &dyn Scorer = adapt.as_ref().map_or(scorer, |model| model);
     let mask = pos.mask;
     let activations = sample::activations(pos.history, ctx.view.me);
     let mut clues = opt
