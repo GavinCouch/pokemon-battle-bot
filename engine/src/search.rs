@@ -25,6 +25,7 @@ pub struct Options {
     pub matrix: bool,
     pub stratified: bool,
     pub composition: bool,
+    pub illusion: bool,
 }
 impl Default for Options {
     fn default() -> Self {
@@ -39,6 +40,7 @@ impl Default for Options {
             matrix: false,
             stratified: false,
             composition: false,
+            illusion: false,
         }
     }
 }
@@ -48,6 +50,10 @@ impl Options {
         let mut o = Self::default();
         let mut args = args.iter();
         while let Some(flag) = args.next() {
+            if flag == "--illusion" {
+                o.illusion = true;
+                continue;
+            }
             if flag == "--composition" {
                 o.hints = true;
                 o.composition = true;
@@ -534,7 +540,14 @@ pub struct Information<'a, 'v> {
 }
 
 pub fn consider(pos: &Information<'_, '_>, opt: &Options, scorer: &dyn Scorer) -> Option<Value> {
-    let ctx = pos.ctx;
+    let public = opt
+        .illusion
+        .then(|| crate::illusion::project(pos.ctx, pos.history))
+        .flatten();
+    let inferred = public
+        .as_deref()
+        .map(|p| crate::illusion::projected(pos.ctx, p));
+    let ctx = inferred.as_ref().unwrap_or(pos.ctx);
     let mask = pos.mask;
     let activations = sample::activations(pos.history, ctx.view.me);
     let mut clues = opt
@@ -613,7 +626,13 @@ pub fn consider(pos: &Information<'_, '_>, opt: &Options, scorer: &dyn Scorer) -
     };
     items.sort_by_key(|(i, _)| *i);
     let samples: Vec<_> = items.into_iter().map(|(_, s)| s).collect();
-    pick(&samples, mask, opt.inspect)
+    let mut result = pick(&samples, mask, opt.inspect)?;
+    if let Some(ctx) = &inferred
+        && let Some(id) = ctx.active_in(1, 0).and_then(|f| f.species())
+    {
+        result["inferredSpecies"] = json!(pikapro::data::gen9::DEX.species(id).name);
+    }
+    Some(result)
 }
 
 pub fn configure(o: &Options) -> Result<(), String> {

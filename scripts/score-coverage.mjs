@@ -17,7 +17,9 @@ assert.equal(summary.revision, REVISION);
 assert.equal(summary.format, FORMAT);
 assert.equal(summary.games, 2 * summary.pairs);
 const target = process.env.CARGO_TARGET_DIR || 'engine/target';
-const predictor = pipePlayer([join(target, 'release/posterior'), '--sets'], 1000);
+const infer = process.argv.includes('--illusion');
+const predictor = pipePlayer([join(target, 'release/posterior'), '--sets', ...(infer ? ['--illusion'] : [])], 1000);
+const identities = { decisions: 0, disguised: 0, correctForm: 0, falseAlarm: 0, wrongForm: 0 };
 
 // A set stretches across one or more strata. In each stratum, the
 // probability of a hit is its total overlap with matching sets, normalized
@@ -85,6 +87,19 @@ async function replay(seed, game) {
       const [who, action] = record.inputs[i++];
       assert.equal(who, o.side);
       assert(o.legal.includes(action));
+      // The referee labels the true identity after the prediction. Count
+      // all ordinary paired turns here, even in games with a later reveal.
+      if (infer && who === foe && result?.shown && !us.view.request.forceSwitch && o.view.request.active) {
+        const actual = toID(o.view.request.side.pokemon[0].details.split(',')[0]);
+        const disguised = ['zoroark', 'zoroarkhisui'].includes(actual) && toID(result.shown) !== actual;
+        identities.decisions++;
+        if (disguised) identities.disguised++;
+        if (result.inferred) {
+          if (!disguised) identities.falseAlarm++;
+          else if (toID(result.inferred) === actual) identities.correctForm++;
+          else identities.wrongForm++;
+        }
+      }
       if (who === foe && result && action.startsWith('move ') && !us.view.request.forceSwitch) {
         const move = o.view.request.active[0].moves[Number(action.split(' ')[1]) - 1];
         labels.push([result, move]);
@@ -117,4 +132,4 @@ for (const row of Object.values(groups)) {
   for (const key of ['mass', 'independent8', 'stratified8', 'stratified16']) row[key] /= row.n;
 }
 console.log(JSON.stringify({ games: summary.games, seed: summary.seed, revision: REVISION,
-  excludedGames, skipped, alreadyKnown, groups, missing: Object.fromEntries([...missed].sort()) }, null, 2));
+  ...(infer && { identities }), excludedGames, skipped, alreadyKnown, groups, missing: Object.fromEntries([...missed].sort()) }, null, 2));

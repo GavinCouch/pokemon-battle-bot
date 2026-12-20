@@ -91,7 +91,14 @@ struct Game {
     seed: u64,
 }
 
-pub fn run(mut decide: impl FnMut(Position<'_>) -> Result<Value, String>) {
+pub fn run(decide: impl FnMut(Position<'_>) -> Result<Value, String>) {
+    run_projected(false, decide);
+}
+
+pub fn run_projected(
+    illusion: bool,
+    mut decide: impl FnMut(Position<'_>) -> Result<Value, String>,
+) {
     let mut game: Option<Game> = None;
     for raw in io::stdin().lock().lines().map_while(Result::ok) {
         let start = Instant::now();
@@ -152,7 +159,11 @@ pub fn run(mut decide: impl FnMut(Position<'_>) -> Result<Value, String>) {
                         return Err("Invalid or stale local request".into());
                     }
                     let channel = &mut current.channel;
-                    channel.feed_many(&events[current.events.len()..]);
+                    if illusion {
+                        crate::illusion::feed(channel, &events, current.events.len());
+                    } else {
+                        channel.feed_many(&events[current.events.len()..]);
+                    }
                     channel.feed(&format!("|request|{request}"));
                     current.events = events;
                     if let Some(e) = channel.error() {

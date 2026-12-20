@@ -1,12 +1,13 @@
 use battle_engine::{
     features::{Features, WIDTH},
     guidance::Guidance,
+    illusion,
     model::Network,
     protocol,
     search::{self, Options},
     value::Value,
 };
-use pikapro_rl::encode::Encoder;
+use pikapro_rl::encode::{Encoder, ViewCtx};
 use std::{error::Error, path::Path};
 
 fn pop(args: &mut Vec<String>, key: &str) -> Result<Option<String>, String> {
@@ -43,12 +44,22 @@ fn main() -> Result<(), Box<dyn Error>> {
     let blend = weight(&mut args, "--blend", 0.65)?;
     let options = Options::parse(&args)?;
     search::configure(&options)?;
-    protocol::run(|pos| {
+    protocol::run_projected(options.illusion, |pos| {
         let prediction = policy
             .as_ref()
             .filter(|_| pos.legal.len() > 1)
             .map(|model| {
-                let view = pos.channel.view();
+                let mut view = pos.channel.view();
+                let inferred = options
+                    .illusion
+                    .then(|| {
+                        let ctx = ViewCtx::new(&view, pos.channel.tables());
+                        illusion::project(&ctx, pos.history)
+                    })
+                    .flatten();
+                if let Some(public) = inferred.as_deref() {
+                    view.public = public;
+                }
                 let mut x = [0.; WIDTH];
                 Features.encode(&view, pos.channel.tables(), &mut x);
                 model.predict(&x, &protocol::mask(pos.legal))

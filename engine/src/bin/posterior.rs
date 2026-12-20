@@ -1,6 +1,6 @@
 //! Predict held items from one seat's messages. The scorer is a separate
 //! process and matches these distributions to the labels after each game.
-use battle_engine::{evidence::Posterior, protocol};
+use battle_engine::{evidence::Posterior, illusion, protocol};
 use pikapro::data::gen9::DEX;
 use pikapro_view::ItemState;
 use serde_json::json;
@@ -8,7 +8,8 @@ use std::collections::BTreeMap;
 
 fn main() {
     let sets = std::env::args().any(|a| a == "--sets");
-    protocol::run(|pos| {
+    let infer = std::env::args().any(|a| a == "--illusion");
+    protocol::run_projected(infer, |pos| {
         let ctx = pos.channel.view_ctx();
         let mut out = json!({"action":pos.legal[0]});
         let Some(foe) = ctx.active_in(1, 0) else {
@@ -18,7 +19,19 @@ fn main() {
             return Ok(out);
         }
         if sets {
-            let mut distribution = Posterior::from_view(&ctx, pos.history, true);
+            out["shown"] = json!(foe.species().map(|id| DEX.species(id).name));
+            let hypothesis = infer
+                .then(|| illusion::project(&ctx, pos.history))
+                .flatten();
+            let inferred = hypothesis.as_deref().map(|p| illusion::projected(&ctx, p));
+            if let Some(other) = inferred.as_ref().and_then(|c| c.active_in(1, 0)) {
+                out["inferred"] = json!(other.species().map(|id| DEX.species(id).name));
+            }
+            let ctx = inferred.as_ref().unwrap_or(&ctx);
+            let Some(foe) = ctx.active_in(1, 0) else {
+                return Ok(out);
+            };
+            let mut distribution = Posterior::from_view(ctx, pos.history, true);
             distribution.group();
             let known = foe
                 .moves()

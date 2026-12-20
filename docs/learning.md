@@ -26,6 +26,19 @@ The benchmark supports `policy` for the network alone, `search` for Monte Carlo 
 
 **Combining the scores.** [Guided search](../engine/src/guidance.rs) adjusts the root exploration weights using the actor and opposing category scores. The default policy and rival coefficients are 0.57 and 0.30. It gives the symmetric value estimate 65% weight and the handcrafted evaluation 35% at unfinished nodes. A terminal win, loss or draw overrides both. The private-view actor's own result estimate is reported in policy-only mode. The hybrid uses the tree's estimate for the selected action. Those probabilities need calibration against the actual opponent.
 
+### A possible disguise
+
+In a Gen 9 Random Battle, the apparent species may be a teammate copied by Zoroark. `--illusion` lets the [tracker](../engine/src/illusion.rs) try a different identity after a direct move conflicts with the apparent species and fits just one possible Zoroark form. A copied move, a switch or an inconclusive set of moves is insufficient. The move pool comes from a finite sample, so this can still be wrong. The engine keeps the projection separate from Showdown's requests and legal actions. It attributes a departing attacker's moves to the inferred form unless an actual reveal superseded it.
+
+The [saved example](../benchmarks/stage-5/examples/52106506-1.json.gz) shows what changes. On turn 9 the opponent still appears to be Excadrill. After Bitter Malice the worker considers Zoroark-Hisui, uses Knock Off on turn 10 and remembers only Earthquake when the real Excadrill returns. The one- and three-thread tests run with fixed simulation counts.
+
+```sh
+node scripts/score-coverage.mjs runs/guided --illusion
+node scripts/test-disguises.mjs runs/disguises 1000 80310000
+```
+
+The second script selects games with an opposing Illusion user. Each seed is played twice with the same teams, seat, opponent and search work, changing only the detector. It checks both replays and compares each proposed identity with the rival's active request after both choices have been made, when available. This test measures a selected subset of battles. It cannot establish the overall win rate.
+
 ## Verify or retrain
 
 Use Python 3.12 in a clean virtual environment. These commands assume the default Cargo target directory. The training run used Apple silicon with the PyTorch MPS backend. Select `cpu` or `cuda` where appropriate. Run everything from the project root.

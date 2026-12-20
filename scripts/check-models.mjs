@@ -1,6 +1,7 @@
 // Exercise the packaged models on player-visible Showdown requests.
 // A fixed amount of work keeps scheduling from affecting the reference.
 import assert from 'node:assert/strict';
+import { gunzipSync } from 'node:zlib';
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -10,7 +11,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { FORMAT, REVISION } = require('../dist/src/data.js');
 const { nativeCommand, checkpoint } = require('../dist/src/models.js');
-const { competitor } = require('../dist/src/competitor.js');
+const { competitor, pipePlayer } = require('../dist/src/competitor.js');
 const { match, stream } = require('../dist/src/battle.js');
 
 function checkRejection() {
@@ -99,6 +100,59 @@ async function compare(flags, begin) {
   }
 }
 
+// The real Excadrill showed Earthquake. Its next apparent entry was a
+// disguise. Once the attacker leaves, its moves must not follow Excadrill.
+async function checkIllusion() {
+  const record = JSON.parse(gunzipSync(readFileSync('benchmarks/stage-5/examples/52106506-1.json.gz')));
+  const first = pipePlayer([join(process.env.CARGO_TARGET_DIR || 'engine/target', 'release/posterior'),
+    '--sets', '--illusion'], 1000);
+  const search = pipePlayer([...nativeCommand('hybrid'), '--stratified', '--illusion',
+    '--worlds', '8', '--nodes', '4096', '--inspect'], 1000);
+  const start = { side: 'p1', format: FORMAT, seed: stream(record.seed, 'p1-bot') };
+  const game = match(record.seed, record.players);
+  try {
+    await Promise.all([first.start(start), search.start(start)]);
+    let input = 0, turn = game.next(), seen = 0;
+    while (!turn.done) {
+      const us = turn.value.find(o => o.side === 'p1');
+      if (us) {
+        const [attributes, decision] = await Promise.all([first.decide(us), search.decide(us)]);
+        assert(!decision.fallback);
+        const events = us.view.events;
+        if (events.at(-1) === '|turn|9') {
+          assert.equal(attributes.shown, 'Excadrill');
+          assert.equal(attributes.inferred, undefined);
+          assert.equal(decision.inferredSpecies, undefined);
+          seen++;
+        }
+        if (events.at(-1) === '|turn|10') {
+          assert.equal(attributes.shown, 'Excadrill');
+          assert.equal(attributes.inferred, 'Zoroark-Hisui');
+          assert.deepEqual(attributes.known.filter(Boolean), ['Bitter Malice']);
+          assert.equal(decision.inferredSpecies, attributes.inferred);
+          assert.equal(decision.action, 'move 3');
+          assert.equal(us.view.request.active[0].moves[2].id, 'knockoff');
+          assert(decision.samples.every(w => w.sides[1].active === 'Zoroark-Hisui'));
+          seen++;
+        }
+        if (events.at(-1) === '|turn|17') {
+          assert.equal(attributes.shown, 'Excadrill');
+          assert.equal(attributes.inferred, undefined);
+          assert.deepEqual(attributes.known.filter(Boolean), ['Earthquake']);
+          seen++;
+        }
+      }
+      turn = game.next(turn.value.map(() => record.inputs[input++][1]));
+    }
+    assert.equal(turn.value.winner, record.winner);
+    assert.equal(seen, 3);
+  } finally {
+    first.stop();
+    search.stop();
+  }
+}
+await checkIllusion();
 await compare([], 53100200);
 await compare(['--stratified'], 53100300);
 await compare(['--stratified', '--composition'], 53100400);
+await compare(['--stratified', '--illusion'], 53100500);

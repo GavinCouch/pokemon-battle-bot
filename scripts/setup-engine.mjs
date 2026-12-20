@@ -15,7 +15,12 @@ const sha256 = data => createHash('sha256').update(data).digest('hex');
 // calls its reset on entry, where a fresh disguise must be left alone.
 const exit = '        mon.clear_volatile_state();\n        // Off the field,';
 const reset = exit.replace('\n', '\n        mon.illusion = None;\n');
-const stamp = rev + ':' + sha256(helper + queue + reset);
+// Both Zoroark forms always have a gender in a real reveal. An inferred
+// identity may have no gender yet. Let its later reveal reuse the same row.
+const known = '        m.gender_known = true;';
+const provisional = '        m.gender_known = d.gender != Gender::Genderless || ' +
+  '!matches!(d.species, species::ZOROARK | species::ZOROARK_HISUI);';
+const stamp = rev + ':' + sha256(helper + queue + reset + provisional);
 if (existsSync('.pikapro/version') && readFileSync('.pikapro/version', 'utf8') === stamp) process.exit(0);
 const temp = '.pikapro-' + process.pid;
 mkdirSync(temp);
@@ -30,6 +35,10 @@ try {
   const source = readFileSync(resolution, 'utf8');
   if (source.split(exit).length !== 2) throw Error('Expected exactly one switch-out reset');
   writeFileSync(resolution, source.replace(exit, reset) + '\n' + queue);
+  const parser = temp + '/crates/pikapro-protocol/src/channel/mod.rs';
+  const channel = readFileSync(parser, 'utf8');
+  if (channel.split(known).length !== 2) throw Error('Expected exactly one gender update');
+  writeFileSync(parser, channel.replace(known, provisional));
   writeFileSync(temp + '/version', stamp);
   if (existsSync('.pikapro') && !existsSync('.pikapro/version')) throw Error('Unrecognized .pikapro directory');
   rmSync('.pikapro', { recursive: true, force: true });

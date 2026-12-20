@@ -1,6 +1,7 @@
 pub mod composition;
 pub mod evidence;
 pub mod features;
+pub mod illusion;
 pub mod model;
 pub mod priors;
 pub mod protocol;
