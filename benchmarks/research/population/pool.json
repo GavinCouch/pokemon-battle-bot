@@ -1,0 +1,38 @@
+{
+  "format": "gen9ou",
+  "revision": "fffbaec21d70695badea6bdf6b6c2d2747c56954",
+  "seed": "population-v1",
+  "split": "train",
+  "sources": [
+    {
+      "name": "factory",
+      "counts": {
+        "balance": 11177,
+        "offense": 3677,
+        "terrain": 1167,
+        "stall": 363
+      },
+      "digest": "acb6c364390684c54b4aca4c3721918e212ccf406b68af6055954b9f34b8e9f5"
+    },
+    {
+      "name": "variety",
+      "counts": {
+        "balance": 994,
+        "offense": 683,
+        "terrain": 205,
+        "weather": 412,
+        "stall": 36
+      },
+      "digest": "b6f3fa2a191b91a645e438f3f4430912b95b260f3fab29129e3e1fe19583b56c"
+    }
+  ],
+  "weights": {
+    "balance": 9000,
+    "offense": 9000,
+    "weather": 4400,
+    "terrain": 2400,
+    "stall": 3200
+  },
+  "slots": 28000,
+  "sha256": "365a293063fab386decaa3d24c5d77c756229aa649a1435a0aa2b90302036019"
+}

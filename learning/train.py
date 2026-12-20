@@ -17,6 +17,7 @@ from safetensors.torch import load_file, save_file
 
 from local_rollouts import Rollouts, WIDTH
 from network import Policy, GLOBAL, ROW, expand
+from population import Population
 
 ROOT = Path(__file__).resolve().parents[1]
 REVISION = json.loads((ROOT / "package.json").read_text())["showdown"]["revision"]
@@ -179,6 +180,10 @@ def run(args):
         expand(policy, load_file(args.init))
     policy = policy.to(device)
     frozen = copy.deepcopy(policy).eval()
+    if args.population and (not teams or args.diverse):
+        raise ValueError('Population uses OU team styles and separate frozen opponents')
+    rivals = (Population(args.population, frozen, round(2 * args.batch * args.old_fraction) // 2,
+                          device, REVISION) if args.population else None)
     # Extra supervision shapes the shared representation. Keep the deployed
     # policy compact by discarding this training-only head at export.
     extra = torch.nn.Linear(policy.width, 27).to(device) if args.aux else None
@@ -187,6 +192,9 @@ def run(args):
     out = Path(args.out)
     out.mkdir(exist_ok=False, parents=True)
     (out / "config.json").write_text(json.dumps(vars(args), indent=2) + "\n")
+    if rivals:
+        (out / "rivals.json").write_text(json.dumps(rivals.lineup, indent=2) + "\n")
+        print("rivals", rivals.lineup, flush=True)
     print("device", device, "parameters", sum(p.numel() for p in policy.parameters()), flush=True)
 
     n = args.batch
@@ -226,7 +234,8 @@ def run(args):
                 if args.old_fraction:
                     stop = round(width * args.old_fraction)
                     rival = slice(1, stop, 2)
-                    alt = frozen(obs_t[rival], mask_t[rival])[0]
+                    alt = (rivals.logits(obs_t[rival], mask_t[rival]) if rivals else
+                           frozen(obs_t[rival], mask_t[rival])[0])
                     if args.diverse:
                         # Frozen rivals include greedy, exploratory and
                         # tactical play. Only the learner receives gradients.
@@ -344,6 +353,7 @@ if __name__ == "__main__":
     p.add_argument("--init")
     p.add_argument("--ou-pool")
     p.add_argument("--ou-dev")
+    p.add_argument("--population", nargs="+", metavar="ARCHIVE")
     p.add_argument("--diverse", action="store_true")
     p.add_argument("--decay", action="store_true")
     p.add_argument("--device", default="mps" if torch.backends.mps.is_available() else

@@ -1,0 +1,28 @@
+[
+  {
+    "name": "step-250.safetensors",
+    "games": 129665,
+    "sha256": "30aea67fe68742189e6783373fde263b96d09a2cb53fc6ed3c0a38bed25d872d",
+    "start": 0,
+    "stop": 56
+  },
+  {
+    "name": "step-750.safetensors",
+    "games": 386710,
+    "sha256": "876825d4e5a1cc59667c4b4ccad7b87e15f62836dccd00ae2448527ae73eb1ae",
+    "start": 56,
+    "stop": 112
+  },
+  {
+    "name": "policy.safetensors",
+    "games": 514232,
+    "sha256": "d62443b03038fb9d069f5a63f46f5b76aed2795594ffe1b9ac7f18f73f2c6d3a",
+    "start": 112,
+    "stop": 168
+  },
+  {
+    "name": "rolling",
+    "start": 168,
+    "stop": 224
+  }
+]
