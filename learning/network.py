@@ -28,7 +28,7 @@ class Policy(nn.Module):
         nn.init.zeros_(self.outcomes.weight)
         nn.init.zeros_(self.outcomes.bias)
 
-    def forward(self, obs, mask):
+    def forward(self, obs, mask, *, with_context=False):
         tokens = self.ids(obs[:, 128:136].long()).flatten(1)
         global_ = torch.cat((obs[:, :128], obs[:, 136:GLOBAL], tokens), -1)
         moves = obs[:, GLOBAL:].reshape(-1, 14, ROW)
@@ -48,4 +48,35 @@ class Policy(nn.Module):
         predictions = self.outcomes(context)
         # Material is a starting point. Fewer pieces can still win.
         value = torch.tanh(predictions[:, 0] + global_[:, 10] * 1.6 + global_[:, 11] * 0.9)
+        if with_context:
+            return logits, value, predictions[:, 1:], context
         return logits, value, predictions[:, 1:]
+
+
+@torch.no_grad()
+def expand(policy, source):
+    """Preserve all original outputs when adding hidden units for training."""
+    old = source["actor.weight"].shape[1]
+    if policy.width < old:
+        raise ValueError("Cannot shrink a checkpoint")
+    if old == policy.width:
+        policy.load_state_dict(source)
+        return
+    n = policy.width
+    # Extra units have independent incoming weights but initially have no
+    # influence on any copied unit. The pool concatenates three blocks.
+    for name, target in policy.state_dict().items():
+        src = source[name]
+        if target.shape == src.shape:
+            target.copy_(src)
+            continue
+        if target.ndim == 1:
+            target[:old].copy_(src)
+        elif name == "pool.weight":
+            target[:old].zero_()
+            for k in range(3):
+                target[:old, k*n:k*n+old].copy_(src[:, k*old:(k+1)*old])
+        else:
+            h, w = src.shape
+            target[:h].zero_()
+            target[:h, :w].copy_(src)

@@ -10,10 +10,11 @@ import time
 import numpy as np
 import torch
 from torch.nn import functional as F
+from safetensors import safe_open
 from safetensors.torch import load_file, save_file
 
 from local_rollouts import Rollouts, WIDTH
-from network import Policy, GLOBAL, ROW
+from network import Policy, GLOBAL, ROW, expand
 
 ROOT = Path(__file__).resolve().parents[1]
 REVISION = json.loads((ROOT / "package.json").read_text())["showdown"]["revision"]
@@ -95,6 +96,28 @@ def save(model, dst, games, steps, seed):
     path.replace(dst)
 
 
+def aux_labels(observations):
+    """Use the other seat only as a training label, after both players act.
+
+    Own Tera type and eight item/ability indicators live at offsets 18
+    and 39 in the active Pokémon's own features, starting at column 136.
+    Ignore absent, fainted or waiting actives. These rows never enter a
+    policy forward pass. The side swap works for every vectorized game.
+    """
+    y = np.concatenate((observations[:, 154:173], observations[:, 175:183]), axis=1)
+    valid = (observations[:, 32] > 0) & (observations[:, 13] == 0)
+    y[~valid] = 0
+    return y.reshape(-1, 2, 27)[:, ::-1].reshape(-1, 27).copy()
+
+
+def aux_loss(output, labels):
+    tera, flags = labels[:, :19], labels[:, 19:]
+    weight = tera.sum(dim=1)
+    types = -(tera * F.log_softmax(output[:, :19], -1)).sum(1)
+    items = F.binary_cross_entropy_with_logits(output[:, 19:], flags, reduction="none").mean(1)
+    return ((types + 2 * items) * weight).sum() / weight.sum().clamp_min(1)
+
+
 def run(args):
     if WIDTH != GLOBAL + 14 * ROW:
         raise RuntimeError('Rebuild local-rollouts after changing the feature layout')
@@ -106,10 +129,19 @@ def run(args):
     rng = np.random.default_rng(args.seed)
     policy = Policy(args.width, args.prior)
     if args.init:
-        policy.load_state_dict(load_file(args.init))
+        with safe_open(args.init, framework="pt") as f:
+            meta = f.metadata()
+        if (meta["revision"] != REVISION or meta["format"] != "gen9randombattle" or
+                meta["architecture"] != "shared-v2" or float(meta["prior"]) != args.prior):
+            raise ValueError("Incompatible initialization")
+        expand(policy, load_file(args.init))
     policy = policy.to(device)
     frozen = copy.deepcopy(policy).eval()
-    optimizer = torch.optim.AdamW(policy.parameters(), lr=args.lr, eps=1e-5, weight_decay=1e-4)
+    # Extra supervision shapes the shared representation. Keep the deployed
+    # policy compact by discarding this training-only head at export.
+    extra = torch.nn.Linear(policy.width, 27).to(device) if args.aux else None
+    params = list(policy.parameters()) + (list(extra.parameters()) if extra is not None else [])
+    optimizer = torch.optim.AdamW(params, lr=args.lr, eps=1e-5, weight_decay=1e-4)
     out = Path(args.out)
     out.mkdir(exist_ok=False, parents=True)
     (out / "config.json").write_text(json.dumps(vars(args), indent=2) + "\n")
@@ -187,6 +219,8 @@ def run(args):
             adv = (adv - adv.mean()) / (adv.std() + 1.e-6)
             opposing = labels.reshape(-1, 2)[:, ::-1].reshape(-1).copy()
             opposing_t = tensor(opposing, device)
+            if extra is not None:
+                aux_t = tensor(aux_labels(xs.reshape(-1, WIDTH)), device)
         rollout_time += time.perf_counter() - t
         t = time.perf_counter()
         samples += len(train_idx)
@@ -198,7 +232,7 @@ def run(args):
                 idx = tensor(indices, device)
                 inputs = tensor(xs.reshape(-1, WIDTH)[indices], device)
                 valid = tensor(masks.reshape(-1, 14)[indices], device)
-                logits, value, pred = policy(inputs, valid)
+                logits, value, pred, ctx = policy(inputs, valid, with_context=True)
                 logp = logits.log_softmax(-1)
                 lp = logp.gather(1, flat_actions[idx][:, None]).squeeze(1)
                 delta = lp - old_lp[idx]
@@ -211,12 +245,16 @@ def run(args):
                 vf = F.mse_loss(value, targets[idx])
                 opp = F.cross_entropy(pred, opposing_t[idx], ignore_index=-1, reduction="sum") / len(indices)
                 loss = pg + 0.65 * vf + 0.06 * opp - args.entropy * entropy.mean()
+                aux = torch.zeros((), device=device)
+                if extra is not None:
+                    aux = aux_loss(extra(ctx), aux_t[idx])
+                    loss = loss + args.aux * aux
                 optimizer.zero_grad(set_to_none=True)
                 loss.backward()
-                grad = torch.nn.utils.clip_grad_norm_(policy.parameters(), 1.)
+                grad = torch.nn.utils.clip_grad_norm_(params, 1.)
                 optimizer.step()
                 with torch.no_grad():
-                    metrics.append(torch.stack((pg, vf, opp, entropy.mean(), (ratio - 1 - delta).mean(), grad)))
+                    metrics.append(torch.stack((pg, vf, opp, entropy.mean(), (ratio - 1 - delta).mean(), grad, aux)))
         update_time += time.perf_counter() - t
         if update % args.freeze == 0:
             frozen.load_state_dict(policy.state_dict())
@@ -233,7 +271,7 @@ def run(args):
                         roll_s=round(rollout_time, 2), learn_s=round(update_time, 2),
                         minutes=round((now - started) / 60, 3),
                         frozen_win=round(frozen_wins / max(1, frozen_games), 4),
-                        **dict(zip(["pg", "vf", "opp", "entropy", "kl", "grad"], [round(float(v), 6) for v in avg])))
+                        **dict(zip(["pg", "vf", "opp", "entropy", "kl", "grad", "aux"], [round(float(v), 6) for v in avg])))
             metrics.clear()
             print(json.dumps(data), flush=True)
             with (out / "training.jsonl").open("a") as f:
@@ -269,6 +307,6 @@ if __name__ == "__main__":
                            save=50, evaluate=100).items():
         p.add_argument("--" + key.replace("_", "-"), type=int, default=value)
     for key, value in dict(lr=0.00055, clip=0.18, entropy=0.008, gamma=0.998, gae=0.93,
-                           prior=3.5, old_fraction=0.125).items():
+                           prior=3.5, old_fraction=0.125, aux=0.0).items():
         p.add_argument("--" + key.replace("_", "-"), type=float, default=value)
     run(p.parse_args())
