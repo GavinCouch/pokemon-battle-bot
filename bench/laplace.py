@@ -7,7 +7,7 @@ import sys
 import numpy as np
 import torch
 
-from pipe import choice, serve
+from pipe import project, serve
 from poke_env_bot import EnvBot
 
 root = Path(sys.argv[1]).resolve()
@@ -64,8 +64,9 @@ class Laplace(EnvBot):
         diag = self.player.diag.copy()
         order = self.player.choose_move(self.battle)
         counts = self.player.diag
-        return {"action": choice(order.message, req),
-                "fallback": counts["fallback"] > diag["fallback"],
+        answer = project(order.message, req, message["legal"])
+        return {**answer,
+                "fallback": bool(answer.get("fallback")) or counts["fallback"] > diag["fallback"],
                 "failedWorlds": counts["det_fail"] - diag["det_fail"],
                 "worlds": counts["det_runs"] - diag["det_runs"]}
 

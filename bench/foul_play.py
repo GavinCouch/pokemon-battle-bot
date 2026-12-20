@@ -7,13 +7,13 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import sys
 
-from pipe import choice, serve
+from pipe import key, project, serve
 
 root = Path(sys.argv[1]).resolve()
 sys.path.insert(0, str(root))
 
 from fp.battle.protocol import process_battle_updates, update_battle
-from fp.battle.state import Battle
+from fp.battle.state import Battle, LastUsedMove
 from fp.config import FoulPlayConfig as config
 from fp.data.mods.apply_mods import apply_mods
 from fp.modes.base import async_pick_move
@@ -65,17 +65,24 @@ class FoulPlay:
         else:
             update_battle(b, "\n".join(lines + ["|request|" + json.dumps(req)]))
         if len(message["legal"]) == 1:
-            return {"action": message["legal"][0]}
+            # async_pick_move normally records this. Its own Illusion
+            # handler needs the selected species even on a forced choice.
+            action = message["legal"][0]
+            kind, slot, *_ = action.split()
+            if kind == "switch":
+                incoming = req["side"]["pokemon"][int(slot) - 1]
+                selected = "switch " + key(incoming["details"].split(",")[0])
+            else:
+                selected = req["active"][0]["moves"][int(slot) - 1]["id"]
+            b.user.last_selected_move = LastUsedMove(b.user.active.name, selected, b.turn)
+            return {"action": action}
         # The pinned engine has no revival target action and can offer
         # a living switch-in here. Showdown requires a fainted teammate.
         if req["side"]["pokemon"][0].get("reviving"):
             return {"action": message["legal"][0], "fallback": True,
                     "reason": "First legal Revival Blessing target"}
         command, _ = asyncio.run(async_pick_move(b))
-        action = choice(command, req)
-        if action not in message["legal"]:
-            raise ValueError((command, req, events[-16:]))
-        return {"action": action}
+        return project(command, req, message["legal"])
 
 
 if __name__ == "__main__":
