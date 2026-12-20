@@ -24,6 +24,10 @@ After a manual or partial choice, finish or cancel the decision in Showdown. Rec
 
 **Reading the estimates.** Search samples possible hidden teams and explores simultaneous actions. The percentages next to choices estimate outcomes in those simulations. The engine accounts for the number of visits when ranking options, so estimates can appear out of order. The reply bar counts opponents’ actions explored, including deliberate tests of risky lines. Neither display is a calibrated forecast of this opponent. Choose a [time budget](mac.md) that leaves time on your clock. Other [formats](formats.md) use tactical scoring and omit the search budget.
 
+Open **Search details** to see how many simulations the engine ran and which opposing moves it tested most often. A move keeps its name when used with Tera. The panel counts root choices across all sampled teams and our candidate actions, even when a knockout would prevent the reply. A high count means the search spent time on that possibility. Only moves actually shown in the battle log are confirmed.
+
+<img src="showdown-details.png" width="338" alt="The expanded search details show three hypothetical opposing moves and the number of trials for each">
+
 ## What runs where
 
 - The Manifest V3 extension asks for `activeTab`, `scripting` and `nativeMessaging`. It has no persistent website host grant. A toolbar action selects one top-level tab. An isolated script displays the panel. The [page adapter](../extension/showdown.js) reads the focused room of the current or classic official client and checks the official server, player identity and request. It does not log in, enter chat, choose an opponent or start a match.
@@ -53,7 +57,7 @@ Set `APP` to the extracted app path and `BROWSER` to a Chromium-based browser ex
 
 ```sh
 node scripts/check-site-host.mjs "$APP"
-node scripts/check-browser.mjs --app "$APP" --browser "$BROWSER" --client "$CLIENT" --showdown new --format gen9ou --guards
+node scripts/check-browser.mjs --app "$APP" --browser "$BROWSER" --client "$CLIENT" --showdown new --format gen9ou --guards --expect-details
 node scripts/check-browser.mjs --app "$APP" --browser "$BROWSER" --client "$CLIENT" --showdown old --seat p2 --format gen9randombattle
 ```
 
