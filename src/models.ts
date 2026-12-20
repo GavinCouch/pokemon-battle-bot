@@ -37,7 +37,8 @@ export function checkpoint(kind: keyof typeof trained, dir = modelDir) {
 }
 
 export function hybridCommand(binary: string, dir = modelDir) {
-  return [binary, '--policy', checkpoint('policy', dir), '--value', checkpoint('value', dir), '--illusion'];
+  return [binary, '--policy', checkpoint('policy', dir), '--value', checkpoint('value', dir),
+    '--stratified', '--illusion', '--reply-weight', '0.72'];
 }
 
 export function nativeCommand(name: 'policy' | 'hybrid' | 'search') {

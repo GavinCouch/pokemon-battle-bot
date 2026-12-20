@@ -10,7 +10,8 @@ import { checkpoint, hybridCommand, nativeCommand } from '../src/models';
 test('bind automatic model selection to the evaluated bytes and current rules', () => {
   const command = nativeCommand('hybrid');
   assert.deepEqual(command, hybridCommand(command[0]));
-  assert.deepEqual(command.slice(1), ['--policy', checkpoint('policy'), '--value', checkpoint('value'), '--illusion']);
+  assert.deepEqual(command.slice(1), ['--policy', checkpoint('policy'), '--value', checkpoint('value'),
+    '--stratified', '--illusion', '--reply-weight', '0.72']);
   assert.equal(nativeCommand('policy')[1], checkpoint('standalone'));
   assert.notEqual(nativeCommand('policy')[1], checkpoint('policy'));
   assert.equal(nativeCommand('search').length, 1);

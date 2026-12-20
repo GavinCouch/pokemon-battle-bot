@@ -30,9 +30,9 @@ The benchmark supports `policy` for the network alone, `search` for Monte Carlo 
 
 ### Predicting a move from the other seat
 
-The native worker accepts `--reply-weight 0.72` alongside `--policy`. On each sampled team it builds a new view for the rival. This gets the public tracker and the rival's hypothetical private request. Revealed Pokémon keep their public identities across switches. A second pass of the same policy predicts individual actions in this view. At the search root each predicted logit relative to the best is clipped to [−10, 0] and weighted by 0.53 times the reply weight. The old score retains a fraction of 1 minus 0.65 times the weight. The distribution used for exploration includes 19% uniform mass on legal choices. The rival's search still explores responses and updates their scores as simulated outcomes arrive.
+The packaged Random Battle player now runs `--stratified --illusion --reply-weight 0.72` alongside its two networks. The standalone native worker defaults to a reply weight of zero for reproducibility. On each sampled team it builds a new view for the rival. This gets the public tracker and the rival's hypothetical private request. Revealed Pokémon keep their public identities across switches. A second pass of the same policy predicts individual actions in this view. At the search root each predicted logit relative to the best is clipped to [−10, 0] and weighted by 0.53 times the reply weight. The old score retains a fraction of 1 minus 0.65 times the weight. The distribution used for exploration includes 19% uniform mass on legal choices. The rival's search still explores responses and updates their scores as simulated outcomes arrive.
 
-[Results against Foul Play and Laplace](../benchmarks/stage-5/replies/) include a head-to-head test with fixed simulation counts. To compare both sets of priors on a complete saved run, use `node scripts/score-replies.mjs runs/opponent`. This requires both seat recordings for every pair. Each predictor sees the same observations and samples before the scorer reads either actual choice. The script counts a switch as one category and scores each attack with and without Tera separately. It keeps choices missing from all sampled teams as misses. The different statistic in [the category forecast](../benchmarks/stage-5/opponent/) groups many moves into broader classes.
+[Results against Foul Play and Laplace](../benchmarks/stage-5/replies/) include both a fixed simulation comparison and a separate comparison at 100 ms per decision. To compare both sets of priors on a complete saved run, use `node scripts/score-replies.mjs runs/opponent`. This requires both seat recordings for every pair. Each predictor sees the same observations and samples before the scorer reads either actual choice. The script counts a switch as one category and scores each attack with and without Tera separately. It keeps choices missing from all sampled teams as misses. The different statistic in [the category forecast](../benchmarks/stage-5/opponent/) groups many moves into broader classes.
 
 ### Opponents that repeat attacks
 
@@ -88,6 +88,20 @@ python learning/imitate.py runs/choices.bin --init runs/ppo-b/step-6000.safetens
 ```
 
 These commands reproduce the experiment design with the current code. The original policy was trained during development and the original value logs used 258 columns. The current generator writes 386 columns, including extra matchup features. The 128-input model reads the first 128 features of each side. Pass `--columns 258` to the value trainer only for the older files. Hardware, parallel floating-point operations and changes in simulator reconstruction can alter the trained weights. For an exact copy use the versioned checkpoints.
+
+## Learning from recorded searches
+
+Use completed **local** Gen 9 Random Battle runs recorded with `--keep all --trace`. The [converter](../scripts/replay-teacher.mjs) rebuilds each player’s history and gives the encoder only that seat’s request and visible events. It reads the recorded action after the observation is encoded, verifies legality and skips forced choices and fallbacks. The labels are the chosen action, search estimate and eventual outcome. The final result is oriented to the player during training.
+
+```sh
+npm run benchmark -- --a hybrid --b search --pairs 20 --seed 8001000 --workers 2 \
+  --budget 100 --keep all --trace --out runs/teachers
+node scripts/replay-teacher.mjs runs/teachers.bin 20 9913000 ab@runs/teachers
+python learning/imitate.py runs/teachers.bin --init models/random/policy.safetensors \
+  --out runs/student.safetensors --epochs 2 --lr 0.00015 --threads 2 --batch 1024
+```
+
+The converter takes a new file, a pair count per source, a shuffle seed and one or more paths. Use `a@` or `b@` to learn from just one search player and `ab@` for both. Each source must contain at least the requested number of pairs. Use a multiple of 20 so the 5% validation split keeps both games of each matchup together. The converter rejects overlapping seeds and checks every recorded choice, outcome and public event. Keep the entire training and validation seed range out of later head-to-head evaluations. The example is a small functional test.
 
 ## Model changes and safeguards
 
