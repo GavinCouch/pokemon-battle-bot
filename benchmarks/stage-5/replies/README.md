@@ -42,3 +42,22 @@ The `--focus-replies` option keeps the player's first visit to every available r
 At a target of 1,024 simulations over eight sampled teams, this variant won **1,072 of 2,000** against the forecast-enabled engine with the original exploration schedule. The paired 95% interval was 51.70–55.50%. We compared 694,348 protocol messages and 71,693 native decision views in the replay checks. There were no protocol mismatches. This development run used the stored Showdown pin.
 
 [Summary](focused/summary.json) · [Pairs](focused/pairs.jsonl) · [Losses](focused/losses.jsonl) · [Audit](focused/audit.json) · [Calibration](focused/calibration.json)
+
+## A new comparison with Foul Play
+
+With the forecast, [guided search won 1,348–652](foul-clock/summary.json), scoring **67.40%** (paired 95% interval 65.45–69.35%). It swept 434 pairs, split 480 and lost both games in 86. Neither side drew. The [audit](foul-clock/audit.json) found no fallback on our side. The Foul Play adapter selected the first legal Revival Blessing target twice. Awarding [both games](foul-clock/fallbacks.jsonl) to Foul Play changes the score to **67.30%** (65.30–69.25%).
+
+Both players had a soft 100 ms target. Guided search used eight samples, stratified draws, the disguise detector and a reply weight of 0.72. Median times were 104.80 and 101.91 ms, with 95th percentiles of 180.43 and 188.09 ms. Under CPU contention, 48,359 of 67,244 and 36,979 of 68,569 decisions respectively exceeded the target. This matters when comparing against [the earlier run](../foul/) on different seeds, with a different configuration and less contention. That comparison cannot isolate the effect of forecasting. The direct head-to-head above uses the same seeds and time target on both sides.
+
+The local simulator reproduced all 656,835 messages, including the effects of 37 corrected requests, across 59,254 turns. The native checks covered 67,244 decisions, 381,186 types, 585 boosts and 347 tests with changed hidden information. [Calibration](foul-clock/calibration.json) used 500 pairs to fit a slope and a separate 500 to evaluate it. On those 33,390 positions the unadjusted Brier score was 0.15722 and the adjusted score was 0.15389.
+
+[Pairs](foul-clock/pairs.jsonl) · [Loss analysis](foul-clock/losses.jsonl) · [Foul Play setup](../../../bench/README.md)
+
+Use the [tested source](https://github.com/GavinCouch/pokemon-battle-bot/tree/89b9ff8) after building the engine and preparing the pinned opponent. Set `D` to the local directory used in the opponent setup.
+
+```sh
+npm run benchmark -- --a guided --b foul --pairs 1000 --seed 52146000 \
+  --a-command '["engine/target/release/hybrid","--worlds","8","--policy","models/random/policy.safetensors","--value","models/random/value.safetensors","--stratified","--illusion","--reply-weight","0.72"]' \
+  --b-command "[\"$D/foul-env/bin/python\",\"bench/foul_play.py\",\"$D/foul\"]" \
+  --workers 2 --budget 100 --keep all --trace --out runs/replies-foul
+```

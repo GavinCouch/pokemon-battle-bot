@@ -1,0 +1,55 @@
+{
+  "format": "gen9randombattle",
+  "revision": "fffbaec21d70695badea6bdf6b6c2d2747c56954",
+  "checkedAt": "2026-12-20T15:55:13.675Z",
+  "seed": 52118000,
+  "pairs": 1000,
+  "workers": 2,
+  "budgetMs": 500,
+  "playerA": {
+    "name": "guided",
+    "decisions": 42990,
+    "medianMs": 507.395,
+    "p95Ms": 593.308,
+    "maxMs": 928.427,
+    "overBudget": 34169,
+    "fallbacks": 0,
+    "nodes": 2277547031
+  },
+  "playerB": {
+    "name": "futuresight",
+    "decisions": 49270,
+    "medianMs": 27.8,
+    "p95Ms": 210.062,
+    "maxMs": 682.616,
+    "overBudget": 135,
+    "fallbacks": 0,
+    "nodes": 0
+  },
+  "games": 2000,
+  "wins": 1967,
+  "ties": 0,
+  "losses": 33,
+  "score": 0.9835,
+  "margin": 0.967,
+  "score95": [
+    0.9775,
+    0.9885
+  ],
+  "margin95": [
+    0.955,
+    0.977
+  ],
+  "replicates": 10000,
+  "degenerate": false,
+  "aheadPairs": 967,
+  "evenPairs": 33,
+  "behindPairs": 0,
+  "verifiedReplays": 2000,
+  "turns": 38667,
+  "unavailable": 37,
+  "cpu": "Apple M5 Pro",
+  "node": "v26.10.0",
+  "nodePeakKiB": 350976,
+  "wallSeconds": 12590.695
+}
