@@ -66,9 +66,26 @@ To use a different checkpoint, replace `Alakazam` with its name below and `alaka
 | Alakazam | 8 | 304 MB |
 | Kadabra4 | 50 | 304 MB |
 
+## Optional learned lead
+
+For a comparison with learned team preview, use the [upstream Gen 9 OU model](https://github.com/UT-Austin-RPL/metamon/tree/0a00a759c9a4382a2877088d828302ec294a05a5/metamon/backend/team_preview/gen9ou_high_elo_v4) in the pinned checkout above. The adapter verifies the file digest, then calls [Metamon's preview method](https://github.com/UT-Austin-RPL/metamon/blob/0a00a759c9a4382a2877088d828302ec294a05a5/metamon/env/metamon_player.py#L195) with the argmax setting. It supplies the player's own lineup and the opposing preview species. It rejects random replacement leads, invalid permutations and any change in the order of the other five positions.
+
+```sh
+export PYTHONHASHSEED=0
+npm run benchmark -- --format gen9ou --pairs 1 --workers 1 --seed 8203264 \
+  --a hybrid --b kakuna-strict-preview --budget 100 --keep all --trace \
+  --b-command '["runs/opponents/mm/bin/python","bench/metamon_opponent.py","Kakuna","runs/opponents/kakuna.pt","--strict-mask","--preview","runs/opponents/metamon/metamon/backend/team_preview/gen9ou_high_elo_v4/best_model.pt"]' \
+  --out runs/preview-check
+node scripts/verify-player.mjs runs/preview-check b "$PY" bench/metamon_opponent.py \
+  Kakuna "$D/kakuna.pt" --strict-mask --preview \
+  "$D/metamon/metamon/backend/team_preview/gen9ou_high_elo_v4/best_model.pt"
+```
+
+This two-game check tests the integration. For a win-rate estimate, reserve a fresh seed range, use at least 1,000 pairs and publish both players' actual timings. A soft budget can be exceeded. Keep the preview model and masking rules identical across matched comparisons and use separate labels for the random-lead and learned-lead results.
+
 ## Port details
 
-- Each process uses one CPU inference thread, one model and a fresh battle parser and hidden state per game. We use the published observation space, reward, legal mask, temperature of 1 and stochastic action selection. The referee never sends the opponent's private team. We use the upstream default of a random lead without the optional preview network. Our OU protocol selects only the lead and leaves the order of the other five unchanged.
+- Each process uses one CPU inference thread, one model and a fresh battle parser and hidden state per game. We use the published observation space, reward, legal mask, temperature of 1 and stochastic action selection. The referee never sends the opponent's private team. Without `--preview` we use the default random lead. Our OU protocol selects only the lead and leaves the order of the other five unchanged.
 - [AMAGO](https://github.com/UT-Austin-RPL/amago/tree/0974781a9096ff43df1b708312256f96fc2ab127) uses a floating-point trajectory limit. Python 3.12 requires integer bounds in `randint`, so we pass the same limit as an integer. The adapter uses a temporary experiment directory and never trains.
 - [The smaller model configuration](https://github.com/UT-Austin-RPL/metamon/blob/0a00a759c9a4382a2877088d828302ec294a05a5/metamon/rl/configs/models/alakazam4.gin) and [the larger configuration](https://github.com/UT-Austin-RPL/metamon/blob/0a00a759c9a4382a2877088d828302ec294a05a5/metamon/rl/configs/models/superkazam.gin) specify a CUDA implementation of attention. Our CPU port rounds keys, queries and values to bfloat16, evaluates scaled dot-product attention over the current position and up to 96 preceding positions, then rounds the result to bfloat16. The [test](check_metamon.py) compares this with an explicit full-sequence calculation across 367 positions, including a cache rollover and reset. Small differences in precision can change sampled plays. We have no GPU equivalence result.
 - The [default distribution](https://github.com/UT-Austin-RPL/metamon/blob/0a00a759c9a4382a2877088d828302ec294a05a5/metamon/rl/metamon_to_amago.py) clips probabilities to [0.001, 0.99] after masking. If this selects an invalid order, the adapter follows Metamon's random replacement behavior and flags it as a fallback. The separate `--strict-mask` variant lowers only the floor to zero. Report the two configurations separately.

@@ -6,6 +6,7 @@ import hashlib
 import logging
 import os
 from pathlib import Path
+from types import SimpleNamespace
 import random
 import sys
 import tempfile
@@ -63,8 +64,24 @@ class CPUWindow(SelfAttention):
         return output.transpose(1, 2).bfloat16()
 
 
+def options(flags):
+    """Fail before importing a model on unrecognized or duplicate flags."""
+    flags = list(flags)
+    preview = None
+    if "--preview" in flags:
+        i = flags.index("--preview")
+        if len(flags) <= i + 1 or not flags[i + 1] or flags[i + 1].startswith("--"):
+            raise ValueError("Pass the team preview checkpoint")
+        preview = flags.pop(i + 1)
+        flags.pop(i)
+    if flags and flags != ["--strict-mask"]:
+        raise ValueError("Expected optional --strict-mask and --preview PATH")
+    return bool(flags), preview
+
+
 @lru_cache(maxsize=1)
 def load(name, file):
+    strict, preview = options(sys.argv[3:])
     epoch, expected = CHECKPOINTS[name]
     source = Path(file).resolve()
     with source.open("rb") as stream:
@@ -80,11 +97,11 @@ def load(name, file):
     model.get_path_to_checkpoint = lambda checkpoint: str(local)
     # The AMAGO 3.4 default is 1e10. Python 3.12 requires integer bounds in randint.
     model.gin_overrides = {**(model.gin_overrides or {}), "MetamonAMAGOExperiment.traj_save_len": 10**10}
-    if sys.argv[3:] == ["--strict-mask"]:
+    if strict:
         # Optional comparison removes the 0.1% floor on masked actions.
         model.gin_overrides["MetamonDiscrete.clip_prob_low"] = 0.
-    elif sys.argv[3:]:
-        raise ValueError("Expected optional --strict-mask")
+    if preview:
+        load_preview(preview)
     config = Path(model.model_gin_config_path).read_text()
     if config.count("@transformer.FlashAttention") != 1 or "window_size = (96, 0)" not in config:
         raise ValueError("Unexpected Metamon attention configuration")
@@ -98,12 +115,46 @@ def load(name, file):
     return model, experiment
 
 
+PREVIEW_HASH = "39cb5c65f30e9e363b5a8dee6fcaa7ea130077b3af0a1b4865e5d48de11daeaa"
+
+
+@lru_cache(maxsize=1)
+def load_preview(file):
+    with Path(file).open("rb") as stream:
+        if hashlib.file_digest(stream, "sha256").hexdigest() != PREVIEW_HASH:
+            raise ValueError("Expected the pinned Gen 9 OU team preview model")
+    from metamon.backend.team_preview.preview import TeamPreviewModel
+    logger = logging.getLogger("offline-preview")
+    logger.propagate = False
+    logger.addHandler(logging.NullHandler())
+    model = TeamPreviewModel.load_from_checkpoint(file, device="cpu", use_argmax=True)
+    return SimpleNamespace(team_preview_model=model, logger=logger, _format="gen9ou",
+                           random_teampreview=no_random_lead)
+
+
+def no_random_lead(battle):
+    raise ValueError("The learned lead selector could not choose a team")
+
+
+def lead(command):
+    # The local singles offer asks for the first digit. The other five
+    # positions keep their relative ordering in upstream teampreview.
+    order = command.removeprefix("/team ")
+    if not command.startswith("/team ") or sorted(order) != list("123456"):
+        raise ValueError("Invalid Metamon team order")
+    if order[1:] != "123456".replace(order[0], ""):
+        raise ValueError("Team order would differ from the local singles request")
+    return "team " + order[0]
+
+
 class Metamon:
     def __init__(self, game):
         if game["format"] != "gen9ou":
             raise ValueError("Expected Gen 9 OU")
         self.model, self.experiment = load(sys.argv[1], sys.argv[2])
         self.policy = self.experiment.policy
+        _, preview = options(sys.argv[3:])
+        self.preview = load_preview(preview) if preview else None
         seed = int(game["seed"][-8:], 16)
         random.seed(game["seed"])
         torch.manual_seed(seed)
@@ -129,6 +180,9 @@ class Metamon:
         request = message["request"]
         b.parse_request(request)
         if request.get("teamPreview"):
+            if self.preview is not None:
+                command = MetamonPlayer.teampreview(self.preview, b)
+                return {"action": lead(command), "mode": "learned preview"}
             # Metamon uses a random lead unless given a separate preview model.
             positions = list(range(1, len(request["side"]["pokemon"]) + 1))
             random.shuffle(positions)

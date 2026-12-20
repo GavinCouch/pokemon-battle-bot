@@ -2,12 +2,34 @@
 import math
 import unittest
 
-from metamon_opponent import CPUWindow, torch
+from metamon_opponent import CPUWindow, torch, lead, no_random_lead, load_preview, options
 from amago.nets.transformer import Cache, TformerHiddenState
 from pipe import choice
 
 
 class TestPort(unittest.TestCase):
+    def test_flags(self):
+        flags = ["--preview", "a.pt"]
+        self.assertEqual(options([]), (False, None))
+        self.assertEqual(options(["--strict-mask"]), (True, None))
+        self.assertEqual(options(flags), (False, "a.pt"))
+        for seq in [flags + ["--strict-mask"], ["--strict-mask"] + flags]:
+            self.assertEqual(options(seq), (True, "a.pt"))
+        for bad in [flags * 2, ["--strict-mask"] * 2, ["--preview"], ["--another"],
+                    ["--preview", "--strict-mask"], ["--preview", ""]]:
+            with self.assertRaises(ValueError):
+                options(bad)
+
+    def test_keep_predicted_lead(self):
+        self.assertEqual(lead("/team 412356"), "team 4")
+        for bad in ["/choose move 2", "/team 413256", "team 123456", "/team 123", "/team 112345", "/team 1234567"]:
+            with self.assertRaises(ValueError):
+                lead(bad)
+        with self.assertRaisesRegex(ValueError, "could not choose"):
+            no_random_lead(None)
+        with self.assertRaisesRegex(ValueError, "pinned"):
+            load_preview(__file__)
+
     def test_cached_attention(self):
         attention = CPUWindow(causal=True, dropout=0.).eval()
         torch.manual_seed(4217)

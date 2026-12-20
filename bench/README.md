@@ -1,6 +1,6 @@
 # Local comparisons
 
-See [Metamon on CPU](metamon.md) for the Alakazam and Kadabra4 checkpoints and the test for the CPU attention port.
+See [Metamon on CPU](metamon.md) for the Alakazam, Kadabra4, Kakuna and Superkazam checkpoints, the optional learned lead and the CPU attention checks.
 
 Run `npm ci` and `npm test` in the project root. These commands reproduce the baseline comparisons on the pinned Showdown simulator.
 
