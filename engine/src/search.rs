@@ -1,5 +1,6 @@
 //! Simultaneous-move Monte Carlo search. Each information sample gets an
 //! independent tree. Actions are compared over the same set of samples.
+mod matrix;
 use crate::{
     evaluate::{self, Evaluation},
     protocol::{self, Position},
@@ -21,6 +22,7 @@ pub struct Options {
     pub exploration: f32,
     pub inspect: bool,
     pub hints: bool,
+    pub matrix: bool,
 }
 impl Default for Options {
     fn default() -> Self {
@@ -32,6 +34,7 @@ impl Default for Options {
             exploration: 0.48,
             inspect: false,
             hints: false,
+            matrix: false,
         }
     }
 }
@@ -41,6 +44,10 @@ impl Options {
         let mut o = Self::default();
         let mut args = args.iter();
         while let Some(flag) = args.next() {
+            if flag == "--matrix" {
+                o.matrix = true;
+                continue;
+            }
             if flag == "--hints" {
                 o.hints = true;
                 continue;
@@ -318,6 +325,8 @@ fn simulate(
     }
     let mut nodes = Vec::with_capacity(limit.clamp(16, 2048));
     nodes.push(Node::new(legal, scorer.evaluate(b, true)));
+    let mut solver = (opt.matrix && legal.iter().all(|actions| !actions.is_power_of_two()))
+        .then(|| matrix::Matrix::new(&nodes[0]));
     let mut children: HashMap<Edge, usize> = HashMap::with_capacity(limit.min(2048));
     let mut edges = 0;
     let mut terminals = 0;
@@ -334,10 +343,14 @@ fn simulate(
         let result = loop {
             let node = &nodes[n];
             let exploration = opt.exploration * ((node.visits + 1) as f32).sqrt();
-            let pair = [
-                node.select(0, exploration, n == 0),
-                node.select(1, exploration, n == 0),
-            ];
+            let pair = if let Some(game) = solver.as_ref().filter(|_| n == 0) {
+                game.select(node, rng)
+            } else {
+                [
+                    node.select(0, exploration, n == 0),
+                    node.select(1, exploration, n == 0),
+                ]
+            };
             path.push((n, pair));
             if !play(&mut state, pair) {
                 return None;
@@ -376,7 +389,13 @@ fn simulate(
         for &(idx, pair) in path.iter().rev() {
             nodes[idx].record(pair, result);
         }
+        if let Some(game) = &mut solver {
+            game.update(&nodes[0], path[0].1, result);
+        }
         i += 1;
+    }
+    if let Some(game) = solver {
+        game.finish(&mut nodes[0]);
     }
     Some(Summary {
         analysis: opt.inspect.then(|| inspect(b, &nodes[0])),
