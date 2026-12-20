@@ -1,0 +1,153 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { Dex, Teams, toID } from '#showdown';
+import type { MoveRequest } from '#showdown/side';
+import { match, play, replay, type Offer } from '../src/battle';
+import { FORMATS, ouTeam, rules, testFixture, TRAIN_TEAMS, validateOU } from '../src/formats';
+import { legalChoices, targets } from '../src/players';
+import { tactical } from '../src/tactics/rank';
+import { observe, probableMoves } from '../src/tactics/view';
+import { speed } from '../src/tactics/damage';
+
+const players = { p1: 'damage', p2: 'random' };
+function opening(format: string, seed = 0): Offer {
+  const g = match(seed, players, format);
+  try {
+    const next = g.next();
+    assert(!next.done);
+    return next.value[0];
+  } finally {
+    g.return(undefined as never);
+  }
+}
+
+for (const format of FORMATS) {
+  test(format + ' uses its own rules, plays a legal opening, then replays a full game', () => {
+    const spec = rules(format);
+    const offer = opening(format, 11);
+    const move = tactical(offer, format);
+    assert(offer.legal.includes(move.action));
+    const log = play(311, players, undefined, format);
+    assert.equal(log.format, format);
+    assert.equal(log.mod, spec.mod);
+    assert.equal(log.gen, spec.gen);
+    assert(log.events.includes('|gen|' + spec.gen));
+    assert(log.events.includes('|gametype|' + spec.gameType));
+    assert(log.turns > 0);
+    replay(log);
+  });
+}
+
+test('only allowlisted formats are playable, and legacy Gen 9 recordings still work', () => {
+  assert.throws(() => rules('gen9anythinggoes'), /Unsupported format/);
+  assert.throws(() => opening('gen10randombattle'), /Unsupported format/);
+  const log = play(151, players);
+  assert.throws(() => replay({ ...log, mod: 'champions' }), /diverged/);
+  delete log.gen;
+  delete log.mod;
+  replay({ ...log, version: 1 });
+});
+
+test('an OU team must be legal, the benchmark pool is separate and preview hides moves', () => {
+  const fixture = testFixture(0);
+  assert(fixture.every(i => i >= TRAIN_TEAMS));
+  assert.notEqual(fixture[0], fixture[1]);
+  const team = Teams.unpack(ouTeam(fixture[0]))!;
+  assert.equal(validateOU(team), ouTeam(fixture[0]));
+  team[1] = { ...team[0] };
+  assert.throws(() => validateOU(team), /Species Clause|one of each|Your team/);
+  const offer = opening('gen9ou', 22);
+  assert.deepEqual(offer.legal, ['team 1', 'team 2', 'team 3', 'team 4', 'team 5', 'team 6']);
+  assert(offer.view.request.teamPreview);
+  const board = observe(offer.view, 'gen9ou');
+  assert.equal(board.them.length, 6);
+  assert(board.them.every(m => m.id && !m.moves.length && !m.item));
+  assert(board.them.some(m => probableMoves(board, m).size > 0));
+  assert(!('fixture' in offer.view));
+});
+
+test('pre-split categories, type charts and paralysis use the right generation', () => {
+  assert.equal(Dex.forFormat('gen3randombattle').moves.get('shadowball').category, 'Physical');
+  assert.equal(Dex.forFormat('gen4randombattle').moves.get('shadowball').category, 'Special');
+  assert.equal(Dex.forFormat('gen1randombattle').getImmunity('Ghost', ['Psychic']), false);
+  assert.equal(Dex.forFormat('gen2randombattle').getImmunity('Ghost', ['Psychic']), true);
+  for (const gen of [6, 7]) {
+    const id = 'gen' + gen + 'randombattle';
+    const board = observe(opening(id).view, id);
+    const user = { ...board.us[0], item: '', ability: '', status: 'par', stats: { spe: 240 } };
+    assert.equal(speed(board, user, true), gen < 7 ? 60 : 120);
+  }
+});
+
+test('the referee accepts real Mega, Z, Dynamax and Tera requests', () => {
+  for (const [id, seed, mechanic] of [
+    ['gen9championsrandombattle', 19, 'mega'], ['gen7randombattle', 13, 'zmove'],
+    ['gen8randombattle', 0, 'dynamax'], ['gen9randomdoublesbattle', 0, 'terastallize'],
+    ['gen9championsrandomdoublesbattle', 1, 'mega'],
+  ] as const) {
+    const g = match(seed, players, id);
+    const start = g.next();
+    assert(!start.done);
+    const action = start.value[0].legal.find(a => a.includes(' ' + mechanic));
+    assert(action, id + ' should offer ' + mechanic);
+    assert(!g.next([action, start.value[1].legal[0]]).done);
+    g.return(undefined as never);
+  }
+});
+
+function doubles() {
+  const format = 'gen9randomdoublesbattle';
+  const offer = opening(format, 145);
+  const request = offer.view.request as MoveRequest;
+  for (const active of request.active) {
+    active.canTerastallize = 'Water';
+    active.moves = [{ move: 'Tackle', id: toID('tackle'), target: 'normal', pp: 1 }];
+  }
+  return { format, request, offer };
+}
+
+test('doubles target locations, once-per-side mechanics and disjoint bench slots', () => {
+  const { request } = doubles();
+  const legal = legalChoices(request);
+  assert.deepEqual(targets('adjacentAlly', 0), [-2]);
+  assert.deepEqual(targets('adjacentAlly', 1), [-1]);
+  assert.deepEqual(targets('adjacentAllyOrSelf', 1), [-1, -2]);
+  assert.deepEqual(targets('adjacentFoe', 1), [1, 2]);
+  assert.deepEqual(targets('allAdjacent', 0), [0]);
+  assert(legal.includes('move 1 +1 terastallize, move 1 +2'));
+  assert(legal.includes('move 1 -2, move 1 -1'));
+  assert(!legal.includes('move 1 -1, move 1 -2'));
+  assert(!legal.some(a => a.match(/terastallize.*terastallize/)));
+  assert(!legal.includes('switch 3, switch 3'));
+  assert(legal.includes('switch 3, switch 4'));
+  request.side.pokemon[1].commanding = true;
+  assert(legalChoices(request).every(a => a.endsWith(', pass')));
+});
+
+test('two fainted partners can send the last replacement to either empty position', () => {
+  const { request: { side } } = doubles();
+  for (const [i, mon] of side.pokemon.entries()) if (i !== 3) mon.condition = '0 fnt';
+  assert.deepEqual(legalChoices({ side, forceSwitch: [true, true] }), ['switch 4, pass', 'pass, switch 4']);
+  assert.deepEqual(legalChoices({ side, forceSwitch: [false, true] }), ['pass, switch 4']);
+  side.pokemon[1].reviving = true;
+  const revive = legalChoices({ side, forceSwitch: [false, true] });
+  assert(revive.includes('pass, switch 3') && !revive.includes('pass, switch 4'));
+});
+
+test('doubles coordinates spread damage with a partner and avoids intentional friendly fire', () => {
+  const { request, offer, format } = doubles();
+  for (const active of request.active) {
+    active.trapped = true;
+    delete active.canTerastallize;
+  }
+  request.active[0].moves = [{ move: 'Earthquake', id: toID('earthquake'), target: 'allAdjacent', pp: 5 }];
+  request.active[1].moves.push({ move: 'Protect', id: toID('protect'), target: 'self', pp: 5 });
+  const user = request.side.pokemon[1];
+  Object.assign(user, { ability: '', details: 'Heatran', ident: 'p1: Heatran', item: '' });
+  user.stats.def = 40;
+  user.stats.atk = 12;
+  const events = ['|switch|p1a: Garchomp|Garchomp|350/350', '|switch|p1b: Heatran|Heatran|230/230',
+    '|switch|p2a: Jolteon|Jolteon|100/100', '|switch|p2b: Arcanine|Arcanine|100/100', '|turn|1'];
+  const result = tactical({ ...offer, view: { request, events }, legal: legalChoices(request) }, format);
+  assert.equal(result.action, 'move 1, move 2');
+});

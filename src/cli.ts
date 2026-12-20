@@ -4,6 +4,7 @@ import { gunzipSync } from 'node:zlib';
 import { dirname, join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { play, replay, type Players, type Replay } from './battle';
+import { rules } from './formats';
 import { checkData, checkUpstream, FORMAT, REVISION } from './data';
 
 function verifyFile(path: string): Replay {
@@ -23,12 +24,14 @@ async function batch(args: string[]) {
   const { values } = parseArgs({
     args,
     options: {
+      format: { type: 'string', default: FORMAT },
       games: { type: 'string', default: '2' },
       seed: { type: 'string', default: '1' },
       out: { type: 'string' },
       current: { type: 'boolean', default: false },
     },
   });
+  const selected = rules(values.format);
   const games = Number(values.games);
   const seed = Number(values.seed);
   assert(Number.isSafeInteger(games) && games > 0 && games % 2 === 0,
@@ -41,7 +44,7 @@ async function batch(args: string[]) {
   mkdirSync(dirname(dir), { recursive: true });
   mkdirSync(dir); // Never overwrite an earlier experiment.
   const stats = {
-    format: FORMAT, revision: REVISION, checkedAt, firstSeed: seed, pairs: games / 2,
+    ...selected, revision: REVISION, checkedAt, firstSeed: seed, pairs: games / 2,
     completed: 0, verifiedReplays: 0, wins: { damage: 0, random: 0 }, ties: 0,
     turns: 0, longestBattle: 0, acceptedActions: 0, forcedSwitches: 0, waits: 0,
     unavailableChoices: 0, criticalHits: 0,
@@ -51,7 +54,7 @@ async function batch(args: string[]) {
     const players: Players<'random' | 'damage'> = index % 2 === 0 ?
       { p1: 'damage', p2: 'random' } : { p1: 'random', p2: 'damage' };
     try {
-      const log = play(matchup, players);
+      const log = play(matchup, players, undefined, selected.format);
       const path = join(dir, `match-${String(index + 1).padStart(4, '0')}.json`);
       writeFileSync(path, JSON.stringify(log) + '\n', { flag: 'wx' });
       stats.completed++;

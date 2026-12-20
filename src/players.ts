@@ -1,4 +1,5 @@
 import { Dex, PRNG } from '#showdown';
+import { FORMAT } from './data';
 import type { ChoiceRequest, PokemonSwitchRequestData } from '#showdown/side';
 
 export type Policy = 'random' | 'damage';
@@ -8,50 +9,114 @@ export interface PlayerView {
   readonly events: readonly string[];
 }
 
-interface Action {
+export interface Action {
+  slot: number;
+  target?: number;
+  into?: number;
+  mechanic?: string;
   command: string;
   move?: string;
   tera?: string;
 }
 
-// Only enumerate choices offered to this player. A hidden trapping ability can
-// still make an apparently valid switch unavailable and trigger a new request.
-function actions(request: ChoiceRequest): Action[] {
-  if (request.wait) return [];
-  if (request.teamPreview) throw new Error('Unexpected team preview in Random Battle');
+// Target numbers in Showdown choices are relative to the acting side.
+// In doubles, a positive position is a foe and a negative one is a teammate.
+export function targets(type: string | undefined, slot: number): number[] {
+  switch (type) {
+  case 'normal': case 'any': return [1, 2, slot - 2];
+  case 'adjacentAlly': return [slot - 2];
+  case 'adjacentAllyOrSelf': return [-1, -2];
+  case 'adjacentFoe': return [1, 2];
+  default: return [0];
+  }
+}
+
+export function slotActions(request: ChoiceRequest, slot: number): Action[] {
+  if (request.wait || request.teamPreview) return [];
   const team = request.side.pokemon;
+  const width = (request.forceSwitch ?? request.active).length;
+  const pass = { command: 'pass', slot };
   const options: Action[] = [];
   if (request.forceSwitch) {
-    if (!request.forceSwitch[0]) return [];
+    if (!request.forceSwitch[slot]) return [pass];
   } else {
-    const active = request.active[0];
+    const active = request.active[slot];
+    if (!active || team[slot].condition.endsWith(' fnt') || team[slot].commanding) return [pass];
     for (const [index, move] of active.moves.entries()) {
-      if (move.disabled || move.pp === 0) continue;
       // Struggle, recharge, and locked moves can omit PP and use slot 1.
-      const command = `move ${index + 1}`;
-      options.push({ command, move: move.id });
-      if (active.canTerastallize) {
-        options.push({ command: command + ' terastallize', move: move.id, tera: active.canTerastallize });
+      const add = (mechanic = '', type = move.target) => {
+        for (const target of width === 2 ? targets(type, slot) : [0]) {
+          const location = target > 0 ? ' +' + target : target < 0 ? ' ' + target : '';
+          const command = 'move ' + (index + 1) + location + (mechanic ? ' ' + mechanic : '');
+          options.push({ command, slot, move: move.id, target, mechanic,
+            tera: mechanic === 'terastallize' ? active.canTerastallize : undefined });
+        }
+      };
+      const max = active.maxMoves?.maxMoves[index];
+      if (max && !active.canDynamax) {
+        if (!max.disabled && move.pp !== 0) add('', max.target);
+        continue;
       }
+      if (!move.disabled && move.pp !== 0) {
+        add();
+        if (active.canTerastallize) add('terastallize');
+        if (active.canMegaEvo) add('mega');
+        if (active.canMegaEvoX) add('megax');
+        if (active.canMegaEvoY) add('megay');
+        if (active.canUltraBurst) add('ultra');
+      }
+      const zMove = active.canZMove?.[index];
+      if (zMove && move.pp !== 0) add('zmove', zMove.target);
+      if (max && !max.disabled && move.pp !== 0) add('dynamax', max.target);
     }
     if (active.trapped) return options;
   }
-
-  const reviving = !!team[0].reviving;
+  const reviving = !!team[slot]?.reviving;
   for (const [index, mon] of team.entries()) {
     const fainted = mon.condition.endsWith(' fnt');
-    if (reviving ? fainted : !mon.active && !fainted) {
-      options.push({ command: `switch ${index + 1}` });
+    if (reviving ? fainted : index >= width && !mon.active && !fainted) {
+      options.push({ command: 'switch ' + (index + 1), slot, into: index });
     }
+  }
+  if (!reviving && request.forceSwitch && options.length < request.forceSwitch.filter(Boolean).length) {
+    options.push(pass);
   }
   return options;
 }
 
-export function legalChoices(request: ChoiceRequest): string[] {
-  return actions(request).map(action => action.command);
+function actions(request: ChoiceRequest): Action[][] {
+  if (request.wait) return [];
+  if (request.teamPreview) {
+    // OU brings all six. Choose the lead and let Showdown keep reserve order.
+    return request.side.pokemon.map((_, i) => [{ command: 'team ' + (i + 1), slot: i }]);
+  }
+  const first = slotActions(request, 0);
+  const width = (request.forceSwitch ?? request.active).length;
+  if (width === 1) return first.map(a => [a]);
+  if (width !== 2) throw Error('Expected singles or doubles');
+  const result: Action[][] = [];
+  const second = slotActions(request, 1);
+  const ability = (s: Action) => s.mechanic?.startsWith('mega') ? 'mega' : s.mechanic;
+  for (const a of first) {
+    for (const b of second) {
+      if (a.into !== undefined && a.into === b.into) continue;
+      if (a.mechanic && ability(a) === ability(b)) continue;
+      if (request.forceSwitch && a.command === 'pass' && b.command === 'pass') continue;
+      result.push([a, b]);
+    }
+  }
+  return result;
 }
 
-const dex = Dex.forGen(9);
+function combine(action: Action[]) {
+  return action.map(a => a.command).join(', ');
+}
+
+export function legalChoices(request: ChoiceRequest): string[] {
+  return actions(request).map(combine);
+}
+
+type RulesDex = ReturnType<typeof Dex.forFormat>;
 
 function level(details: string): number {
   return Number(details.match(/, L(\d+)/)?.[1] ?? 100);
@@ -59,8 +124,8 @@ function level(details: string): number {
 
 // Work backwards to the most recent opponent switch. Do not carry the
 // previous opponent's Tera type over to a newly revealed Pokémon.
-function opponent({ request, events }: PlayerView) {
-  const slot = request.side.id === 'p1' ? 'p2a:' : 'p1a:';
+function opponent({ request, events }: PlayerView, dex: RulesDex, pos = 'a') {
+  const slot = (request.side.id === 'p1' ? 'p2' : 'p1') + pos + ':';
   let tera: string | undefined;
   let forme: string | undefined;
   for (let i = events.length - 1; i >= 0; i--) {
@@ -81,7 +146,7 @@ function opponent({ request, events }: PlayerView) {
 
 // A one-hit damage heuristic for comparing attacks, not a full simulator.
 // Ignore abilities, items, volatile boosts, and conditional power changes.
-function score(action: Action, user: PokemonSwitchRequestData, target: ReturnType<typeof opponent>): number {
+function score(action: Action, user: PokemonSwitchRequestData, target: ReturnType<typeof opponent>, dex: RulesDex): number {
   if (!action.move) return 0;
   const move = dex.moves.get(action.move);
   if (move.category === 'Status') return 0;
@@ -110,7 +175,7 @@ function score(action: Action, user: PokemonSwitchRequestData, target: ReturnTyp
 // Showdown can go back to "maybe trapped" on the next turn. Remember the
 // private correction until the opposing active Pokémon or its ability changes.
 export function knownTrap({ request, events }: PlayerView) {
-  if (!('active' in request) || !request.active[0].maybeTrapped) return false;
+  if (!('active' in request) || request.active.length !== 1 || !request.active[0]?.maybeTrapped) return false;
   const foe = request.side.id === 'p1' ? 'p2a:' : 'p1a:';
   for (let i = events.length - 1; i >= 0; i--) {
     const line = events[i];
@@ -123,22 +188,37 @@ export function knownTrap({ request, events }: PlayerView) {
   return false;
 }
 
-export function chooseAction(policy: Policy, view: PlayerView, rng: PRNG): string {
+export function chooseAction(policy: Policy, view: PlayerView, rng: PRNG, format = FORMAT): string {
   let options = actions(view.request);
-  if (knownTrap(view)) options = options.filter(option => option.move);
+  if (knownTrap(view)) options = options.filter(([option]) => option.move);
   if (!options.length) throw new Error('No action available for this request');
-  if (policy === 'random' || view.request.forceSwitch) return rng.sample(options).command;
+  if (policy === 'random' || view.request.forceSwitch || view.request.teamPreview) {
+    return combine(rng.sample(options));
+  }
 
-  const target = opponent(view);
-  const user = view.request.side.pokemon[0];
-  let best: Action | undefined;
+  const dex = Dex.forFormat(format);
+  const foes = [opponent(view, dex)];
+  if (options[0].length === 2) foes.push(opponent(view, dex, 'b'));
+  const scores = new Map<Action, number>();
+  let best: Action[] | undefined;
   let highest = 0;
   for (const option of options) {
-    const damage = score(option, user, target);
+    let damage = 0;
+    for (const part of option) {
+      const user = view.request.side.pokemon[part.slot];
+      if (!scores.has(part)) {
+        const target = part.target ?? 0;
+        const spread = part.move && dex.moves.get(part.move).target?.startsWith('allAdjacent');
+        scores.set(part, target < 0 ? -1 : spread && foes.length === 2 ?
+          .75 * (score(part, user, foes[0], dex) + score(part, user, foes[1], dex)) :
+          score(part, user, foes[Math.max(0, target - 1)], dex));
+      }
+      damage += scores.get(part)!;
+    }
     if (damage > highest) {
       best = option;
       highest = damage;
     }
   }
-  return (best ?? rng.sample(options)).command;
+  return combine(best ?? rng.sample(options));
 }

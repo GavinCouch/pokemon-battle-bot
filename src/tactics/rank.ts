@@ -2,6 +2,9 @@ import { hit, grounded, speed, stat, types, type Hit } from './damage';
 import { observe, probableMoves, type Board, type Mon } from './view';
 import { knownTrap, type PlayerView } from '../players';
 import type { Offer } from '../battle';
+import { rankDoubles } from './doubles';
+import { selectLead } from './lead';
+import { transform } from './forms';
 import { FORMAT } from '../data';
 
 interface Threat { id: string; weight: number; attack: Hit }
@@ -285,6 +288,8 @@ function moveScore(board: Board, our: Mon, foe: Mon, x: Hit, threats: Threat[], 
 }
 
 export function rank(view: PlayerView, legal: readonly string[], board: Board): Option[] {
+  if (board.format.includes('doubles')) return rankDoubles(view, legal, board);
+  if (view.request.teamPreview) return selectLead(board, legal);
   const foe = board.active[board.foe + 'a'];
   const original = board.us[0];
   const forced = !!view.request.forceSwitch;
@@ -292,8 +297,7 @@ export function rank(view: PlayerView, legal: readonly string[], board: Board): 
   const trapped = knownTrap(view);
   const incoming = foe?.hp ? forecast(board, foe, original) : [];
   const values = endgame(board);
-  const teraUser = { ...original, tera: original.teraType };
-  const afterTera = incoming.map(t => ({ ...t, attack: hit(board, foe!, teraUser, t.id, false) }));
+  const variants = new Map<string, { user: Mon; threats: Threat[] }>();
   const living = board.us.filter(m => m.hp).length;
   const ranking: Option[] = [];
   for (const action of legal) {
@@ -310,14 +314,32 @@ export function rank(view: PlayerView, legal: readonly string[], board: Board): 
       const result = switchScore(board, ally, foe, incoming, forced, values.get(ally) ?? 0, reviving);
       ranking.push({ ...result, action });
     } else if (kind === 'move' && foe && 'active' in view.request) {
-      const id = view.request.active[0].moves[index].id;
-      const tera = mechanic === 'terastallize';
-      const us = tera ? teraUser : original;
-      const attack = hit(board, us, foe, id, true);
-      const result = moveScore(board, us, foe, attack, tera ? afterTera : incoming, values.get(original) ?? 0);
-      if (tera) {
+      const active = view.request.active[0];
+      const id = active.moves[index].id;
+      const mode = mechanic || (active.maxMoves && !active.canDynamax ? 'dynamax' : '');
+      if (!variants.has(mode)) {
+        const user = transform(board, original, mode);
+        const threats = user === original ? incoming :
+          incoming.map(t => ({ ...t, attack: hit(board, foe!, user, t.id, false) }));
+        variants.set(mode, { user, threats });
+      }
+      const { user: us, threats } = variants.get(mode)!;
+      const attack = hit(board, us, foe, id, true, mode);
+      const result = moveScore(board, us, foe, attack, threats, values.get(original) ?? 0);
+      if (mechanic === 'terastallize') {
         result.score -= Math.min(.31, .06 * (living - 1)) + .015;
         result.reason += ' after Terastallizing into ' + us.tera;
+      } else if (mechanic?.startsWith('mega') || mechanic === 'ultra') {
+        const competitors = board.us.filter(m => m.hp && board.dex.items.get(m.item).megaStone).length;
+        result.score += competitors <= 1 ? .14 : .035;
+        result.reason += ' as ' + us.species;
+      } else if (mechanic === 'dynamax') {
+        result.score += (original.hp - .6) * .18 - .027 * (living - 1);
+        if (attack.move.category === 'Status') result.score -= .8;
+        result.reason += ' after Dynamaxing';
+      } else if (mechanic === 'zmove') {
+        result.score -= .04;
+        result.reason += ' using a Z-Move';
       }
       ranking.push({ ...result, action });
     }

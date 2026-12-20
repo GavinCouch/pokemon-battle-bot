@@ -114,10 +114,11 @@ export function competitor({ name, command, budgetMs }: Settings): Competitor {
   }
   assert(name === 'random' || name === 'damage', 'Unknown player ' + name);
   const policy = name;
+  let format: string;
   let rng: PRNG;
   return {
-    start(game) { rng = new PRNG(game.seed); },
-    decide({ view }) { return { action: chooseAction(policy, view, rng) }; },
+    start(game) { rng = new PRNG(game.seed); format = game.format; },
+    decide({ view }) { return { action: chooseAction(policy, view, rng, format) }; },
     stop() {},
   };
 }

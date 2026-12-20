@@ -38,7 +38,7 @@ export function stat(mon: Mon, name: string, ignore = false) {
 
 export function speed(board: Board, mon: Mon, ours: boolean) {
   let n = stat(mon, 'spe');
-  if (mon.status === 'par' && mon.ability !== 'quickfeet') n *= .5;
+  if (mon.status === 'par' && mon.ability !== 'quickfeet') n *= board.dex.gen < 7 ? .25 : .5;
   if (mon.item === 'choicescarf' || (mon.status && mon.ability === 'quickfeet')) n *= 1.5;
   if (board.screens[ours ? board.me : board.foe].tailwind) n *= 2;
   if ((board.weather === 'sunnyday' && mon.ability === 'chlorophyll') ||
@@ -116,8 +116,13 @@ const absorbers: Record<string, string[]> = {
   Electric: ['voltabsorb', 'motordrive', 'lightningrod'], Ground: ['eartheater', 'levitate'],
 };
 
-export function hit(board: Board, a: Mon, d: Mon, id: string, ours: boolean): Hit {
-  const m = board.dex.moves.get(id);
+export function hit(board: Board, a: Mon, d: Mon, id: string, ours: boolean, burst = ''): Hit {
+  const base = board.dex.moves.get(id);
+  const boost = burst === 'dynamax' ? base.maxMove : burst === 'zmove' ? base.zMove : undefined;
+  const m = boost?.basePower && base.category !== 'Status' ? {
+    ...base, basePower: boost.basePower, accuracy: true, priority: 0, multihit: undefined,
+    recoil: undefined, selfSwitch: undefined, secondaries: [], self: undefined, flags: {},
+  } as Move : base;
   const type = moveType(board, m, a);
   const def = types(d);
   const ability = m.ignoreAbility || ['moldbreaker', 'teravolt', 'turboblaze'].includes(a.ability) ? '' : d.ability;
@@ -161,7 +166,7 @@ export function hit(board: Board, a: Mon, d: Mon, id: string, ours: boolean): Hi
   if (type === 'Stellar') effectiveness = d.tera ? 2 : 1;
   if (effectiveness <= 1 && ability === 'wonderguard') return zero;
 
-  let bp = power(board, m, a, d, ours);
+  let bp = m !== base ? m.basePower : power(board, m, a, d, ours);
   if (a.ability === 'technician' && bp <= 60) bp *= 1.5;
   if (a.ability === 'sharpness' && m.flags.slicing) bp *= 1.5;
   if (a.ability === 'strongjaw' && m.flags.bite) bp *= 1.5;
@@ -216,7 +221,7 @@ export function hit(board: Board, a: Mon, d: Mon, id: string, ours: boolean): Hi
   if (board.terrain === 'grassyterrain' && grounded(d) && m.id === 'earthquake') mult *= .5;
   const screens = board.screens[ours ? board.foe : board.me];
   if ((screens.auroraveil || screens[physical ? 'reflect' : 'lightscreen']) && a.ability !== 'infiltrator' &&
-      !m.willCrit && !['psychicfangs', 'brickbreak', 'ragingbull'].includes(id)) mult *= .5;
+      !m.willCrit && !['psychicfangs', 'brickbreak', 'ragingbull'].includes(id)) mult *= board.format.includes('doubles') ? 2 / 3 : .5;
   if (m.willCrit) mult *= 1.5;
   const hits = Array.isArray(m.multihit) ?
     a.ability === 'skilllink' ? m.multihit[1] : a.item === 'loadeddice' ? 4.5 : 3.1 : m.multihit ?? 1;
@@ -228,7 +233,7 @@ export function hit(board: Board, a: Mon, d: Mon, id: string, ours: boolean): Hi
   if (m.id === 'populationbomb' && a.ability !== 'skilllink') damage *= a.item === 'widelens' ? .97 : .68;
   if (m.id === 'tripleaxel') damage *= 1.8;
   if (ability === 'disguise' && !d.id.endsWith('busted')) damage = hits > 1 ? damage * .65 : .125;
-  const sash = (d.item === 'focussash' || ability === 'sturdy') && d.hp === 1 && hits === 1;
+  const sash = (d.item === 'focussash' || (board.dex.gen >= 5 && ability === 'sturdy')) && d.hp === 1 && hits === 1;
   const ko = sash || !damage || d.effects.has('substitute') && hits === 1 && !m.flags.sound && a.ability !== 'infiltrator' ? 0 : Math.max(0, Math.min(1, .5 + (damage - d.hp) / (.165 * damage)));
   return { move: m, damage, accuracy, ko: ko * accuracy, priority, blocked: false };
 }

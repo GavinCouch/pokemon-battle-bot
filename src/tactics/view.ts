@@ -7,7 +7,9 @@ import { FORMAT } from '../data';
 
 type Stats = Record<string, number>;
 type DexView = ReturnType<typeof Dex.forFormat>;
-type Pool = { movepool: string[]; abilities: string[] };
+type Pool = { movepool: string[]; abilities?: string[] };
+type Table = Record<string, { sets?: Pool[]; moves?: string[] }>;
+type Profile = { lead: number; moves: [string, number][] };
 
 export interface Mon {
   name: string;
@@ -48,9 +50,20 @@ export interface Board {
   switches: number;
 }
 
-const randSets: Record<string, { sets: Pool[] }> = require(join(
-  dirname(findPackageJSON('./', __filename)!), '.showdown/dist/data/random-battles/gen9/sets.json',
-));
+const root = dirname(findPackageJSON('./', __filename)!);
+export const ou: { month: string; cutoff: number; profiles: Record<string, Profile> } =
+  require(join(root, 'models/ou.json'));
+const tables = new Map<string, Table>();
+function pool(board: Board, id: string) {
+  if (board.format === 'gen9ou') return;
+  const mod = board.dex.currentMod === 'base' ? 'gen9' : board.dex.currentMod;
+  const file = mod === 'gen1' ? 'data' : board.format.includes('doubles') ? 'doubles-sets' : 'sets';
+  const key = mod + '/' + file + '.json';
+  if (!tables.has(key)) tables.set(key, require(join(root, '.showdown/dist/data/random-battles', key)));
+  const entry = tables.get(key)![id];
+  if (entry?.moves) return [{ movepool: entry.moves } as Pool];
+  return entry?.sets;
+}
 
 function form(dex: DexView, mon: Mon, name: string) {
   const species = dex.species.get(name);
@@ -142,8 +155,8 @@ export function observe(view: PlayerView, format = FORMAT): Board {
       continue;
     }
     if (event === 'poke' && side === foe) {
-      const species = what.split(',')[0];
-      roster.set(foe + ':' + species, blank(dex, species, what));
+      const species = what.split(',')[0].replace(/-\*$/, '');
+      roster.set(foe + ':' + species, blank(dex, species, species));
       continue;
     }
     const previous = board.active[slot];
@@ -151,6 +164,11 @@ export function observe(view: PlayerView, format = FORMAT): Board {
       const species = what.split(',')[0];
       const previewKey = side + ':' + species;
       let mon = roster.get(key);
+      if (!mon && side === foe && !roster.has(previewKey)) {
+        const base = side + ':' + dex.species.get(species).baseSpecies;
+        mon = roster.get(base);
+        if (mon) roster.delete(base);
+      }
       if (!mon && roster.has(previewKey)) {
         mon = roster.get(previewKey);
         roster.delete(previewKey);
@@ -250,14 +268,21 @@ export function probableMoves(board: Board, target: Mon) {
   const choices = new Map(known.map(m => [m, 1]));
   if (target.last && target.item.startsWith('choice')) return new Map([[target.last, 1]]);
   if (known.length >= 4) return choices;
-  const raw = board.format === FORMAT ? randSets[target.id]?.sets : undefined;
+  if (board.format === 'gen9ou') {
+    for (const [move, weight] of ou.profiles[target.id]?.moves ?? []) {
+      if (!choices.has(move)) choices.set(move, weight);
+    }
+    return choices;
+  }
+  const raw = pool(board, target.id);
   if (raw) {
     let possible = raw.filter(s => known.every(m => s.movepool.some(v => toID(v) === m)));
     if (!possible.length) possible = raw;
-    const abilities = new Set(possible.flatMap(s => s.abilities.map(v => toID(v))));
+    const abilities = new Set(possible.flatMap(s => (s.abilities ?? []).map(v => toID(v))));
     if (!target.ability && abilities.size === 1) target.ability = [...abilities][0];
     // This is a prior from the format's generator, distinct from a revealed item.
-    if (!target.item && !target.removed && target.id !== 'scyther' && board.dex.species.get(target.id).nfe) {
+    if (board.dex.gen >= 5 && board.dex.currentMod !== 'champions' &&
+        !target.item && !target.removed && target.id !== 'scyther' && board.dex.species.get(target.id).nfe) {
       target.item = 'eviolite';
     }
     for (const set of possible) {

@@ -8,9 +8,11 @@ import { gzipSync, gunzipSync } from 'node:zlib';
 import { match, replay, stream, type Replay, type Side } from './battle';
 import { competitor, type Competitor, type Decision, type Settings } from './competitor';
 import { checkData, checkUpstream, FORMAT, REVISION } from './data';
+import { rules } from './formats';
 import { pairedStats, timing } from './statistics';
 
 interface Config {
+  format: string;
   a: Settings;
   b: Settings;
   dir: string;
@@ -55,9 +57,9 @@ async function runGame(config: Config, seed: number, swap: boolean,
   const players = { p1: config[side.p1].name, p2: config[side.p2].name };
   const path = join(config.dir, String(seed) + (swap ? '-2' : '-1'));
   for (const s of ['p1', 'p2'] as const) {
-    await bots[side[s]].start({ side: s, format: FORMAT, seed: stream(seed, s + '-bot') });
+    await bots[side[s]].start({ side: s, format: config.format, seed: stream(seed, s + '-bot') });
   }
-  const game = match(seed, players);
+  const game = match(seed, players, config.format);
   const trace: { side: Side; decision: Decision; ms: number }[] = [];
   let log: Replay;
   try {
@@ -133,6 +135,7 @@ export async function benchmark(args: string[]) {
   const { values: v } = parseArgs({ args, options: {
     a: { type: 'string', default: 'damage' }, b: { type: 'string', default: 'random' },
     'a-command': { type: 'string' }, 'b-command': { type: 'string' },
+    format: { type: 'string', default: FORMAT },
     budget: { type: 'string', default: '1000' },
     pairs: { type: 'string', default: '10' }, workers: { type: 'string', default: '1' },
     seed: { type: 'string', default: '1' }, out: { type: 'string' },
@@ -146,6 +149,7 @@ export async function benchmark(args: string[]) {
   assert(v.a !== v.b && [v.a, v.b].every(s => /^[\w.-]{1,80}$/.test(s)), 'Use distinct player labels');
   assert(['all', 'losses', 'none'].includes(v.keep));
   const config: Config = {
+    format: rules(v.format).format,
     a: { name: v.a, command: v['a-command'] && JSON.parse(v['a-command']), budgetMs },
     b: { name: v.b, command: v['b-command'] && JSON.parse(v['b-command']), budgetMs },
     dir: v.out ?? join('runs', new Date().toISOString().replaceAll(':', '-')),
@@ -190,7 +194,7 @@ export async function benchmark(args: string[]) {
   });
   const games = rows.flatMap(r => r.games);
   const report = {
-    format: FORMAT, revision: REVISION, checkedAt, seed, pairs, workers: config.workers, budgetMs,
+    ...rules(config.format), revision: REVISION, checkedAt, seed, pairs, workers: config.workers, budgetMs,
     playerA: totals('a'), playerB: totals('b'), ...pairedStats(rows.map(r => r.games.map(g => g.score))),
     verifiedReplays: games.length, turns: games.reduce((n, g) => n + g.turns, 0),
     unavailable: games.reduce((n, g) => n + g.unavailable, 0),
