@@ -22,6 +22,12 @@ The [poke-env](https://github.com/hsahovic/poke-env/tree/3a896fe58dae42b44fc7ec2
 - `--budget 1000` requests 1,000 milliseconds per decision for both players. The runner counts overruns, allows workers to finish and aborts a stalled process. An error, illegal command, or diverging replay aborts the comparison. Neither player earns a win from a crash. Report overruns and any recovery policy when comparing bots.
 - `--current` requires the reviewed simulator revision to match upstream. Leave it off to reproduce old results offline. `--keep losses` retains A's losses. `--keep none` still verifies every replay in memory. `--trace` saves matching decision records separately. Use a new directory per run.
 
+### Comparing two versions against one opponent
+
+Run both versions as player A. Use the same opponent, format, simulator, starting seed, number of pairs, budget and hardware allowance. For comparisons at a fixed number of simulations, set the same `--nodes` on both versions. Use `node scripts/compare-runs.mjs runs/before runs/after` to compute the score change and a 95% interval. It checks the results, seed alignment, opponent name, budget and revision. Check the actual worker commands separately. A matching player name cannot verify its binary or weights.
+
+The calculation resamples a seed with all four games attached. The two versions face the same teams from each seat. A win gained in one seat and lost in the other cancels in that seed's mean. Counts of improved and worsened games include changes to or from a draw. A degenerate interval means the observed changes are identical across all seeds. With very few changed outcomes, the data give little information about the probability of a future regression.
+
 ## Resuming a long benchmark
 
 Start with `--trace --keep all --out runs/my-test` and a fresh directory. After an interruption, repeat the same command with `--resume`. You can change the worker count. The runner requires the same player labels, command strings, seed range, format, Showdown revision, Node version, CPU type and budget. It stores a digest of the settings. **Keep the same player executables, models and source versions.** The digest cannot detect an in-place replacement of a dependency. Start another run after changing a player.
