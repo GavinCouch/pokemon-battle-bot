@@ -1,7 +1,7 @@
 // Compare complete public event streams including faint order, random
 // effects, crits, damage rolls as displayed, and the final outcome.
 import { createRequire } from 'node:module';
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { join } from 'node:path';
 import { spawn } from 'node:child_process';
@@ -62,4 +62,8 @@ for (let index = 0; index < count; index++) {
 }
 worker.stdin.end();
 console.log({ dir, format, revision: REVISION, start, count, messages, rejections, mismatches });
+if (dir && process.argv.includes('--save')) {
+  const result = { format, revision: REVISION, seed: start, games: count, messages, rejections, mismatches };
+  writeFileSync(join(dir, 'parity.json'), JSON.stringify(result, null, 2) + '\n');
+}
 if (mismatches) process.exitCode = 1;
