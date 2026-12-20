@@ -33,6 +33,10 @@
     "#showdown": "./.showdown/dist/sim/index.js",
     "#showdown/*": "./.showdown/dist/sim/*.js"
   },
+  "showdownInputs": [
+    "LICENSE", "build", "tools/build-utils.js", "tsconfig.json", "package.json",
+    "config/formats.ts", "config/config-example.js", "data", "sim", "lib"
+  ],
   "showdown": {
     "revision": "fffbaec21d70695badea6bdf6b6c2d2747c56954",
     "integrity": "sha512-j1amjp6q+hKV7+1iAPJa2HmUD1xz7Jwt4AG2p6ft1kT7ReHk5YaSteGa4vJ+NTbI3LjP4qXbj70LXyEdfBuFRw=="
