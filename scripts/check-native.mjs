@@ -16,7 +16,7 @@ const players = { p1: 'damage', p2: 'random' };
 const checker = pipePlayer([engine('sample_check')], 1000);
 const search = [1, 3].map(n => pipePlayer([engine('search'), '--nodes', '144',
   '--worlds', '3', '--threads', String(n)], 1000));
-let requests = 0, hiddenChecks = 0;
+let requests = 0, hiddenChecks = 0, typeChecks = 0;
 try {
   for (let seed = 990; seed < 990 + count; seed++) {
     const side = seed % 2 ? 'p1' : 'p2';
@@ -32,6 +32,7 @@ try {
         const check = await checker.decide(offer);
         assert.deepEqual(check.missing, [], 'Missing move in seed ' + seed + ' turn ' + check.turn);
         assert.deepEqual(check.extra, [], 'Unexpected move in seed ' + seed + ' turn ' + check.turn);
+        typeChecks += check.typeChecks;
         requests++;
         if (seed < 1002) {
           const one = await search[0].decide(offer);
@@ -55,7 +56,8 @@ try {
     assert.equal(turn.value.winner, record.winner);
   }
   assert(hiddenChecks > 0);
-  console.log({ games: count, requests, hiddenChecks });
+  assert(typeChecks > 0);
+  console.log({ games: count, requests, typeChecks, hiddenChecks });
 } finally {
   for (const bot of [checker, ...search]) bot.stop();
 }

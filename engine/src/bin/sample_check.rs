@@ -12,13 +12,37 @@ fn main() {
         let ctx = pos.channel.view_ctx();
         let mut missing = vec![];
         let mut extra = vec![];
+        let mut type_checks = 0;
         for _ in 0..3 {
             let mut b = sample::draw(&ctx, &mut rng).map_err(|e| format!("{e:?}"))?;
-            let actions: Vec<String> = b
-                .legal_actions(SideId::P1)
-                .slot(0)
-                .iter()
-                .map(|a| command(index(*a)))
+            for k in 0..2 {
+                if let Some(m) = ctx.active_in(k, 0)
+                    && !m.is_fainted()
+                    && let Some(types) = m.types(ctx.tables)
+                {
+                    let p = &b.state().sides[k].team[0];
+                    if types.set != p.types {
+                        return Err(format!(
+                            "Incorrect defensive types at turn {} side {k} species {:?} for {:?}: expected {:?} got {:?}",
+                            ctx.view.turn(),
+                            p.species,
+                            m.species(),
+                            types.set,
+                            p.types
+                        ));
+                    }
+                    type_checks += 1;
+                }
+            }
+            let mask = protocol::playable(
+                b.legal_actions(SideId::P1)
+                    .slot(0)
+                    .iter()
+                    .fold(0u16, |m, a| m | (1 << index(*a))),
+            );
+            let actions: Vec<String> = (0..15)
+                .filter(|i| (1 << i) & mask != 0)
+                .map(command)
                 .collect();
             for a in pos.legal {
                 if !actions.contains(a) && !missing.contains(a) {
@@ -47,6 +71,8 @@ fn main() {
                 }
             }
         }
-        Ok(json!({"action":pos.legal[0],"missing":missing,"extra":extra,"turn":ctx.view.turn()}))
+        Ok(
+            json!({"action":pos.legal[0],"typeChecks":type_checks,"missing":missing,"extra":extra,"turn":ctx.view.turn()}),
+        )
     });
 }

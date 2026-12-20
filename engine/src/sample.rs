@@ -194,6 +194,7 @@ fn restore_mon(mon: &MonRef<'_>, p: &mut PokemonState, side: SideId, rng: &mut B
         p.base_ability = id;
     }
     p.terastallized = mon.terastallized();
+    p.volatile_counters.tera_apparent = p.terastallized;
     let (hp, max) = mon.hp();
     p.hp = if mon.is_fainted() || hp == 0 {
         0
@@ -258,9 +259,7 @@ fn restore_mon(mon: &MonRef<'_>, p: &mut PokemonState, side: SideId, rng: &mut B
         p.stall_turns = 1;
     }
     c.settled = p.active_move_actions > 0;
-    if let Some(types) = active.types {
-        p.types = types;
-    }
+    c.types = active.types;
     c.added_type = active.added_type;
     if let Some(last) = active.last_move {
         p.last_move_target = Some(DEX.move_(last).target);

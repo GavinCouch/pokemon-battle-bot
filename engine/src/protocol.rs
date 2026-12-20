@@ -72,6 +72,14 @@ pub fn command(n: usize) -> String {
     }
 }
 
+/// The singles UI always offers a revival target when there is one.
+/// Native simulation also permits a pass when no bench member is healthy.
+/// Never expose a fifteenth policy choice when a replacement exists.
+pub fn playable(mask: u16) -> u16 {
+    let actions = mask & ((1 << 14) - 1);
+    if actions == 0 { mask } else { actions }
+}
+
 pub fn mask(legal: &[String]) -> [bool; 14] {
     std::array::from_fn(|i| legal.contains(&command(i)))
 }
