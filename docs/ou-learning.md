@@ -108,3 +108,5 @@ npm run benchmark -- --format gen9ou --ou-teams extended --a preview --b search 
   --b-command '["engine/target/release/search","--worlds","8","--nodes","1024"]' \
   --seed 87080100 --pairs 10 --keep all --trace --out runs/lead-trial
 ```
+
+The [1,000-pair preview trial](../benchmarks/research/leads/) found no reliable gain over the current lead selector. Its 49.50% score includes all 2,000 local Showdown games. The archived comparison uses the same guided search after preview for both players.

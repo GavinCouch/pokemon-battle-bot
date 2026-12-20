@@ -1,0 +1,80 @@
+{
+  "format": "gen9ou",
+  "revision": "fffbaec21d70695badea6bdf6b6c2d2747c56954",
+  "seed": 87082048,
+  "prior": "usage",
+  "pairs": 1000,
+  "agreements": 800,
+  "changed": 1200,
+  "byChanges": [
+    {
+      "changes": 0,
+      "pairs": 153,
+      "games": 306,
+      "wins": 153,
+      "ties": 0,
+      "losses": 153,
+      "score": 0.5,
+      "margin": 0,
+      "score95": [
+        0.5,
+        0.5
+      ],
+      "margin95": [
+        0,
+        0
+      ],
+      "replicates": 10000,
+      "degenerate": true,
+      "aheadPairs": 0,
+      "evenPairs": 153,
+      "behindPairs": 0
+    },
+    {
+      "changes": 1,
+      "pairs": 494,
+      "games": 988,
+      "wins": 489,
+      "ties": 0,
+      "losses": 499,
+      "score": 0.494939,
+      "margin": -0.010121,
+      "score95": [
+        0.466599,
+        0.523279
+      ],
+      "margin95": [
+        -0.066802,
+        0.046559
+      ],
+      "replicates": 10000,
+      "degenerate": false,
+      "aheadPairs": 100,
+      "evenPairs": 289,
+      "behindPairs": 105
+    },
+    {
+      "changes": 2,
+      "pairs": 353,
+      "games": 706,
+      "wins": 348,
+      "ties": 0,
+      "losses": 358,
+      "score": 0.492918,
+      "margin": -0.014164,
+      "score95": [
+        0.461756,
+        0.524079
+      ],
+      "margin95": [
+        -0.076487,
+        0.048159
+      ],
+      "replicates": 10000,
+      "degenerate": false,
+      "aheadPairs": 65,
+      "evenPairs": 218,
+      "behindPairs": 70
+    }
+  ]
+}
