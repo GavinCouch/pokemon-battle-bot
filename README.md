@@ -7,17 +7,20 @@ An offline player for **Gen 9 Random Battle singles** on [Pokémon Showdown](htt
 
 ## Measured results
 
-In local, seat-swapped tests the search player won **1,237 of 2,000 games against Foul Play** (61.85%, paired 95% interval 59.75–63.90%), **1,521 of 2,000 against Laplace 1.1** (76.05%, 74.25–77.85%) and **1,689 of 2,000 against our one-turn player** (84.45%). Each player in the public-bot comparisons had a soft 100 ms target. All sometimes exceeded it. The [benchmark report](benchmarks/stage-4/README.md) includes matchup data, latency, adapter settings, fallbacks and examples of losses. These scores apply only to the opponents and configurations tested.
+In [6,000 seat-swapped battles](benchmarks/stage-5/README.md), the learned player with search won **1,109 of 2,000 against search alone** (55.45%, paired 95% interval 53.40–57.45%) and **1,367 of 2,000 against the neural policy alone** (68.35%, 66.40–70.25%). The neural policy by itself won 38.85% against search. The hybrid is the strongest of those three at the tested 100 ms target. The report includes the training logs, calibration errors, prediction accuracy and every paired outcome.
+
+In earlier local tests the search player won **1,237 of 2,000 games against Foul Play** (61.85%, paired 95% interval 59.75–63.90%), **1,521 of 2,000 against Laplace 1.1** (76.05%, 74.25–77.85%) and **1,689 of 2,000 against our one-turn player** (84.45%). Each player in the public-bot comparisons had a soft 100 ms target. All sometimes exceeded it. The [benchmark report](benchmarks/stage-4/README.md) includes matchup data, latency, adapter settings, fallbacks and examples of losses. These scores apply only to the opponents and configurations tested.
 
 ## How it works
 
 - **TypeScript and Node.js** run the pinned Showdown simulator, split private messages between players, enforce legal choices and verify replays. No account is required.
 - **Rust and Rayon** sample plausible teams and explore simultaneous decisions through a pinned Pikapro build. The Monte Carlo search tests both sides' moves, switches and Tera options under different damage rolls, then combines results across hidden teams. The [search guide](docs/search.md) covers the algorithm, build, time controls and debugging.
+- **Python, PyTorch and NumPy** train on local self-play. A policy network ranks choices and forecasts the opponent's next action category. A second model estimates the chance of winning from sampled positions. The [learning guide](docs/learning.md) covers PPO, search guidance, model verification and training. The [shipped models](models/random/) run directly in Rust.
 - **Swift, WebSockets and a browser extension** handle the Mac app, local service and explicit tab selection. The service runs on loopback. Only a local room can receive commands.
 
 ### Limitations
 
-The sampled teams can be wrong. Unknown abilities, item swaps, Illusion and pending effects can change an evaluation. The search has finite depth, uses approximate values for unfinished lines and can overestimate a predictable opponent. Prediction scores are imperfectly calibrated. Random teams, misses, critical hits and opposing decisions can all turn a game. The project has no verified global ranking or guarantee of a particular win rate.
+The learned weights are specific to the tested Gen 9 Random Battle rules. The sampled teams can be wrong. Unknown abilities, item swaps, Illusion and pending effects can change an evaluation. The search has finite depth, uses approximate values for unfinished lines and can overestimate a predictable opponent. Prediction scores are imperfectly calibrated. Random teams, misses, critical hits and opposing decisions can all turn a game. The project has no verified global ranking or guarantee of a particular win rate.
 
 
 ## Run a pair of battles
@@ -39,6 +42,16 @@ Each matchup runs twice. The policies switch sides while both starting teams and
 - **Damage** ranks immediate attacks using visible stats, estimated defenses, accuracy, power, typing, and multihit estimates. It chooses randomly on forced switches or when no attack scores positively. It omits abilities, items, boosts, and many conditional effects.
 
 Only the referee knows both teams and the simulator seed. Each player receives its own choice request and filtered battle events. Replays include the matchup seed, ordered choices, outcome, and spectator log. They omit wall-clock timestamps. Invalid actions, unresolved requests, and replay differences stop the run with a nonzero exit status.
+
+## Use the strongest tested player
+
+With Rust and Cargo installed, build the native engine and run a small local comparison. The two model files are included. Training is optional.
+
+```sh
+npm run engine:build
+npm run engine:test
+npm run benchmark -- --a hybrid --b search --pairs 10 --workers 2 --budget 100 --seed 90254 --out runs/guided
+```
 
 ## Tactical play
 

@@ -42,6 +42,18 @@ function check(dir: string) {
   assert.equal(audit.player, summary.playerA.name);
   assert.equal(audit.opponent, summary.playerB.name);
   assert.equal(audit.bins.reduce((s: number, x: { n: number }) => s + x.n, 0), audit.predictions);
+  if (existsSync(join(dir, 'calibration.json'))) {
+    const cal = read(join(dir, 'calibration.json'));
+    assert.equal(cal.seed, audit.seed);
+    assert.equal(cal.player, audit.player);
+    assert.equal(cal.opponent, audit.opponent);
+    assert.equal(cal.revision, audit.revision);
+    assert.equal(cal.fitPairs + cal.testPairs, summary.pairs);
+    assert.equal(cal.fitPositions + cal.testPositions, audit.predictions);
+    assert(cal.slope >= .1 && cal.slope <= 4);
+    assert(Math.abs(cal.adjustedBrier - cal.rawBrier - cal.difference) < 1e-12);
+    assert(cal.difference95[0] <= cal.difference && cal.difference <= cal.difference95[1]);
+  }
   const counts: Record<string, number> = {};
   for (const loss of lines<Drop>(join(dir, 'losses.jsonl'))) {
     const key = loss.seed + '-' + loss.side;

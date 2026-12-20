@@ -5,6 +5,7 @@ import unittest
 import numpy as np
 import torch
 
+from calibration import fit, transform
 from network import Policy, expand, GLOBAL, ROW
 from train import Rollouts, unpack, aux_labels, aux_loss, advantages, terminal_scores
 from train_value import Value
@@ -14,6 +15,13 @@ class Tests(unittest.TestCase):
     def setUp(self):
         torch.set_num_threads(1)
         torch.manual_seed(917)
+
+    def test_win_calibration_is_symmetric_and_recovers_a_known_slope(self):
+        x = np.array([-2., -1., -.4, 0., .4, 1., 2.])
+        scores = transform(x, 1.4)
+        np.testing.assert_allclose(scores + scores[::-1], 1.)
+        self.assertAlmostEqual(fit(x, scores), 1.4, places=7)
+        self.assertEqual(fit(x * 0, scores), 1.)
 
     def test_winner_codes_include_native_draw_and_turn_cut(self):
         np.testing.assert_equal(terminal_scores(np.array([0, 1, 2, -1])), [1., 0., 0.5, 0.5])

@@ -1,0 +1,70 @@
+# Does learning help win games?
+
+**Guided search beat both of its components.** Each comparison used 1,000 fresh matchups in [Gen 9 Random Battle singles](https://github.com/smogon/pokemon-showdown/tree/fffbaec21d70695badea6bdf6b6c2d2747c56954). The players exchanged seats for the second game with the same initial teams and randomness. The 95% intervals resample whole matchups. There were no ties or fallback decisions in these 6,000 games. Each game was recorded and replayed.
+
+| Player | Opponent | Wins | Losses | Score | Paired 95% interval | Records |
+| --- | --- | ---: | ---: | ---: | ---: | --- |
+| Guided search | Search | 1,109 | 891 | 55.45% | 53.40–57.45% | [Summary](guided-vs-search/summary.json) · [Pairs](guided-vs-search/pairs.jsonl) · [Losses](guided-vs-search/losses.jsonl) |
+| Network alone | Search | 777 | 1,223 | 38.85% | 36.80–40.90% | [Summary](policy-vs-search/summary.json) · [Pairs](policy-vs-search/pairs.jsonl) · [Losses](policy-vs-search/losses.jsonl) |
+| Guided search | Network alone | 1,367 | 633 | 68.35% | 66.40–70.25% | [Summary](guided-vs-policy/summary.json) · [Pairs](guided-vs-policy/pairs.jsonl) · [Losses](guided-vs-policy/losses.jsonl) |
+
+The two searches used eight independently sampled teams and one search thread. Each player had a soft 100 ms allowance. The neural policy returns immediately after evaluating the available choices. Other independent games shared the Apple M5 Pro. These are results for the tested players, hardware and budgets. No estimate of overall ladder strength follows from them.
+
+| Comparison | Player median / 95th percentile | Opponent median / 95th percentile | Decisions over 100 ms, player / opponent |
+| --- | ---: | ---: | ---: |
+| Guided vs Search | 98.58 / 102.39 ms | 98.57 / 102.37 ms | 11,310 / 11,083 |
+| Network vs Search | 0.45 / 1.77 ms | 98.64 / 111.74 ms | 0 / 20,836 |
+| Guided vs Network | 98.73 / 115.66 ms | 0.45 / 1.66 ms | 23,749 / 0 |
+
+## What training contributed
+
+The [training log](training/training.jsonl) contains 8,000 PPO updates and 458,752,000 learner examples. The [configuration](training/config.json) used 1,024 simultaneous synthetic matches. There were 6,935,854 episode endings, including 721 turn limits. These figures describe the training effort. The [periodic development games](training/development.jsonl) reuse seeds and are excluded from the Showdown results.
+
+The [symmetric evaluator](training/value.jsonl) trained on 2,133,770 synthetic positions. On the final validation set of 19,757 positions its Brier score was 0.16975, compared with 0.19064 for the material estimate. Lower Brier scores mean smaller squared probability errors. The validation split holds out entire games and was used to select the training epoch.
+
+[Imitation learning](training/imitation.jsonl) increased agreement with a small search teacher from 58.14% to 69.27% on 28,879 validation examples. But the imitation player won only [713 of 2,000 local games](imitation/summary.json) against its PPO starting point at update 6,000 ([pair results](imitation/pairs.jsonl)). We kept the PPO policy. This development comparison used the same simulator pin and skipped the live upstream check.
+
+## Does the bot predict the opponent?
+
+We replayed two [earlier search benchmarks](../stage-4/), with the PPO model observing each position before the opposing choice was read. We counted only simultaneous decisions where both players had multiple options and neither was being forced to switch. A separate process labeled the opponent's committed action from its own seat. The baseline always predicts the most frequent category, a switch, chosen with hindsight. The probability baseline uses the observed frequencies of all 28 categories. These predictions concern categories such as a Fire attack or pivot. They cannot identify every exact move.
+
+| Opponent | Eligible decisions | Baseline accuracy | Model accuracy | Model / baseline multiclass Brier |
+| --- | ---: | ---: | ---: | ---: |
+| [Foul Play](opponent/foul.json) | 59,542 | 12.86% | 51.38% | 0.647 / 0.946 |
+| [Laplace 1.1](opponent/laplace.json) | 57,046 | 13.20% | 50.07% | 0.664 / 0.946 |
+
+For hidden items, adding public clues such as missed Leftovers recovery improved accuracy from 81.11% to 85.89% on [35,553 Foul Play positions](items/foul.json) and from 80.49% to 85.30% on [34,523 Laplace positions](items/laplace.json). We excluded ambiguous cases such as transformed Pokémon, disguises and item transfers. This is a separate prediction experiment. The main comparison above used the standard sampler.
+
+## Are the reported probabilities reliable?
+
+In the [guided audit](guided-vs-search/audit.json), the 6,088 decisions with estimates between 70 and 80% averaged 74.80% and eventually won 85.81% of the time. In the [network-only audit](policy-vs-search/audit.json), the 5,412 decisions in that range averaged 74.84% and won 66.61%. Every scored position counts, so longer games carry more weight. See also the [guided vs policy audit](guided-vs-policy/audit.json). The loss tags name an event near the largest estimate decline. Several events can coincide.
+
+We fit one slope on the predicted log odds using even seeds, then evaluated odd seeds. Each split used 500 complete matchups. The uncertainty interval resamples the held-out matchups, conditional on the fitted slope. The raw probability is the estimate used in the original game.
+
+| Player and opponent | Raw Brier | Rescaled Brier | 95% interval for change |
+| --- | ---: | ---: | ---: |
+| [Guided vs Search](guided-vs-search/calibration.json) | 0.16488 | 0.16219 | −0.00436 to −0.00093 |
+| [Network vs Search](policy-vs-search/calibration.json) | 0.17617 | 0.17651 | −0.00029 to +0.00098 |
+| [Guided vs Network](guided-vs-policy/calibration.json) | 0.16477 | 0.16293 | −0.00283 to −0.00080 |
+
+## Reproduce the comparisons
+
+Use the [learning setup](../../docs/learning.md) and the bundled checkpoints. Commands below assume the default Cargo path. Add `--current` for a fresh upstream check. Timed matches depend on scheduling. Fixed-work mode in the [search guide](../../docs/search.md) is useful for debugging.
+
+```sh
+GUIDED='["engine/target/release/hybrid","--worlds","8","--policy","models/random/policy.safetensors","--value","models/random/value.safetensors"]'
+SEARCH='["engine/target/release/search","--worlds","8"]'
+npm run benchmark -- --pairs 1000 --seed 52100000 --workers 4 --budget 100 \
+  --a guided --a-command "$GUIDED" --b search --b-command "$SEARCH" \
+  --trace --keep all --out runs/guided-vs-search
+npm run benchmark -- --pairs 1000 --seed 52102000 --workers 2 --budget 100 \
+  --a policy --b search --b-command "$SEARCH" --trace --keep all --out runs/policy-vs-search
+npm run benchmark -- --pairs 1000 --seed 52104000 --workers 2 --budget 100 \
+  --a guided --a-command "$GUIDED" --b policy --trace --keep all --out runs/guided-vs-policy
+node scripts/audit.mjs runs/guided-vs-search
+node scripts/parity.mjs --replays runs/guided-vs-search
+node scripts/check-native.mjs --replays runs/guided-vs-search
+python learning/calibration.py runs/guided-vs-search
+```
+
+For the prediction experiments, repeat the Stage 4 opponents with `--trace --keep all`, then give each complete directory to `node scripts/score-opponent.mjs` and `node scripts/score-items.mjs`. The scripts need local recordings. The versioned pair files carry results for auditing and omit the private training-sized logs.
