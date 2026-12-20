@@ -7,7 +7,7 @@
 
 1. [Set up your browser and Mac helper once](mac.md). You can quit the setup app.
 2. On [play.pokemonshowdown.com](https://play.pokemonshowdown.com/), select your own battle room. Open the extension and choose **Connect to battle**. The browser launches the helper on demand. Analysis needs neither a local Showdown server nor a hosted AI account.
-3. Confirm the format and side in the panel. Drag it by its title or minimize it. The first connection leaves all play controls off. Opening a different tab does not transfer control.
+3. Confirm the format and side in the panel. **Guided search** automatically uses the [Gen 9 OU policy](ou-learning.md) in OU and the [Random Battle policy](learning.md) in that format. Other formats use tactical scoring. Drag it by its title or minimize it. The first connection leaves all play controls off. Opening a different tab does not transfer control.
 
 | Control | Effect |
 | --- | --- |
@@ -80,3 +80,9 @@ node scripts/check-firefox.mjs --app "$APP" --browser "$FIREFOX" --driver "$DRIV
 ```
 
 The [native test](../scripts/check-site-host.mjs) launched the packaged helper cold, opened a seat in each of the three formats and checked that the companion process had no listening TCP socket during analysis.
+
+### Packaged Gen 9 OU check
+
+On December 20, 2026 the Apple silicon package started its native helper with local practice closed. The helper produced five legal decisions each in OU, Random Battle and Random Doubles without opening an HTTP listener. The first two used guided search. Doubles used tactical scoring.
+
+Two offline games used the current official client with the packaged extension. Chrome for Testing 161 played P1 for 30 turns with 33 accepted orders, including two forced switches and one Tera. Firefox 162 played P2 for 20 turns with 24 accepted orders, including three replacements. Neither game needed a correction. A separate Chrome practice game accepted 29 extension orders and shut down cleanly. These checks cover integration only. No live site, account or opponent was involved.

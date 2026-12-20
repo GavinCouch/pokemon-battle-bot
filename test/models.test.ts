@@ -4,8 +4,8 @@ import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSy
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { FORMATS } from '../src/formats';
-import { bundledEngine, limits, settingsFor } from '../src/companion/engine';
-import { checkpoint, hybridCommand, nativeCommand } from '../src/models';
+import { bundledEngine, limits, settingsFor, engineMode } from '../src/companion/engine';
+import { checkpoint, hybridCommand, nativeCommand, ouCommand } from '../src/models';
 
 test('bind automatic model selection to the evaluated bytes and current rules', () => {
   const command = nativeCommand('hybrid');
@@ -69,4 +69,47 @@ test('Mac settings select a verified engine for every format and budget', () => 
       assert.deepEqual(settingsFor(undefined, format, preset), tactics);
     }
   }
+});
+
+test('OU uses its own actor and the evaluated transfer value with explicit format checks', () => {
+  const command = nativeCommand('hybrid', 'gen9ou');
+  assert.deepEqual(command, ouCommand(command[0]));
+  assert.deepEqual(command.slice(1), ['--ou-transfer', '--ou-policy', checkpoint('ouPolicy'),
+    '--value', checkpoint('value'), '--stratified', '--reply-weight', '0.72']);
+  assert.deepEqual(nativeCommand('policy', 'gen9ou').slice(1), [checkpoint('ouPolicy'), '--ou']);
+  assert.throws(() => nativeCommand('hybrid', 'gen9doublesou'), /Unsupported native/);
+  const bundle = { search: '/base', title: 'Guided search', hybrid: ['random'], ou: command };
+  for (const level of ['eco', 'balanced', 'maximum'] as const) {
+    assert.deepEqual(settingsFor(bundle, 'gen9ou', level).command?.slice(0, -4), command);
+    assert.equal(settingsFor(bundle, 'gen9randombattle', level).command?.[0], 'random');
+    assert.equal(settingsFor(bundle, 'gen9doublesou', level).name, 'tactical');
+  }
+});
+
+test('an actor failure disables guidance only in the affected format', t => {
+  const dir = mkdtempSync(join(tmpdir(), 'studio-ou-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  for (const path of ['bin', 'models/random', 'models/ou']) mkdirSync(join(dir, path), { recursive: true });
+  for (const name of ['hybrid', 'search']) writeFileSync(join(dir, 'bin', name), '');
+  const random = join(dir, 'models/random/policy.safetensors');
+  const ou = join(dir, 'models/ou/policy.safetensors');
+  const value = join(dir, 'models/random/value.safetensors');
+  copyFileSync(checkpoint('value'), value);
+  copyFileSync(checkpoint('policy'), random);
+  copyFileSync(checkpoint('ouPolicy'), ou);
+  const engines = () => {
+    const bundle = bundledEngine(dir);
+    return ['gen9ou', 'gen9randombattle', 'gen9championsrandombattle'].map(f => engineMode(bundle, f));
+  };
+  assert.deepEqual(engines(), ['Guided search', 'Guided search', 'Tactical']);
+  const broken = readFileSync(ou);
+  broken[broken.length - 1] ^= 1;
+  writeFileSync(ou, broken);
+  assert.throws(() => ouCommand('binary', join(dir, 'models')), /Unverified ouPolicy/);
+  assert.deepEqual(engines(), ['Search', 'Guided search', 'Tactical']);
+  copyFileSync(checkpoint('ouPolicy'), ou);
+  copyFileSync(ou, random);
+  assert.deepEqual(engines(), ['Guided search', 'Search', 'Tactical']);
+  writeFileSync(value, '');
+  assert.deepEqual(engines(), ['Search', 'Search', 'Tactical']);
 });

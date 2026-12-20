@@ -30,7 +30,7 @@ Firefox uses [Mozilla's native messaging protocol](https://developer.mozilla.org
 
 The `--current` flag verifies the simulator and OU tables and dates the app's [data status](formats.md#keeping-rules-and-estimates-current). If you need an offline build after installing the dependencies, omit `--current`. The practice room then labels the data as an offline pin. AI calculations run on the Mac in both modes. Website battles still use Showdown’s own connection.
 
-These commands include [guided search](learning.md) and a separate search binary for use if the model check fails. Install Rust with Cargo and a C linker before building and adjust the binary paths if you set `CARGO_TARGET_DIR`. No Python installation or cloud AI service is needed to play. To build just the tactical player, omit the two engine steps and both binary flags. The tactical player makes the same calculation at each strength. The [format list](formats.md) shows which strategies are available in each ruleset.
+The build includes the [Gen 9 OU policy](ou-learning.md), the [Random Battle policy](learning.md) and a separate search binary for use if a model check fails. Each battle selects its policy automatically. Install Rust with Cargo and a C linker before building and adjust the binary paths if you set `CARGO_TARGET_DIR`. No Python installation or cloud AI service is needed to play. To build just the tactical player, omit the two engine steps and both binary flags. The tactical player makes the same calculation at each strength. The [format list](formats.md) shows which strategies are available in each ruleset.
 
 | Search preset | Target time per decision | CPU threads | Sampled teams |
 | --- | ---: | ---: | ---: |

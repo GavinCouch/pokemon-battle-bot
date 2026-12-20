@@ -99,7 +99,9 @@ async function compare(flags, begin) {
       }
     }
     assert(searched > 50 && blindChecks > 50);
-    for (const player of players) {
+    // The two explicitly configured Random Battle workers must reject OU.
+    // The default policy switches models automatically, tested below.
+    for (const player of [a, b]) {
       await assert.rejects(async () => player.start({
         format: 'gen9ou', side: 'p1', seed: stream(19, 'p1-bot'),
       }), /format or rules revision mismatch/);
@@ -169,3 +171,29 @@ await compare(['--hints'], 53100500);
 await compare(['--stratified', '--habits'], 53100600);
 await compare(null, 53100700);
 await compare(['--stratified', '--reply-weight', '0.72', '--focus-replies'], 53100800);
+
+// Exercise both default CLI paths past OU preview. A single competitor
+// must also be able to change formats between local games.
+for (const name of ['hybrid', 'policy']) {
+  const player = competitor({ name, budgetMs: 100 });
+  try {
+    for (const format of ['gen9ou', FORMAT, 'gen9ou']) {
+      const game = match(91221, { p1: 'left', p2: 'right' }, format);
+      try {
+        await player.start({ seed: stream(91221, 'p1-bot'), side: 'p1', format });
+        let step = game.next();
+        assert(!step.done);
+        if (format === 'gen9ou') {
+          const lead = await player.decide(step.value[0]);
+          assert(step.value[0].view.request.teamPreview && step.value[0].legal.includes(lead.action));
+          step = game.next([lead.action, step.value[1].legal[0]]);
+          assert(!step.done);
+        }
+        const offer = step.value.find(x => x.side === 'p1');
+        const choice = await player.decide(offer);
+        assert(!choice.fallback && offer.legal.includes(choice.action));
+      } finally { game.return(); }
+    }
+  } finally { player.stop(); }
+}
+console.log('Verified native OU preview, regular moves and format changes');

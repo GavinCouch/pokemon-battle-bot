@@ -6,7 +6,7 @@ import { dirname, join } from 'node:path';
 import { match, stream, type Offer, type Side } from '../battle';
 import { competitor, type Competitor, type Decision, type Settings } from '../competitor';
 import { FORMATS, rules } from '../formats';
-import { hybridCommand } from '../models';
+import { hybridCommand, ouCommand } from '../models';
 import { checkData, FORMAT } from '../data';
 
 export const root = dirname(findPackageJSON('./', __filename)!);
@@ -34,16 +34,22 @@ export type Factory = (format: string, side: Side, seed: PRNGSeed, strength: Str
 export interface Bundle {
   search: string;
   hybrid?: string[];
+  ou?: string[];
   title: string;
 }
 
-// Never apply Random Battle weights to OU or either Champions ruleset.
+// Each supported ruleset has its own separately verified model command.
 export function settingsFor(bundle: Bundle | undefined, format: string, strength: Strength): Settings {
   const { threads, worlds, budgetMs } = limits(strength);
   if (!bundle || (format !== FORMAT && format !== 'gen9ou')) return { name: 'tactical', budgetMs };
-  const hybrid = format === FORMAT ? bundle.hybrid : undefined;
+  const hybrid = format === FORMAT ? bundle.hybrid : bundle.ou;
   const command = [...(hybrid ?? [bundle.search]), '--threads', String(threads), '--worlds', String(worlds)];
   return { name: hybrid ? 'hybrid' : 'search', command, budgetMs };
+}
+
+export function engineMode(bundle: Bundle | undefined, format: string) {
+  const { name } = settingsFor(bundle, format, 'balanced');
+  return name === 'hybrid' ? 'Guided search' : name === 'search' ? 'Search' : 'Tactical';
 }
 
 // Keep one engine per active seat. A reusable child sees exactly the same
@@ -71,24 +77,35 @@ export function bundledEngine(dir = root): Bundle | undefined {
   if (!existsSync(search)) return;
   const binary = join(dir, 'bin/hybrid');
   if (!existsSync(binary)) return { search, title: 'Search' };
+  // A missing, stale or damaged actor only affects that format. An
+  // explicitly requested model still fails loudly in the benchmark.
+  const bundle: Bundle = { search, title: 'Search · model unavailable' };
   try {
-    const hybrid = hybridCommand(binary, join(dir, 'models/random'));
-    return { search, hybrid, title: 'Guided search' };
-  } catch {
-    // A benchmark with a named policy fails explicitly. A local room can
-    // safely use the separately bundled search engine on the same rules.
-    return { search, title: 'Search · model unavailable' };
-  }
+    bundle.hybrid = hybridCommand(binary, join(dir, 'models/random'));
+    bundle.title = 'Guided search';
+  } catch { /* Use the separate native search binary. */ }
+  try {
+    bundle.ou = ouCommand(binary, join(dir, 'models'));
+  } catch { /* OU also has an independent non-neural path. */ }
+  return bundle;
 }
 
-export async function verifyEngine(factory: Factory) {
+export async function verifyEngine(factory: Factory, format: string = FORMAT) {
   checkData();
-  const game = match(20, { p1: 'check', p2: 'check' });
-  const engine = factory(FORMAT, 'p1', stream(20, 'p1-bot'), 'eco');
+  const game = match(20, { p1: 'check', p2: 'check' }, format);
+  const engine = factory(format, 'p1', stream(20, 'p1-bot'), 'eco');
   try {
-    const first = game.next();
-    assert(!first.done);
-    const offer = first.value[0];
+    let step = game.next();
+    assert(!step.done);
+    if (step.value[0].view.request.teamPreview) {
+      const first = step.value[0];
+      const lead = await engine.decide(first);
+      assert(!lead.fallback && first.legal.includes(lead.action), 'Engine could not select a lead');
+      step = game.next(step.value.map(o => o.side === 'p1' ? lead.action : o.legal[0]));
+      assert(!step.done);
+    }
+    const offer = step.value.find(o => o.side === 'p1');
+    assert(offer && !offer.view.request.teamPreview);
     const response = await engine.decide(offer);
     assert(!response.fallback && offer.legal.includes(response.action), 'Engine did not pass its opening test');
   } finally {

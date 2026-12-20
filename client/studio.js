@@ -11,7 +11,7 @@ const title = value => value ? value[0].toUpperCase() + value.slice(1) : '';
 const panel = by('battle');
 const identity = location.hash.slice(1) || sessionStorage.getItem('studio.ticket');
 history.replaceState(null, '', '/');
-let socket, formats, engine, current, busy;
+let socket, formats, current, busy;
 const formatName = format => formats.find(f => f.format === format)?.name.replace(/[[\]]/g, '') ?? format;
 const send = payload => {
   if (socket?.readyState !== WebSocket.OPEN) throw Error('This battle is disconnected');
@@ -128,9 +128,7 @@ function propose(el) {
 }
 
 function engineFor(format) {
-  if (engine === 'Tactical') return engine;
-  if (format === 'gen9ou') return 'Search';
-  return format === 'gen9randombattle' ? engine : 'Tactical';
+  return formats.find(f => f.format === format)?.engine ?? 'Tactical';
 }
 
 function choices() {
@@ -297,7 +295,6 @@ if (identity && location.hostname === '127.0.0.1') {
       sessionStorage.setItem('studio.ticket', identity);
       sessionStorage.setItem('studio.tab', msg.tab);
       formats = msg.formats;
-      engine = msg.engine;
       Object.assign(panel.dataset, { tab: msg.tab, binding: msg.binding, endpoint: socket.url, revision: msg.revision });
       by('connection').textContent = 'Local · Connected';
       by('connection').classList.add('online');

@@ -63,7 +63,7 @@ export function serve(path: string) {
           return;
         }
         if (call.op === 'start') {
-          local ??= new LocalServer(factory, bundle?.title ?? 'Tactical');
+          local ??= new LocalServer(factory, bundle?.title ?? 'Tactical', bundle);
           ready ??= local.start().catch(error => { ready = undefined; throw error; });
           await ready;
           if (socket.destroyed) return;
