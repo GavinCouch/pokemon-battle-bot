@@ -26,3 +26,11 @@ In a separate 2,000-game comparison against the same search with the reply weigh
 [Summary](fixed/summary.json) · [Pairs](fixed/pairs.jsonl) · [Losses](fixed/losses.jsonl) · [Audit](fixed/audit.json)
 
 All 2,000 replays verified. Neither side needed a fallback move. The forecast still misses about half of all eligible choices. These historical opponents, teams and search budgets limit what the results can tell us about a different player.
+
+### Matching time instead of simulation count
+
+At a soft 100 ms per decision, the same forecast scored **52.925%** (paired 95% interval 50.95–54.875%) with 1,058 wins, 941 losses and one tie on 1,000 fresh pairs. No fallback actions occurred. Both sides used eight sampled teams. The median decision took 102.92 ms with the forecast and 103.06 ms without. The corresponding 95th percentiles were 156.33 and 156.89 ms. These are matched targets under CPU contention. The maximum observed time was 524.78 ms.
+
+The head-to-head tests support enabling the reply model for Gen 9 Random Battle. The build uses `--stratified --illusion --reply-weight 0.72` with the two search checkpoints. This comparison measures the added forecast with stratification and disguise handling already enabled on both sides. Verification compared 687,689 protocol messages with zero mismatches and checked 71,240 decision requests against the native tracker.
+
+[Summary](clock/summary.json) · [Pairs](clock/pairs.jsonl) · [Losses](clock/losses.jsonl) · [Audit](clock/audit.json) · [Calibration](clock/calibration.json)
