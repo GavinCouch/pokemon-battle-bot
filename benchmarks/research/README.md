@@ -52,6 +52,30 @@ The published checkpoints have different training histories. For example, the po
 5. **Treat uncertainty explicitly.** Resample whole independent matchups 10,000 times for a paired 95% interval. A positive player result requires its lower bound to exceed 50%. The equivalent requirement for a team difference is a lower bound above zero. The intervals are per comparison. Screening many variants can produce a false positive. Keep inconclusive and negative results on their experimental branches.
 6. **Verify before release.** Require an independently positive repeat on fresh seeds with the same player files and allowances. Review all corrections, timeouts, fallback use, replay checks and the results against other team distributions and opponents. Test the candidate again against the integrated player whenever another change affects it. A status of `eligibleForReview` never publishes code or changes a default.
 
+### What did each player actually search?
+
+Run `node scripts/audit.mjs runs/trial --planning` on a complete archived comparison. The optional [diagnostics](../../src/research-trace.ts) write `planning.json` while verifying the existing replays. They run outside the player process. The archived choices have already been made.
+
+- `simulations`, `worlds` and `maximumDepth` give the 5th, 50th and 95th percentiles per searched decision. `terminalFraction` counts simulations that reached a result.
+- `tera` counts paired probes with and without Tera against the same reply. `meanSimulatedGainWhenSelected` describes only positions where the player chose the probed Tera move. This selected subset cannot establish a win-rate gain.
+- `cfr` and `endgame` count reported solver decisions. A strategy is marked mixed if no action has at least 95% probability. `observedFraction` measures how many cells in the reduced payoff tables came from search. `gap` is the solver's reported uncertainty within the sampled game.
+- `replies` compares exploration frequencies with the other player's recorded choice at the same simultaneous decision. It excludes preview, waiting, replacement and all games with corrected orders. This exclusion affects only reply diagnostics. All of those games still count in win rates. `covered` counts requests with reported reply visits. `brier` is the average sum of squared errors over ordinary moves, Tera moves and switches. These search frequencies include exploratory choices. Do not interpret them as calibrated probabilities.
+- For actual attacking or utility moves in covered decisions, `top1` and `top3` count matches to the recorded move by name regardless of Tera. An unreported move counts as a miss. Ties for the most visited category follow the order in `labels`.
+
+### Did the decision change?
+
+Use [compare-choices](../../scripts/compare-choices.mjs) to replay a common set of player views through two local binaries. Specify trusted commands explicitly. The tool follows the original replay after a disagreement so later decisions still have the same history, private observation and legal options. It verifies both outputs against that request. The two players share a private decision seed, simulation target and number of hidden teams. A disagreement shows sensitivity to the change. It does not tell us which choice was better.
+
+For example, use the first 64 pairs of the [fixed-work comparison](../stage-6/ou/guidance/) beginning at seed 83202048, with its original replays in `runs/ou-focus1000`. Run from the project root after building both workers. Check that identical commands give zero differences before comparing variants.
+
+```sh
+node scripts/compare-choices.mjs runs/ou-focus1000 64 \
+  '["engine/target/release/hybrid","--ou-transfer","--ou-policy","models/ou/policy.safetensors","--value","models/random/value.safetensors","--stratified","--reply-weight","0.72","--focus-replies"]' \
+  '["engine/target/release/hybrid","--ou-transfer","--ou-policy","models/ou/policy.safetensors","--value","models/random/value.safetensors","--stratified","--reply-weight","0.72"]' 1024 8
+```
+
+`changed` counts different submitted orders among `meaningful` decisions with multiple legal choices. `teraOnly` counts toggles of Tera for the same move. `toSwitch`, `fromSwitch`, `changedSwitch` and `changedMove` account for the other differences relative to the second command. `toTera` and `fromTera` also include changes to another move or switch and overlap those columns. The history digest and baseline choice digest should match across all variants.
+
 ### Reproduce the checks
 
 Run `npm test`. For a complete trial, run the benchmark and the three replay checks on the corresponding branch. Save `run.json`, `summary.json`, `pairs.jsonl`, `audit.json`, `native.json` and `parity.json` in a directory named after the variant ID. This review command validates the historical run identity. A new rerun needs its own start record and file hashes.
