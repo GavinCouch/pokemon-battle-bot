@@ -1,0 +1,114 @@
+{
+  "format": "gen9randombattle",
+  "revision": "fffbaec21d70695badea6bdf6b6c2d2747c56954",
+  "seed": 52202000,
+  "player": "guided",
+  "opponent": "simple",
+  "fallbackGames": [
+    0,
+    0
+  ],
+  "fallbackReasons": [
+    {},
+    {}
+  ],
+  "countingOpponentFallbacksAsLosses": {
+    "games": 2000,
+    "wins": 1950,
+    "ties": 0,
+    "losses": 50,
+    "score": 0.975,
+    "margin": 0.95,
+    "score95": [
+      0.968,
+      0.982
+    ],
+    "margin95": [
+      0.936,
+      0.964
+    ],
+    "replicates": 10000,
+    "degenerate": false,
+    "aheadPairs": 951,
+    "evenPairs": 48,
+    "behindPairs": 1
+  },
+  "lossesWithoutTera": 4,
+  "largestDeclineByEvent": {
+    "ownMiss": 5,
+    "opponentImmunity": 1,
+    "incomingCriticalHit": 5,
+    "other": 2,
+    "ownKnockout": 17,
+    "opponentSwitch": 10,
+    "ownSwitch": 2,
+    "ownTera": 3,
+    "status": 1,
+    "failedMove": 1,
+    "unableToMove": 3
+  },
+  "predictions": 41347,
+  "brier": 0.10916,
+  "bins": [
+    {
+      "from": 0,
+      "n": 118,
+      "mean": 0.05279,
+      "achieved": 0.20339
+    },
+    {
+      "from": 0.1,
+      "n": 239,
+      "mean": 0.15367,
+      "achieved": 0.58159
+    },
+    {
+      "from": 0.2,
+      "n": 333,
+      "mean": 0.25925,
+      "achieved": 0.75075
+    },
+    {
+      "from": 0.3,
+      "n": 1019,
+      "mean": 0.35769,
+      "achieved": 0.80765
+    },
+    {
+      "from": 0.4,
+      "n": 3227,
+      "mean": 0.46035,
+      "achieved": 0.92098
+    },
+    {
+      "from": 0.5,
+      "n": 6726,
+      "mean": 0.55002,
+      "achieved": 0.96045
+    },
+    {
+      "from": 0.6,
+      "n": 6309,
+      "mean": 0.64988,
+      "achieved": 0.9721
+    },
+    {
+      "from": 0.7,
+      "n": 6199,
+      "mean": 0.75044,
+      "achieved": 0.97354
+    },
+    {
+      "from": 0.8,
+      "n": 7018,
+      "mean": 0.85207,
+      "achieved": 0.98504
+    },
+    {
+      "from": 0.9,
+      "n": 10159,
+      "mean": 0.95752,
+      "achieved": 0.99862
+    }
+  ]
+}

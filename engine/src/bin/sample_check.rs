@@ -18,9 +18,30 @@ fn main() {
         let mut extra = vec![];
         let mut type_checks = 0;
         let mut slots = vec![];
+        let mut roster = vec![];
+        let activations = sample::activations(pos.history, ctx.view.me);
         for draw in 0..3 {
-            let mut b = sample::draw(&ctx, &mut rng, sample::before_upkeep(pos.history))
-                .map_err(|e| format!("{e:?}"))?;
+            let mut b = sample::draw(
+                &ctx,
+                &mut rng,
+                sample::before_upkeep(pos.history),
+                activations,
+                None,
+            )
+            .map_err(|e| format!("{e:?}"))?;
+            if draw == 0 {
+                for p in b.state().sides[0].team.iter() {
+                    roster.push(json!({
+                        "name": DEX.species(p.species).name,
+                        "hp": p.hp,
+                        // A request shows the original stats during Transform.
+                        "stats":p.volatile_counters.transform.map_or(p.stats.0, |t| t.stats.0),
+                        "ability":DEX.ability(p.ability).name,
+                        "item":p.item.map_or("", |id|DEX.item(id).name),
+                        "moves":p.moves.iter().map(|mv| (DEX.move_(mv.id).name,mv.pp)).collect::<Vec<_>>()
+                    }));
+                }
+            }
             for k in 0..2 {
                 let side = &b.state().sides[k];
                 if draw == 0 {
@@ -33,6 +54,15 @@ fn main() {
                         "healingWish":slot.has(C::HealingWish),
                         "lunarDance":slot.has(C::LunarDance),
                         "reviving":slot.has(C::RevivalBlessing),
+                        "transformed":active.volatile_counters.transform.map(|t|DEX.species(t.species).name),
+                        "originalMoves":active.volatile_counters.transform.map(|t| t.moves.iter().map(|m|DEX.move_(m.id).name).collect::<Vec<_>>()),
+                        "stats":active.stats.0,
+                        "paradox":active.volatiles.has(Volatiles::PROTOSYNTHESIS | Volatiles::QUARK_DRIVE).then_some(active.volatile_counters.paradox_stat),
+                        "booster":active.volatile_counters.paradox_booster,
+                        "unburden":active.volatiles.has(Volatiles::UNBURDEN),
+                        "abilityStats":battle_engine::evaluate::ability_stats(active),
+                        "baseStats":active.set_stats.0,
+                        "moves":active.moves.iter().map(|m|DEX.move_(m.id).name).collect::<Vec<_>>(),
                         "foreseen":future.map(|f| f.ending_turn+1),
                         "roost":active.volatiles.has(Volatiles::ROOST),
                         "flying": active.types.contains(pikapro::data::Type::Flying)
@@ -94,7 +124,7 @@ fn main() {
             }
         }
         Ok(
-            json!({"action":pos.legal[0],"typeChecks":type_checks,"missing":missing,"extra":extra,"turn":ctx.view.turn(),"slots":slots}),
+            json!({"action":pos.legal[0],"roster":roster,"typeChecks":type_checks,"missing":missing,"extra":extra,"turn":ctx.view.turn(),"slots":slots}),
         )
     });
 }

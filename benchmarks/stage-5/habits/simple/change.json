@@ -1,0 +1,24 @@
+{
+  "format": "gen9randombattle",
+  "revision": "fffbaec21d70695badea6bdf6b6c2d2747c56954",
+  "seed": 52202000,
+  "budgetMs": 100,
+  "opponent": "simple",
+  "pairs": 1000,
+  "gamesPerVersion": 2000,
+  "before": 0.975,
+  "after": 0.978,
+  "delta": 0.003,
+  "delta95": [
+    -0.0025,
+    0.0085
+  ],
+  "replicates": 10000,
+  "degenerate": false,
+  "improved": 19,
+  "worsened": 13,
+  "same": 1968,
+  "improvedPairs": 18,
+  "worsenedPairs": 12,
+  "evenPairs": 970
+}

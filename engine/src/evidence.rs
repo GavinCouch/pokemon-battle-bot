@@ -1,0 +1,434 @@
+//! Persistent *public* clues about unrevealed equipment. Absence of
+//! an expected effect changes likelihood without ruling out a legal set.
+//! Rebuild from this player's preceding channel, including past switches.
+use crate::{priors::Evidence, sample};
+use pikapro::{
+    BattleRng, PokemonSet, SideId,
+    data::{
+        SpeciesId,
+        gen9::{DEX, abilities as a, items as i},
+    },
+};
+use pikapro_rl::encode::{MonRef, ViewCtx};
+use std::collections::HashMap;
+
+#[derive(Default, Debug, Clone, Copy)]
+struct Clues {
+    missed_heals: u8,
+    clean_hits: u8,
+    free_entry: bool,
+    took_rocks: bool,
+    changed_move: bool,
+    entered: bool,
+    traded: bool,
+    changed_ability: bool,
+}
+
+impl Clues {
+    fn weight(self, known: &Evidence, set: &PokemonSet) -> f32 {
+        let mut w = 1.;
+        let ignores = set.ability == a::MAGIC_GUARD;
+        if known.item.is_none() && !self.traded {
+            match set.item {
+                Some(i::LEFTOVERS | i::BLACK_SLUDGE) if self.missed_heals > 0 => {
+                    w *= if self.missed_heals >= 2 { 0.008 } else { 0.05 };
+                }
+                Some(i::LIFE_ORB)
+                    if self.clean_hits > 0 && !ignores && set.ability != a::SHEER_FORCE =>
+                {
+                    w *= if self.clean_hits >= 2 { 0.006 } else { 0.04 };
+                }
+                Some(i::CHOICE_BAND | i::CHOICE_SCARF | i::CHOICE_SPECS) if self.changed_move => {
+                    w *= 0.018
+                }
+                Some(i::AIR_BALLOON) if self.entered => w *= 0.035,
+                Some(i::HEAVY_DUTY_BOOTS) if self.took_rocks => w *= 0.008,
+                _ => {}
+            }
+            if self.free_entry && !ignores && set.item != Some(i::HEAVY_DUTY_BOOTS) {
+                w *= 0.02;
+            }
+        }
+        if self.entered
+            && !self.changed_ability
+            && known.ability.is_none()
+            && matches!(
+                set.ability,
+                a::INTIMIDATE
+                    | a::MOLD_BREAKER
+                    | a::PRESSURE
+                    | a::UNNERVE
+                    | a::DROUGHT
+                    | a::DRIZZLE
+                    | a::SAND_STREAM
+                    | a::SNOW_WARNING
+                    | a::DOWNLOAD
+                    | a::FRISK
+            )
+        {
+            w *= 0.09;
+        }
+        w
+    }
+}
+
+#[derive(Default)]
+struct Visit<'a> {
+    id: Option<SpeciesId>,
+    last: Option<&'a str>,
+    hurt: bool,
+    pending_rocks: bool,
+    dealt_damage: bool,
+    attacking: bool,
+    recovered: bool,
+    magic_room: bool,
+}
+
+fn injured(hp: &str) -> bool {
+    let Some((n, d)) = hp.split(' ').next().unwrap_or("").split_once('/') else {
+        return false;
+    };
+    n != d && n != "0"
+}
+
+fn scan(lines: &[String], foe: SideId) -> HashMap<SpeciesId, Clues> {
+    let (them, us) = if foe == SideId::P2 {
+        ("p2", "p1")
+    } else {
+        ("p1", "p2")
+    };
+    let mut all = HashMap::<SpeciesId, Clues>::new();
+    let mut active = Visit::default();
+    let mut rocks = [false; 2];
+    for line in lines {
+        let mut parts = line.split('|').skip(1);
+        let kind = parts.next().unwrap_or("");
+        let who = parts.next().unwrap_or("");
+        let arg = parts.next().unwrap_or("");
+        let rival = who.starts_with(them);
+        if let Some(id) = active.id
+            && matches!(
+                kind,
+                "move" | "cant" | "upkeep" | "turn" | "switch" | "drag" | "faint"
+            )
+        {
+            let clues = all.entry(id).or_default();
+            if active.pending_rocks && !active.magic_room {
+                clues.free_entry = true;
+            }
+            active.pending_rocks = false;
+            if active.dealt_damage && !active.magic_room {
+                clues.clean_hits = clues.clean_hits.saturating_add(1);
+            }
+            active.attacking = false;
+            active.dealt_damage = false;
+            if kind == "upkeep" && active.hurt && !active.recovered && !active.magic_room {
+                clues.missed_heals = clues.missed_heals.saturating_add(1);
+            }
+            if kind == "turn" {
+                active.recovered = false;
+            }
+        }
+        match kind {
+            "-fieldstart" | "-fieldend" if who.ends_with("Magic Room") => {
+                active.magic_room = kind == "-fieldstart";
+            }
+            "-sidestart" | "-sideend" if arg.ends_with("Stealth Rock") => {
+                rocks[usize::from(rival)] = kind == "-sidestart";
+            }
+            "-swapsideconditions" => rocks.swap(0, 1),
+            "switch" | "drag" | "replace" if rival => {
+                // Discard suspect evidence rather than assigning the
+                // disguised Pokémon's decisions to an innocent teammate.
+                if kind == "replace"
+                    && let Some(id) = active.id
+                {
+                    all.remove(&id);
+                }
+                let id = DEX.species_by_name(arg.split(',').next().unwrap_or(""));
+                let hp = parts.next().unwrap_or("");
+                active = Visit {
+                    id,
+                    pending_rocks: rocks[1] && kind != "replace",
+                    hurt: injured(hp),
+                    magic_room: active.magic_room,
+                    ..Visit::default()
+                };
+                if let Some(id) = id {
+                    all.entry(id).or_default().entered = kind != "replace";
+                }
+            }
+            "faint" if rival => {
+                active = Visit {
+                    magic_room: active.magic_room,
+                    ..Visit::default()
+                }
+            }
+            "move" if rival && !line.contains("[from]") && arg != "Struggle" => {
+                if let Some(id) = active.id
+                    && active.last.is_some_and(|m| m != arg)
+                {
+                    all.entry(id).or_default().changed_move = true;
+                }
+                active.attacking = true;
+                active.last = Some(arg);
+            }
+            "-damage" if who.starts_with(us) && active.attacking && !line.contains("[from]") => {
+                active.dealt_damage = true;
+            }
+            "-heal" | "-damage" if rival => {
+                active.hurt = injured(arg);
+                if kind == "-heal" && line.contains("[from] item:") {
+                    active.recovered = true;
+                }
+                if line.contains("[from] item: Life Orb") {
+                    active.dealt_damage = false;
+                }
+                if let Some(id) = active.id
+                    && line.contains("[from] Stealth Rock")
+                {
+                    active.pending_rocks = false;
+                    all.entry(id).or_default().took_rocks = true;
+                }
+            }
+            "-item" | "-enditem" if rival => {
+                if let Some(id) = active.id {
+                    all.entry(id).or_default().traded = true;
+                }
+            }
+            "-ability" | "-endability" if rival => {
+                if let Some(id) = active.id {
+                    all.entry(id).or_default().changed_ability = true;
+                }
+            }
+            _ => {}
+        }
+    }
+    all
+}
+
+#[derive(Default)]
+pub struct Posterior {
+    variants: HashMap<u8, Vec<(&'static PokemonSet, f32)>>,
+}
+
+impl Posterior {
+    pub fn from_view(ctx: &ViewCtx<'_>, lines: &[String], history: bool) -> Self {
+        let observations = if history {
+            scan(lines, ctx.view.me.foe())
+        } else {
+            HashMap::new()
+        };
+        let mut table = Self::default();
+        for mon in &ctx.mons[1] {
+            if !mon.present() || mon.is_fainted() {
+                continue;
+            }
+            let proof = Evidence::from_mon(mon);
+            let clues = observations
+                .get(&proof.species)
+                .copied()
+                .unwrap_or_default();
+            let mut candidates = vec![];
+            let mut total = 0.;
+            for (set, n) in proof.candidates() {
+                let likelihood = if mon.is_active() {
+                    sample::likelihood(ctx, mon, set)
+                } else {
+                    1.
+                };
+                let mass = *n as f32 * clues.weight(&proof, set) * likelihood;
+                total += mass;
+                candidates.push((set, mass));
+            }
+            if total > 0. {
+                for (_, w) in &mut candidates {
+                    *w /= total;
+                }
+                table.variants.insert(mon.row, candidates);
+            }
+        }
+        table
+    }
+
+    pub fn weights(&self, mon: &MonRef<'_>) -> &[(&'static PokemonSet, f32)] {
+        self.variants.get(&mon.row).map_or(&[], Vec::as_slice)
+    }
+
+    // Keep whole movesets together. Nearby quantiles should usually
+    // agree on the item, ability, and defensive Tera type.
+    pub fn group(&mut self) {
+        for options in self.variants.values_mut() {
+            options.sort_by_key(|(s, _)| (s.item, s.ability, s.tera_type.map(|v| v as u8)));
+        }
+    }
+}
+
+#[derive(Clone, Copy)]
+pub struct Draw<'a> {
+    pub posterior: &'a Posterior,
+    pub roster: Option<&'a crate::composition::Roster>,
+    pub strata: Option<&'a [f32; 6]>,
+}
+
+fn uniform(rng: &mut BattleRng) -> f32 {
+    (rng.next_u32() >> 8) as f32 / 16777216.
+}
+
+// Latin hypercube sampling gives each known team member an independent
+// random permutation, including when worlds are distributed across threads.
+// The side cannot see which unrevealed set the referee actually generated.
+pub fn strata(seed: u64, n: usize) -> Vec<[f32; 6]> {
+    let mut rng = BattleRng::new(pikapro::Seed::fast(seed ^ 0x62efdb9e46a2c38b));
+    let columns: [Vec<f32>; 6] = std::array::from_fn(|_| {
+        let mut column = vec![0.; n];
+        for i in 0..n {
+            let j = rng.random((i + 1) as u32) as usize;
+            column[i] = column[j];
+            column[j] = (i as f32 + uniform(&mut rng)) / n as f32;
+        }
+        column
+    });
+    (0..n)
+        .map(|i| std::array::from_fn(|slot| columns[slot][i]))
+        .collect()
+}
+
+impl Draw<'_> {
+    pub fn sample(&self, mon: &MonRef<'_>, rng: &mut BattleRng) -> Option<PokemonSet> {
+        let members = self.posterior.weights(mon);
+        let mut draw = self
+            .strata
+            .and_then(|r| r.get(mon.row as usize).copied())
+            .unwrap_or_else(|| uniform(rng));
+        for (s, mass) in members {
+            draw -= mass;
+            if draw <= 0. {
+                return Some((*s).clone());
+            }
+        }
+        members.last().map(|(s, _)| (*s).clone())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn independent_strata_cover_every_row_and_repeat_by_seed() {
+        for n in [1, 6, 8, 19, 24, 128, 512] {
+            let data = strata(17, n);
+            assert_eq!(data, strata(17, n));
+            assert_ne!(data, strata(118, n));
+            for slot in 0..6 {
+                let mut bins = data
+                    .iter()
+                    .map(|r| (r[slot] * n as f32) as usize)
+                    .collect::<Vec<_>>();
+                bins.sort_unstable();
+                assert_eq!(bins, (0..n).collect::<Vec<_>>());
+            }
+            assert!(data.iter().any(|r| r[1] != r[0]));
+        }
+    }
+
+    fn clues(text: &str) -> Clues {
+        let id = DEX.species_by_name("Hydrapple").unwrap();
+        let history = text
+            .lines()
+            .map(|s| s.trim().to_string())
+            .collect::<Vec<_>>();
+        scan(&history, SideId::P2)
+            .get(&id)
+            .copied()
+            .unwrap_or_default()
+    }
+
+    #[test]
+    fn missing_recoil_and_recovery_are_evidence_but_not_proof() {
+        let c = clues(
+            "
+        |switch|p2a: Hydrapple|Hydrapple, L78|92/100
+        |move|p2a: Hydrapple|Fickle Beam|p1a: Uxie
+        |-damage|p1a: Uxie|91/241
+        |upkeep
+        |turn|4
+        |move|p2a: Hydrapple|Earth Power|p1a: Uxie
+        |-immune|p1a: Uxie
+        |upkeep
+        ",
+        );
+        assert_eq!((c.missed_heals, c.clean_hits, c.changed_move), (2, 1, true));
+        let id = DEX.species_by_name("Hydrapple").unwrap();
+        let proof = Evidence {
+            species: id,
+            ..Evidence::default()
+        };
+        let mut s = PokemonSet::new(id);
+        s.item = Some(i::LIFE_ORB);
+        assert!((0.001..0.1).contains(&c.weight(&proof, &s)));
+        s.ability = a::SHEER_FORCE;
+        assert_eq!(c.weight(&proof, &s), 1.);
+        s.item = Some(i::CHOICE_SPECS);
+        assert!(c.weight(&proof, &s) < 0.1);
+        s.item = Some(i::LEFTOVERS);
+        assert!(c.weight(&proof, &s) < 0.01);
+        s.item = Some(i::ASSAULT_VEST);
+        assert_eq!(c.weight(&proof, &s), 1.);
+    }
+
+    #[test]
+    fn track_rocks_across_court_change_and_remember_across_visits() {
+        let c = clues(
+            "
+        |-sidestart|p1: Alice|move: Stealth Rock
+        |-swapsideconditions
+        |switch|p2a: Hydrapple|Hydrapple, L78|100/100
+        |move|p2a: Hydrapple|Fickle Beam|p1a: Uxie
+        |upkeep
+        |switch|p2a: Uxie|Uxie, L80|100/100
+        |-damage|p2a: Uxie|88/100|[from] Stealth Rock
+        |-sideend|p2: Bob|move: Stealth Rock
+        |switch|p2a: Hydrapple|Hydrapple, L78|100/100
+        |move|p2a: Hydrapple|Earth Power|p1a: Uxie
+        ",
+        );
+        assert!(c.free_entry && !c.took_rocks && !c.changed_move);
+        let c = clues(
+            "
+        |-sidestart|p2: Bob|move: Stealth Rock
+        |switch|p2a: Hydrapple|Hydrapple, L78|100/100
+        |-damage|p2a: Hydrapple|88/100|[from] Stealth Rock
+        |turn|3
+        ",
+        );
+        assert!(c.took_rocks && !c.free_entry);
+    }
+
+    #[test]
+    fn no_evidence_from_copied_moves_illusion_or_suppressed_items() {
+        let c = clues(
+            "
+        |-fieldstart|move: Magic Room
+        |switch|p2a: Hydrapple|Hydrapple, L78|70/100
+        |move|p2a: Hydrapple|Sleep Talk|p2a: Hydrapple
+        |move|p2a: Hydrapple|Fickle Beam|p1a: Uxie|[from]move: Sleep Talk
+        |-damage|p1a: Uxie|91/241
+        |upkeep
+        ",
+        );
+        assert_eq!(
+            (c.missed_heals, c.clean_hits, c.changed_move),
+            (0, 0, false)
+        );
+        let c = clues(
+            "
+        |switch|p2a: Hydrapple|Hydrapple, L78|92/100
+        |upkeep
+        |replace|p2a: Zoroark|Zoroark, L78|87/100
+        ",
+        );
+        assert_eq!(c.missed_heals, 0);
+    }
+}

@@ -18,10 +18,20 @@ The app targets macOS 13.5 or newer. The tested build runs on Apple silicon. Use
 ```sh
 npm ci
 npm test
-npm run mac:build -- --out runs/mac
+npm run engine:build
+npm run engine:test
+npm run mac:build -- --out runs/mac --search engine/target/release/search --hybrid engine/target/release/hybrid
 ```
 
-The default build uses the tactical policy. A search-enabled build can use separate thinking budgets. All three presets make the same tactical calculation when search is absent.
+These commands include [guided search](learning.md) and a separate search binary for use if the model check fails. Install Rust with Cargo and a C linker before building and adjust the binary paths if you set `CARGO_TARGET_DIR`. No Python installation or cloud AI service is needed to play. To build just the tactical player, omit the two engine steps and both binary flags. The tactical player makes the same calculation at each strength.
+
+| Search preset | Target time per decision | CPU threads | Sampled teams |
+| --- | ---: | ---: | ---: |
+| Eco | 120 ms | 1 | 8 |
+| Balanced | 750 ms | Up to 4 | 20 |
+| Maximum | 3 seconds | Available cores minus two, between 1 and 64 | Four per thread |
+
+On a high-core-count Mac Studio, use Maximum to explore more opponent teams in parallel. A single forced choice returns immediately. Different clocks and scheduling can change which action wins the search. Maximum is the largest compute budget. Its win rate depends on the opponent.
 
 ## Play a battle
 
@@ -51,3 +61,5 @@ node scripts/check-browser.mjs --app "$APP" --browser "$BROWSER"
 ```
 
 On December 20, 2026 the packaged tactical build completed a 28-turn Player 2 game in Chrome for Testing 161 and an 18-turn game in Microsoft Edge 159. The browser tests matched all 56 automated clicks to accepted choices, including seven forced replacements and two Tera moves. They checked manual takeover, a second tab and room, a mismatched remote endpoint, reload, spectator refusal and disconnect. Native tests covered simultaneous launches, session isolation and shutdown. The Node suite also exercises busy ports, failed engine readiness and late replies after a pause or stop.
+
+The guided build also completed a 25-turn Chrome game with 32 automated clicks and a 23-turn Edge game with 25 clicks. Across those two games the tests checked six forced replacements and two Tera moves. A separate Chrome run with the value weights removed confirmed that the app switched to search.

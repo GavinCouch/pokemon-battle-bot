@@ -1,0 +1,19 @@
+{
+  "format": "gen9randombattle",
+  "revision": "fffbaec21d70695badea6bdf6b6c2d2747c56954",
+  "seed": 52132000,
+  "player": "guided",
+  "opponent": "taksehi",
+  "fitPairs": 500,
+  "testPairs": 500,
+  "fitPositions": 19617,
+  "testPositions": 19712,
+  "slope": 2.486607584019657,
+  "rawBrier": 0.09390412168163288,
+  "adjustedBrier": 0.07370303105352752,
+  "difference": -0.020201090628105375,
+  "difference95": [
+    -0.022615107893398528,
+    -0.017635060954956965
+  ]
+}

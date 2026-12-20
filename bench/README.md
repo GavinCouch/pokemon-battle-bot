@@ -22,6 +22,18 @@ The [poke-env](https://github.com/hsahovic/poke-env/tree/3a896fe58dae42b44fc7ec2
 - `--budget 1000` requests 1,000 milliseconds per decision for both players. The runner counts overruns, allows workers to finish and aborts a stalled process. An error, illegal command, or diverging replay aborts the comparison. Neither player earns a win from a crash. Report overruns and any recovery policy when comparing bots.
 - `--current` requires the reviewed simulator revision to match upstream. Leave it off to reproduce old results offline. `--keep losses` retains A's losses. `--keep none` still verifies every replay in memory. `--trace` saves matching decision records separately. Use a new directory per run.
 
+### Comparing two versions against one opponent
+
+Run both versions as player A. Use the same opponent, format, simulator, starting seed, number of pairs, budget and hardware allowance. For comparisons at a fixed number of simulations, set the same `--nodes` on both versions. Use `node scripts/compare-runs.mjs runs/before runs/after` to compute the score change and a 95% interval. It checks the results, seed alignment, opponent name, budget and revision. Check the actual worker commands separately. A matching player name cannot verify its binary or weights.
+
+The calculation resamples a seed with all four games attached. The two versions face the same teams from each seat. A win gained in one seat and lost in the other cancels in that seed's mean. Counts of improved and worsened games include changes to or from a draw. A degenerate interval means the observed changes are identical across all seeds. With very few changed outcomes, the data give little information about the probability of a future regression.
+
+## Resuming a long benchmark
+
+Start with `--trace --keep all --out runs/my-test` and a fresh directory. After an interruption, repeat the same command with `--resume`. You can change the worker count. The runner requires the same player labels, command strings, seed range, format, Showdown revision, Node version, CPU type and budget. It stores a digest of the settings. **Keep the same player executables, models and source versions.** The digest cannot detect an in-place replacement of a dependency. Start another run after changing a player.
+
+For each saved game the runner reconstructs the complete Showdown replay, checks every trace entry against it and rebuilds timing statistics. It refuses corrupt recordings and completed runs. If the interruption left only a trace, it keeps the partial trace separately and reruns that game. Only a complete set of pairs receives a summary. A resumed report includes the number of recovered games and elapsed time including interruptions. `wallSeconds` measures the final process. Keep `--current` to repeat the upstream revision check on restart.
+
 ## Local player protocol
 
 Only run trusted programs. A player is a normal local process with your user permissions. Pass an explicit JSON array of executable and arguments to `--a-command` or `--b-command`. No shell evaluates it. Use standard input and output for newline-delimited JSON and standard error for diagnostics.
@@ -73,4 +85,149 @@ npm run benchmark -- --a search --b foul --pairs 1 --budget 100 --keep all --tra
 npm run benchmark -- --a search --b laplace11 --pairs 1 --budget 100 --keep all --trace \
   --b-command '["runs/opponents/laplace-env/bin/python","bench/laplace.py","runs/opponents/laplace"]' \
   --out runs/check-laplace
+```
+
+### Japlace with a locally trained policy
+
+The pinned [Xyqc/japlace fork](https://github.com/Xyqc/japlace/tree/bd7e66bab116a34f9f35469770b2a931debf20b6) includes its own Rust engine, a value model and a trainer for an optional policy. This revision leaves out the policy weights. The following experiment uses its training code with our local demonstrations. A score for this setup applies only to the resulting local player.
+
+Build the fork's engine in its own environment to avoid replacing Laplace's engine module. Run the commands in the same shell from this repository's root.
+
+```sh
+D=runs/opponents
+mkdir -p "$D"
+git clone https://github.com/Xyqc/japlace.git "$D/japlace"
+git -C "$D/japlace" checkout --detach bd7e66bab116a34f9f35469770b2a931debf20b6
+J=$D/japlace/Laplace-Pokemon-Showdown-AI
+mkdir -p "$J/server/data/random-battles/gen9"
+cp .showdown/data/random-battles/gen9/sets.json "$J/server/data/random-battles/gen9/"
+python3.12 -m venv "$D/ja-env"
+P=$D/ja-env/bin/python
+"$P" -m pip install 'poke-env==0.15.0' 'numpy==2.5.5' 'torch==2.16.0' 'maturin==1.16.0'
+(
+  . "$D/ja-env/bin/activate"
+  cd "$D/japlace/poke-engine-main/poke-engine-py" &&
+    maturin develop --release --no-default-features --features poke-engine/gen9,poke-engine/terastallization
+)
+```
+
+For data collection both players use four sampled teams, two threads and a 60 ms search allowance per sample. Each observer receives only its own player feed. The [collector](../scripts/opponent-selfplay.mjs) verifies each game before saving it. It can resume a run by verifying existing files. The [converter](japlace_dataset.py) assigns both seats of a game to the same split and uses end-of-game reveals only as training targets. The fork's trainer holds out 10% of the games. Wall clocks and sampled teams introduce variation between runs.
+
+```sh
+PYTHONHASHSEED=0 node scripts/opponent-selfplay.mjs runs/ja-500 53800000 500 "$P" bench/laplace.py "$J" collect
+"$P" bench/japlace_dataset.py runs/ja-500 runs/ja-corpus 53800000 500
+PYTHONPATH="$J/src" "$P" -c '
+import torch
+torch.set_num_threads(2)
+import laplace.cli.train_policy as t
+t.DATA_GLOB = "runs/ja-corpus/chunk_*.npz"
+t.MODEL_PATH = "runs/ja-corpus.pt"
+t.main()
+' --epochs 30
+npm run benchmark -- --a hybrid --b japlace --seed 52136000 --pairs 1 --budget 1000 --trace --keep all \
+  --b-command '["runs/opponents/ja-env/bin/python","bench/laplace.py","runs/opponents/japlace/Laplace-Pokemon-Showdown-AI","runs/ja-corpus.pt"]' \
+  --out runs/check-japlace
+```
+
+During evaluation the fork gets the same one-thread settings and time allocation as Laplace 1.1. The [adapter](japlace_policy.py) disables early resignation for complete games, counts policy evaluations in each trace and stops on policy encoding errors. Use `base` as the last worker argument to play with the fork's value model alone.
+
+## More offline opponents
+
+The following Python adapters use poke-env to read one player's messages with networking disabled. Give each bot a fresh Python 3.12 environment in its own directory. Start with `D=runs/opponents` and create the parent directory as above. All commands run from this project's root.
+
+### ShowdownRL
+
+[ShowdownRL](https://github.com/AnanmayS/ShowdownRL/tree/2f3553e3c6eb85e80f10766801b871c24d06b02e) uses its `search_policy` with the default four sampled teams, visit-share aggregation and zero prior mixing. Search gets a quarter of the remaining time per sample after reserving 26 ms. The adapter checks the packaged `best.zip` digest and loads only the PyTorch policy tensors for the behavior-cloning fallback. Trace output counts failed samples, fallbacks, unmapped choices and engine iterations.
+
+```sh
+git clone https://github.com/AnanmayS/ShowdownRL.git "$D/showdownrl"
+git -C "$D/showdownrl" checkout --detach 2f3553e3c6eb85e80f10766801b871c24d06b02e
+python3.12 -m venv "$D/rl-env"
+"$D/rl-env/bin/python" -m pip install 'numpy==2.5.5' 'poke-env==0.17.0' 'torch==2.16.0'
+"$D/rl-env/bin/python" -m pip install --no-binary=poke-engine 'poke-engine==0.0.48' \
+  '--config-settings=build-args=--features poke-engine/terastallization --no-default-features'
+npm run benchmark -- --a search --b showdownrl --budget 1000 --pairs 1 --keep all --trace \
+  --b-command '["runs/opponents/rl-env/bin/python","bench/showdown_rl.py","runs/opponents/showdownrl"]' \
+  --out runs/check-showdownrl
+```
+
+### Showdown Brain
+
+[Showdown Brain](https://github.com/Blueshadow0107/showdown-brain/tree/a8b4e1a6828391150b1655b7f40da1ee98e93d46) uses its singles self-play settings, the v2 LightGBM win model and v2 features. The public checkout omits the optional `data/pi2_*` files. Its upstream agent uses uniform weights over the opposing moves in this case. Trace rows include `pi2`, the number of candidate evaluations and any exceptions caught by the original player. An entire failed decision aborts the run. LightGBM on macOS needs an OpenMP runtime such as libomp.
+
+```sh
+git clone https://github.com/Blueshadow0107/showdown-brain.git "$D/brain"
+git -C "$D/brain" checkout --detach a8b4e1a6828391150b1655b7f40da1ee98e93d46
+python3.12 -m venv "$D/brain-env"
+"$D/brain-env/bin/python" -m pip install 'lightgbm==4.7.0' 'scikit-learn==1.10.0' \
+  'numpy==2.5.5' 'poke-env==0.17.0'
+OMP_NUM_THREADS=1 npm run benchmark -- --a search --b brain --budget 1000 --pairs 1 --keep all --trace \
+  --b-command '["runs/opponents/brain-env/bin/python","bench/brain.py","runs/opponents/brain"]' \
+  --out runs/check-brain
+```
+
+### Chronoquazicalar
+
+[Chronoquazicalar](https://github.com/TurboRx/Chronoquazicalar/tree/c6c636a9abbe8448bddb30ec4e2c66da03627026) runs its ChronosPlayer, [PPO checkpoint](https://huggingface.co/TurboRx/Chronoquazicalar/tree/5eccfc4c936f90df888f0791b218b150a3d6f3a7), built-in knockout checks, early-game bypass, heuristics and belief-world search on JAX CPU. The adapter supplies an independent random seed to the sampler and caps the player's time request at the remaining budget. Its minimum time per sampled world, dispatch and compilation overhead can cause overruns. A decision with zero search iterations can be a normal heuristic or policy decision. JAX compilation is warmed up at startup. The CPU setting disables multithreaded Eigen, though JAX may use additional runtime threads.
+
+```sh
+git clone https://github.com/TurboRx/Chronoquazicalar.git "$D/chrono"
+git -C "$D/chrono" checkout --detach c6c636a9abbe8448bddb30ec4e2c66da03627026
+python3.12 -m venv "$D/chrono-env"
+"$D/chrono-env/bin/python" -m pip install 'flax==0.12.12' 'jax==0.12.1' 'jaxlib==0.12.1' \
+  'numpy==2.5.5' 'optax==0.2.9' 'scipy==1.18.1' 'poke-env==0.17.0' 'requests==2.34.2'
+curl -fsSL https://huggingface.co/TurboRx/Chronoquazicalar/resolve/5eccfc4c936f90df888f0791b218b150a3d6f3a7/checkpoint_latest.pkl \
+  -o "$D/chrono.pkl"
+npm run benchmark -- --a search --b chrono --budget 1000 --pairs 1 --keep all --trace \
+  --b-command '["runs/opponents/chrono-env/bin/python","bench/chrono.py","runs/opponents/chrono","runs/opponents/chrono.pkl"]' \
+  --out runs/check-chrono
+```
+
+The adapter verifies the file's SHA-256 digest before reading the 137 raw float32 arrays in sorted JAX order. It never executes the serialized commands. A changed digest, wrong tensor count, shape mismatch or nonfinite weight stops startup. Use the exact revision above.
+
+### FutureSightBot
+
+The public [FutureSightBot](https://github.com/prayush-sinha/pokemon-showdown-bot/tree/bf353b2bef43138d8fd2b3bd674606d2062b5b40) uses expectiminimax, damage observations and usage priors. Its optional policy files are absent at this revision. We run its depth-two search, with the lower of its default 500 ms and the benchmark's target. The adapter supplies the bot's default Gen 9 OU priors for Random Battle from two checksum-verified [pkmn/smogon files](https://github.com/pkmn/smogon/tree/d3dba7e6be4c9338dedb1994ab4ade02562b00a7/data). A failed search stops the run. Audit records distinguish an upstream empty result, a Revival Blessing target and an unavailable Tera. All setup downloads happen before the match.
+
+```sh
+git clone https://github.com/prayush-sinha/pokemon-showdown-bot.git "$D/future"
+git -C "$D/future" checkout --detach bf353b2bef43138d8fd2b3bd674606d2062b5b40
+mkdir -p "$D/future/.cache"
+for kind in stats sets
+do
+  curl -fsSL "https://raw.githubusercontent.com/pkmn/smogon/d3dba7e6be4c9338dedb1994ab4ade02562b00a7/data/$kind/gen9ou.json" \
+    -o "$D/future/.cache/gen9ou_$kind.json"
+done
+python3.12 -m venv "$D/future-env"
+"$D/future-env/bin/python" -m pip install 'poke-env==0.17.0' 'numpy==2.5.5' 'requests==2.34.2'
+PYTHONHASHSEED=0 npm run benchmark -- --a hybrid --b futuresight --budget 500 --pairs 1 --keep all --trace \
+  --b-command '["runs/opponents/future-env/bin/python","bench/future_sight.py","runs/opponents/future"]' \
+  --out runs/check-future
+```
+
+### Deterministic Node.js opponents
+
+The two adapters use the upstream state trackers and decision modules directly. Only the chosen player's request and new messages enter each tracker. Both run without network clients. The verifier replays each match with a fresh player and checks every choice and public event. Use the same opponent command after `b`. It is intended for deterministic workers.
+
+[ps-autobattler](https://github.com/alyxdeburca/ps-autobattler/tree/4666945adca6e858ec8fecb04f80b11852f01cc7) accepts Showdown's Dex through its built-in backend hook. The adapter counts any default action as a fallback.
+
+```sh
+git clone https://github.com/alyxdeburca/ps-autobattler.git "$D/auto"
+git -C "$D/auto" checkout --detach 4666945adca6e858ec8fecb04f80b11852f01cc7
+npm run benchmark -- --a hybrid --b autobattler --budget 100 --pairs 1 --keep all --trace \
+  --b-command '["node","bench/autobattler.cjs","runs/opponents/auto"]' \
+  --out runs/check-auto
+node scripts/verify-player.mjs runs/check-auto b node bench/autobattler.cjs "$D/auto"
+```
+
+[taksehi/pokemon-ai](https://github.com/taksehi/pokemon-ai/tree/90c0a247f5d4fc99793a66eb81b84d3cf3a76c99) ships the neural model selected by `active_model.json`. Use `neural` to load the matching local JSON file. Use `rules` for the standalone heuristic selector. Neither uses its external language-model client. Revival Blessing falls back to the first legal target. The checkout is transpiled with its lockfile and without running install scripts.
+
+```sh
+git clone https://github.com/taksehi/pokemon-ai.git "$D/pokemon-ai"
+git -C "$D/pokemon-ai" checkout --detach 90c0a247f5d4fc99793a66eb81b84d3cf3a76c99
+(cd "$D/pokemon-ai" && npm ci --ignore-scripts && node node_modules/typescript/bin/tsc --noCheck)
+npm run benchmark -- --a hybrid --b taksehi --budget 100 --pairs 1 --keep all --trace \
+  --b-command '["node","bench/pokemon-ai.cjs","runs/opponents/pokemon-ai","neural"]' \
+  --out runs/check-neural
+node scripts/verify-player.mjs runs/check-neural b node bench/pokemon-ai.cjs "$D/pokemon-ai" neural
 ```

@@ -35,6 +35,24 @@ function check(dir: string) {
   assert.equal(turns, summary.turns);
   assert.equal(summary.verifiedReplays, stats.games);
   assert.equal(unavailable, summary.unavailable);
+  if (existsSync(join(dir, 'fallbacks.json'))) {
+    const fallback = read(join(dir, 'fallbacks.json'));
+    assert.equal(fallback.seed, summary.seed);
+    assert.equal(fallback.revision, summary.revision);
+    assert.equal(fallback.results.length, 2);
+    const total = (counts: Record<string, number>) => Object.values(counts).reduce((n, x) => n + x, 0);
+    for (const [i, player] of [summary.playerA, summary.playerB].entries()) {
+      const result = fallback.results[i];
+      assert.equal(result.player, player.name);
+      assert.equal(result.choices, player.fallbacks);
+      assert.equal(result.choices, total(result.options));
+      assert.equal(result.choices, total(result.requests));
+      assert.equal(result.onlyLegal, result.options['1'] ?? 0);
+      assert(result.games <= Math.min(result.choices, summary.games));
+      assert(result.scoreForA >= 0 && result.scoreForA <= result.games);
+      assert(result.forcedSwitch <= result.choices);
+    }
+  }
   if (!existsSync(join(dir, 'audit.json'))) return;
   const audit = read(join(dir, 'audit.json'));
   assert.equal(audit.seed, summary.seed);
@@ -42,6 +60,18 @@ function check(dir: string) {
   assert.equal(audit.player, summary.playerA.name);
   assert.equal(audit.opponent, summary.playerB.name);
   assert.equal(audit.bins.reduce((s: number, x: { n: number }) => s + x.n, 0), audit.predictions);
+  if (existsSync(join(dir, 'calibration.json'))) {
+    const cal = read(join(dir, 'calibration.json'));
+    assert.equal(cal.seed, audit.seed);
+    assert.equal(cal.player, audit.player);
+    assert.equal(cal.opponent, audit.opponent);
+    assert.equal(cal.revision, audit.revision);
+    assert.equal(cal.fitPairs + cal.testPairs, summary.pairs);
+    assert.equal(cal.fitPositions + cal.testPositions, audit.predictions);
+    assert(cal.slope >= .1 && cal.slope <= 4);
+    assert(Math.abs(cal.adjustedBrier - cal.rawBrier - cal.difference) < 1e-12);
+    assert(cal.difference95[0] <= cal.difference && cal.difference <= cal.difference95[1]);
+  }
   const counts: Record<string, number> = {};
   for (const loss of lines<Drop>(join(dir, 'losses.jsonl'))) {
     const key = loss.seed + '-' + loss.side;

@@ -4,7 +4,7 @@ import { toID } from '#showdown';
 import type { MoveRequest, PokemonSwitchRequestData } from '#showdown/side';
 import { match, type Offer } from '../src/battle';
 import { legalChoices, type PlayerView } from '../src/players';
-import { hit } from '../src/tactics/damage';
+import { hit, speed, stat } from '../src/tactics/damage';
 import { endgame, rank, tactical } from '../src/tactics/rank';
 import { observe } from '../src/tactics/view';
 
@@ -120,4 +120,39 @@ test('changing private information outside our observation cannot influence the 
   b.view.request.side.pokemon.reverse();
   assert.deepEqual(tactical(a), choice);
   game.return(undefined as never);
+});
+
+test('Unburden lasts for one stay after losing the item', () => {
+  const v = example('Hawlucha', 'Ice Beam');
+  const current = () => {
+    const board = observe(v);
+    return speed(board, board.active.p2a!, false);
+  };
+  v.events.push('|-ability|p2a: Hawlucha|Unburden');
+  const original = current();
+  v.events.push('|-enditem|p2a: Hawlucha|White Herb');
+  assert.equal(current(), 2 * original);
+  v.events.push('|switch|p2a: Pawmot|Pawmot, L80|100/100', v.events[1]);
+  assert.equal(current(), original);
+  assert(observe(v).active.p2a!.removed);
+});
+
+test('field-triggered stat effects end when their ability ends', () => {
+  const v = example('Scream Tail', 'Psychic');
+  const spd = () => stat(observe(v).active.p2a!, 'spd');
+  const original = spd();
+  v.events.push('|-start|p2a: Scream Tail|protosynthesisspd');
+  assert.equal(spd(), original * 5325 / 4096);
+  v.events.push('|-end|p2a: Scream Tail|Protosynthesis');
+  assert.equal(spd(), original);
+  const user = example('Iron Boulder', 'Ice Beam');
+  const current = () => {
+    const board = observe(user);
+    return speed(board, board.active.p2a!, false);
+  };
+  const base = current();
+  user.events.push('|-start|p2a: Iron Boulder|quarkdrivespe');
+  assert.equal(current(), Math.floor(base * 1.5));
+  user.events.push('|-end|p2a: Iron Boulder|Quark Drive|[silent]');
+  assert.equal(current(), base);
 });

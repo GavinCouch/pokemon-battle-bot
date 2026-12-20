@@ -1,11 +1,18 @@
 //! Simultaneous-move Monte Carlo search. Each information sample gets an
 //! independent tree. Actions are compared over the same set of samples.
+mod habits;
+/// Planned number of samples in which the opponent repeats attacks.
+pub fn attack_samples(history: &[String], foe: SideId, worlds: usize) -> usize {
+    habits::count(history, foe, worlds)
+}
+mod matrix;
 use crate::{
     evaluate::{self, Evaluation},
     protocol::{self, Position},
     sample,
 };
 use pikapro::{Battle, BattleRng, Choice, Request, Seed, SideId};
+use pikapro_rl::encode::ViewCtx;
 use rayon::prelude::*;
 use serde_json::{Value, json};
 use std::{
@@ -19,7 +26,14 @@ pub struct Options {
     pub threads: usize,
     pub depth: usize,
     pub exploration: f32,
+    pub focus_replies: bool,
     pub inspect: bool,
+    pub hints: bool,
+    pub matrix: bool,
+    pub stratified: bool,
+    pub composition: bool,
+    pub illusion: bool,
+    pub habits: bool,
 }
 impl Default for Options {
     fn default() -> Self {
@@ -29,7 +43,14 @@ impl Default for Options {
             threads: 1,
             depth: 18,
             exploration: 0.48,
+            focus_replies: false,
             inspect: false,
+            hints: false,
+            matrix: false,
+            stratified: false,
+            composition: false,
+            illusion: false,
+            habits: false,
         }
     }
 }
@@ -39,6 +60,36 @@ impl Options {
         let mut o = Self::default();
         let mut args = args.iter();
         while let Some(flag) = args.next() {
+            if flag == "--habits" {
+                o.habits = true;
+                continue;
+            }
+            if flag == "--illusion" {
+                o.illusion = true;
+                continue;
+            }
+            if flag == "--composition" {
+                o.hints = true;
+                o.composition = true;
+                continue;
+            }
+            if flag == "--stratified" {
+                o.hints = true;
+                o.stratified = true;
+                continue;
+            }
+            if flag == "--matrix" {
+                o.matrix = true;
+                continue;
+            }
+            if flag == "--hints" {
+                o.hints = true;
+                continue;
+            }
+            if flag == "--focus-replies" {
+                o.focus_replies = true;
+                continue;
+            }
             if flag == "--inspect" {
                 o.inspect = true;
                 continue;
@@ -74,11 +125,11 @@ impl Options {
 }
 
 pub trait Scorer: Sync {
-    fn evaluate(&self, b: &Battle, root: bool) -> Evaluation;
+    fn evaluate(&self, b: &Battle, root: Option<&ViewCtx<'_>>) -> Evaluation;
 }
 pub struct Heuristic;
 impl Scorer for Heuristic {
-    fn evaluate(&self, b: &Battle, _: bool) -> Evaluation {
+    fn evaluate(&self, b: &Battle, _: Option<&ViewCtx<'_>>) -> Evaluation {
         evaluate::evaluate(b)
     }
 }
@@ -302,16 +353,25 @@ fn simulate(
     rng: &mut BattleRng,
     scorer: &dyn Scorer,
     opt: &Options,
-    limit: usize,
-    deadline: Option<Instant>,
+    (limit, deadline): (usize, Option<Instant>),
+    (predictable, observation): (bool, Option<&ViewCtx<'_>>),
 ) -> Option<Summary> {
-    let mut legal = choices(b);
+    let choices_for = |b: &Battle| {
+        let mut pair = choices(b);
+        if predictable {
+            pair[1] = habits::predictable(b, pair[1]);
+        }
+        pair
+    };
+    let mut legal = choices_for(b);
     legal[0] &= mask;
     if legal.contains(&0) {
         return None;
     }
     let mut nodes = Vec::with_capacity(limit.clamp(16, 2048));
-    nodes.push(Node::new(legal, scorer.evaluate(b, true)));
+    nodes.push(Node::new(legal, scorer.evaluate(b, observation)));
+    let mut solver = (opt.matrix && legal.iter().all(|actions| !actions.is_power_of_two()))
+        .then(|| matrix::Matrix::new(&nodes[0]));
     let mut children: HashMap<Edge, usize> = HashMap::with_capacity(limit.min(2048));
     let mut edges = 0;
     let mut terminals = 0;
@@ -328,10 +388,17 @@ fn simulate(
         let result = loop {
             let node = &nodes[n];
             let exploration = opt.exploration * ((node.visits + 1) as f32).sqrt();
-            let pair = [
-                node.select(0, exploration, n == 0),
-                node.select(1, exploration, n == 0),
-            ];
+            let pair = if let Some(game) = solver.as_ref().filter(|_| n == 0) {
+                game.select(node, rng)
+            } else {
+                [
+                    node.select(0, exploration, n == 0),
+                    // Cover every legal action of our own at the root. On
+                    // the other side, optionally let the prior guide early
+                    // visits just as it does deeper in the tree.
+                    node.select(1, exploration, n == 0 && !opt.focus_replies),
+                ]
+            };
             path.push((n, pair));
             if !play(&mut state, pair) {
                 return None;
@@ -345,7 +412,7 @@ fn simulate(
                     None => 0.,
                 };
             }
-            let mask = choices(&state);
+            let mask = choices_for(&state);
             if mask.contains(&0) || mask == [1 << PASS; 2] {
                 return None;
             }
@@ -357,7 +424,7 @@ fn simulate(
                 n = id;
                 continue;
             }
-            let eval = scorer.evaluate(&state, false);
+            let eval = scorer.evaluate(&state, None);
             let v = eval.value;
             // Bound memory independently of a long clock or a fixed run.
             if nodes.len() < 80_000 {
@@ -370,7 +437,13 @@ fn simulate(
         for &(idx, pair) in path.iter().rev() {
             nodes[idx].record(pair, result);
         }
+        if let Some(game) = &mut solver {
+            game.update(&nodes[0], path[0].1, result);
+        }
         i += 1;
+    }
+    if let Some(game) = solver {
+        game.finish(&mut nodes[0]);
     }
     Some(Summary {
         analysis: opt.inspect.then(|| inspect(b, &nodes[0])),
@@ -469,6 +542,7 @@ pub fn search(pos: Position<'_>, opt: &Options, scorer: &dyn Scorer) -> Result<V
     ) && sample::before_upkeep(pos.history);
     let observation = Information {
         ctx: &ctx,
+        history: pos.history,
         mask,
         mid_turn,
         seed: pos.seed,
@@ -485,6 +559,7 @@ pub fn search(pos: Position<'_>, opt: &Options, scorer: &dyn Scorer) -> Result<V
 /// and random seed. This also lets self-play use the same search path.
 pub struct Information<'a, 'v> {
     pub ctx: &'a pikapro_rl::encode::ViewCtx<'v>,
+    pub history: &'a [String],
     pub mask: u16,
     pub mid_turn: bool,
     pub seed: u64,
@@ -493,14 +568,46 @@ pub struct Information<'a, 'v> {
 }
 
 pub fn consider(pos: &Information<'_, '_>, opt: &Options, scorer: &dyn Scorer) -> Option<Value> {
-    let ctx = pos.ctx;
+    let public = opt
+        .illusion
+        .then(|| crate::illusion::project(pos.ctx, pos.history))
+        .flatten();
+    let inferred = public
+        .as_deref()
+        .map(|p| crate::illusion::projected(pos.ctx, p));
+    let ctx = inferred.as_ref().unwrap_or(pos.ctx);
     let mask = pos.mask;
+    let activations = sample::activations(pos.history, ctx.view.me);
+    let mut clues = opt
+        .hints
+        .then(|| crate::evidence::Posterior::from_view(ctx, pos.history, true));
     let mut worlds = opt.worlds;
     if opt.nodes > 0 {
         worlds = worlds.min(opt.nodes);
     }
+    let roster =
+        (opt.composition && ctx.mons[1].iter().filter(|p| p.present()).count() < 6).then(|| {
+            let mut roster = crate::composition::Roster::empty();
+            for m in ctx.mons[1].iter().filter(|p| p.present()) {
+                if let Some(id) = m.species() {
+                    roster.add(id);
+                }
+            }
+            roster
+        });
+    let plan = opt.stratified.then(|| {
+        if let Some(prior) = clues.as_mut() {
+            prior.group();
+        }
+        crate::evidence::strata(pos.seed, worlds)
+    });
     let available = Duration::from_micros((pos.budget_ms * 1000).saturating_sub(1800).max(250));
     let end = pos.start + available;
+    let habitual = if opt.habits {
+        attack_samples(pos.history, ctx.view.me.foe(), worlds)
+    } else {
+        0
+    };
     let threads = opt.threads.min(worlds);
     let run = |lane: usize| {
         let mut output = vec![];
@@ -525,7 +632,12 @@ pub fn consider(pos: &Information<'_, '_>, opt: &Options, scorer: &dyn Scorer) -
                 .seed
                 .wrapping_add((w as u64).wrapping_mul(0xa0761d6478bd642f));
             let mut rng = BattleRng::new(Seed::fast(seed));
-            let Ok(mut b) = sample::draw(ctx, &mut rng, pos.mid_turn) else {
+            let draw = clues.as_ref().map(|posterior| crate::evidence::Draw {
+                posterior,
+                roster: roster.as_ref(),
+                strata: plan.as_ref().map(|samples| &samples[w]),
+            });
+            let Ok(mut b) = sample::draw(ctx, &mut rng, pos.mid_turn, activations, draw) else {
                 continue;
             };
             if pos.mid_turn {
@@ -534,7 +646,16 @@ pub fn consider(pos: &Information<'_, '_>, opt: &Options, scorer: &dyn Scorer) -
             if b.request(SideId::P1) == Request::Wait {
                 continue;
             }
-            if let Some(summary) = simulate(&b, mask, &mut rng, scorer, opt, limit, deadline) {
+            let predictable = ((w + 1) * habitual / worlds) != (w * habitual / worlds);
+            if let Some(summary) = simulate(
+                &b,
+                mask,
+                &mut rng,
+                scorer,
+                opt,
+                (limit, deadline),
+                (predictable, Some(ctx)),
+            ) {
                 output.push((w, summary));
             }
         }
@@ -547,7 +668,16 @@ pub fn consider(pos: &Information<'_, '_>, opt: &Options, scorer: &dyn Scorer) -
     };
     items.sort_by_key(|(i, _)| *i);
     let samples: Vec<_> = items.into_iter().map(|(_, s)| s).collect();
-    pick(&samples, mask, opt.inspect)
+    let mut result = pick(&samples, mask, opt.inspect)?;
+    if opt.habits {
+        result["habitWorlds"] = json!(habitual);
+    }
+    if let Some(ctx) = &inferred
+        && let Some(id) = ctx.active_in(1, 0).and_then(|f| f.species())
+    {
+        result["inferredSpecies"] = json!(pikapro::data::gen9::DEX.species(id).name);
+    }
+    Some(result)
 }
 
 pub fn configure(o: &Options) -> Result<(), String> {
@@ -613,13 +743,39 @@ mod tests {
             let mut runs = vec![];
             for _ in 0..8 {
                 runs.push(
-                    simulate(&b, 5, &mut rng, &Heuristic, &Options::default(), 800, None).unwrap(),
+                    simulate(
+                        &b,
+                        5,
+                        &mut rng,
+                        &Heuristic,
+                        &Options::default(),
+                        (800, None),
+                        (false, None),
+                    )
+                    .unwrap(),
                 );
             }
             let decision = pick(&runs, 5, true).unwrap();
             assert_eq!(decision["action"], desired, "{decision}");
             assert!(decision["terminal"].as_u64().unwrap() > 6_000);
         }
+    }
+
+    #[test]
+    fn focused_replies_do_not_require_each_opponent_action_to_be_tried_first() {
+        let opt = Options::parse(&["--focus-replies".to_owned()]).unwrap();
+        assert!(!Options::default().focus_replies);
+        assert!(opt.focus_replies);
+        let b = duel(m::DARK_PULSE, 120);
+        let mut node = Node::new([3, 3], evaluate::evaluate(&b));
+        for side in 0..2 {
+            node.stats[side][0].prior = 0.99;
+            node.stats[side][1].prior = 0.01;
+        }
+        node.record([0, 0], 0.0);
+        assert_eq!(node.select(0, 0.7, true), 1);
+        assert_eq!(node.select(1, 0.7, true), 1);
+        assert_eq!(node.select(1, 0.7, !opt.focus_replies), 0);
     }
 
     #[test]

@@ -12,7 +12,9 @@ const { values } = parseArgs({ options: {
   out: { type: 'string', default: 'runs/mac-' + Date.now() },
   node: { type: 'string' },
   search: { type: 'string' },
+  hybrid: { type: 'string' },
 } });
+assert(!values.hybrid || values.search, 'Supply --search alongside --hybrid to include the fallback engine');
 const runtime = 'node-v24.24.0-darwin-' + process.arch;
 const hashes = {
   arm64: 'a729e07b7a04780eaf657544ab0a6d6c25a64a06f835cbc4caf50d9fe4126e14',
@@ -56,13 +58,29 @@ if (values.search) {
     cpSync('.pikapro/' + notice, join(resources, 'pikapro-' + notice));
   }
   command('codesign', ['--force', '--sign', '-', join(root, 'bin/search')]);
+  if (values.hybrid) {
+    cpSync(values.hybrid, join(root, 'bin/hybrid'));
+    command('codesign', ['--force', '--sign', '-', join(root, 'bin/hybrid')]);
+    mkdirSync(join(root, 'models/random'), { recursive: true });
+    for (const name of ['policy', 'value']) {
+      const file = 'models/random/' + name + '.safetensors';
+      cpSync(file, join(root, file));
+    }
+  }
 }
 command('xcrun', ['swiftc', '-O', '-swift-version', '5', '-parse-as-library',
   '-target', (process.arch === 'arm64' ? 'arm64' : 'x86_64') + '-apple-macos13.5',
   '-framework', 'AppKit', '-framework', 'SwiftUI', 'mac/Studio.swift', '-o', studio]);
 command('plutil', ['-lint', join(contents, 'Info.plist')]);
-command(node, ['-e', "const engine = require(process.argv[1]);" +
-  " engine.verifyEngine(engine.engineFactory(engine.bundledEngine()))", join(root, 'dist/src/companion/engine.js')]);
+command(node, ['-e', `
+  const { engineFactory, bundledEngine, verifyEngine } = require(process.argv[1]);
+  const bundle = bundledEngine();
+  if (Boolean(bundle?.hybrid) !== (process.argv[2] === 'hybrid')) throw Error('Invalid packaged model');
+  (async () => {
+    if (bundle?.hybrid) await verifyEngine(engineFactory({ ...bundle, hybrid: undefined }));
+    await verifyEngine(engineFactory(bundle));
+  })().catch(e => { console.error(e); process.exitCode = 1; });
+`, join(root, 'dist/src/companion/engine.js'), values.hybrid ? 'hybrid' : 'standard']);
 command('codesign', ['--force', '--sign', '-', app]);
 command('codesign', ['--verify', '--deep', '--strict', app]);
 mkdirSync(out, { recursive: true });

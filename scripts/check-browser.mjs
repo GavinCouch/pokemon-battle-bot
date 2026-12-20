@@ -12,7 +12,7 @@ import { chromium } from 'playwright-core';
 
 const { values } = parseArgs({ options: {
   app: { type: 'string' }, browser: { type: 'string' }, capture: { type: 'string' },
-  'missing-helper': { type: 'boolean' }, quick: { type: 'boolean' },
+  'missing-helper': { type: 'boolean' }, quick: { type: 'boolean' }, 'expected-engine': { type: 'string' },
 } });
 assert(values.app && values.browser, 'Pass the --app path and the --browser executable');
 const app = resolve(values.app, 'Contents');
@@ -154,7 +154,9 @@ async function run() {
   const base = client.url();
   const initial = await request();
   assert(await client.locator('#controller').isHidden());
-  console.log('Cold start successful. Control is off');
+  const label = await client.locator('#strength').innerText();
+  if (values['expected-engine']) assert(label.startsWith(values['expected-engine'] + ' · '), label);
+  console.log('Cold start successful. Control is off.', label);
   await popup(client, '#start');
   assert.equal(ctx.pages().length, 2);
   assert.equal(client.url(), base);

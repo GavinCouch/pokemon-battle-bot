@@ -1,0 +1,55 @@
+{
+  "format": "gen9randombattle",
+  "revision": "fffbaec21d70695badea6bdf6b6c2d2747c56954",
+  "checkedAt": null,
+  "seed": 51018100,
+  "pairs": 1000,
+  "workers": 2,
+  "budgetMs": 100,
+  "playerA": {
+    "name": "engineA",
+    "decisions": 68399,
+    "medianMs": 0.342,
+    "p95Ms": 2.143,
+    "maxMs": 76.065,
+    "overBudget": 0,
+    "fallbacks": 0,
+    "nodes": 0
+  },
+  "playerB": {
+    "name": "engineB",
+    "decisions": 67355,
+    "medianMs": 0.342,
+    "p95Ms": 2.191,
+    "maxMs": 61.829,
+    "overBudget": 0,
+    "fallbacks": 0,
+    "nodes": 0
+  },
+  "games": 2000,
+  "wins": 713,
+  "ties": 0,
+  "losses": 1287,
+  "score": 0.3565,
+  "margin": -0.287,
+  "score95": [
+    0.337,
+    0.3765
+  ],
+  "margin95": [
+    -0.326,
+    -0.247
+  ],
+  "replicates": 10000,
+  "degenerate": false,
+  "aheadPairs": 102,
+  "evenPairs": 509,
+  "behindPairs": 389,
+  "verifiedReplays": 2000,
+  "turns": 58927,
+  "unavailable": 79,
+  "cpu": "Apple M5 Pro",
+  "node": "v26.10.0",
+  "nodePeakKiB": 596288,
+  "wallSeconds": 150.014
+}

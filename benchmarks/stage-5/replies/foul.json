@@ -1,0 +1,37 @@
+{
+  "format": "gen9randombattle",
+  "revision": "fffbaec21d70695badea6bdf6b6c2d2747c56954",
+  "seed": 52106000,
+  "opponent": "foul",
+  "weight": 0.72,
+  "worlds": 8,
+  "pairs": 1000,
+  "decisions": 58990,
+  "excluded": 17897,
+  "distinctTargets": 595,
+  "missingTarget": 104,
+  "base": {
+    "accuracy": 0.4159519,
+    "brier": 0.7313722,
+    "mass": 0.3064365
+  },
+  "trial": {
+    "accuracy": 0.4924394,
+    "brier": 0.6914512,
+    "mass": 0.3892262
+  },
+  "change95": {
+    "accuracy": [
+      0.0703912,
+      0.0825688
+    ],
+    "brier": [
+      -0.0456067,
+      -0.0342571
+    ],
+    "mass": [
+      0.0799273,
+      0.0856055
+    ]
+  }
+}
