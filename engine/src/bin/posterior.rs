@@ -7,6 +7,7 @@ use serde_json::json;
 use std::collections::BTreeMap;
 
 fn main() {
+    let habits = std::env::args().any(|a| a == "--habits");
     let sets = std::env::args().any(|a| a == "--sets");
     let infer = std::env::args().any(|a| a == "--illusion");
     protocol::run_projected(infer, |pos| {
@@ -16,6 +17,19 @@ fn main() {
             return Ok(out);
         };
         if foe.is_fainted() {
+            return Ok(out);
+        }
+        if habits {
+            out["repeat"] = json!(battle_engine::search::attack_samples(
+                pos.history,
+                ctx.view.me.foe(),
+                8
+            ));
+            out["last"] = json!(
+                foe.active
+                    .and_then(|x| x.last_move)
+                    .map(|id| DEX.move_(id).name)
+            );
             return Ok(out);
         }
         if sets {

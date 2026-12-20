@@ -1,5 +1,10 @@
 //! Simultaneous-move Monte Carlo search. Each information sample gets an
 //! independent tree. Actions are compared over the same set of samples.
+mod habits;
+/// Planned number of samples in which the opponent repeats attacks.
+pub fn attack_samples(history: &[String], foe: SideId, worlds: usize) -> usize {
+    habits::count(history, foe, worlds)
+}
 mod matrix;
 use crate::{
     evaluate::{self, Evaluation},
@@ -26,6 +31,7 @@ pub struct Options {
     pub stratified: bool,
     pub composition: bool,
     pub illusion: bool,
+    pub habits: bool,
 }
 impl Default for Options {
     fn default() -> Self {
@@ -41,6 +47,7 @@ impl Default for Options {
             stratified: false,
             composition: false,
             illusion: false,
+            habits: false,
         }
     }
 }
@@ -50,6 +57,10 @@ impl Options {
         let mut o = Self::default();
         let mut args = args.iter();
         while let Some(flag) = args.next() {
+            if flag == "--habits" {
+                o.habits = true;
+                continue;
+            }
             if flag == "--illusion" {
                 o.illusion = true;
                 continue;
@@ -335,10 +346,17 @@ fn simulate(
     rng: &mut BattleRng,
     scorer: &dyn Scorer,
     opt: &Options,
-    limit: usize,
-    deadline: Option<Instant>,
+    (limit, deadline): (usize, Option<Instant>),
+    predictable: bool,
 ) -> Option<Summary> {
-    let mut legal = choices(b);
+    let choices_for = |b: &Battle| {
+        let mut pair = choices(b);
+        if predictable {
+            pair[1] = habits::predictable(b, pair[1]);
+        }
+        pair
+    };
+    let mut legal = choices_for(b);
     legal[0] &= mask;
     if legal.contains(&0) {
         return None;
@@ -384,7 +402,7 @@ fn simulate(
                     None => 0.,
                 };
             }
-            let mask = choices(&state);
+            let mask = choices_for(&state);
             if mask.contains(&0) || mask == [1 << PASS; 2] {
                 return None;
             }
@@ -575,6 +593,11 @@ pub fn consider(pos: &Information<'_, '_>, opt: &Options, scorer: &dyn Scorer) -
     });
     let available = Duration::from_micros((pos.budget_ms * 1000).saturating_sub(1800).max(250));
     let end = pos.start + available;
+    let habitual = if opt.habits {
+        attack_samples(pos.history, ctx.view.me.foe(), worlds)
+    } else {
+        0
+    };
     let threads = opt.threads.min(worlds);
     let run = |lane: usize| {
         let mut output = vec![];
@@ -613,7 +636,16 @@ pub fn consider(pos: &Information<'_, '_>, opt: &Options, scorer: &dyn Scorer) -
             if b.request(SideId::P1) == Request::Wait {
                 continue;
             }
-            if let Some(summary) = simulate(&b, mask, &mut rng, scorer, opt, limit, deadline) {
+            let predictable = ((w + 1) * habitual / worlds) != (w * habitual / worlds);
+            if let Some(summary) = simulate(
+                &b,
+                mask,
+                &mut rng,
+                scorer,
+                opt,
+                (limit, deadline),
+                predictable,
+            ) {
                 output.push((w, summary));
             }
         }
@@ -627,6 +659,9 @@ pub fn consider(pos: &Information<'_, '_>, opt: &Options, scorer: &dyn Scorer) -
     items.sort_by_key(|(i, _)| *i);
     let samples: Vec<_> = items.into_iter().map(|(_, s)| s).collect();
     let mut result = pick(&samples, mask, opt.inspect)?;
+    if opt.habits {
+        result["habitWorlds"] = json!(habitual);
+    }
     if let Some(ctx) = &inferred
         && let Some(id) = ctx.active_in(1, 0).and_then(|f| f.species())
     {
@@ -698,7 +733,16 @@ mod tests {
             let mut runs = vec![];
             for _ in 0..8 {
                 runs.push(
-                    simulate(&b, 5, &mut rng, &Heuristic, &Options::default(), 800, None).unwrap(),
+                    simulate(
+                        &b,
+                        5,
+                        &mut rng,
+                        &Heuristic,
+                        &Options::default(),
+                        (800, None),
+                        false,
+                    )
+                    .unwrap(),
                 );
             }
             let decision = pick(&runs, 5, true).unwrap();

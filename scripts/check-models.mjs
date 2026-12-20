@@ -156,3 +156,4 @@ await compare([], 53100200);
 await compare(['--stratified'], 53100300);
 await compare(['--stratified', '--composition'], 53100400);
 await compare(['--stratified', '--illusion'], 53100500);
+await compare(['--stratified', '--habits'], 53100600);
