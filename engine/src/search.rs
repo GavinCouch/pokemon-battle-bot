@@ -6,6 +6,7 @@ pub fn attack_samples(history: &[String], foe: SideId, worlds: usize) -> usize {
     habits::count(history, foe, worlds)
 }
 mod matrix;
+mod solve;
 use crate::{
     evaluate::{self, Evaluation},
     protocol::{self, Position},
@@ -28,6 +29,7 @@ pub struct Options {
     pub exploration: f32,
     pub focus_replies: bool,
     pub duels: bool,
+    pub solve_endgame: bool,
     pub inspect: bool,
     pub hints: bool,
     pub speed: bool,
@@ -47,6 +49,7 @@ impl Default for Options {
             exploration: 0.48,
             focus_replies: false,
             duels: false,
+            solve_endgame: false,
             inspect: false,
             hints: false,
             speed: false,
@@ -95,6 +98,10 @@ impl Options {
                 o.hints = true;
                 continue;
             }
+            if flag == "--solve-endgame" {
+                o.solve_endgame = true;
+                continue;
+            }
             if flag == "--duels" {
                 o.duels = true;
                 continue;
@@ -124,6 +131,9 @@ impl Options {
                 "--depth" => o.depth = n,
                 _ => return Err(format!("Unknown argument {flag}")),
             }
+        }
+        if o.solve_endgame && (o.duels || o.habits || o.matrix || o.worlds > 12) {
+            return Err("Run the endgame solver separately with at most 12 worlds".into());
         }
         if !(1..=64).contains(&o.threads)
             || !(1..=512).contains(&o.worlds)
@@ -321,6 +331,7 @@ fn play(b: &mut Battle, pair: [usize; 2]) -> bool {
 
 #[derive(Clone)]
 struct Summary {
+    trial: Option<Box<solve::Trial>>,
     root: Node,
     // One entry per legal root action. Each column counts trials with
     // at least one faint on our side or theirs before the next input.
@@ -393,6 +404,11 @@ fn simulate(
     let final_pair = opt.duels
         && b.state().sides.iter().all(|s| s.pokemon_left() == 1)
         && SideId::BOTH.iter().all(|&s| b.request(s) == Request::Move);
+    let mut trial = (opt.solve_endgame
+        && b.state().sides.iter().all(|s| s.pokemon_left() == 1)
+        && SideId::BOTH.iter().all(|&s| b.request(s) == Request::Move)
+        && legal[0].count_ones() > 1)
+        .then(Box::<solve::Trial>::default);
     let mut solver = ((opt.matrix || final_pair)
         && legal.iter().all(|actions| !actions.is_power_of_two()))
     .then(|| matrix::Matrix::new(&nodes[0]));
@@ -413,7 +429,9 @@ fn simulate(
         let result = loop {
             let node = &nodes[n];
             let exploration = opt.exploration * ((node.visits + 1) as f32).sqrt();
-            let pair = if final_pair && n == 0 && legal[1].is_power_of_two() {
+            let pair = if trial.is_some() && n == 0 {
+                solve::Trial::pair(legal, i)
+            } else if final_pair && n == 0 && legal[1].is_power_of_two() {
                 let k = node.visits % legal[0].count_ones();
                 [
                     indices(legal[0]).nth(k as usize).unwrap(),
@@ -477,6 +495,9 @@ fn simulate(
         for &(idx, pair) in path.iter().rev() {
             nodes[idx].record(pair, result);
         }
+        if let Some(game) = &mut trial {
+            game.record(path[0].1, result);
+        }
         if let Some(game) = &mut solver {
             game.update(&nodes[0], path[0].1, result);
         }
@@ -486,6 +507,7 @@ fn simulate(
         game.finish(&mut nodes[0]);
     }
     Some(Summary {
+        trial,
         analysis: opt.inspect.then(|| inspect(b, &nodes[0])),
         reply_names: reply_names(b, legal[1]),
         root: nodes.swap_remove(0),
@@ -788,6 +810,9 @@ pub fn consider(pos: &Information<'_, '_>, opt: &Options, scorer: &dyn Scorer) -
     items.sort_by_key(|(i, _)| *i);
     let samples: Vec<_> = items.into_iter().map(|(_, s)| s).collect();
     let mut result = pick(&samples, mask, opt.inspect)?;
+    if opt.solve_endgame {
+        solve::refine(&mut result, &samples, pos.seed);
+    }
     if opt.habits {
         result["habitWorlds"] = json!(habitual);
     }
@@ -845,6 +870,38 @@ mod tests {
             },
         )
         .unwrap()
+    }
+
+    #[test]
+    fn solve_uses_the_real_terminal_continuations() {
+        for (id, spa, desired) in [
+            (m::DARK_PULSE, 120, "move 2"),
+            (m::HURRICANE, 280, "move 1"),
+        ] {
+            let b = duel(id, spa);
+            let opts = Options {
+                solve_endgame: true,
+                ..Default::default()
+            };
+            let mut rng = BattleRng::new(Seed::fast(317));
+            let runs = (0..8)
+                .map(|_| {
+                    simulate(
+                        &b,
+                        5,
+                        &mut rng,
+                        &Heuristic,
+                        &opts,
+                        (800, None),
+                        (false, None),
+                    )
+                    .unwrap()
+                })
+                .collect::<Vec<_>>();
+            let mut decision = pick(&runs, 5, true).unwrap();
+            solve::refine(&mut decision, &runs, 456).unwrap();
+            assert_eq!(decision["action"], desired, "{decision}");
+        }
     }
 
     #[test]
