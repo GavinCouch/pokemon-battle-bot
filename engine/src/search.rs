@@ -466,12 +466,7 @@ pub fn search(pos: Position<'_>, opt: &Options, scorer: &dyn Scorer) -> Result<V
     let mid_turn = matches!(
         ctx.view.own.request,
         pikapro_view::OwnRequest::ForceSwitch { .. }
-    ) && !pos
-        .history
-        .iter()
-        .rev()
-        .take_while(|s| !s.starts_with("|turn|"))
-        .any(|s| s == "|upkeep");
+    ) && sample::before_upkeep(pos.history);
     let observation = Information {
         ctx: &ctx,
         mask,
@@ -530,7 +525,7 @@ pub fn consider(pos: &Information<'_, '_>, opt: &Options, scorer: &dyn Scorer) -
                 .seed
                 .wrapping_add((w as u64).wrapping_mul(0xa0761d6478bd642f));
             let mut rng = BattleRng::new(Seed::fast(seed));
-            let Ok(mut b) = sample::draw(ctx, &mut rng) else {
+            let Ok(mut b) = sample::draw(ctx, &mut rng, pos.mid_turn) else {
                 continue;
             };
             if pos.mid_turn {

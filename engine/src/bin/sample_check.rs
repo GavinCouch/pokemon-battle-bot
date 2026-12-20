@@ -3,7 +3,11 @@ use battle_engine::{
     protocol::{self, command, index},
     sample,
 };
-use pikapro::{BattleRng, Seed, SideId};
+use pikapro::{
+    BattleRng, Seed, SideId,
+    data::gen9::DEX,
+    state::{SlotCondition as C, Volatiles},
+};
 use serde_json::json;
 
 fn main() {
@@ -13,9 +17,27 @@ fn main() {
         let mut missing = vec![];
         let mut extra = vec![];
         let mut type_checks = 0;
-        for _ in 0..3 {
-            let mut b = sample::draw(&ctx, &mut rng).map_err(|e| format!("{e:?}"))?;
+        let mut slots = vec![];
+        for draw in 0..3 {
+            let mut b = sample::draw(&ctx, &mut rng, sample::before_upkeep(pos.history))
+                .map_err(|e| format!("{e:?}"))?;
             for k in 0..2 {
+                let side = &b.state().sides[k];
+                if draw == 0 {
+                    let slot = &side.conditions.slots[0];
+                    let active = &side.team[0];
+                    let future = side.future_moves[0];
+                    slots.push(json!({
+                        "wishDue":slot.has(C::Wish).then_some(slot.wish.starting_turn+2),
+                        "wisher":slot.has(C::Wish).then(|| DEX.species(slot.wish.wisher).name),
+                        "healingWish":slot.has(C::HealingWish),
+                        "lunarDance":slot.has(C::LunarDance),
+                        "reviving":slot.has(C::RevivalBlessing),
+                        "foreseen":future.map(|f| f.ending_turn+1),
+                        "roost":active.volatiles.has(Volatiles::ROOST),
+                        "flying": active.types.contains(pikapro::data::Type::Flying)
+                    }));
+                }
                 if let Some(m) = ctx.active_in(k, 0)
                     && !m.is_fainted()
                     && let Some(types) = m.types(ctx.tables)
@@ -72,7 +94,7 @@ fn main() {
             }
         }
         Ok(
-            json!({"action":pos.legal[0],"typeChecks":type_checks,"missing":missing,"extra":extra,"turn":ctx.view.turn()}),
+            json!({"action":pos.legal[0],"typeChecks":type_checks,"missing":missing,"extra":extra,"turn":ctx.view.turn(),"slots":slots}),
         )
     });
 }

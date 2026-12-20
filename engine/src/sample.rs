@@ -7,11 +7,12 @@ use pikapro::data::{
     gen9::{DEX, abilities as a, items as i, moves as m},
 };
 use pikapro::state::{
-    Boosts, PseudoWeather, SideCondition, SlotCondition, SwitchFlag, Volatiles as V,
+    Boosts, FutureMove, PseudoWeather, SideCondition, SlotCondition, SwitchFlag, Volatiles as V,
+    Wish,
 };
 use pikapro::{
-    Battle, BattleRng, Format, Gimmick, Investment, PokemonSet, PokemonState, Position, Request,
-    Seed, SideId, Status, Team, TeamError,
+    Battle, BattleRng, BattleState, Format, Gimmick, Investment, PokemonSet, PokemonState,
+    Position, Request, Seed, SideId, Status, Team, TeamError,
 };
 use pikapro_rl::encode::{MonRef, ViewCtx};
 use pikapro_view::{ItemState, OwnMoves, OwnRequest, PublicVolatiles as P, StatusKind};
@@ -310,6 +311,23 @@ fn restore_mon(mon: &MonRef<'_>, p: &mut PokemonState, side: SideId, rng: &mut B
         (P::INGRAIN, V::INGRAIN),
         (P::AQUA_RING, V::AQUA_RING),
         (P::FOCUS_ENERGY, V::FOCUS_ENERGY),
+        // A pivot can request a replacement before these one-turn
+        // effects expire. Roost can change a Ground immunity mid-turn.
+        (P::ROOST, V::ROOST),
+        (P::PROTECT, V::PROTECT),
+        (P::ENDURE, V::ENDURE),
+        (P::ELECTRIFY, V::ELECTRIFY),
+        (P::TAR_SHOT, V::TAR_SHOT),
+        (P::MINIMIZE, V::MINIMIZE),
+        (P::DEFENSE_CURL, V::DEFENSE_CURL),
+        (P::IMPRISON, V::IMPRISON),
+        (P::CHARGE, V::CHARGE),
+        (P::GLAIVE_RUSH, V::GLAIVE_RUSH),
+        (P::ATTRACT, V::ATTRACT),
+        (P::UPROAR, V::UPROAR),
+        (P::THROAT_CHOP, V::THROAT_CHOP),
+        (P::SYRUP_BOMB, V::SYRUP_BOMB),
+        (P::STOCKPILE, V::STOCKPILE),
         (P::MAGNET_RISE, V::MAGNET_RISE),
         (P::DESTINY_BOND, V::DESTINY_BOND),
         (P::MUST_RECHARGE, V::MUST_RECHARGE),
@@ -326,6 +344,12 @@ fn restore_mon(mon: &MonRef<'_>, p: &mut PokemonState, side: SideId, rng: &mut B
             v.set(bit);
         }
     }
+    c.attract_by = (side.foe(), 0);
+    c.uproar = remaining(d.uproar_turns, 3);
+    c.throat_chop = remaining(d.throat_chop_turns, 2);
+    c.syrup_bomb = remaining(d.syrup_bomb_turns, 4);
+    c.syrup_bomb_by = (side.foe(), 0);
+    c.stockpile_layers = d.stockpile;
     c.confusion = remaining(d.confusion_checks, (rng.random(4) + 2) as u8);
     c.must_recharge = 1;
     c.yawn = remaining(d.yawn_turns, 2);
@@ -405,8 +429,84 @@ fn restore_mon(mon: &MonRef<'_>, p: &mut PokemonState, side: SideId, rng: &mut B
     }
 }
 
+/// Prefer a known user of a delayed move over an unrevealed teammate
+/// that happened to draw it. A called move may leave no known source.
+fn source(team: &[&MonRef<'_>], id: pikapro::data::MoveId) -> usize {
+    team.iter()
+        .position(|m| m.active.is_some_and(|a| a.last_move == Some(id)))
+        .or_else(|| {
+            team.iter().position(|m| {
+                m.moves()
+                    .iter()
+                    .any(|mv| mv.slot.id() == Some(id) && mv.uses > 0)
+            })
+        })
+        .or_else(|| {
+            team.iter()
+                .position(|m| m.moves().iter().any(|mv| mv.slot.id() == Some(id)))
+        })
+        .unwrap_or(0)
+}
+
+fn pending(
+    ctx: &ViewCtx<'_>,
+    state: &mut BattleState,
+    teams: [&[&MonRef<'_>]; 2],
+    after_upkeep: bool,
+) {
+    // Elapsed public durations already include the last upkeep, even
+    // during a faint replacement before the next turn number is sent.
+    let turn = state.turn + u16::from(after_upkeep);
+    for k in 0..2 {
+        let view = ctx.sides[k];
+        let target = view.slot_conditions[0];
+        if let Some(n) = target.wish {
+            let p = &state.sides[k].team[source(teams[k], m::WISH)];
+            let wish = Wish {
+                starting_turn: turn.saturating_sub(1 + u16::from(n)) % 256,
+                hp: (p.max_hp() / 2).max(1),
+                wisher: p.species,
+                wisher_id: p.id,
+            };
+            let slot = &mut state.sides[k].conditions.slots[0];
+            slot.wish = wish;
+            slot.order.push(SlotCondition::Wish);
+        }
+        let slot = &mut state.sides[k].conditions.slots[0];
+        if target.healing_wish {
+            slot.order.push(SlotCondition::HealingWish);
+        }
+        if target.lunar_dance {
+            slot.order.push(SlotCondition::LunarDance);
+        }
+        let future = view.future[0];
+        if let Some(move_id) = future.move_id {
+            let caster = &state.sides[1 - k].team[source(teams[1 - k], move_id)];
+            let waiting = FutureMove {
+                move_id,
+                source_side: SideId::BOTH[1 - k],
+                source_id: caster.id,
+                ending_turn: (turn + 1).saturating_sub(future.turns.into()),
+            };
+            let side = &mut state.sides[k];
+            side.future_moves[0] = Some(waiting);
+            side.conditions.slots[0]
+                .order
+                .push(SlotCondition::FutureMove);
+        }
+    }
+}
+
+pub fn before_upkeep(history: &[String]) -> bool {
+    !history
+        .iter()
+        .rev()
+        .take_while(|s| !s.starts_with("|turn|"))
+        .any(|s| s == "|upkeep")
+}
+
 /// Construct an independent sample with our own side consistently at P1.
-pub fn draw(ctx: &ViewCtx<'_>, rng: &mut BattleRng) -> Result<Battle, TeamError> {
+pub fn draw(ctx: &ViewCtx<'_>, rng: &mut BattleRng, mid_turn: bool) -> Result<Battle, TeamError> {
     let mut own: Vec<_> = ctx.mons[0]
         .iter()
         .filter(|m| m.team_pos.is_some())
@@ -475,7 +575,7 @@ pub fn draw(ctx: &ViewCtx<'_>, rng: &mut BattleRng) -> Result<Battle, TeamError>
                     *counter = remaining(t, 5);
                 }
             }
-            for (k, team) in [own, foes].into_iter().enumerate() {
+            for (k, team) in [&own, &foes].into_iter().enumerate() {
                 let side = SideId::BOTH[k];
                 let known = ctx.sides[k];
                 let s = &mut state.sides[k];
@@ -521,6 +621,7 @@ pub fn draw(ctx: &ViewCtx<'_>, rng: &mut BattleRng) -> Result<Battle, TeamError>
                     }
                 }
             }
+            pending(ctx, state, [&own, &foes], forced && !mid_turn);
             req
         },
     )
