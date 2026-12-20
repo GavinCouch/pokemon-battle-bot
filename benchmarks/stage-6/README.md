@@ -56,6 +56,17 @@ npm run benchmark -- --format gen1randombattle --pairs 1000 --workers 2 --trace 
   --seed 65312000 --a tactical --b damage --out runs/gen1-damage
 ```
 
+## Gen 2 follow-up
+
+The older-generation stat estimate also affects Gen 2. We tested it on fresh matchups after an exploratory 300-pair run. A tie counts as half a point.
+
+| Opponent | Wins | Draws | Losses | Score | Paired 95% interval |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [Damage](gen2/damage/) | 1,696 | 3 | 301 | 84.88% | 83.40–86.38% |
+| [Previous Tactical](gen2/previous/) | 1,037 | 6 | 957 | 52.00% | 50.08–53.95% |
+
+The direct edge over the previous version is small. The lower bound is close to 50% and the intervals do not adjust for multiple comparisons. To repeat the tests, use the Gen 1 commands with `--format gen2randombattle`, seed 65330000 for the previous player and 65342000 for Damage. Assign new output directories.
+
 ## Does choosing a team help in OU?
 
 The [tournament](ou/ou-cup.json) compared 128 legal lineups. Each faced the same 15 opponents. The 12 finalists faced 108 different opponents. Each opponent group contained equal numbers from the offensive, balanced and defensive thirds of the comparison pool, ranked by bulk, investment, speed and recovery. All 6,432 games used the same tactical policy on both sides. Team 83 won the trial with Ting-Lu, Clodsire, Darkrai, Dragapult, Ogerpon-Wellspring and Iron Crown.

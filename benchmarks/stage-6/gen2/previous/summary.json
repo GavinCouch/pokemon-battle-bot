@@ -1,0 +1,59 @@
+{
+  "format": "gen2randombattle",
+  "gen": 2,
+  "mod": "gen2",
+  "gameType": "singles",
+  "name": "[Gen 2] Random Battle",
+  "revision": "fffbaec21d70695badea6bdf6b6c2d2747c56954",
+  "checkedAt": "2026-12-20T13:57:36.144Z",
+  "seed": 65330000,
+  "pairs": 1000,
+  "workers": 2,
+  "budgetMs": 1000,
+  "playerA": {
+    "name": "tactical",
+    "decisions": 138634,
+    "medianMs": 0.413,
+    "p95Ms": 1.205,
+    "maxMs": 53.928,
+    "overBudget": 0,
+    "fallbacks": 0,
+    "nodes": 0
+  },
+  "playerB": {
+    "name": "previous",
+    "decisions": 138543,
+    "medianMs": 0.741,
+    "p95Ms": 3.346,
+    "maxMs": 233.605,
+    "overBudget": 0,
+    "fallbacks": 0,
+    "nodes": 0
+  },
+  "games": 2000,
+  "wins": 1037,
+  "ties": 6,
+  "losses": 957,
+  "score": 0.52,
+  "margin": 0.04,
+  "score95": [
+    0.50075,
+    0.5395
+  ],
+  "margin95": [
+    0.0015,
+    0.079
+  ],
+  "replicates": 10000,
+  "degenerate": false,
+  "aheadPairs": 219,
+  "evenPairs": 602,
+  "behindPairs": 179,
+  "verifiedReplays": 2000,
+  "turns": 129989,
+  "unavailable": 0,
+  "cpu": "Apple M5 Pro",
+  "node": "v26.10.0",
+  "nodePeakKiB": 461280,
+  "wallSeconds": 247.612
+}
