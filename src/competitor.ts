@@ -5,6 +5,7 @@ import { PRNG } from '#showdown';
 import type { Offer, Side } from './battle';
 import { REVISION } from './data';
 import { chooseAction } from './players';
+import { inference } from './tactics/inference';
 import { tactical } from './tactics/rank';
 
 export interface Settings {
@@ -104,6 +105,9 @@ export function pipePlayer(command: string[], budgetMs: number): Competitor {
 
 export function competitor({ name, command, budgetMs }: Settings): Competitor {
   if (command) return pipePlayer(command, budgetMs);
+  if (name === 'inference') {
+    return { start() {}, decide: inference, stop() {} };
+  }
   if (name === 'tactical') {
     let format: string;
     return {
