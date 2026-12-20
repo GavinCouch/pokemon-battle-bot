@@ -6,6 +6,7 @@ pub fn attack_samples(history: &[String], foe: SideId, worlds: usize) -> usize {
     habits::count(history, foe, worlds)
 }
 mod matrix;
+mod tera;
 use crate::{
     evaluate::{self, Evaluation},
     protocol::{self, Position},
@@ -26,6 +27,7 @@ pub struct Options {
     pub threads: usize,
     pub depth: usize,
     pub exploration: f32,
+    pub tera_timing: bool,
     pub focus_replies: bool,
     pub inspect: bool,
     pub hints: bool,
@@ -44,6 +46,7 @@ impl Default for Options {
             threads: 1,
             depth: 18,
             exploration: 0.48,
+            tera_timing: false,
             focus_replies: false,
             inspect: false,
             hints: false,
@@ -93,6 +96,10 @@ impl Options {
                 o.hints = true;
                 continue;
             }
+            if flag == "--tera-timing" {
+                o.tera_timing = true;
+                continue;
+            }
             if flag == "--focus-replies" {
                 o.focus_replies = true;
                 continue;
@@ -118,6 +125,9 @@ impl Options {
                 "--depth" => o.depth = n,
                 _ => return Err(format!("Unknown argument {flag}")),
             }
+        }
+        if o.tera_timing && o.matrix {
+            return Err("Run paired Tera comparisons separately from matrix search".into());
         }
         if !(1..=64).contains(&o.threads)
             || !(1..=512).contains(&o.worlds)
@@ -315,6 +325,7 @@ fn play(b: &mut Battle, pair: [usize; 2]) -> bool {
 
 #[derive(Clone)]
 struct Summary {
+    contrasts: Option<[tera::Contrast; 4]>,
     root: Node,
     // One entry per legal root action. Each column counts trials with
     // at least one faint on our side or theirs before the next input.
@@ -388,6 +399,9 @@ fn simulate(
     let mut edges = 0;
     let mut terminals = 0;
     let mut path = Vec::with_capacity(opt.depth);
+    let mut contrasts = (opt.tera_timing && (legal[0] & (legal[0] >> 1) & 0x55) != 0)
+        .then_some([tera::Contrast::default(); 4]);
+    let mut pending: Option<([usize; 2], u64, f32)> = None;
     let mut depth = 0;
     let mut i = 0;
     while i < limit {
@@ -395,12 +409,16 @@ fn simulate(
             break;
         }
         path.clear();
-        let mut state = b.fork(Seed::fast(rng.next_u32() as u64));
+        let probe = pending.take();
+        let seed = probe.map(|p| p.1).unwrap_or_else(|| rng.next_u32() as u64);
+        let mut state = b.fork(Seed::fast(seed));
         let mut n = 0;
         let result = loop {
             let node = &nodes[n];
             let exploration = opt.exploration * ((node.visits + 1) as f32).sqrt();
-            let pair = if let Some(game) = solver.as_ref().filter(|_| n == 0) {
+            let pair = if let Some((paired, _, _)) = probe.filter(|_| n == 0) {
+                paired
+            } else if let Some(game) = solver.as_ref().filter(|_| n == 0) {
                 game.select(node, rng)
             } else {
                 [
@@ -458,6 +476,18 @@ fn simulate(
         for &(idx, pair) in path.iter().rev() {
             nodes[idx].record(pair, result);
         }
+        if let Some(table) = &mut contrasts {
+            if let Some(([a, _], _, first)) = probe {
+                table[a / 2].record(a ^ 1, first, result);
+            } else if i >= legal[0].count_ones() as usize
+                && i % 6 == 0
+                && let Some(other) = tera::partner(legal[0], path[0].1)
+            {
+                // The second simulation consumes one ordinary trial. An
+                // interrupted comparison never contributes a partial pair.
+                pending = Some((other, seed, result));
+            }
+        }
         if let Some(game) = &mut solver {
             game.update(&nodes[0], path[0].1, result);
         }
@@ -467,6 +497,7 @@ fn simulate(
         game.finish(&mut nodes[0]);
     }
     Some(Summary {
+        contrasts,
         analysis: opt.inspect.then(|| inspect(b, &nodes[0])),
         reply_names: reply_names(b, legal[1]),
         root: nodes.swap_remove(0),
@@ -558,6 +589,11 @@ fn pick(samples: &[Summary], legal: Legal, inspect: bool) -> Option<Value> {
             // hurts *in the same world*. A rare losing action should not
             // be judged only in the worlds in which search preferred it.
             let q = x.total / x.n as f32;
+            let q = if let Some(table) = w.contrasts.as_ref() {
+                (q + tera::adjust(table, root, a)).clamp(-1., 1.)
+            } else {
+                q
+            };
             let diff = q - root.mean();
             advantage += diff;
             visits += x.n;
@@ -601,6 +637,17 @@ fn pick(samples: &[Summary], legal: Legal, inspect: bool) -> Option<Value> {
     let mut out = json!({"action":protocol::command(choice),"probability":prob,"nodes":edges,
         "worlds":worlds,"simulations":sims,"depth":depth,"terminal":terminals,
         "reason":format!("Compared simultaneous replies across {worlds} sampled teams, reaching {depth} decisions ahead")});
+    if samples.iter().any(|s| s.contrasts.is_some()) {
+        let mut comparisons = [tera::Contrast::default(); 4];
+        for table in samples.iter().filter_map(|s| s.contrasts.as_ref()) {
+            for (total, v) in comparisons.iter_mut().zip(table) {
+                total.count += v.count;
+                total.sum += v.sum;
+            }
+        }
+        out["teraProbes"] = json!(comparisons.iter().enumerate().filter(|(_,v)|v.count>0)
+            .map(|(i,v)|json!({"move":i+1,"pairs":v.count,"meanDelta":0.5*v.sum/v.count as f32})).collect::<Vec<_>>());
+    }
     let [ordinary, tera, switches] = reply_visits(samples.iter().map(|s| &s.root));
     if ordinary + tera > 0 {
         out["replyMoves"] = json!(explored_moves(samples));
