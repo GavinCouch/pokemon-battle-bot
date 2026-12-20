@@ -7,16 +7,40 @@ use serde_json::json;
 use std::collections::BTreeMap;
 
 fn main() {
+    let sets = std::env::args().any(|a| a == "--sets");
     protocol::run(|pos| {
         let ctx = pos.channel.view_ctx();
         let mut out = json!({"action":pos.legal[0]});
         let Some(foe) = ctx.active_in(1, 0) else {
             return Ok(out);
         };
-        if foe.is_fainted()
-            || foe.item() != ItemState::Unknown
-            || foe.active.is_some_and(|a| a.item_received)
-        {
+        if foe.is_fainted() {
+            return Ok(out);
+        }
+        if sets {
+            let mut distribution = Posterior::from_view(&ctx, pos.history, true);
+            distribution.group();
+            let known = foe
+                .moves()
+                .map(|m| m.slot.id().map(|id| DEX.move_(id).name));
+            out["known"] = json!(known);
+            out["sets"] = json!(
+                distribution
+                    .weights(foe)
+                    .iter()
+                    .map(|(s, p)| {
+                        let moves = s
+                            .moves
+                            .iter()
+                            .map(|&id| DEX.move_(id).name)
+                            .collect::<Vec<_>>();
+                        (p, moves, s.item.map_or("", |id| DEX.item(id).name))
+                    })
+                    .collect::<Vec<_>>()
+            );
+            return Ok(out);
+        }
+        if foe.item() != ItemState::Unknown || foe.active.is_some_and(|a| a.item_received) {
             return Ok(out);
         }
         let Some(id) = foe.species() else {
