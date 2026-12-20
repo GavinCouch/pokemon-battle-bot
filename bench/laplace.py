@@ -14,8 +14,13 @@ root = Path(sys.argv[1]).resolve()
 if not (root / "server/data/random-battles/gen9/sets.json").is_file():
     raise FileNotFoundError("Copy the pinned Showdown sets into the Laplace checkout first")
 sys.path.insert(0, str(root / "src"))
-from engine_search import EnginePlayer
-from train_value import ValueNet
+modern = (root / "src/laplace/agent/engine_search.py").is_file()
+if modern:
+    from laplace.agent.engine_search import EnginePlayer
+    from laplace.value.net import ValueNet
+else:
+    from engine_search import EnginePlayer
+    from train_value import ValueNet
 
 
 def weights():
@@ -48,6 +53,7 @@ class Laplace(EnvBot):
             battle_format=game["format"], start_listening=False,
             threads=1, n_determinizations=worlds, search_time_ms=span // worlds,
             value_boost_margin=0, robust_vote=False, mix_root=True, mix_frac=0.9,
+            **({"adaptive_search": True, "parallel_worlds": False} if modern else {}),
         )
         player._value_model = net
         return player
@@ -55,7 +61,10 @@ class Laplace(EnvBot):
     def decide(self, message):
         events = message["events"][self.seen:]
         req = self.update(message)
-        self.player._scan_speed_evidence(self.battle, [s.split("|") for s in events])
+        updates = [s.split("|") for s in events]
+        self.player._scan_speed_evidence(self.battle, updates)
+        if modern:
+            self.player._scan_item_evidence(self.battle, updates)
         if len(message["legal"]) == 1:
             return {"action": message["legal"][0]}
         if req["side"]["pokemon"][0].get("reviving"):

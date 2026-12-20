@@ -17,6 +17,13 @@ impl Battle {
         // sample already contains an active pair and all public effects.
         b.queue.clear();
         b.requests = populate(&mut b.state);
+        // The simulator uses a cached defensive type, while STAB separately
+        // checks the pre-Tera types. Recompute both for benched Pokémon too.
+        for side in &mut b.state.sides {
+            for mon in side.team.iter_mut() {
+                resolve::manipulation::refresh_types(mon);
+            }
+        }
         b.mid_turn = b.requests.iter().any(|r| matches!(r, Request::ForceSwitch { .. }));
         (b.event_filter, b.prefixed_filter) = resolve::events::filters(&b);
         b.conditions_changed();

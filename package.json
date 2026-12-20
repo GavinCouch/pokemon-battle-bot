@@ -13,16 +13,20 @@
     "battles": "node dist/src/cli.js run",
     "replay": "node dist/src/cli.js replay",
     "check:data": "node dist/src/cli.js check-data",
+    "mac:build": "npm run build && node scripts/package-mac.mjs",
     "benchmark": "node dist/src/benchmark.js",
     "engine:build": "node scripts/setup-engine.mjs && cargo build --release --manifest-path engine/Cargo.toml --bins --locked",
     "engine:test": "cargo test --release --manifest-path engine/Cargo.toml --lib --locked && node scripts/parity.mjs && node scripts/check-native.mjs"
   },
   "dependencies": {
-    "ts-chacha20": "1.2.0"
+    "ts-chacha20": "1.2.0",
+    "ws": "8.23.4"
   },
   "devDependencies": {
     "@types/node": "22.20.8",
+    "@types/ws": "8.18.2",
     "esbuild": "0.25.12",
+    "playwright-core": "1.66.1",
     "typescript": "7.1.2"
   },
   "imports": {

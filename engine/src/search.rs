@@ -93,9 +93,11 @@ fn choices(b: &Battle) -> [Legal; 2] {
         if l.is_waiting() {
             1 << PASS
         } else {
-            l.slot(0)
-                .iter()
-                .fold(0, |mask, a| mask | (1 << protocol::index(*a)))
+            protocol::playable(
+                l.slot(0)
+                    .iter()
+                    .fold(0, |mask, a| mask | (1 << protocol::index(*a))),
+            )
         }
     })
 }
@@ -242,8 +244,11 @@ fn edge(parent: usize, pair: [usize; 2], mask: [Legal; 2], b: &Battle) -> Edge {
 }
 
 fn play(b: &mut Battle, pair: [usize; 2]) -> bool {
+    // A queued switch may be resolved by the first submission. Snapshot
+    // waiting seats before either submission starts a new decision.
+    let waiting = SideId::BOTH.map(|s| b.request(s) == Request::Wait);
     for (s, act) in SideId::BOTH.into_iter().zip(pair) {
-        if act != PASS && b.submit(s, Choice::single(protocol::slot(act))).is_err() {
+        if !waiting[s.index()] && b.submit(s, Choice::single(protocol::slot(act))).is_err() {
             return false;
         }
     }
@@ -256,6 +261,39 @@ struct Summary {
     edges: usize,
     terminals: usize,
     depth: usize,
+    analysis: Option<Value>,
+}
+
+// Detailed inspection stays opt-in. Every field here is from the sampled
+// world or statistics gathered during the search, never the referee.
+fn inspect(b: &Battle, root: &Node) -> Value {
+    use pikapro::data::gen9::DEX;
+    let sides = [0_usize, 1].map(|k| {
+        let team = &b.state().sides[k].team;
+        let p = &team[0];
+        let actions = indices(root.mask[k])
+            .map(|i| {
+                let s = root.stats[k][i];
+                let name = match i {
+                    0..=7 => p
+                        .moves
+                        .get(i / 2)
+                        .map(|m| DEX.move_(m.id).name)
+                        .unwrap_or("locked move"),
+                    8..=13 => DEX.species(team[i - 8].species).name,
+                    _ => "wait",
+                };
+                json!({"choice":protocol::command(i), "name":name, "visits":s.n,
+                "prior":s.prior, "mean":(s.n>0).then(|| 0.5 + 0.5*s.total/s.n as f32)})
+            })
+            .collect::<Vec<_>>();
+        json!({"active":DEX.species(p.species).name,"hp":[p.hp,p.max_hp()],
+               "item":p.item.map(|id|DEX.item(id).name),"ability":DEX.ability(p.ability).name,
+               "tera":format!("{:?}",p.tera_type),"used":p.terastallized,
+               "boosts":[p.boosts.atk,p.boosts.def,p.boosts.spa,p.boosts.spd,p.boosts.spe],
+               "actions":actions})
+    });
+    json!({"sides":sides, "visits":root.visits, "estimate":root.mean()})
 }
 
 fn simulate(
@@ -335,6 +373,7 @@ fn simulate(
         i += 1;
     }
     Some(Summary {
+        analysis: opt.inspect.then(|| inspect(b, &nodes[0])),
         root: nodes.swap_remove(0),
         edges,
         terminals,
@@ -401,6 +440,9 @@ fn pick(samples: &[Summary], legal: Legal, inspect: bool) -> Option<Value> {
     let mut out = json!({"action":protocol::command(choice),"probability":prob,"nodes":edges,
         "worlds":worlds,"simulations":sims,"depth":depth,"terminal":terminals,
         "reason":format!("Compared simultaneous replies across {worlds} sampled teams, reaching {depth} decisions ahead")});
+    if inspect {
+        out["samples"] = Value::Array(samples.iter().filter_map(|w| w.analysis.clone()).collect());
+    }
     let n = if inspect { N } else { 3 };
     out["alternatives"] = json!(
         results
@@ -638,6 +680,89 @@ mod tests {
         assert_eq!(s.team[1].hp, s.team[1].max_hp());
         assert_eq!(b.state().turn, 4);
         assert_eq!(b.state().field.trick_room_turns, 3);
+    }
+
+    #[test]
+    fn a_prior_tera_changes_damage_even_when_restored_from_a_player_view() {
+        use pikapro::data::{
+            Type,
+            gen9::species::{SANDACONDA, VILEPLUME},
+        };
+        // Regression from an endgame where a Grass move into Tera Steel
+        // was being simulated as a super-effective hit into Ground.
+        let sample = |tera: Option<Type>| {
+            let own = PokemonSet::new(VILEPLUME).with_moves(&[m::GIGA_DRAIN]);
+            let foe = PokemonSet::new(SANDACONDA)
+                .with_moves(&[m::COIL])
+                .with_tera_type(tera.unwrap_or(Type::Ground));
+            Battle::from_sample(
+                Format::gen9_random_battle(),
+                [Team::new(vec![own]), Team::new(vec![foe])],
+                Seed::fast(1),
+                |s| {
+                    s.turn = 37;
+                    for side in &mut s.sides {
+                        side.active[0] = Some(0);
+                    }
+                    s.sides[1].team[0].terastallized = tera.is_some();
+                    [Request::Move; 2]
+                },
+            )
+            .unwrap()
+        };
+        let damage = |mut b: Battle| {
+            let start = b.state().sides[1].team[0].hp;
+            assert!(play(&mut b, [0, 0]));
+            start - b.state().sides[1].team[0].hp
+        };
+        let steel = sample(Some(Type::Steel));
+        let s = &steel.state().sides[1].team[0];
+        assert_eq!(s.types.primary, Type::Steel);
+        assert_eq!(s.base_types.primary, Type::Ground);
+        assert!(damage(steel) * 3 < damage(sample(None)));
+        assert_eq!(damage(sample(Some(Type::Stellar))), damage(sample(None)));
+    }
+
+    #[test]
+    fn choose_a_revival_target_even_with_no_healthy_bench() {
+        use pikapro::{data::gen9::species::SNORLAX, state::SlotCondition};
+        let team = Team::new(vec![
+            PokemonSet::new(MEW).with_moves(&[m::REVIVAL_BLESSING]),
+            PokemonSet::new(SNORLAX).with_moves(&[m::REST]),
+        ]);
+        let foe = Team::new(vec![PokemonSet::new(MEW).with_moves(&[m::WATER_GUN])]);
+        let mut b = Battle::from_sample(
+            Format::gen9_random_battle(),
+            [team, foe],
+            Seed::fast(1),
+            |s| {
+                s.turn = 3;
+                for side in &mut s.sides {
+                    side.active[0] = Some(0);
+                }
+                let own = &mut s.sides[0];
+                own.team[1].hp = 0;
+                own.conditions.slots[0]
+                    .order
+                    .push(SlotCondition::RevivalBlessing);
+                [
+                    Request::ForceSwitch {
+                        slots: [true, false],
+                    },
+                    Request::Wait,
+                ]
+            },
+        )
+        .unwrap();
+        assert!(
+            b.legal_actions(SideId::P1)
+                .slot(0)
+                .contains(&protocol::slot(PASS))
+        );
+        assert_eq!(choices(&b), [1 << 9, 1 << PASS]);
+        assert!(play(&mut b, [9, PASS]));
+        assert!(b.state().sides[0].team[1].hp > 0);
+        assert_eq!(b.state().turn, 4);
     }
 
     #[test]

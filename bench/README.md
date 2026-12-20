@@ -29,3 +29,48 @@ Only run trusted programs. A player is a normal local process with your user per
 1. A `start` message has `id`, `op`, `format`, `revision`, `side`, an independent player `seed` and `budgetMs`. Clear all per-match memory. Reply with the same `id` and `ready: true`.
 2. A `decide` message provides `id`, `op`, the private `request`, the player's cumulative `events`, a list of `legal` action strings and `budgetMs`. Reply with `id` and one `action`. Optional fields include `reason`, `probability`, `nodes` and `fallback`. A newly discovered trap can cause a corrected request before the turn advances.
 3. Return an `error` field to stop the run. Exit on end of input. The runner never reads commands from replay files.
+
+## Search opponents
+
+These adapters run the upstream decision code in isolated local processes. They do not log into Showdown. Use Python 3.12, Git, a C compiler, Rust with Cargo and separate virtual environments. Review third-party code before running it. Put upstream checkouts and temporary environments in a fresh `runs/opponents` directory, ignored by Git. Prepare dependencies while connected to the Internet.
+
+```sh
+mkdir -p runs/opponents
+D=runs/opponents
+git clone https://github.com/pmariglia/foul-play.git "$D/foul"
+git -C "$D/foul" checkout --detach 8f541f80f91f960603673796559f796b10ccf0fb
+python3.12 -m venv "$D/foul-env"
+"$D/foul-env/bin/python" -m pip install --upgrade pip
+"$D/foul-env/bin/python" -m pip install --no-binary=poke-engine -r "$D/foul/requirements.txt"
+mkdir -p "$D/foul/fp/data/pkmn_sets_cache"
+curl -fsSL https://pkmn.github.io/randbats/data/full/gen9randombattle.json \
+  -o "$D/foul/fp/data/pkmn_sets_cache/gen9randombattle.json"
+shasum -a 256 "$D/foul/fp/data/pkmn_sets_cache/gen9randombattle.json"
+
+git clone https://github.com/influxtion/Laplace-Pokemon-Showdown-AI.git "$D/laplace"
+git -C "$D/laplace" checkout --detach 82bf547933f18ff4b4778dc8795e3a33eb860e60
+python3.12 -m venv "$D/laplace-env"
+"$D/laplace-env/bin/python" -m pip install --upgrade pip
+"$D/laplace-env/bin/python" -m pip install 'poke-env==0.15.0' 'numpy==2.5.5' 'torch==2.16.0'
+"$D/laplace-env/bin/python" -m pip install --no-binary=poke-engine 'poke-engine==0.0.47' \
+  '--config-settings=build-args=--features poke-engine/terastallization --no-default-features'
+mkdir -p "$D/laplace/server/data/random-battles/gen9"
+cp .showdown/dist/data/random-battles/gen9/sets.json "$D/laplace/server/data/random-battles/gen9/sets.json"
+```
+
+- [Foul Play](https://github.com/pmariglia/foul-play/tree/8f541f80f91f960603673796559f796b10ccf0fb) uses poke-engine 0.0.48 with Terastallization. The Random Battle set cache is a moving feed. Our copy had SHA-256 `86d7614621c09ab289cdae6a0f2b45a7d12474d70f25fa114a6b44780fdb1351`. Record differences if the feed changes. The adapter uses the normal protocol handler, mode, datasets, search and move selection. For one worker it substitutes a single thread for creating fresh macOS processes on every move.
+- [Laplace 1.1](https://github.com/influxtion/Laplace-Pokemon-Showdown-AI/tree/82bf547933f18ff4b4778dc8795e3a33eb860e60) uses its v5 value model, joint sets, turn-order and item clues, adaptive search and mixed root selection. We verify the model checksum and load weights only. The adapter requests one worker, serial sampled worlds and a single search thread. It can also load the [older flat source tree](https://github.com/philmantatsky/Laplace-Pokemon-Showdown-AI/tree/3fd166f36d3c488d651e384502b257e3c6099ea8), which lacks the adaptive allocation and item scan. Label results with the revision tested.
+- Both adapters reserve 26 ms for translation and other overhead. Foul Play divides the remainder between two searches or four half searches. Laplace uses up to eight base samples, doubling the count at half the duration on some low-information turns in 1.1. One available action skips search. These are soft limits. Wall time includes transport, Python work, scheduling, and any overruns. Pinning seeds reproduces the starting teams. Timing and internal sampling can change the game.
+- If the upstream policy has no Revival Blessing target action, the adapter selects the first legal target. An impossible Tera order can keep the same move without Tera. Both are marked as fallbacks. The audit also reports the score if every game with an opponent fallback is awarded to that opponent. Laplace exposes failed individual world samples separately from whole-turn fallback.
+
+After building the engine, try two local games against each opponent. Change the output directory before repeating.
+
+```sh
+export PYTHONHASHSEED=0 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
+npm run benchmark -- --a search --b foul --pairs 1 --budget 100 --keep all --trace \
+  --b-command '["runs/opponents/foul-env/bin/python","bench/foul_play.py","runs/opponents/foul"]' \
+  --out runs/check-foul
+npm run benchmark -- --a search --b laplace11 --pairs 1 --budget 100 --keep all --trace \
+  --b-command '["runs/opponents/laplace-env/bin/python","bench/laplace.py","runs/opponents/laplace"]' \
+  --out runs/check-laplace
+```
