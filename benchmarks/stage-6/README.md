@@ -67,6 +67,27 @@ The older-generation stat estimate also affects Gen 2. We tested it on fresh mat
 
 The direct edge over the previous version is small. The lower bound is close to 50% and the intervals do not adjust for multiple comparisons. To repeat the tests, use the Gen 1 commands with `--format gen2randombattle`, seed 65330000 for the previous player and 65342000 for Damage. Assign new output directories.
 
+## Doubles follow-up
+
+The [turn evaluator](../../src/tactics/order.ts) compares each legal pair of commands against up to three likely attacks or targets per opponent. It picks those responses from the original board, before considering our choices. For each combination it estimates which actions happen first and which attackers survive to move. It accounts for partner protection, redirection, priority blocking, Fake Out, Helping Hand, speed changes and opposing speed ties. [Tests](../../test/order.test.ts) isolate these interactions. This is a one-turn estimate. Opposing switches, defensive moves, uncertain abilities and events after the turn remain limitations.
+
+Two development runs used 500 and 600 games. The four separate comparisons below each used 1,000 fresh team pairs and a one-second target per side. All 8,000 games replayed, with no ties or fallback decisions. The direct opponent was the earlier player from [ce68dd0](https://github.com/GavinCouch/pokemon-battle-bot/tree/ce68dd0).
+
+| Format | Opponent | Wins | Losses | Score | Paired 95% interval |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Random Doubles | [Previous Tactical](doubles/gen9-previous/) | 1,181 | 819 | 59.05% | 57.15–60.90% |
+| Champions Random Doubles | [Previous Tactical](doubles/champions-previous/) | 1,173 | 827 | 58.65% | 56.65–60.60% |
+| Random Doubles | [Damage](doubles/gen9-damage/) | 1,657 | 343 | 82.85% | 81.25–84.40% |
+| Champions Random Doubles | [Damage](doubles/champions-damage/) | 1,721 | 279 | 86.05% | 84.50–87.55% |
+
+To reproduce these results, build a separate checkout of `ce68dd0` as in the Gen 1 example. Use the format and seed from each report, one worker and a new output directory. For example, with that checkout at `runs/doubles-previous`,
+
+```sh
+npm run benchmark -- --format gen9randomdoublesbattle --pairs 1000 --workers 1 --budget 1000 \
+  --seed 65410000 --a tactical --b previous --keep all --trace --out runs/doubles-test \
+  --b-command '["node","bench/previous-tactical.mjs","runs/doubles-previous/dist/src"]'
+```
+
 ## Does choosing a team help in OU?
 
 The [tournament](ou/ou-cup.json) compared 128 legal lineups. Each faced the same 15 opponents. The 12 finalists faced 108 different opponents. Each opponent group contained equal numbers from the offensive, balanced and defensive thirds of the comparison pool, ranked by bulk, investment, speed and recovery. All 6,432 games used the same tactical policy on both sides. Team 83 won the trial with Ting-Lu, Clodsire, Darkrai, Dragapult, Ogerpon-Wellspring and Iron Crown.

@@ -52,7 +52,7 @@ export function speed(board: Board, mon: Mon, ours: boolean) {
   return Math.floor(n);
 }
 
-function moveType(board: Board, m: Move, a: Mon) {
+export function moveType(board: Board, m: Move, a: Mon) {
   if (m.id === 'terablast' && a.tera) return a.tera;
   if (m.id === 'ivycudgel') {
     if (a.id.includes('cornerstone')) return 'Rock';

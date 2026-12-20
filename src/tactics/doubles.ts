@@ -1,5 +1,6 @@
 import { slotActions, type Action, type PlayerView } from '../players';
 import { hit, speed, types } from './damage';
+import { turnValue } from './order';
 import { transform } from './forms';
 import { probableMoves, type Board, type Mon } from './view';
 import type { Option } from './rank';
@@ -184,12 +185,14 @@ function together(board: Board, foes: (Mon | undefined)[], a: Plan, b: Plan): nu
 export function rankDoubles(view: PlayerView, legal: readonly string[], board: Board): Option[] {
   const foes = [board.active[board.foe + 'a'], board.active[board.foe + 'b']];
   const pressure = threats(board, foes);
+  const project = view.request.forceSwitch ? undefined : turnValue(board, foes);
   const bySlot = [0, 1].map(slot => new Map(slotActions(view.request, slot).map(action =>
     [action.command, assess(board, view, foes, pressure, action)])));
   return legal.map(action => {
     const [left, right] = action.split(', ');
     const a = bySlot[0].get(left)!;
     const b = bySlot[1].get(right)!;
-    return { action, score: together(board, foes, a, b), reason: a.reason + ' and ' + b.reason };
+    const score = together(board, foes, a, b) + (project ? 1.15 * project(a, b) : 0);
+    return { action, score, reason: a.reason + ' and ' + b.reason };
   }).sort((a, b) => b.score - a.score);
 }
