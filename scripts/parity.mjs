@@ -1,0 +1,60 @@
+// Compare complete public event streams including faint order, random
+// effects, crits, damage rolls as displayed, and the final outcome.
+import { createRequire } from 'node:module';
+import { readFileSync } from 'node:fs';
+import { gunzipSync } from 'node:zlib';
+import { join } from 'node:path';
+import { spawn } from 'node:child_process';
+import { createInterface } from 'node:readline';
+import { isDeepStrictEqual } from 'node:util';
+import assert from 'node:assert/strict';
+
+const require = createRequire(import.meta.url);
+const { Teams } = require('#showdown');
+const { play, stream } = require('../dist/src/battle.js');
+const { FORMAT, REVISION } = require('../dist/src/data.js');
+const target = process.env.CARGO_TARGET_DIR || 'engine/target';
+const worker = spawn(join(target, 'release/parity'), [], { stdio: ['pipe', 'pipe', 'inherit'] });
+worker.on('error', e => { throw e; });
+const lines = createInterface({ input: worker.stdout })[Symbol.asyncIterator]();
+const dir = process.argv[2] === '--replays' ? process.argv[3] : undefined;
+const summary = dir ? JSON.parse(readFileSync(join(dir, 'summary.json'))) : undefined;
+if (summary) {
+  assert.equal(summary.revision, REVISION);
+  assert.equal(summary.format, FORMAT);
+  assert.equal(summary.pairs * 2, summary.games);
+}
+const count = summary?.games ?? Number(process.argv[2] || 100);
+const start = summary?.seed ?? Number(process.argv[3] || 912000);
+assert(Number.isSafeInteger(count) && count > 0 && Number.isSafeInteger(start));
+let mismatches = 0, messages = 0, rejections = 0;
+for (let index = 0; index < count; index++) {
+  const seed = start + (dir ? Math.floor(index / 2) : index);
+  const file = dir && join(dir, seed + (index % 2 ? '-2' : '-1') + '.json.gz');
+  const log = file ? JSON.parse(gunzipSync(readFileSync(file))) : play(seed, { p1: 'damage', p2: 'random' });
+  assert.equal(log.seed, seed);
+  assert.equal(log.revision, REVISION);
+  assert.equal(log.format, FORMAT);
+  const game = {
+    format: FORMAT, seed: stream(seed, 'battle').slice(5).match(/.{4}/g).map(n => parseInt(n, 16)),
+    teams: ['p1', 'p2'].map(s => Teams.pack(Teams.generate(FORMAT, { seed: stream(seed, s + '-team') }))),
+    inputs: log.inputs, unavailable: log.unavailable,
+  };
+  rejections += log.unavailable;
+  worker.stdin.write(JSON.stringify(game) + '\n');
+  const next = await lines.next();
+  assert(!next.done, 'Native replay stopped unexpectedly');
+  const result = JSON.parse(next.value);
+  const actual = result.Ok?.filter(line => !line.startsWith('|t:|'));
+  if (!isDeepStrictEqual(log.events, actual)) {
+    if (++mismatches <= 5) {
+      const mismatch = log.events.findIndex((s, j) => s !== actual?.[j]);
+      const i = mismatch < 0 ? log.events.length : mismatch;
+      console.error({ file, seed, i, showdown: log.events[i], native: result.Err || actual?.[i] });
+    }
+  }
+  messages += log.events.length;
+}
+worker.stdin.end();
+console.log({ dir, format: FORMAT, revision: REVISION, start, count, messages, rejections, mismatches });
+if (mismatches) process.exitCode = 1;
