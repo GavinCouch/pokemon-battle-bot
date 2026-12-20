@@ -7,6 +7,48 @@ use serde_json::json;
 use std::collections::BTreeMap;
 
 fn main() {
+    if std::env::args().any(|a| a == "--ou-speed") {
+        return protocol::run_ou(false, |pos| {
+            let ctx = pos.channel.view_ctx();
+            let mut out = json!({"action":pos.legal[0]});
+            let Some(foe) = ctx.active_in(1, 0) else {
+                return Ok(out);
+            };
+            if foe.is_fainted() {
+                return Ok(out);
+            }
+            let mut distribution = Posterior::from_view(&ctx, pos.history, true);
+            let before = distribution.weights(foe).to_vec();
+            if before.len() < 2 {
+                return Ok(out);
+            }
+            out["eligible"] = json!(true);
+            distribution.apply_speed(&ctx, pos.history);
+            let mut changed = false;
+            let sets = before
+                .iter()
+                .zip(distribution.weights(foe))
+                .map(|((set, p), (_, q))| {
+                    changed |= (p - q).abs() > 0.0001;
+                    json!([
+                        p,
+                        q,
+                        battle_engine::speed::from_set(set),
+                        set.item.map_or("", |i| DEX.item(i).name),
+                        set.moves
+                            .iter()
+                            .map(|&m| DEX.move_(m).name)
+                            .collect::<Vec<_>>()
+                    ])
+                })
+                .collect::<Vec<_>>();
+            if changed {
+                out["species"] = json!(foe.species().map(|id| DEX.species(id).name));
+                out["sets"] = json!(sets);
+            }
+            Ok(out)
+        });
+    }
     let habits = std::env::args().any(|a| a == "--habits");
     let sets = std::env::args().any(|a| a == "--sets");
     let infer = std::env::args().any(|a| a == "--illusion");
