@@ -88,6 +88,46 @@ npm run benchmark -- --format gen9randomdoublesbattle --pairs 1000 --workers 1 -
   --b-command '["node","bench/previous-tactical.mjs","runs/doubles-previous/dist/src"]'
 ```
 
+## Gen 9 doubles against public players
+
+[Tactical](https://github.com/GavinCouch/pokemon-battle-bot/tree/d1df61d) played 1,000 seat-swapped pairs per comparison. Each row links to every paired outcome, including all losses and decisions left to a fallback. Each side had a one-second allowance on the same CPU and returned much sooner. No games tied. The last two rows use the same 1,000 matchups so their scores must not be pooled.
+
+| Opponent | Wins | Losses | Score | Paired 95% interval | Opponent fallback games | Score if those games count as losses |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| [poke-env SimpleHeuristics](doubles/simple/) | 1,748 | 252 | 87.40% | 85.95–88.75% | 189 | 79.00% |
+| [Showdown Brain, published player](doubles/brain/) | 1,885 | 115 | 94.25% | 93.25–95.20% | 1,444 | 23.35% |
+| [Showdown Brain, local patch](doubles/brain-pass/) | 1,864 | 136 | 93.20% | 92.10–94.25% | 0 | 93.20% |
+
+**Why run the third comparison?** In the [published doubles player](https://github.com/Blueshadow0107/showdown-brain/blob/a8b4e1a6828391150b1655b7f40da1ee98e93d46/src/sb/agent_doubles.py), an empty slot triggered 2,487 random orders for both slots. Another 367 orders went to random selection when both slots wanted the same last reserve. These choices occurred in more than 70% of the games. Our [local patch](../../bench/brain-pass.patch) passes in empty slots, skips moves that require a missing teammate when an alternative exists and sends the last reserve to the first slot after a double knockout. It leaves the scoring model unchanged. This is an experiment with a modified opponent. The authors did not publish that version.
+
+The [adapter](../../bench/doubles.py) records calls to the upstream random-order function. It counted 257,066 candidate evaluations in the published player and 267,096 with the patch. Neither run logged a candidate scoring error. Both loaded the public doubles value model. The optional doubles opponent policy was absent, so the agent averaged the opposing move pool uniformly. It does not plan Tera. SimpleHeuristics occasionally asked Showdown to choose a default action. We counted all 189 cases with more than one legal completion. Tactical used zero fallbacks throughout. Each audit records losses with `noEstimate` because the tactical player does not report win probabilities.
+
+### Reproduce the doubles comparisons
+
+From a built checkout, prepare Python 3.12 with a working OpenMP runtime for LightGBM. Use a fresh output directory and leave the original opponent unchanged.
+
+```sh
+D=runs/opponents
+mkdir -p "$D"
+git clone https://github.com/Blueshadow0107/showdown-brain.git "$D/brain"
+git -C "$D/brain" checkout --detach a8b4e1a6828391150b1655b7f40da1ee98e93d46
+git -C "$D/brain" worktree add --detach ../brain-pass HEAD
+git -C "$D/brain-pass" apply "$PWD/bench/brain-pass.patch"
+python3.12 -m venv "$D/brain-env"
+"$D/brain-env/bin/python" -m pip install 'lightgbm==4.7.0' 'scikit-learn==1.10.0' \
+  'numpy==2.5.5' 'poke-env==0.17.0'
+export PYTHONHASHSEED=0 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
+for player in brain brain-pass simple; do
+  seed=65510000
+  if [ "$player" = simple ]; then seed=65520000; fi
+  npm run benchmark -- --format gen9randomdoublesbattle --pairs 1000 --workers 1 \
+    --seed "$seed" --budget 1000 --a tactical --b "$player" --trace --keep all \
+    --b-command "[\"$D/brain-env/bin/python\",\"bench/doubles.py\",\"$player\",\"$D/$player\"]" \
+    --out "runs/doubles-$player" --current
+  node scripts/audit.mjs "runs/doubles-$player"
+done
+```
+
 ## Does choosing a team help in OU?
 
 The [tournament](ou/ou-cup.json) compared 128 legal lineups. Each faced the same 15 opponents. The 12 finalists faced 108 different opponents. Each opponent group contained equal numbers from the offensive, balanced and defensive thirds of the comparison pool, ranked by bulk, investment, speed and recovery. All 6,432 games used the same tactical policy on both sides. Team 83 won the trial with Ting-Lu, Clodsire, Darkrai, Dragapult, Ogerpon-Wellspring and Iron Crown.
