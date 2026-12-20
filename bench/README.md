@@ -89,7 +89,7 @@ npm run benchmark -- --a search --b laplace11 --pairs 1 --budget 100 --keep all 
 
 ## More offline opponents
 
-The three adapters below use poke-env to read one player's messages with networking disabled. Give each bot a fresh Python 3.12 environment in its own directory. Start with `D=runs/opponents` and create the parent directory as above. All commands run from this project's root.
+The following Python adapters use poke-env to read one player's messages with networking disabled. Give each bot a fresh Python 3.12 environment in its own directory. Start with `D=runs/opponents` and create the parent directory as above. All commands run from this project's root.
 
 ### ShowdownRL
 
@@ -140,3 +140,50 @@ npm run benchmark -- --a search --b chrono --budget 1000 --pairs 1 --keep all --
 ```
 
 The adapter verifies the file's SHA-256 digest before reading the 137 raw float32 arrays in sorted JAX order. It never executes the serialized commands. A changed digest, wrong tensor count, shape mismatch or nonfinite weight stops startup. Use the exact revision above.
+
+### FutureSightBot
+
+The public [FutureSightBot](https://github.com/prayush-sinha/pokemon-showdown-bot/tree/bf353b2bef43138d8fd2b3bd674606d2062b5b40) uses expectiminimax, damage observations and usage priors. Its optional policy files are absent at this revision. We run its depth-two search, with the lower of its default 500 ms and the benchmark's target. The adapter supplies the bot's default Gen 9 OU priors for Random Battle from two checksum-verified [pkmn/smogon files](https://github.com/pkmn/smogon/tree/d3dba7e6be4c9338dedb1994ab4ade02562b00a7/data). A failed search stops the run. Audit records distinguish an upstream empty result, a Revival Blessing target and an unavailable Tera. All setup downloads happen before the match.
+
+```sh
+git clone https://github.com/prayush-sinha/pokemon-showdown-bot.git "$D/future"
+git -C "$D/future" checkout --detach bf353b2bef43138d8fd2b3bd674606d2062b5b40
+mkdir -p "$D/future/.cache"
+for kind in stats sets
+do
+  curl -fsSL "https://raw.githubusercontent.com/pkmn/smogon/d3dba7e6be4c9338dedb1994ab4ade02562b00a7/data/$kind/gen9ou.json" \
+    -o "$D/future/.cache/gen9ou_$kind.json"
+done
+python3.12 -m venv "$D/future-env"
+"$D/future-env/bin/python" -m pip install 'poke-env==0.17.0' 'numpy==2.5.5' 'requests==2.34.2'
+PYTHONHASHSEED=0 npm run benchmark -- --a hybrid --b futuresight --budget 500 --pairs 1 --keep all --trace \
+  --b-command '["runs/opponents/future-env/bin/python","bench/future_sight.py","runs/opponents/future"]' \
+  --out runs/check-future
+```
+
+### Deterministic Node.js opponents
+
+The two adapters use the upstream state trackers and decision modules directly. Only the chosen player's request and new messages enter each tracker. Both run without network clients. The verifier replays each match with a fresh player and checks every choice and public event. Use the same opponent command after `b`. It is intended for deterministic workers.
+
+[ps-autobattler](https://github.com/alyxdeburca/ps-autobattler/tree/4666945adca6e858ec8fecb04f80b11852f01cc7) accepts Showdown's Dex through its built-in backend hook. The adapter counts any default action as a fallback.
+
+```sh
+git clone https://github.com/alyxdeburca/ps-autobattler.git "$D/auto"
+git -C "$D/auto" checkout --detach 4666945adca6e858ec8fecb04f80b11852f01cc7
+npm run benchmark -- --a hybrid --b autobattler --budget 100 --pairs 1 --keep all --trace \
+  --b-command '["node","bench/autobattler.cjs","runs/opponents/auto"]' \
+  --out runs/check-auto
+node scripts/verify-player.mjs runs/check-auto b node bench/autobattler.cjs "$D/auto"
+```
+
+[taksehi/pokemon-ai](https://github.com/taksehi/pokemon-ai/tree/90c0a247f5d4fc99793a66eb81b84d3cf3a76c99) ships the neural model selected by `active_model.json`. Use `neural` to load the matching local JSON file. Use `rules` for the standalone heuristic selector. Neither uses its external language-model client. Revival Blessing falls back to the first legal target. The checkout is transpiled with its lockfile and without running install scripts.
+
+```sh
+git clone https://github.com/taksehi/pokemon-ai.git "$D/pokemon-ai"
+git -C "$D/pokemon-ai" checkout --detach 90c0a247f5d4fc99793a66eb81b84d3cf3a76c99
+(cd "$D/pokemon-ai" && npm ci --ignore-scripts && node node_modules/typescript/bin/tsc --noCheck)
+npm run benchmark -- --a hybrid --b taksehi --budget 100 --pairs 1 --keep all --trace \
+  --b-command '["node","bench/pokemon-ai.cjs","runs/opponents/pokemon-ai","neural"]' \
+  --out runs/check-neural
+node scripts/verify-player.mjs runs/check-neural b node bench/pokemon-ai.cjs "$D/pokemon-ai" neural
+```
