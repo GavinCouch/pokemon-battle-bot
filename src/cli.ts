@@ -1,12 +1,14 @@
 import assert from 'node:assert/strict';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { gunzipSync } from 'node:zlib';
 import { dirname, join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { play, replay, type Players, type Replay } from './battle';
 import { checkData, checkUpstream, FORMAT, REVISION } from './data';
 
 function verifyFile(path: string): Replay {
-  const log: Replay = JSON.parse(readFileSync(path, 'utf8'));
+  const raw = readFileSync(path);
+  const log: Replay = JSON.parse((path.endsWith('.gz') ? gunzipSync(raw) : raw).toString());
   replay(log);
   return log;
 }
@@ -46,7 +48,7 @@ async function batch(args: string[]) {
   };
   for (let index = 0; index < games; index++) {
     const matchup = seed + Math.floor(index / 2);
-    const players: Players = index % 2 === 0 ?
+    const players: Players<'random' | 'damage'> = index % 2 === 0 ?
       { p1: 'damage', p2: 'random' } : { p1: 'random', p2: 'damage' };
     try {
       const log = play(matchup, players);

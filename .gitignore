@@ -4,3 +4,6 @@ runs/
 *.tsbuildinfo
 .DS_Store
 .showdown/
+
+.venv/
+__pycache__/
