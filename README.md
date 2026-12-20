@@ -1,10 +1,45 @@
 # Pokémon Battle Bot
 
 > [!WARNING]
-> **Do not use this bot in online matches.** Doing so could get your account banned. Use it only for offline play and local simulations.
+> **Do not use this bot in online matches.** Doing so could get your account banned. Keep battles, training, and testing local.
 
-The goal is to build a bot that chooses the action most likely to win the battle across Pokémon games, generations, and formats. For example, it should recognize when switching now gives it a better chance of winning than taking an immediate knockout.
+The goal is to choose the action most likely to win each battle. Stage 1 provides a reproducible test environment for Gen 9 Random Battle singles on [Pokémon Showdown](https://github.com/smogon/pokemon-showdown). Battles run in the local simulator without a server, browser, or account.
 
-Most test battles will run on a local Pokémon Showdown server. The main measure of success will be win rate across a range of teams, opponents, and rulesets.
+## Run a pair of battles
 
-**Project status** — Planning only. No bot code has been written yet.
+Use Node.js 22.18 or newer, npm, and tar. The first install downloads a pinned Showdown source archive, verifies its checksum, and builds the simulator. Subsequent battles work offline.
+
+```sh
+npm ci
+npm test
+npm run battles -- --games 2 --seed 1 --out runs/first-pair
+npm run replay -- runs/first-pair/match-0001.json
+```
+
+The test command also builds the TypeScript project. After editing source files, run `npm run build` or `npm test` before playing again.
+
+Each matchup runs twice. The policies switch sides while both starting teams and the initial battle randomness stay fixed. Use an even game count and a new output directory, or leave out `--out` for a timestamped directory. The runner saves a JSON recording per match, replays each from disk, and writes `summary.json` only after the full batch passes.
+
+- **Random** samples the actions offered to its player, including switches and Terastallization. Both policies remember when an opponent reveals a trapping effect.
+- **Damage** ranks immediate attacks using visible stats, estimated defenses, accuracy, power, typing, and multihit estimates. It chooses randomly on forced switches or when no attack scores positively. It omits abilities, items, boosts, and many conditional effects.
+
+Only the referee knows both teams and the simulator seed. Each player receives its own choice request and filtered battle events. Replays include the matchup seed, ordered choices, outcome, and spectator log. They omit wall-clock timestamps. Invalid actions, unresolved requests, and replay differences stop the run with a nonzero exit status.
+
+## Check the data
+
+The offline checks verify the installed revision, format rules, and a generated team against Showdown's Dex. Run `npm run check:data` with Git installed to compare the pin against the upstream branch. Adding `--current` to a batch requires that check to pass before play. A daily GitHub Actions check flags newer revisions. Updates require reviewing the new pin and archive checksum in `package.json`, reinstalling, and retesting. Keep the old revision available for earlier recordings.
+
+## Stage 1 results
+
+[1,000 battles and 1,000 verified replays](benchmarks/stage-1/summary.json) across 500 matchups on December 20, 2026. Damage won 987 games, Random won 13, and none ended in a tie. Damage won both games in 487 pairs and split the other 13. This measures performance against a random player in Random Battle. Competitive OU strength remains untested.
+
+The run covered 21,716 turns, 50,908 accepted decisions, and 1,192 critical hits. Eight previously hidden trapping effects prompted a corrected request. All eight were resolved. There were zero crashes, unresolved requests, or invalid choices.
+
+To reproduce the run or replay [a recorded trapping case](benchmarks/stage-1/match-0509.json), use the same project revision and run these commands after setup.
+
+```sh
+npm run battles -- --games 1000 --seed 20261220 --out runs/stage-1
+npm run replay -- benchmarks/stage-1/match-0509.json
+```
+
+See [PLAN.md](PLAN.md) for tactical play, browser integration, and OU evaluation plans.

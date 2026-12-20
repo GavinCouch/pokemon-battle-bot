@@ -1,6 +1,6 @@
 # Pokémon Battle Bot
 
-**Development plan · December 20, 2026 · No implementation yet**
+**Development plan · December 20, 2026 · [Stage 1 verified](benchmarks/stage-1/summary.json)**
 
 > [!WARNING]
 > **Do not use this bot in online matches.** Doing so could get your account banned. Keep battles, training, and testing local.
