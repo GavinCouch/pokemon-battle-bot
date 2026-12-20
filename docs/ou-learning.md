@@ -66,3 +66,32 @@ npm run benchmark -- --format gen9ou --pairs 10 --seed 8446300 --budget 100 --a 
 ```
 
 The Rust worker rejects Random Battle files passed as OU files and vice versa. `--ou-transfer` explicitly permits using Random Battle weights via `--policy` or `--value` for a controlled OU comparison. In this mode the worker accepts only OU requests. The flag is useful for isolating the value of fine-tuning from the effect of adding neural guidance in the first place. Passing the wrong checkpoint or an unrecognized rules revision is an error.
+
+## Isolating the value of a lead
+
+A team that wins often can make its lead look unusually good. To isolate the opening choice, the [simulator](../engine/src/bin/selfplay.rs) samples two possible leads for each player and plays all four combinations with the same two rosters, battle seed, policy and initial random streams. Subsequent decisions can consume randomness in different orders. Each player gets only its own observations. The training file records the two roster indices, lead indices, result, truncation flag and turn count.
+
+The [trainer](../learning/train_lead.py) compares the outcomes of two leads against the same opposing lead, then repeats from the other side. It removes groups with unfinished games and duplicate team pairings. It divides the remaining groups into 80% training, 10% validation and 10% testing. Teammates and sets can recur across groups. Only the final paired Showdown test uses a separate team generator stream.
+
+The [input table](../scripts/ou-lead-table.mjs) combines the lead’s own moves, item, ability, matchup and stats with an opposing species from the public preview. Showdown applies its standard form masking. The 16,384-team pool produced 592 distinct private sets and 55 preview species. Each pairing has 64 features plus the two species indicators. A shared network with 48 and 16 hidden units learns to predict the change in outcome. At runtime the [selector](../src/tactics/opening.ts) averages over possible opposing leads with equal weights or public OU lead rates. Its output ranks choices. It does not estimate an absolute win probability. Unknown species and incomplete previews use the tactical selector.
+
+After running the OU policy trainer above, generate the data and check the opening model locally.
+
+```sh
+BIN=engine/target/release
+ACTOR=runs/ppo-ou-a/step-750.safetensors
+"$BIN/selfplay" "$ACTOR" runs/lead-512k.bin 512000 86400000 2 16 0 8 \
+  --ou-pool runs/ou-train.json.gz --openings runs/lead-512k.csv
+node scripts/ou-lead-table.mjs runs/ou-train.json.gz runs/table.json.gz
+python learning/train_lead.py runs/table.json.gz runs/lead-512k.csv runs/lead.json
+node -e 'require("./dist/src/tactics/opening").readOpenings("runs/lead.json")'
+```
+
+The last command verifies the revision, shape and PyTorch reference predictions. For a short trial, pass through identical worker arguments after preview. Use a larger paired comparison for a strength claim. No opponent weights or true opposing set are inputs to the selector.
+
+```sh
+npm run benchmark -- --format gen9ou --ou-teams extended --a preview --b search \
+  --a-command '["node","scripts/ou-preview.mjs","runs/lead.json","usage","engine/target/release/search","--worlds","8","--nodes","1024"]' \
+  --b-command '["engine/target/release/search","--worlds","8","--nodes","1024"]' \
+  --seed 87080100 --pairs 10 --keep all --trace --out runs/lead-trial
+```

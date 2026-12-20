@@ -47,10 +47,13 @@ enum Source {
 }
 
 impl Source {
-    fn team(&self, rng: &mut BattleRng) -> Team {
+    fn team(&self, rng: &mut BattleRng) -> (usize, Team) {
         match self {
-            Source::Random(g) => g.team(draw_u64(rng)).unwrap(),
-            Source::Ou(pool) => pool[rng.random(pool.len() as u32) as usize].clone(),
+            Source::Random(g) => (0, g.team(draw_u64(rng)).unwrap()),
+            Source::Ou(pool) => {
+                let i = rng.random(pool.len() as u32) as usize;
+                (i, pool[i].clone())
+            }
         }
     }
 }
@@ -63,10 +66,12 @@ struct Config {
     options: Options,
     stride: usize,
     demonstrations: bool,
+    openings: bool,
     seed: u64,
 }
 struct Trial {
     states: Vec<Input>,
+    preview: [usize; 4],
     examples: Vec<Vec<f32>>,
     score: f32,
     turns: usize,
@@ -156,10 +161,18 @@ impl Agent<'_> {
     }
 }
 
+// For an opening experiment, hold the teams, battle seed, policy
+// temperatures and both action random streams fixed across a 2x2 trial.
+// Each side sees only its own view after preview, as in ordinary self-play.
+fn opening(index: usize, side: SideId) -> usize {
+    (index >> side.index()) & 1
+}
+
 fn play(cfg: &Config, index: usize) -> Trial {
+    let draw = if cfg.openings { index / 4 } else { index };
     let mut rng = BattleRng::new(Seed::fast(
         cfg.seed
-            .wrapping_add(0x9e3779b97f4a7c15u64.wrapping_mul(index as u64)),
+            .wrapping_add(0x9e3779b97f4a7c15u64.wrapping_mul(draw as u64)),
     ));
     let format = if matches!(cfg.generator, Source::Ou(_)) {
         Format::gen9_ou()
@@ -167,7 +180,9 @@ fn play(cfg: &Config, index: usize) -> Trial {
         Format::gen9_random_battle()
     };
     let mut tracker = PublicTracker::for_format(&format);
-    let teams = std::array::from_fn(|_| cfg.generator.team(&mut rng));
+    let drawn = std::array::from_fn(|_| cfg.generator.team(&mut rng));
+    let ids = drawn.each_ref().map(|(i, _)| *i);
+    let teams = drawn.map(|(_, team)| team);
     let mut own = teams
         .each_ref()
         .map(|team| OwnTeam::from_team(team, &format));
@@ -186,6 +201,7 @@ fn play(cfg: &Config, index: usize) -> Trial {
     });
     let mut result = Trial {
         states: vec![],
+        preview: [ids[0], ids[1], 0, 0],
         examples: vec![],
         score: 0.,
         turns: 0,
@@ -221,6 +237,10 @@ fn play(cfg: &Config, index: usize) -> Trial {
             for side in SideId::BOTH {
                 let mut order = [0, 1, 2, 3, 4, 5];
                 players[side.index()].rng.shuffle(&mut order);
+                if cfg.openings {
+                    order.swap(0, opening(index, side));
+                    result.preview[2 + side.index()] = order[0] as usize;
+                }
                 b.submit(side, Choice::team(&order)).unwrap();
             }
             continue;
@@ -301,6 +321,17 @@ fn main() -> Result<(), Box<dyn Error>> {
     } else {
         None
     };
+    let openings = if let Some(i) = a.iter().position(|a| a == "--openings") {
+        a.remove(i);
+        if i >= a.len() || ou_pool.is_none() {
+            return Err(
+                "Opening trials need an output file and a validated OU training pool".into(),
+            );
+        }
+        Some(a.remove(i))
+    } else {
+        None
+    };
     let format_id = if ou_pool.is_some() {
         "gen9ou"
     } else {
@@ -317,7 +348,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     };
     if a.len() != 8 && a.len() != 9 {
         return Err(
-            "Expected POLICY OUTPUT GAMES SEED THREADS STRIDE NODES WORLDS [DEMONSTRATIONS] [--value CHECKPOINT] [--ou-pool TRAINING_SET]".into(),
+            "Expected POLICY OUTPUT GAMES SEED THREADS STRIDE NODES WORLDS [DEMONSTRATIONS] [--value CHECKPOINT] [--ou-pool TRAINING_SET] [--openings LEAD_TRIALS]".into(),
         );
     }
     let count: usize = a[2].parse()?;
@@ -334,6 +365,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         || !(1..=64).contains(&stride)
         || !(1..=10_000_000).contains(&count)
         || (a.len() == 9 && options.nodes == 0)
+        || (openings.is_some() && (options.nodes != 0 || !count.is_multiple_of(4)))
     {
         return Err("Invalid generator settings".into());
     }
@@ -369,6 +401,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         options,
         stride,
         demonstrations: a.len() == 9,
+        openings: openings.is_some(),
         seed: a[3].parse()?,
     };
     let stream = |path: &str, columns: usize| -> std::io::Result<_> {
@@ -384,6 +417,12 @@ fn main() -> Result<(), Box<dyn Error>> {
         Ok(out)
     };
     let mut values = stream(&a[1], 2 * value::SIDE + 2)?;
+    let mut starts = openings.map(|path| -> std::io::Result<_> {
+        let mut out = BufWriter::new(File::create_new(path)?);
+        writeln!(out, "{}", json!({"revision":REVISION,"format":format_id,"games":count,
+            "seed":cfg.seed,"split":"train","columns":["team1","team2","lead1","lead2","score","cut","turns"]}))?;
+        Ok(out)
+    }).transpose()?;
     let mut demos = a.get(8).map(|path| stream(path, WIDTH + 19)).transpose()?;
     let start = Instant::now();
     let (mut states, mut examples, mut turns, mut cuts, mut fallbacks, mut rejected) =
@@ -396,6 +435,14 @@ fn main() -> Result<(), Box<dyn Error>> {
             .collect();
         for (i, game) in games.into_iter().enumerate() {
             let outcome = [(begin + i) as f32, game.score];
+            if let Some(log) = &mut starts {
+                let [a, b, u, v] = game.preview;
+                writeln!(
+                    log,
+                    "{a},{b},{u},{v},{},{},{}",
+                    game.score, game.cuts, game.turns
+                )?;
+            }
             turns += game.turns;
             cuts += game.cuts;
             fallbacks += game.fallback;
@@ -424,6 +471,9 @@ fn main() -> Result<(), Box<dyn Error>> {
         }
     }
     values.flush()?;
+    if let Some(log) = &mut starts {
+        log.flush()?;
+    }
     if let Some(log) = &mut demos {
         log.flush()?;
     }
@@ -433,6 +483,16 @@ fn main() -> Result<(), Box<dyn Error>> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn each_opening_pair_occurs_once_per_quartet() {
+        for draw in 0..12 {
+            let pairs = (0..4)
+                .map(|j| SideId::BOTH.map(|side| opening(4 * draw + j, side)))
+                .collect::<Vec<_>>();
+            assert_eq!(pairs, vec![[0, 0], [1, 0], [0, 1], [1, 1]]);
+        }
+    }
 
     #[test]
     fn last_standing_revival_chooses_a_fainted_teammate() {
