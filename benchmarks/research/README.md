@@ -1,0 +1,73 @@
+# Gen 9 OU experiments
+
+**Pokerus head-to-head result is unverified.** The [author's report](https://www.smogon.com/forums/threads/pokerus-selfplay-teambuilder-bot-reached-1-on-gen9-ou-ladder.3790884/) describes a private bot. We have no authorized executable or checkpoint to play locally. The [published-team trial](https://github.com/GavinCouch/pokemon-battle-bot/blob/a4bc3fd/docs/research/published-teams.md) puts our player and Foul Play on both sides of those lineups. Their results measure those two players and do not establish performance against Pokerus.
+
+## Experiments under review
+
+Each playing change stays on its own branch until supported in local Showdown. This table links to the source, model and reproduction notes. The first block compares each candidate to [main at a166b85](https://github.com/GavinCouch/pokemon-battle-bot/tree/a166b85). A row here does not imply a release or a win.
+
+| Question | Experimental branch | First seed |
+| --- | --- | ---: |
+| Can attention over legal actions improve the policy and value predictions? | [OU transformer](https://github.com/GavinCouch/pokemon-battle-bot/blob/adaeb0b/docs/research/search/transformer.md) | 92001000 |
+| Does a policy-guided search rule improve simultaneous decisions? | [Neural PUCT](https://github.com/GavinCouch/pokemon-battle-bot/blob/c304721/docs/research/search/puct.md) | 92002000 |
+| When does varying our choice make us harder to exploit? | [Regret matching](https://github.com/GavinCouch/pokemon-battle-bot/blob/f510cde/docs/research/search/regret.md) | 92003000 |
+| Can indistinguishable hidden teams share search statistics? | [Information sets](https://github.com/GavinCouch/pokemon-battle-bot/blob/4d188f3/docs/research/search/information.md) | 92004000 |
+| Can the opponent's earlier choices predict their next one? | [Opponent behavior](https://github.com/GavinCouch/pokemon-battle-bot/blob/713f1e6/docs/research/search/behavior.md) | 92005000 |
+| Does further training against older policies and diverse rosters help? | [Population self-play](https://github.com/GavinCouch/pokemon-battle-bot/blob/f1eaf26/docs/research/search/population.md) | 92006000 |
+| Can the player solve close guessing games across hidden sets? | [Counterfactual regret](https://github.com/GavinCouch/pokemon-battle-bot/blob/4e97f2d/docs/research/search/counterfactual.md) | 92007000 |
+| Does a small, sampled game improve the last matchup? | [Endgame solver](https://github.com/GavinCouch/pokemon-battle-bot/blob/b86d699/docs/research/search/endgames.md) | 92008000 |
+| Does a new roster help an unchanged player? | [Team evolution](https://github.com/GavinCouch/pokemon-battle-bot/blob/93fe27e/docs/research/evolution.md) | 92009000 |
+| Can we forecast the next state directly from an action? | [Latent dynamics](https://github.com/GavinCouch/pokemon-battle-bot/blob/a12486e/docs/research/search/dynamics.md) | 92010000 |
+| Does focusing on likely replies help with limited time? | [Opponent exploration](../stage-6/ou/guidance/) | 92011000 |
+| Does training with additional teams generalize? | [Diverse teams](https://github.com/GavinCouch/pokemon-battle-bot/blob/58d6474/docs/research/search/variety.md) | 92012000 |
+| Is it worth using Tera against the same simulated reply? | [Tera timing](https://github.com/GavinCouch/pokemon-battle-bot/blob/4b7f815/docs/research/search/tera.md) | 92013000 |
+| Can unusual EV investments explain the observed damage or speed? | [Spread inference](https://github.com/GavinCouch/pokemon-battle-bot/blob/39daf8f/docs/research/search/spreads.md) | 92014000 |
+
+### Do the matchups overlap training?
+
+An [offline audit](screen-draws.json) rebuilt 14,000 distinct draws without reading battle scores. The 13 player comparisons use 26,000 team slots. The two arms of the team comparison reuse 1,000 opponents by design. Their two fixed candidate teams are excluded from this check.
+
+Across those 27,000 sampled slots, **zero** teams matched any of the 20,762 distinct sets of six in the three source pools. We ignored team and move order, and compared species, ability, item, level, nature, Tera type, moves, EVs and IVs. In 815 slots the six Pokédex numbers had appeared together in a source pool. This test measures generalization to new teams in familiar formats. It does not require six previously unseen species or account for every input to the metagame statistics.
+
+### Training scale at the first comparison
+
+| OU run | Frozen update | Training games including cuts | Turn cuts |
+| --- | ---: | ---: | ---: |
+| [Initial OU training](original-ou.jsonl) | 2,100 | 1,076,407 | 314 |
+| [Additional team variety](https://github.com/GavinCouch/pokemon-battle-bot/blob/58d6474/benchmarks/research/diverse/training.jsonl) | 500 | 144,905 | 151 |
+| [Transformer](https://github.com/GavinCouch/pokemon-battle-bot/blob/adaeb0b/benchmarks/research/transformer/training.jsonl) | 500 | 95,892 | 28 |
+| [Population](https://github.com/GavinCouch/pokemon-battle-bot/blob/f1eaf26/benchmarks/research/population/training.jsonl) | 500 | 75,507 | 93 |
+| [Dynamics](https://github.com/GavinCouch/pokemon-battle-bot/blob/a12486e/benchmarks/research/dynamics/progress.jsonl) | 500 | 21,020 | 4 |
+
+These checkpoints account for **1,413,731 training games including 590 turn cuts** across five runs. Each row includes only new games. The shared parent counts once. No single model saw all these games. This total excludes validation, other formats, value-only data collection, team selection and all final benchmarks. The 100 million game target is still a scaling goal. Additional training after freezing a candidate cannot alter its comparison.
+
+The published checkpoints have different training histories. For example, the population run starts at update 2,100 of the original run. A win by a checkpoint supports that player. Attributing its gain to a particular architecture or curriculum also requires matching the parent, number of updates and data distribution in a controlled experiment.
+
+## How we decide
+
+1. **Keep the referee local.** Use the installed Showdown simulator with a private request for each side. Sample future states from player observations. The search never reads the referee's unrevealed team. [Data verification](freshness.json) compared the installed Gen 9 rules and simulator inputs with upstream and checked the November 2026 Smogon tables. A null `checkedAt` in a run means that it used the local pin without repeating the upstream check at launch.
+2. **Hold the comparison fixed.** The [first manifest](screen.json) records executable and weight digests, tested settings and start times. The local paths identify files on the test machine. Use each branch's instructions for equivalent paths on another Mac. The runner recorded a settings checksum when each run began. We checked each checksum against the manifest before evaluating results.
+3. **Use equal allowances.** Each player gets one CPU thread, eight possible opposing teams and a soft 50 ms target per decision in the first block. The tests share an Apple M5 Pro with other local workloads. Machine load affects the actual time and number of simulations. Report median, 95th percentile, overruns and fallbacks. Fixed simulation counts and longer clocks are separate checks.
+4. **Compare like with like.** Each seed gives a fresh team pair and two games with seats swapped. The primary metric is the average candidate score with draws worth half. For team evolution the same pilot plays both teams. The original and evolved lineups face the same 1,000 opponents in both seats, so resample groups of four games for their score difference.
+5. **Treat uncertainty explicitly.** Resample whole independent matchups 10,000 times for a paired 95% interval. A positive player result requires its lower bound to exceed 50%. The equivalent requirement for a team difference is a lower bound above zero. The intervals are per comparison. Screening many variants can produce a false positive. Keep inconclusive and negative results on their experimental branches.
+6. **Verify before release.** Require an independently positive repeat on fresh seeds with the same player files and allowances. Review all corrections, timeouts, fallback use, replay checks and the results against other team distributions and opponents. Test the candidate again against the integrated player whenever another change affects it. A status of `eligibleForReview` never publishes code or changes a default.
+
+### Reproduce the checks
+
+Run `npm test`. For a complete trial, run the benchmark and the three replay checks on the corresponding branch. Save `run.json`, `summary.json`, `pairs.jsonl`, `audit.json`, `native.json` and `parity.json` in a directory named after the variant ID. This review command validates the historical run identity. A new rerun needs its own start record and file hashes.
+
+```sh
+node dist/src/research.js benchmarks/research/screen.json attention runs/screen
+node dist/src/research.js benchmarks/research/screen.json teams runs/screen
+node dist/src/research.js benchmarks/research/screen.json focus runs/screen \
+  runs/confirmation.json runs/confirmation
+```
+
+Use `scripts/check-matchups.mjs` with the manifest and the exact [factory](../../docs/ou-learning.md) training and development pools plus the [additional training split](https://github.com/GavinCouch/pokemon-battle-bot/tree/3dcc490/benchmarks/stage-6/ou/variety). It regenerates the matchup identities offline without reading scores. Additional manifest arguments check for reuse across earlier blocks. Save the output alongside the manifest with the suffix `-draws.json`. For the confirmation, pass the original manifest as an additional argument.
+
+```sh
+node scripts/check-matchups.mjs benchmarks/research/screen.json \
+  runs/ou-train.json.gz runs/ou-dev.json.gz runs/ou-variety/train.json.gz > runs/screen-draws.json
+```
+
+The scripts provide evidence for this local matchup distribution. They cannot rank the player against every public or private bot or give a ladder rating.

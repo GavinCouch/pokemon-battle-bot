@@ -1,0 +1,104 @@
+{
+  "revision": "fffbaec21d70695badea6bdf6b6c2d2747c56954",
+  "upstreamRevision": "af1366e0d2b2c7aee5d2cdab1fb90133866c4861",
+  "generation": 9,
+  "formats": [
+    {
+      "format": "gen9randombattle",
+      "gen": 9,
+      "mod": "gen9",
+      "gameType": "singles",
+      "name": "[Gen 9] Random Battle"
+    },
+    {
+      "format": "gen9ou",
+      "gen": 9,
+      "mod": "gen9",
+      "gameType": "singles",
+      "name": "[Gen 9] OU"
+    },
+    {
+      "format": "gen9championsrandombattle",
+      "gen": 9,
+      "mod": "champions",
+      "gameType": "singles",
+      "name": "[Gen 9 Champions] Random Battle"
+    },
+    {
+      "format": "gen8randombattle",
+      "gen": 8,
+      "mod": "gen8",
+      "gameType": "singles",
+      "name": "[Gen 8] Random Battle"
+    },
+    {
+      "format": "gen7randombattle",
+      "gen": 7,
+      "mod": "gen7",
+      "gameType": "singles",
+      "name": "[Gen 7] Random Battle"
+    },
+    {
+      "format": "gen6randombattle",
+      "gen": 6,
+      "mod": "gen6",
+      "gameType": "singles",
+      "name": "[Gen 6] Random Battle"
+    },
+    {
+      "format": "gen5randombattle",
+      "gen": 5,
+      "mod": "gen5",
+      "gameType": "singles",
+      "name": "[Gen 5] Random Battle"
+    },
+    {
+      "format": "gen4randombattle",
+      "gen": 4,
+      "mod": "gen4",
+      "gameType": "singles",
+      "name": "[Gen 4] Random Battle"
+    },
+    {
+      "format": "gen3randombattle",
+      "gen": 3,
+      "mod": "gen3",
+      "gameType": "singles",
+      "name": "[Gen 3] Random Battle"
+    },
+    {
+      "format": "gen2randombattle",
+      "gen": 2,
+      "mod": "gen2",
+      "gameType": "singles",
+      "name": "[Gen 2] Random Battle"
+    },
+    {
+      "format": "gen1randombattle",
+      "gen": 1,
+      "mod": "gen1",
+      "gameType": "singles",
+      "name": "[Gen 1] Random Battle"
+    },
+    {
+      "format": "gen9randomdoublesbattle",
+      "gen": 9,
+      "mod": "gen9",
+      "gameType": "doubles",
+      "name": "[Gen 9] Random Doubles Battle"
+    },
+    {
+      "format": "gen9championsrandomdoublesbattle",
+      "gen": 9,
+      "mod": "champions",
+      "gameType": "doubles",
+      "name": "[Gen 9 Champions] Random Doubles Battle"
+    }
+  ],
+  "usage": {
+    "format": "gen9ou",
+    "month": "2026-11",
+    "cutoff": 1695
+  },
+  "checkedAt": "2026-12-20T21:57:08.175Z"
+}

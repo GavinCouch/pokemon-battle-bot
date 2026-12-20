@@ -77,12 +77,22 @@ Measure games per second before scaling training. If simulation becomes the bott
 
 This sequence draws on [Foul Play’s Gen 9 OU results](https://arxiv.org/html/2603.15563v2) and [Jaxcalibur’s Random Battle design](https://jaxcalibur.github.io/). Jaxcalibur’s author reports almost 100 million training games on an H100 GPU. That illustrates the cost of one high-end approach. The first milestones require no rented hardware.
 
+### Gen 9 OU experiments
+
+Use the [experiment register](benchmarks/research/) to follow each candidate from its own branch through local verification. Keep the selected-tab extension and Mac host independent of research dependencies. A promoted model or search setting must also pass the local browser and native messaging checks before becoming a default.
+
+- Train an OU transformer to predict our action, the winner, the opponent's action and hidden attributes. Continue population self-play against older checkpoints and varied styles. Count new games and cuts per run, excluding inherited games, evaluations and replayed positions. Work toward 100 million local training games and publish actual progress.
+- Compare neural PUCT, regret matching, information-set search, opponent modeling, counterfactual regret, small endgames and a learned transition model individually. Measure Tera timing and inference about unusual EV spreads separately. Check that observed history alone determines what the player knows.
+- Test evolved teams with the player fixed. Keep those results separate from gains in decision quality. Compare the best player with available public opponents. Keep Pokerus unverified unless a runnable copy becomes available for authorized local testing.
+
 ## How to tell if the bot improved
 
 - **Balance the matchups.** Start with 1,000 fresh team pairs per major head-to-head comparison. Generate each matchup twice with the same starting conditions, swapping which bot controls each side. Reset memory between games. Reserve separate seeds, teams, and opponents for testing.
-- **Keep the comparison fair.** Give both players the same hardware allowance and time per decision. Start with one second per decision, then test shorter and longer budgets. Track median and 95th-percentile decision time, fallback use, and timeouts.
+- **Keep the comparison fair.** Give both players the same hardware allowance and time per decision. Include a one-second target for public opponents. Screen OU search changes at 50 ms and check promising versions at longer targets. Track median and 95th-percentile decision time, fallback use, and timeouts.
 - **Report uncertainty.** Show wins, draws, and losses by opponent and format. Calculate a 95% confidence interval for the difference in win rates by resampling whole matchup pairs. Treat an interval that includes zero as inconclusive. Confirm gains on a fresh test set and check for regressions against other play styles.
 - **Audit losses.** Replay close decisions and distinguish bad assumptions, missed tactics, poor long-term plans, and unavoidable random outcomes. Check whether positions given a 70% win chance actually win about 70% of the time. Better prediction scores alone can hide weaker play, as a [recent search study](https://arxiv.org/abs/2612.08749) found for one family of bots.
+
+**Release one improvement at a time.** Require a positive paired 95% lower bound on the improvement over the current player, then repeat that test with unchanged files and a fresh set of at least 1,000 pairs. Review regressions, fallbacks and replay verification. Leave losing or inconclusive changes on their branches. When an improvement lands, compare the other candidates against that integrated version before promoting them.
 
 ## Gen 9 OU and other formats
 
