@@ -38,10 +38,8 @@ writeFileSync(marker, owner);
 writeFileSync(archive, bytes);
 // The upstream build compiles the entire extracted tree. Leave out the server,
 // chat, translations and other components that local simulations don't use.
-const files = [
-  'LICENSE', 'build', 'tools/build-utils.js', 'tsconfig.json', 'package.json',
-  'config/formats.ts', 'config/config-example.js', 'data', 'sim', 'lib',
-];
+// The online freshness check compares the Git objects at these same paths.
+const files = pkg.showdownInputs;
 execFileSync('tar', ['-xzf', archive, '-C', dir, '--strip-components=1',
   ...files.map(file => `pokemon-showdown-${revision}/${file}`)]);
 execFileSync(process.execPath, [join(dir, 'build')], { stdio: 'inherit' });
