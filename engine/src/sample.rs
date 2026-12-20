@@ -193,7 +193,61 @@ fn remaining(elapsed: u8, duration: u8) -> u8 {
     duration.saturating_sub(elapsed).max(1)
 }
 
-fn restore_mon(mon: &MonRef<'_>, p: &mut PokemonState, side: SideId, rng: &mut BattleRng) {
+/// Losing an item persists across switches, but its Speed effect does not.
+/// Field-triggered Paradox boosts expire even if an item was lost earlier.
+#[derive(Clone, Copy, Default)]
+pub struct Activation {
+    lost_item: bool,
+    from_booster: bool,
+}
+
+/// Return our field slot first. In singles, a switch or drag starts a new
+/// stay. An Illusion reveal ("replace") keeps the same Pokémon in play.
+pub fn activations(history: &[String], me: SideId) -> [Activation; 2] {
+    let mut slots = [Activation::default(); 2];
+    for line in history {
+        let mut fields = line.split('|').skip(1);
+        let kind = fields.next().unwrap_or_default();
+        if !matches!(
+            kind,
+            "switch" | "drag" | "-activate" | "-item" | "-enditem" | "-endability" | "-ability"
+        ) {
+            continue;
+        }
+        let Some(actor) = fields.next() else { continue };
+        let side = if actor.starts_with("p1a:") {
+            SideId::P1
+        } else if actor.starts_with("p2a:") {
+            SideId::P2
+        } else {
+            continue;
+        };
+        let slot = &mut slots[usize::from(side != me)];
+        match kind {
+            "switch" | "drag" => *slot = Activation::default(),
+            "-enditem" => slot.lost_item = true,
+            "-item" | "-endability" | "-ability" => slot.lost_item = false,
+            "-activate"
+                if matches!(
+                    fields.next(),
+                    Some("ability: Protosynthesis" | "ability: Quark Drive")
+                ) =>
+            {
+                slot.from_booster = fields.any(|x| x == "[fromitem]");
+            }
+            _ => {}
+        }
+    }
+    slots
+}
+
+fn restore_mon(
+    mon: &MonRef<'_>,
+    p: &mut PokemonState,
+    side: SideId,
+    rng: &mut BattleRng,
+    activation: Activation,
+) {
     if let Some(stats) = mon.exact_stats() {
         p.stats = Stats(stats.map(|v| v.max(1)));
         p.set_stats = p.stats;
@@ -294,12 +348,13 @@ fn restore_mon(mon: &MonRef<'_>, p: &mut PokemonState, side: SideId, rng: &mut B
     if p.ability == a::SLOW_START {
         c.ability_state.slow_start = remaining(d.slow_start_turns, 5);
     }
-    if matches!(mon.item(), ItemState::Gone { .. }) && p.ability == a::UNBURDEN {
+    if activation.lost_item && p.item.is_none() && p.ability == a::UNBURDEN {
         v.set(V::UNBURDEN);
     }
     if let Some(stat) = active.boosted_stat {
-        c.paradox_stat = stat as u8 + 1;
-        c.paradox_booster = matches!(mon.item(), ItemState::Gone { .. });
+        // The simulator indexes only the five boostable stats, starting at Attack.
+        c.paradox_stat = stat as u8;
+        c.paradox_booster = activation.from_booster;
         v.set(if p.ability == a::QUARK_DRIVE {
             V::QUARK_DRIVE
         } else {
@@ -634,6 +689,7 @@ pub fn draw(
     ctx: &ViewCtx<'_>,
     rng: &mut BattleRng,
     mid_turn: bool,
+    activations: [Activation; 2],
     clues: Option<crate::evidence::Draw<'_>>,
 ) -> Result<Battle, TeamError> {
     let mut own: Vec<_> = ctx.mons[0]
@@ -713,7 +769,7 @@ pub fn draw(
                 let known = ctx.sides[k];
                 let s = &mut state.sides[k];
                 for (j, mon) in team.iter().enumerate() {
-                    restore_mon(mon, &mut s.team[j], side, rng);
+                    restore_mon(mon, &mut s.team[j], side, rng, activations[k]);
                 }
                 s.total_fainted = known.fainted;
                 if known.tera_used {

@@ -9,6 +9,18 @@ use pikapro::state::{SideCondition as C, Volatiles as V};
 use pikapro::{Battle, Gimmick, PokemonState, Request, SideId, Status};
 use pikapro_view::{PublicVolatiles as P, StatusKind};
 
+/// Stats for move ordering, before stage, status and field multipliers.
+pub fn ability_stats(p: &PokemonState) -> [f32; 6] {
+    let mut stats = p.stats.0.map(f32::from);
+    if p.volatiles.has(V::PROTOSYNTHESIS | V::QUARK_DRIVE) {
+        crate::damage::paradox_bonus(&mut stats, p.volatile_counters.paradox_stat);
+    }
+    if p.volatiles.has(V::UNBURDEN) && p.item.is_none() {
+        stats[5] *= 2.;
+    }
+    stats
+}
+
 pub(crate) fn unit(p: &PokemonState, k: usize) -> Unit {
     let b = p.boosts;
     let mut effects = P::default();
@@ -21,16 +33,7 @@ pub(crate) fn unit(p: &PokemonState, k: usize) -> Unit {
     if p.volatiles.has(V::MUST_RECHARGE) {
         effects.set(P::MUST_RECHARGE);
     }
-    let mut stats = p.stats.0.map(f32::from);
-    if p.volatiles.has(V::PROTOSYNTHESIS | V::QUARK_DRIVE) {
-        let n = p.volatile_counters.paradox_stat as usize;
-        if (1..6).contains(&n) {
-            stats[n] *= if n == 5 { 1.5 } else { 1.3 };
-        }
-    }
-    if p.volatiles.has(V::UNBURDEN) {
-        stats[5] *= 2.;
-    }
+    let stats = ability_stats(p);
     Unit {
         side: k,
         id: p.species,

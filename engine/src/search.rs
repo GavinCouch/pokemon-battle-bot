@@ -508,7 +508,7 @@ pub fn search(pos: Position<'_>, opt: &Options, scorer: &dyn Scorer) -> Result<V
     ) && sample::before_upkeep(pos.history);
     let observation = Information {
         ctx: &ctx,
-        history: Some(pos.history),
+        history: pos.history,
         mask,
         mid_turn,
         seed: pos.seed,
@@ -525,7 +525,7 @@ pub fn search(pos: Position<'_>, opt: &Options, scorer: &dyn Scorer) -> Result<V
 /// and random seed. This also lets self-play use the same search path.
 pub struct Information<'a, 'v> {
     pub ctx: &'a pikapro_rl::encode::ViewCtx<'v>,
-    pub history: Option<&'a [String]>,
+    pub history: &'a [String],
     pub mask: u16,
     pub mid_turn: bool,
     pub seed: u64,
@@ -536,10 +536,10 @@ pub struct Information<'a, 'v> {
 pub fn consider(pos: &Information<'_, '_>, opt: &Options, scorer: &dyn Scorer) -> Option<Value> {
     let ctx = pos.ctx;
     let mask = pos.mask;
-    let mut clues = pos
-        .history
-        .filter(|_| opt.hints)
-        .map(|lines| crate::evidence::Posterior::from_view(ctx, lines, true));
+    let activations = sample::activations(pos.history, ctx.view.me);
+    let mut clues = opt
+        .hints
+        .then(|| crate::evidence::Posterior::from_view(ctx, pos.history, true));
     let mut worlds = opt.worlds;
     if opt.nodes > 0 {
         worlds = worlds.min(opt.nodes);
@@ -591,7 +591,7 @@ pub fn consider(pos: &Information<'_, '_>, opt: &Options, scorer: &dyn Scorer) -
                 roster: roster.as_ref(),
                 strata: plan.as_ref().map(|samples| &samples[w]),
             });
-            let Ok(mut b) = sample::draw(ctx, &mut rng, pos.mid_turn, draw) else {
+            let Ok(mut b) = sample::draw(ctx, &mut rng, pos.mid_turn, activations, draw) else {
                 continue;
             };
             if pos.mid_turn {

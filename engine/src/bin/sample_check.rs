@@ -19,9 +19,16 @@ fn main() {
         let mut type_checks = 0;
         let mut slots = vec![];
         let mut roster = vec![];
+        let activations = sample::activations(pos.history, ctx.view.me);
         for draw in 0..3 {
-            let mut b = sample::draw(&ctx, &mut rng, sample::before_upkeep(pos.history), None)
-                .map_err(|e| format!("{e:?}"))?;
+            let mut b = sample::draw(
+                &ctx,
+                &mut rng,
+                sample::before_upkeep(pos.history),
+                activations,
+                None,
+            )
+            .map_err(|e| format!("{e:?}"))?;
             if draw == 0 {
                 for p in b.state().sides[0].team.iter() {
                     roster.push(json!({
@@ -50,6 +57,10 @@ fn main() {
                         "transformed":active.volatile_counters.transform.map(|t|DEX.species(t.species).name),
                         "originalMoves":active.volatile_counters.transform.map(|t| t.moves.iter().map(|m|DEX.move_(m.id).name).collect::<Vec<_>>()),
                         "stats":active.stats.0,
+                        "paradox":active.volatiles.has(Volatiles::PROTOSYNTHESIS | Volatiles::QUARK_DRIVE).then_some(active.volatile_counters.paradox_stat),
+                        "booster":active.volatile_counters.paradox_booster,
+                        "unburden":active.volatiles.has(Volatiles::UNBURDEN),
+                        "abilityStats":battle_engine::evaluate::ability_stats(active),
                         "baseStats":active.set_stats.0,
                         "moves":active.moves.iter().map(|m|DEX.move_(m.id).name).collect::<Vec<_>>(),
                         "foreseen":future.map(|f| f.ending_turn+1),

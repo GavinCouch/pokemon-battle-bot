@@ -14,6 +14,7 @@ use pikapro::{
     Battle, BattleEvent, BattleOptions, BattleRng, Choice, Format, Request, Seed, SideId,
     SlotAction,
 };
+use pikapro_protocol::{Perspective, Renderer};
 use pikapro_rl::{
     encode::{Encoder, ViewCtx},
     env::shown,
@@ -67,6 +68,7 @@ impl Agent<'_> {
     fn choose(
         &mut self,
         view: PlayerView<'_>,
+        history: &[String],
         mask: u16,
         mid_turn: bool,
         save: bool,
@@ -84,7 +86,7 @@ impl Agent<'_> {
             let ctx = ViewCtx::new(&view, &cfg.tables);
             let info = Information {
                 ctx: &ctx,
-                history: None,
+                history,
                 mask,
                 mid_turn,
                 seed: draw_u64(&mut self.rng),
@@ -142,6 +144,7 @@ fn play(cfg: &Config, index: usize) -> Trial {
     let mut own = teams
         .each_ref()
         .map(|team| OwnTeam::from_team(team, &format));
+    let renderer = Renderer::new(&format, Perspective::Spectator);
     let mut b = Battle::new(
         format,
         teams,
@@ -164,8 +167,12 @@ fn play(cfg: &Config, index: usize) -> Trial {
         rejected: 0,
     };
     let mut before_upkeep = true;
+    let mut history = vec![];
     let offset = rng.random(cfg.stride as u32) as usize;
     for step in 0..450 {
+        if cfg.options.nodes > 0 {
+            history.extend(renderer.log(b.events()));
+        }
         for event in b.drain_events() {
             match &event {
                 BattleEvent::Turn { .. } => before_upkeep = true,
@@ -203,7 +210,8 @@ fn play(cfg: &Config, index: usize) -> Trial {
                     .fold(0u16, |m, a| m | (1 << protocol::index(*a)));
                 assert_ne!(mask, 0);
                 let view = PlayerView::new(side, &tracker, &overlay).with_team(&own[i]);
-                let (act, example, fallback) = players[i].choose(view, mask, mid_turn, save);
+                let (act, example, fallback) =
+                    players[i].choose(view, &history, mask, mid_turn, save);
                 let choice = Choice::single(act);
                 if b.legal_actions(side).is_legal(&choice) {
                     if let Some(mut example) = example {

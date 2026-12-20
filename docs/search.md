@@ -45,6 +45,12 @@ The [guided engine](learning.md) shares the simulator and accepts the same searc
 
 Showdown's request lists Ditto's own stats even when it copies another Pokémon. The search keeps its original moves and stats for switching out and estimates the copied stats using the target's public row. If the target is on our team, we can use our own roster. The [regression battle](../benchmarks/stage-5/examples/52104624-1.json.gz) includes a turn on which Ditto has copied Terapagos and cannot use Tera. The tests check the legal choices from both seats. Hidden stat investments and unobserved PP use can still differ.
 
+### Stat boosts and switches
+
+The simulator counts Attack as stat zero. The array used to order moves starts with HP. The [stat conversion](../engine/src/damage.rs) uses the correct index in each representation and the multiplier for the revealed stat. The public `[fromitem]` tag distinguishes Booster Energy from a boost that ends when the weather or terrain changes. Unburden requires losing the item since the latest switch or drag. A returning Pokémon can have no item and no boost.
+
+The [regression checks](../scripts/check-situations.mjs) cover every boostable stat from both seats, a weather change and a returning Hawlucha. The [bulk checker](../scripts/check-native.mjs) independently reads `-start`, `-activate` and `-end` lines to check the current stat, source and multiplier. Hidden effects and changes of ability can still create uncertain cases.
+
 ## Reproduce a decision
 
 Use fixed work to compare changes without clock noise. The command below restores the first player's observations, then runs 10,000 simulations per nontrivial choice across eight samples. The recorded actions still determine the next request. The newly recommended action does not rewrite the game.

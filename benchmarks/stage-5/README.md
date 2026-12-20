@@ -29,6 +29,19 @@ We used the same self-play policy and value checkpoints, eight independent sampl
 
 All 2,000 matches replayed and all 663,953 public messages matched the accelerated simulator. The run included 27 corrected requests for previously hidden restrictions. A player-view audit checked 67,778 requests and 384,669 defensive types. These checks cover the available actions and types. They did not catch a mistake in how the simulator reconstructed Speed boosts, which we found by reviewing a loss. The teams and rolls differ from the [earlier comparison](../stage-4/), so subtracting the scores does not isolate the effect of adding the models. The direct guided-versus-search comparison above measures that effect.
 
+### A loss that revealed a simulation bug
+
+In [game 52106183, first seat](examples/52106183-1.json.gz), Iron Boulder used Booster Energy on turn 13. The log identified Speed as the boosted stat. On turn 17, the timed player chose U-turn with a 98.54% win estimate. Iron Boulder moved first and knocked out Kilowattrel. The search had copied the wrong stat index into the simulated position.
+
+We replayed the decision at a fixed 4,096 simulations in eight stratified samples. [Before the correction](https://github.com/GavinCouch/pokemon-battle-bot/tree/0e91ce4/engine), the player valued U-turn at 97.70%. After the [stat correction](../../docs/search.md#stat-boosts-and-switches), it valued U-turn at 12.13% and preferred switching to Passimian at 17.37%. These are estimates for one position. The saved loss still counts, and the alternative does not guarantee a win. Across the original 2,000 games the updated verifier checked 677 active boosts with no discrepancies.
+
+```sh
+node scripts/positions.mjs benchmarks/stage-5/examples/52106183-1.json.gz p1 | \
+  engine/target/release/hybrid --inspect --nodes 4096 --worlds 8 --stratified \
+  --policy models/random/policy.safetensors --value models/random/value.safetensors | \
+  sed -n '24p'
+```
+
 ## Replay checks
 
 The accelerated simulator reproduced all 2,037,387 public messages from the three comparisons. On a private-view check we found an extra set of simulated Tera choices when [Ditto copied Terapagos](examples/52104624-1.json.gz). The live root mask had excluded the unavailable actions. We restored the temporary transformation in the sampled positions and checked both seats of that game. The original timed outcomes above remain unchanged. Repeating the full private-view checks with the fix covered 211,819 requests and 1,197,285 defensive types with no discrepancies. See the [reconstruction notes](../../docs/search.md#temporary-forms).

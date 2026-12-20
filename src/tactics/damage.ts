@@ -23,6 +23,9 @@ function stage(n: number) { return n > 0 ? 1 + n / 2 : 2 / (2 - n); }
 export function stat(mon: Mon, name: string, ignore = false) {
   let n = mon.stats[name] || 180;
   if (!ignore) n *= stage(mon.boosts[name] || 0);
+  if (mon.effects.has('protosynthesis' + name) || mon.effects.has('quarkdrive' + name)) {
+    n *= name === 'spe' ? 1.5 : 5325 / 4096;
+  }
   if (name === 'atk') {
     if (['hugepower', 'purepower'].includes(mon.ability)) n *= 2;
     if (mon.ability === 'guts' && mon.status) n *= 1.5;
@@ -46,8 +49,7 @@ export function speed(board: Board, mon: Mon, ours: boolean) {
       (board.weather === 'snowscape' && mon.ability === 'slushrush') ||
       (board.weather === 'sandstorm' && mon.ability === 'sandrush') ||
       (board.terrain === 'electricterrain' && mon.ability === 'surgesurfer') ||
-      (mon.removed && mon.ability === 'unburden')) n *= 2;
-  if (mon.effects.has('protosynthesisspe') || mon.effects.has('quarkdrivespe')) n *= 1.5;
+      (!mon.item && mon.effects.has('unburden') && mon.ability === 'unburden')) n *= 2;
   return Math.floor(n);
 }
 
@@ -195,8 +197,6 @@ export function hit(board: Board, a: Mon, d: Mon, id: string, ours: boolean): Hi
   if (a.ability === 'swordofruin' && physical || a.ability === 'beadsofruin' && !physical) mult *= 4 / 3;
   if (ability === 'tabletsofruin' && physical || ability === 'vesselofruin' && !physical) mult *= .75;
   if (ability === 'icescales' && !physical) mult *= .5;
-  if (a.effects.has('protosynthesis' + (physical ? 'atk' : 'spa')) ||
-      a.effects.has('quarkdrive' + (physical ? 'atk' : 'spa'))) mult *= 1.3;
   if (a.hp <= 1 / 3 && ({ Fire: 'blaze', Water: 'torrent', Grass: 'overgrow', Bug: 'swarm' } as
       Record<string, string>)[type] === a.ability) mult *= 1.5;
   if (a.item === 'expertbelt' && effectiveness > 1) mult *= 1.2;

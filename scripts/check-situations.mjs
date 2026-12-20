@@ -73,7 +73,37 @@ try {
     if (k === 1) assert.deepEqual(ditto.moves, target.moves);
     assert.equal(copy(17)[k].transformed, null);
   }
-  console.log('Verified delayed effects, replacements, Roost, Tera and Transform across seven saved games');
+  // The simulator starts indexing at Attack. Move ordering includes HP in
+  // front. Check both representations on all five stats, from both seats.
+  for (const side of ['p1', 'p2']) {
+    const k = Number(side === 'p2');
+    for (const [stat, [id, owner, turn, boosted]] of [
+      ['52106013-1', 0, 6, true],  // Iron Thorns
+      ['52106203-1', 0, 7, false], // Gouging Fire
+      ['52106038-1', 1, 15, false], // Walking Wake
+      ['52106269-1', 0, 3, false], // Scream Tail
+      ['52106183-1', 1, 17, true], // Iron Boulder
+    ].entries()) {
+      const slots = await positions(id, side, 5);
+      const p = slots(turn)[k ^ owner];
+      assert.equal(p.paradox, stat, id);
+      assert.equal(p.booster, boosted, id);
+      for (const [i, n] of p.stats.entries()) {
+        const factor = i === stat + 1 ? stat === 4 ? 1.5 : 5325 / 4096 : 1;
+        assert.equal(p.abilityStats[i], n * factor, id);
+      }
+      if (id === '52106038-1') assert.equal(slots(16)[k ^ owner].paradox, null);
+      if (id === '52106183-1') {
+        const bird = slots(turn)[k];
+        assert(p.stats[5] < bird.stats[5] && p.abilityStats[5] > bird.abilityStats[5]);
+      }
+    }
+    const lucha = await positions('52106053-1', side, 5);
+    assert(!lucha(14)[1 - k].unburden);
+    assert(lucha(15)[1 - k].unburden);
+    assert(!lucha(33)[1 - k].unburden);
+  }
+  console.log('Verified delayed effects, replacements, Roost, Tera, Transform, Paradox boosts and Unburden across 13 saved games');
 } finally {
   bot.stop();
 }
