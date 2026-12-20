@@ -7,3 +7,7 @@ runs/
 
 .venv/
 __pycache__/
+
+.pikapro/
+.pikapro-*/
+target/

@@ -1,0 +1,21 @@
+[package]
+name = "battle-engine"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+publish = false
+
+[dependencies]
+pikapro = { path = "../.pikapro/crates/pikapro" }
+pikapro-protocol = { path = "../.pikapro/crates/pikapro-protocol" }
+pikapro-teams = { path = "../.pikapro/crates/pikapro-teams" }
+pikapro-view = { path = "../.pikapro/crates/pikapro-view" }
+pikapro-rl = { path = "../.pikapro/crates/pikapro-rl" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+flate2 = "1"
+rayon = "1"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
