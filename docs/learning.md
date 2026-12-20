@@ -1,6 +1,6 @@
 # Learning from local games
 
-The packaged Gen 9 Random Battle player uses two [checkpoints](../models/random/). They occupy about 1.2 MB together. Rust runs both on the CPU. PyTorch is needed only to train or to compare the two implementations. All examples run offline once the dependencies are installed.
+Guided search uses two [checkpoints](../models/random/) totaling about 1.2 MB. Policy-only play uses a separate 1.8 MB network. Rust runs all three on the CPU. PyTorch is needed only to train or to compare the two implementations. All examples run offline once the dependencies are installed.
 
 ## Play with the shipped weights
 
@@ -14,7 +14,7 @@ npm run engine:test
 npm run benchmark -- --a hybrid --b search --budget 100 --pairs 10 --seed 90254 --workers 2 --out runs/guided
 ```
 
-The benchmark supports `policy` for the network alone, `search` for Monte Carlo search and `hybrid` for guided search. The default search parameters are shared between `search` and `hybrid`. The [reported tests](../benchmarks/stage-5/README.md) override the number of sampled teams explicitly. For an app with both engines, see [Mac setup](mac.md).
+The benchmark supports `policy` for the network alone, `search` for Monte Carlo search and `hybrid` for guided search. The standalone policy uses the wider model validated in [4,000 local games](../benchmarks/stage-5/policy-upgrade/). Guided search retains the original actor. The [reported tests](../benchmarks/stage-5/README.md) override the number of sampled teams explicitly. For an app with both engines, see [Mac setup](mac.md).
 
 ## What the models see
 
@@ -62,6 +62,7 @@ python -m pip install 'maturin>=1.10,<2' 'numpy>=2' 'torch>=2.6' 'safetensors>=0
 (cd learning && maturin develop --release --locked)
 python learning/test_models.py
 python learning/check_inference.py engine/target/release/policy models/random/policy.safetensors
+python learning/check_inference.py engine/target/release/policy models/random/standalone.safetensors
 python learning/check_value.py engine/target/release/value_check models/random/value.safetensors
 ```
 

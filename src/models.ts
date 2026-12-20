@@ -12,6 +12,8 @@ export const modelDir = join(root, 'models/random');
 // The native executables check metadata, tensor names, shapes and finite
 // weights again. Experimental files require an explicit worker command.
 const trained = {
+  standalone: { architecture: 'shared-v2', bytes: 1767980,
+    hash: 'afeb112b530c68a938f23b65b1056ec1a8ba9d42a40b7febf23a1804bdd25b66' },
   policy: { architecture: 'shared-v2', bytes: 1130020,
     hash: '1f37d71f09b21617b1d70ba229c12894f9a1d2338bf811de104eab4ba6c21fdb' },
   value: { architecture: 'value-v1', bytes: 50332,
@@ -41,7 +43,7 @@ export function hybridCommand(binary: string, dir = modelDir) {
 export function nativeCommand(name: 'policy' | 'hybrid' | 'search') {
   const target = process.env.CARGO_TARGET_DIR || join(root, 'engine', 'target');
   const binary = join(target, 'release', name);
-  if (name === 'policy') return [binary, checkpoint('policy')];
+  if (name === 'policy') return [binary, checkpoint('standalone')];
   if (name === 'hybrid') return hybridCommand(binary);
   return [binary];
 }

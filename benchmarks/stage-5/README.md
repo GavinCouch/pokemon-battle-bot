@@ -8,7 +8,7 @@
 | Network alone | Search | 777 | 1,223 | 38.85% | 36.80–40.90% | [Summary](policy-vs-search/summary.json) · [Pairs](policy-vs-search/pairs.jsonl) · [Losses](policy-vs-search/losses.jsonl) |
 | Guided search | Network alone | 1,367 | 633 | 68.35% | 66.40–70.25% | [Summary](guided-vs-policy/summary.json) · [Pairs](guided-vs-policy/pairs.jsonl) · [Losses](guided-vs-policy/losses.jsonl) |
 
-The two searches used eight independently sampled teams and one search thread. Each player had a soft 100 ms allowance. The neural policy returns immediately after evaluating the available choices. Other independent games shared the Apple M5 Pro. These are results for the tested players, hardware and budgets. No estimate of overall ladder strength follows from them.
+All three comparisons used the same 128-unit policy. A [later 192-unit network](policy-upgrade/) improved policy-only play. The two searches used eight independently sampled teams and one search thread. Each player had a soft 100 ms allowance. The neural policy returns immediately after evaluating the available choices. Other independent games shared the Apple M5 Pro. These are results for the tested players, hardware and budgets. No estimate of overall ladder strength follows from them.
 
 | Comparison | Player median / 95th percentile | Opponent median / 95th percentile | Decisions over 100 ms, player / opponent |
 | --- | ---: | ---: | ---: |
@@ -119,15 +119,16 @@ We fit one slope on the predicted log odds using even seeds, then evaluated odd 
 Use the [learning setup](../../docs/learning.md) and the bundled checkpoints. Commands below assume the default Cargo path. Add `--current` for a fresh upstream check. Timed matches depend on scheduling. Fixed-work mode in the [search guide](../../docs/search.md) is useful for debugging.
 
 ```sh
+ORIGINAL='["engine/target/release/policy","models/random/policy.safetensors"]'
 GUIDED='["engine/target/release/hybrid","--worlds","8","--policy","models/random/policy.safetensors","--value","models/random/value.safetensors"]'
 SEARCH='["engine/target/release/search","--worlds","8"]'
 npm run benchmark -- --pairs 1000 --seed 52100000 --workers 4 --budget 100 \
   --a guided --a-command "$GUIDED" --b search --b-command "$SEARCH" \
   --trace --keep all --out runs/guided-vs-search
 npm run benchmark -- --pairs 1000 --seed 52102000 --workers 2 --budget 100 \
-  --a policy --b search --b-command "$SEARCH" --trace --keep all --out runs/policy-vs-search
+  --a policy --a-command "$ORIGINAL" --b search --b-command "$SEARCH" --trace --keep all --out runs/policy-vs-search
 npm run benchmark -- --pairs 1000 --seed 52104000 --workers 2 --budget 100 \
-  --a guided --a-command "$GUIDED" --b policy --trace --keep all --out runs/guided-vs-policy
+  --a guided --a-command "$GUIDED" --b policy --b-command "$ORIGINAL" --trace --keep all --out runs/guided-vs-policy
 node scripts/audit.mjs runs/guided-vs-search
 node scripts/parity.mjs --replays runs/guided-vs-search
 node scripts/check-native.mjs --replays runs/guided-vs-search

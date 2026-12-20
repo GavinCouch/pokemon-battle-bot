@@ -1,0 +1,55 @@
+{
+  "format": "gen9randombattle",
+  "revision": "fffbaec21d70695badea6bdf6b6c2d2747c56954",
+  "checkedAt": "2026-12-20T16:31:49.032Z",
+  "seed": 52140000,
+  "pairs": 2000,
+  "workers": 1,
+  "budgetMs": 100,
+  "playerA": {
+    "name": "candidate",
+    "decisions": 140048,
+    "medianMs": 0.311,
+    "p95Ms": 1.763,
+    "maxMs": 156.983,
+    "overBudget": 13,
+    "fallbacks": 0,
+    "nodes": 0
+  },
+  "playerB": {
+    "name": "incumbent",
+    "decisions": 140901,
+    "medianMs": 0.277,
+    "p95Ms": 1.667,
+    "maxMs": 127.598,
+    "overBudget": 7,
+    "fallbacks": 0,
+    "nodes": 0
+  },
+  "games": 4000,
+  "wins": 2244,
+  "ties": 0,
+  "losses": 1756,
+  "score": 0.561,
+  "margin": 0.122,
+  "score95": [
+    0.54725,
+    0.5745
+  ],
+  "margin95": [
+    0.0945,
+    0.149
+  ],
+  "replicates": 10000,
+  "degenerate": false,
+  "aheadPairs": 528,
+  "evenPairs": 1188,
+  "behindPairs": 284,
+  "verifiedReplays": 4000,
+  "turns": 121792,
+  "unavailable": 188,
+  "cpu": "Apple M5 Pro",
+  "node": "v26.10.0",
+  "nodePeakKiB": 297616,
+  "wallSeconds": 713.883
+}
