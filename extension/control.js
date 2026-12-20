@@ -113,8 +113,20 @@
       ranked.append(item);
     }
     const note = document.createElement('small');
-    note.textContent = 'Search estimates depend on hidden sets and possible replies. The ranking also weighs simulation visits.';
-    output.append(ranked, note);
+    note.textContent = 'Scores depend on hidden sets. Visits also affect the ranking.';
+    output.append(ranked);
+    if (answer.replyVisits) {
+      const { move, tera, switch: changes } = answer.replyVisits;
+      const total = move + tera + changes;
+      const plain = Math.round(100 * move / total);
+      const attacks = Math.round(100 * (move + tera) / total);
+      const replies = document.createElement('small');
+      replies.className = 'simulated';
+      replies.textContent = 'Simulated replies · Move ' + plain + '% · Move with Tera ' +
+        (attacks - plain) + '% · Switch ' + (100 - attacks) + '%';
+      output.append(replies);
+    }
+    output.append(note);
   }
 
   async function decide(mode) {

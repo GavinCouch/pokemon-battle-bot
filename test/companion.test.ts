@@ -164,10 +164,12 @@ test('Stop invalidates a delayed decision even when another controller claims th
 });
 
 test('Suggest only shares bounded scores for legal choices and omits private analysis', async t => {
+  const replyVisits = { move: 113, tera: 33, switch: 4, hidden: 'unpublished' };
   const scripted: Factory = () => ({
     async decide({ legal }) {
       return {
         action: legal[0],
+        replyVisits,
         alternatives: [
           { action: legal[0], mean: .8, private: 'unpublished' },
           { action: legal[1], mean: .7 },
@@ -190,7 +192,14 @@ test('Suggest only shares bounded scores for legal choices and omits private ana
     { action: legal[0], mean: .8 }, { action: legal[1], mean: .7 },
   ]);
   assert.equal(advice.permit, undefined);
+  assert.deepEqual(advice.replyVisits, { move: 113, tera: 33, switch: 4 });
+  for (const bad of [-1, 2.5, NaN, Infinity, Number.MAX_SAFE_INTEGER]) {
+    replyVisits.move = bad;
+    assert.equal((await room.suggest(key, request, proof, 'balanced', false)).replyVisits, undefined);
+  }
+  replyVisits.move = 113;
   const turn = await room.suggest(key, request, proof, 'balanced', true);
   assert(turn.permit);
   assert.equal(turn.alternatives, undefined);
+  assert.equal(turn.replyVisits, undefined);
 });

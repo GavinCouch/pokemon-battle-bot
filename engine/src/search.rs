@@ -445,6 +445,23 @@ fn simulate(
     })
 }
 
+// Count actual root trials, excluding a waiting side during a replacement.
+// These reflect search allocation, not calibrated opponent probabilities.
+fn reply_visits<'a>(roots: impl Iterator<Item = &'a Node>) -> [u64; 3] {
+    let mut totals = [0; 3];
+    for root in roots {
+        for a in indices(root.mask[1]) {
+            let group = match a {
+                0..=7 => a % 2,
+                8..=13 => 2,
+                _ => continue,
+            };
+            totals[group] += u64::from(root.stats[1][a].n);
+        }
+    }
+    totals
+}
+
 fn pick(samples: &[Summary], legal: Legal, inspect: bool) -> Option<Value> {
     let mut results = vec![];
     let mut high = f32::NEG_INFINITY;
@@ -504,6 +521,10 @@ fn pick(samples: &[Summary], legal: Legal, inspect: bool) -> Option<Value> {
     let mut out = json!({"action":protocol::command(choice),"probability":prob,"nodes":edges,
         "worlds":worlds,"simulations":sims,"depth":depth,"terminal":terminals,
         "reason":format!("Compared simultaneous replies across {worlds} sampled teams, reaching {depth} decisions ahead")});
+    let [ordinary, tera, switches] = reply_visits(samples.iter().map(|s| &s.root));
+    if ordinary + tera > 0 {
+        out["replyVisits"] = json!({"move":ordinary,"tera":tera,"switch":switches});
+    }
     if inspect {
         out["samples"] = Value::Array(samples.iter().filter_map(|w| w.analysis.clone()).collect());
     }
@@ -752,6 +773,27 @@ mod tests {
             assert_eq!(decision["action"], desired, "{decision}");
             assert!(decision["terminal"].as_u64().unwrap() > 6_000);
         }
+    }
+
+    #[test]
+    fn simulated_replies_count_tera_and_switches_once_and_skip_waits() {
+        let b = duel(m::DARK_PULSE, 120);
+        let mut first = Node::new(choices(&b), evaluate::evaluate(&b));
+        first.mask[1] = (1 << 0) | (1 << 5) | (1 << 13);
+        for i in [0, 0, 0, 5, 13, 13] {
+            first.record([0, i], 0.);
+        }
+        let mut second = Node::new(choices(&b), evaluate::evaluate(&b));
+        second.mask[1] = 1 << 7;
+        second.record([0, 7], 1.);
+        let mut waiting = Node::new(choices(&b), evaluate::evaluate(&b));
+        waiting.mask[1] = 1 << PASS;
+        waiting.record([0, PASS], 0.);
+        assert_eq!(
+            reply_visits([&first, &second, &waiting].into_iter()),
+            [3, 2, 2]
+        );
+        assert_eq!(reply_visits([&waiting].into_iter()), [0, 0, 0]);
     }
 
     #[test]

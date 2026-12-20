@@ -196,6 +196,11 @@ async function run() {
     assert.equal(new Set(choices).size, choices.length);
     assert(choices.every(name => labels.includes(name)));
     assert((await note.innerText()).startsWith(choices[0]));
+    const simulated = await note.locator('.simulated').innerText();
+    const groups = /^Simulated replies · Move (\d+)% · Move with Tera (\d+)% · Switch (\d+)%$/.exec(simulated);
+    assert(groups, simulated);
+    assert.equal(groups.slice(1).reduce((total, value) => total + Number(value), 0), 100);
+    console.log(simulated);
     for (const score of await ranked.locator('b').allTextContents()) {
       assert.match(score, /^(100|[0-9]{1,2})%$/);
     }
@@ -213,6 +218,7 @@ async function run() {
   assert.equal(advanced, await request());
   assert.equal(await client.locator('#controller p').innerText(), 'Paused');
   assert.equal(await ranked.count(), 0);
+  assert.equal(await note.locator('.simulated').count(), 0);
   console.log('One turn confirmed, then paused');
   const pending = search && !values.quick && await buttons.count() > 1;
   if (pending) {

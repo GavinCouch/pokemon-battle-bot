@@ -134,9 +134,19 @@ export class Room {
         Number.isFinite(entry.mean) && entry.mean >= 0 && entry.mean <= 1)
         .map(({ action, mean }) => ({ action, mean }))
       : undefined;
+    const replies = !execute && alternatives && answer.replyVisits;
+    let replyVisits: Decision['replyVisits'];
+    if (replies) {
+      const { move, tera, switch: changes } = replies;
+      if ([move, tera, changes, move + tera + changes].every(n => Number.isSafeInteger(n) && n >= 0)
+          && move + tera > 0) {
+        replyVisits = { move, tera, switch: changes };
+      }
+    }
     return { action: answer.action, reason: answer.reason ?? 'Highest ranked available action',
       probability: answer.probability, permit: c.permit?.key,
-      ...(alternatives?.[0]?.action === answer.action && alternatives.length > 1 && { alternatives }) };
+      ...(alternatives?.[0]?.action === answer.action && alternatives.length > 1 &&
+        { alternatives, ...(replyVisits && { replyVisits }) }) };
   }
 
   async choose(request: string, action: string, permit?: string) {

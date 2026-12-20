@@ -3,7 +3,7 @@
 > [!WARNING]
 > **Do not use this bot in online matches.** Your account could be banned. Battle Studio only controls its own local rooms.
 
-![A local battle with the extension paused and one visible move suggestion](local-control.png)
+![A local Random Battle with three ranked actions and simulated opponent replies in the control panel](local-control.png)
 
 ## Build and install once
 
@@ -45,6 +45,7 @@ On a high-core-count Mac Studio, use Maximum to explore more opponent teams in p
 - Click **Start Bot** in the extension. Wait for **AI engine** and **Showdown** to say **Ready**. The new tab opens with control off. Starting again reuses a healthy session.
 - Select **New battle**, a [format](formats.md), a side and a computer opponent. Click moves and switches to play manually, or choose **Watch two bots** to spectate. For OU, you can optionally assign the team tournament winner to one side.
 - For assistance on a playable turn, click the extension in that tab, then **Control this tab**. **Suggest** explains a move without clicking it. Search also shows up to three ranked choices. The percentages are estimates from simulated positions and can be poorly calibrated. The rank accounts for how often search revisited each option, so two rounded scores can tie. **Play one turn** submits one choice and pauses. A forced switch can be a separate choice on the same turn. **Autoplay** continues after each accepted choice.
+- **Simulated replies** summarizes the first choice made for the opposing side in each search trial. It groups ordinary moves, moves with Tera and switches. The engine explores uncertain actions on purpose. These percentages describe the simulations and cannot predict a particular opponent’s choices with certainty.
 - The thinking time selector in the toolbar belongs to **your** bot. The opponent's setting is shown alongside the move prompt. These controls appear only for search. Tactical formats use a single setting.
 - **Pause**, switch tabs, press Escape or make a manual choice to take over. **Stop** or **Release control** gives up the selected room. Changing rooms, reloading or reconnecting requires a new selection. A choice already received by Showdown cannot be undone.
 - **End local session** closes this profile's games. The last native connection closing shuts down the shared service after a short grace period. Matches are held in memory.
@@ -71,6 +72,8 @@ node scripts/check-browser.mjs --app "$APP" --browser "$BROWSER"
 On December 20, 2026 the packaged tactical build completed a 28-turn Player 2 game in Chrome for Testing 161 and an 18-turn game in Microsoft Edge 159. The browser tests matched all 56 automated clicks to accepted choices, including seven forced replacements and two Tera moves. They checked manual takeover, a second tab and room, a mismatched remote endpoint, reload, spectator refusal and disconnect. Native tests covered simultaneous launches, session isolation and shutdown. The Node suite also exercises busy ports, failed engine readiness and late replies after a pause or stop.
 
 With the search build on December 20, Brave 1.101.67 completed 17 turns using 26 accepted extension choices, including seven replacements and one Tera. Chrome for Testing completed a 41-turn OU game with 53 accepted choices. Edge completed 12 turns in Champions Random Doubles with 18 accepted choices. Tests used temporary browser profiles and local rooms. The suite checks that the three displayed search choices match the current buttons. In Chrome and Brave it also stopped a Maximum search during calculation and checked that the pending move was never played.
+
+In the guided build with simulated replies, Chrome for Testing 161 showed the three suggestions and the reply mix, cancelled a Maximum search, then completed a 44-turn Gen 9 OU game with 57 accepted choices. Ten were forced replacements and one used Tera. Reloading revoked control.
 
 ### Firefox browser checks
 

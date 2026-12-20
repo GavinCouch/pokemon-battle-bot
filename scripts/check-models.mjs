@@ -79,6 +79,14 @@ async function compare(flags, begin) {
           if (own.legal.length > 1) {
             assert.equal(first.simulations, 192);
             assert.equal(first.worlds, 3);
+            if (first.replyVisits) {
+              const counts = Object.values(first.replyVisits);
+              assert.equal(counts.length, 3);
+              assert(counts.every(x => Number.isSafeInteger(x) && x >= 0));
+              assert(counts.reduce((a, b) => a + b, 0) <= first.simulations);
+            }
+            if (rival?.view.request.active && own.view.request.active &&
+                own.view.events.at(-1) === '|turn|1') assert(first.replyVisits);
             assert.equal(first.alternatives[0].action, first.action);
             assert(first.probability >= 0 && first.probability <= 1);
             searched++;
