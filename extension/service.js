@@ -1,5 +1,6 @@
 'use strict';
 
+const api = globalThis.browser ?? chrome;
 const host = 'com.gavincouch.battlestudio';
 const setup = 'Open the Battle Studio Mac app and install its helper for this browser. Then choose Retry.';
 const requests = new Map();
@@ -7,7 +8,7 @@ let port, service, opening, home, selected, error;
 let sequence = 0;
 
 function tell(tab, message) {
-  return chrome.tabs.sendMessage(tab, message, { frameId: 0 }).catch(() => null);
+  return api.tabs.sendMessage(tab, message, { frameId: 0 }).catch(() => null);
 }
 function status() {
   const problem = error ?? '';
@@ -33,10 +34,10 @@ function lost(reason) {
 }
 
 function connect() {
-  const instance = chrome.runtime.connectNative(host);
+  const instance = api.runtime.connectNative(host);
   port = instance;
   instance.onDisconnect.addListener(() => {
-    const missing = chrome.runtime.lastError?.message;
+    const missing = instance.error?.message || api.runtime.lastError?.message;
     if (port === instance) lost(missing ? setup : 'Connection ended. Click Start Bot to reconnect.');
   });
   instance.onMessage.addListener(answer => {
@@ -76,14 +77,14 @@ async function launch() {
       answer.engine !== 'ready' || answer.server !== 'ready') throw Error('Invalid companion startup');
   service = answer;
   if (home !== undefined) {
-    const tab = await chrome.tabs.get(home).catch(() => null);
+    const tab = await api.tabs.get(home).catch(() => null);
     if (tab && (!tab.url || tab.url === answer.url)) {
-      await chrome.tabs.update(home, { active: true });
-      await chrome.windows.update(tab.windowId, { focused: true });
+      await api.tabs.update(home, { active: true });
+      await api.windows.update(tab.windowId, { focused: true });
       return;
     }
   }
-  const tab = await chrome.tabs.create({ url: answer.url + '#' + answer.ticket });
+  const tab = await api.tabs.create({ url: answer.url + '#' + answer.ticket });
   home = tab.id;
 }
 
@@ -98,10 +99,10 @@ async function release(reason = '') {
 }
 
 async function claim() {
-  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  const [tab] = await api.tabs.query({ active: true, currentWindow: true });
   if (!service || !tab?.id || tab.url !== service.url) throw Error('Select a local Battle Studio tab first.');
   await release();
-  await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ['control.js'] });
+  await api.scripting.executeScript({ target: { tabId: tab.id }, files: ['control.js'] });
   const reply = await tell(tab.id, { op: 'probe' });
   if (!reply || reply.error) throw Error(reply?.error ?? 'Could not read the local battle');
   const { binding, room, seat, proof, request } = reply;
@@ -156,16 +157,16 @@ async function page(message, sender) {
   if (message.op !== 'suggest' || !sender.tab.active) throw Error('Inactive battle');
   const { execute, request, proof, strength } = message;
   const result = await rpc({ ...identity(c), op: 'suggest', execute, request, proof, strength });
-  const tab = await chrome.tabs.get(c.id);
+  const tab = await api.tabs.get(c.id);
   if (!tab.active || tab.url !== service?.url || selected !== c || c.epoch !== epoch) {
     throw Error('Selection changed.');
   }
   return result;
 }
 
-chrome.runtime.onMessage.addListener((message, sender, send) => {
-  if (sender.id !== chrome.runtime.id) return false;
-  if (sender.url === chrome.runtime.getURL('popup.html') && message.from === 'popup') {
+api.runtime.onMessage.addListener((message, sender, send) => {
+  if (sender.id !== api.runtime.id) return false;
+  if (sender.url === api.runtime.getURL('popup.html') && message.from === 'popup') {
     fromPopup(message.op).then(send, e => send({ error: e.message }));
   } else if (message.from === 'controller') {
     page(message, sender).then(send, e => send({ error: e.message }));
@@ -173,18 +174,18 @@ chrome.runtime.onMessage.addListener((message, sender, send) => {
   return true;
 });
 
-chrome.tabs.onRemoved.addListener(id => {
+api.tabs.onRemoved.addListener(id => {
   if (id === home) home = undefined;
   if (id === selected?.id) void release();
 });
-chrome.tabs.onUpdated.addListener((id, change) => {
+api.tabs.onUpdated.addListener((id, change) => {
   if (change.status === 'loading' || (change.url && change.url !== service?.url)) {
     if (id === selected?.id) void release();
     if (id === home && change.url && change.url !== service?.url + '#' + service?.ticket &&
         change.url !== service?.url) home = undefined;
   }
 });
-chrome.tabs.onActivated.addListener(({ tabId }) => {
+api.tabs.onActivated.addListener(({ tabId }) => {
   const c = selected;
   if (c && c.id !== tabId) {
     c.epoch++;

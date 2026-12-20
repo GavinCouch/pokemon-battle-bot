@@ -2,6 +2,7 @@
 (() => {
   if (globalThis.battleStudioLoaded) return;
   globalThis.battleStudioLoaded = true;
+  const api = globalThis.browser ?? chrome;
   const by = id => document.getElementById(id);
   const panel = by('battle'), toolbar = by('controller');
   if (!panel || !toolbar) return;
@@ -40,7 +41,7 @@
 
   function send(op, body = {}) {
     if (!scope) return Promise.reject(Error('Control released'));
-    return chrome.runtime.sendMessage({ from: 'controller', ...scope, op, ...body })
+    return api.runtime.sendMessage({ from: 'controller', ...scope, op, ...body })
       .then(reply => {
         if (!reply || reply.error) throw Error(reply?.error ?? 'No connection');
         return reply;
@@ -228,8 +229,8 @@
     }, true);
   }
   window.addEventListener('pagehide', () => stop(''));
-  chrome.runtime.onMessage.addListener((message, sender, reply) => {
-    if (sender.id !== chrome.runtime.id) return false;
+  api.runtime.onMessage.addListener((message, sender, reply) => {
+    if (sender.id !== api.runtime.id) return false;
     try {
       if (message.op === 'probe') { reply(read()); return false; }
       if (message.op === 'enable') enable(message);

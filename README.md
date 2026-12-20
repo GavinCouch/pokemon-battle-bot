@@ -3,7 +3,7 @@
 > [!WARNING]
 > **Do not use this bot in online matches.** Doing so could get your account banned. Keep battles, training, and testing local.
 
-An offline player for **Gen 9 Random Battle singles** on [Pokémon Showdown](https://github.com/smogon/pokemon-showdown). It uses what one player can see to estimate which action gives it the best chance of winning the game. Run reproducible matches from a terminal or use the [Mac companion](docs/mac.md) with a selected local Chrome or Edge tab.
+An offline player for **Gen 9 Random Battle singles** on [Pokémon Showdown](https://github.com/smogon/pokemon-showdown). It uses what one player can see to estimate which action gives it the best chance of winning the game. Run reproducible matches from a terminal or use the [Mac companion](docs/mac.md) with a selected local browser tab.
 
 ## Measured results
 
@@ -46,7 +46,7 @@ Run `npm run benchmark -- --a tactical --b damage --pairs 10` after building. Th
 
 ## Play locally on a Mac
 
-[Install Battle Studio for Chrome or Edge](docs/mac.md). **Start Bot** launches the bundled engine and local Showdown server together. You can play either side, spectate, or grant control in one selected tab. Ask for a suggestion, play a single choice or turn on Autoplay. The app runs an offline text client and requires one-time setup for each browser. Local builds are ad hoc signed.
+[Install Battle Studio for Chrome, Brave, Edge or Firefox](docs/mac.md). **Start Bot** launches the bundled engine and local Showdown server together. You can play either side, spectate, or grant control in one selected tab. Ask for a suggestion, play a single choice or turn on Autoplay. The app runs an offline text client and requires one-time setup for each browser. Local builds are ad hoc signed. Firefox uses a temporary extension that must be loaded again after a browser restart.
 
 ## Check the data
 

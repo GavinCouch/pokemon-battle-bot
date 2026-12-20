@@ -47,6 +47,17 @@ renameSync(join(staging, runtime, 'bin/node'), node);
 renameSync(join(staging, runtime, 'LICENSE'), join(resources, 'Node-LICENSE'));
 cpSync('mac/Info.plist', join(contents, 'Info.plist'));
 cpSync('extension', join(resources, 'Extension'), { recursive: true });
+const firefox = join(resources, 'Firefox');
+cpSync('extension', firefox, { recursive: true });
+const { firefoxId } = await import('../dist/src/companion/native.js');
+const manifestPath = join(firefox, 'manifest.json');
+const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
+delete manifest.key;
+manifest.background = { scripts: [manifest.background.service_worker] };
+manifest.browser_specific_settings = {
+  gecko: { id: firefoxId, strict_min_version: '140.0', data_collection_permissions: { required: ['none'] } },
+};
+writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n');
 for (const src of ['package.json', 'dist/src', 'client', 'models/ou.json', 'models/gen1.json', '.showdown/dist', '.showdown/LICENSE',
   '.showdown/package.json', '.showdown/pin.json', 'node_modules/ts-chacha20', 'node_modules/ws']) {
   cpSync(src, join(root, src), { recursive: true, filter: f => !/\.map$|\.d\.ts$|\.DS_Store$/.test(f) });
