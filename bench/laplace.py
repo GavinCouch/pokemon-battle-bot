@@ -56,6 +56,10 @@ class Laplace(EnvBot):
             **({"adaptive_search": True, "parallel_worlds": False} if modern else {}),
         )
         player._value_model = net
+        self.policy = None
+        if len(sys.argv) > 2:
+            from japlace_policy import Policy
+            self.policy = Policy(player, sys.argv[2])
         return player
 
     def decide(self, message):
@@ -65,6 +69,8 @@ class Laplace(EnvBot):
         self.player._scan_speed_evidence(self.battle, updates)
         if modern:
             self.player._scan_item_evidence(self.battle, updates)
+        if self.policy:
+            self.policy.update(self.battle, updates)
         if len(message["legal"]) == 1:
             return {"action": message["legal"][0]}
         if req["side"]["pokemon"][0].get("reviving"):
@@ -74,6 +80,8 @@ class Laplace(EnvBot):
         order = self.player.choose_move(self.battle)
         counts = self.player.diag
         answer = project(order.message, req, message["legal"])
+        if self.policy:
+            answer.update(self.policy.report(self.battle))
         return {**answer,
                 "fallback": bool(answer.get("fallback")) or counts["fallback"] > diag["fallback"],
                 "failedWorlds": counts["det_fail"] - diag["det_fail"],

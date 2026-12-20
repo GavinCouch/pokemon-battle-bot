@@ -87,6 +87,50 @@ npm run benchmark -- --a search --b laplace11 --pairs 1 --budget 100 --keep all 
   --out runs/check-laplace
 ```
 
+### Japlace with a locally trained policy
+
+The pinned [Xyqc/japlace fork](https://github.com/Xyqc/japlace/tree/bd7e66bab116a34f9f35469770b2a931debf20b6) includes its own Rust engine, a value model and a trainer for an optional policy. This revision leaves out the policy weights. The following experiment uses its training code with our local demonstrations. A score for this setup applies only to the resulting local player.
+
+Build the fork's engine in its own environment to avoid replacing Laplace's engine module. Run the commands in the same shell from this repository's root.
+
+```sh
+D=runs/opponents
+mkdir -p "$D"
+git clone https://github.com/Xyqc/japlace.git "$D/japlace"
+git -C "$D/japlace" checkout --detach bd7e66bab116a34f9f35469770b2a931debf20b6
+J=$D/japlace/Laplace-Pokemon-Showdown-AI
+mkdir -p "$J/server/data/random-battles/gen9"
+cp .showdown/data/random-battles/gen9/sets.json "$J/server/data/random-battles/gen9/"
+python3.12 -m venv "$D/ja-env"
+P=$D/ja-env/bin/python
+"$P" -m pip install 'poke-env==0.15.0' 'numpy==2.5.5' 'torch==2.16.0' 'maturin==1.16.0'
+(
+  . "$D/ja-env/bin/activate"
+  cd "$D/japlace/poke-engine-main/poke-engine-py" &&
+    maturin develop --release --no-default-features --features poke-engine/gen9,poke-engine/terastallization
+)
+```
+
+For data collection both players use four sampled teams, two threads and a 60 ms search allowance per sample. Each observer receives only its own player feed. The [collector](../scripts/opponent-selfplay.mjs) verifies each game before saving it. It can resume a run by verifying existing files. The [converter](japlace_dataset.py) assigns both seats of a game to the same split and uses end-of-game reveals only as training targets. The fork's trainer holds out 10% of the games. Wall clocks and sampled teams introduce variation between runs.
+
+```sh
+PYTHONHASHSEED=0 node scripts/opponent-selfplay.mjs runs/ja-500 53800000 500 "$P" bench/laplace.py "$J" collect
+"$P" bench/japlace_dataset.py runs/ja-500 runs/ja-corpus 53800000 500
+PYTHONPATH="$J/src" "$P" -c '
+import torch
+torch.set_num_threads(2)
+import laplace.cli.train_policy as t
+t.DATA_GLOB = "runs/ja-corpus/chunk_*.npz"
+t.MODEL_PATH = "runs/ja-corpus.pt"
+t.main()
+' --epochs 30
+npm run benchmark -- --a hybrid --b japlace --seed 52136000 --pairs 1 --budget 1000 --trace --keep all \
+  --b-command '["runs/opponents/ja-env/bin/python","bench/laplace.py","runs/opponents/japlace/Laplace-Pokemon-Showdown-AI","runs/ja-corpus.pt"]' \
+  --out runs/check-japlace
+```
+
+During evaluation the fork gets the same one-thread settings and time allocation as Laplace 1.1. The [adapter](japlace_policy.py) disables early resignation for complete games, counts policy evaluations in each trace and stops on policy encoding errors. Use `base` as the last worker argument to play with the fork's value model alone.
+
 ## More offline opponents
 
 The following Python adapters use poke-env to read one player's messages with networking disabled. Give each bot a fresh Python 3.12 environment in its own directory. Start with `D=runs/opponents` and create the parent directory as above. All commands run from this project's root.
