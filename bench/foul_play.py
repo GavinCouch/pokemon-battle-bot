@@ -35,7 +35,7 @@ class FoulPlay:
         config.pokemon_format = game["format"]
         config.parallelism = config.search_threads = 1
         # Two full searches or four half searches in RandomBattleMode.
-        config.search_time_ms = max(2, (game["budgetMs"] - 8) // 2)
+        config.search_time_ms = max(2, (game["budgetMs"] - 26) // 2)
         apply_mods(config.format_spec)
         self.seen = 0
         b = self.battle = Battle("battle-" + game["format"] + "-1")
@@ -66,8 +66,16 @@ class FoulPlay:
             update_battle(b, "\n".join(lines + ["|request|" + json.dumps(req)]))
         if len(message["legal"]) == 1:
             return {"action": message["legal"][0]}
+        # The pinned engine has no revival target action and can offer
+        # a living switch-in here. Showdown requires a fainted teammate.
+        if req["side"]["pokemon"][0].get("reviving"):
+            return {"action": message["legal"][0], "fallback": True,
+                    "reason": "First legal Revival Blessing target"}
         command, _ = asyncio.run(async_pick_move(b))
-        return {"action": choice(command, req)}
+        action = choice(command, req)
+        if action not in message["legal"]:
+            raise ValueError((command, req, events[-16:]))
+        return {"action": action}
 
 
 if __name__ == "__main__":
