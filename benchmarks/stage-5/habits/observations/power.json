@@ -1,0 +1,97 @@
+{
+  "games": 2000,
+  "seed": 52124000,
+  "revision": "fffbaec21d70695badea6bdf6b6c2d2747c56954",
+  "opponent": "power",
+  "gamesFlagged": 1906,
+  "bins": [
+    {
+      "attackSamples": 0,
+      "decisions": 13517,
+      "switched": 0,
+      "tera": 0,
+      "attacked": 13331,
+      "previousAttack": 7310,
+      "repeated": 7298,
+      "predicted": 13479,
+      "topPower": 13313
+    },
+    {
+      "attackSamples": 1,
+      "decisions": 313,
+      "switched": 0,
+      "tera": 0,
+      "attacked": 309,
+      "previousAttack": 206,
+      "repeated": 206,
+      "predicted": 313,
+      "topPower": 308
+    },
+    {
+      "attackSamples": 2,
+      "decisions": 1031,
+      "switched": 0,
+      "tera": 0,
+      "attacked": 1029,
+      "previousAttack": 682,
+      "repeated": 681,
+      "predicted": 1031,
+      "topPower": 1028
+    },
+    {
+      "attackSamples": 3,
+      "decisions": 1550,
+      "switched": 0,
+      "tera": 0,
+      "attacked": 1545,
+      "previousAttack": 993,
+      "repeated": 992,
+      "predicted": 1550,
+      "topPower": 1543
+    },
+    {
+      "attackSamples": 4,
+      "decisions": 1558,
+      "switched": 0,
+      "tera": 0,
+      "attacked": 1543,
+      "previousAttack": 981,
+      "repeated": 976,
+      "predicted": 1556,
+      "topPower": 1542
+    },
+    {
+      "attackSamples": 5,
+      "decisions": 1468,
+      "switched": 0,
+      "tera": 0,
+      "attacked": 1465,
+      "previousAttack": 921,
+      "repeated": 920,
+      "predicted": 1468,
+      "topPower": 1463
+    },
+    {
+      "attackSamples": 6,
+      "decisions": 1454,
+      "switched": 0,
+      "tera": 0,
+      "attacked": 1448,
+      "previousAttack": 900,
+      "repeated": 895,
+      "predicted": 1454,
+      "topPower": 1447
+    },
+    {
+      "attackSamples": 7,
+      "decisions": 12192,
+      "switched": 0,
+      "tera": 0,
+      "attacked": 12169,
+      "previousAttack": 8366,
+      "repeated": 8366,
+      "predicted": 12189,
+      "topPower": 12149
+    }
+  ]
+}

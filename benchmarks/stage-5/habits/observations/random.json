@@ -1,0 +1,97 @@
+{
+  "games": 2000,
+  "seed": 52128000,
+  "revision": "fffbaec21d70695badea6bdf6b6c2d2747c56954",
+  "opponent": "random",
+  "gamesFlagged": 0,
+  "bins": [
+    {
+      "attackSamples": 0,
+      "decisions": 36005,
+      "switched": 13504,
+      "tera": 1995,
+      "attacked": 14156,
+      "previousAttack": 8272,
+      "repeated": 1592,
+      "predicted": 35940,
+      "topPower": 6294
+    },
+    {
+      "attackSamples": 1,
+      "decisions": 0,
+      "switched": 0,
+      "tera": 0,
+      "attacked": 0,
+      "previousAttack": 0,
+      "repeated": 0,
+      "predicted": 0,
+      "topPower": 0
+    },
+    {
+      "attackSamples": 2,
+      "decisions": 0,
+      "switched": 0,
+      "tera": 0,
+      "attacked": 0,
+      "previousAttack": 0,
+      "repeated": 0,
+      "predicted": 0,
+      "topPower": 0
+    },
+    {
+      "attackSamples": 3,
+      "decisions": 0,
+      "switched": 0,
+      "tera": 0,
+      "attacked": 0,
+      "previousAttack": 0,
+      "repeated": 0,
+      "predicted": 0,
+      "topPower": 0
+    },
+    {
+      "attackSamples": 4,
+      "decisions": 0,
+      "switched": 0,
+      "tera": 0,
+      "attacked": 0,
+      "previousAttack": 0,
+      "repeated": 0,
+      "predicted": 0,
+      "topPower": 0
+    },
+    {
+      "attackSamples": 5,
+      "decisions": 0,
+      "switched": 0,
+      "tera": 0,
+      "attacked": 0,
+      "previousAttack": 0,
+      "repeated": 0,
+      "predicted": 0,
+      "topPower": 0
+    },
+    {
+      "attackSamples": 6,
+      "decisions": 0,
+      "switched": 0,
+      "tera": 0,
+      "attacked": 0,
+      "previousAttack": 0,
+      "repeated": 0,
+      "predicted": 0,
+      "topPower": 0
+    },
+    {
+      "attackSamples": 7,
+      "decisions": 0,
+      "switched": 0,
+      "tera": 0,
+      "attacked": 0,
+      "previousAttack": 0,
+      "repeated": 0,
+      "predicted": 0,
+      "topPower": 0
+    }
+  ]
+}

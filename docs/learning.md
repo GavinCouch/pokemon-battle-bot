@@ -26,6 +26,10 @@ The benchmark supports `policy` for the network alone, `search` for Monte Carlo 
 
 **Combining the scores.** [Guided search](../engine/src/guidance.rs) adjusts the root exploration weights using the actor and opposing category scores. The default policy and rival coefficients are 0.57 and 0.30. It gives the symmetric value estimate 65% weight and the handcrafted evaluation 35% at unfinished nodes. A terminal win, loss or draw overrides both. The private-view actor's own result estimate is reported in policy-only mode. The hybrid uses the tree's estimate for the selected action. Those probabilities need calibration against the actual opponent.
 
+### Opponents that repeat attacks
+
+Pass `--habits` to the native worker to model a player who keeps selecting the same damaging move. It learns from the current game's public history and keeps ordinary strategic replies in at least one sample. It improved results against one predictable opponent in [matched games](../benchmarks/stage-5/habits/). It remains optional because players who switch plans can punish this assumption.
+
 ### A possible disguise
 
 In a Gen 9 Random Battle, the apparent species may be a teammate copied by Zoroark. `--illusion` lets the [tracker](../engine/src/illusion.rs) try a different identity after a direct move conflicts with the apparent species and fits just one possible Zoroark form. A copied move, a switch or an inconclusive set of moves is insufficient. The move pool comes from a finite sample, so this can still be wrong. The engine keeps the projection separate from Showdown's requests and legal actions. It attributes a departing attacker's moves to the inferred form unless an actual reveal superseded it.
