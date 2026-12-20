@@ -6,6 +6,7 @@ pub fn attack_samples(history: &[String], foe: SideId, worlds: usize) -> usize {
     habits::count(history, foe, worlds)
 }
 mod matrix;
+mod puct;
 use crate::{
     evaluate::{self, Evaluation},
     protocol::{self, Position},
@@ -26,6 +27,7 @@ pub struct Options {
     pub threads: usize,
     pub depth: usize,
     pub exploration: f32,
+    pub neural_puct: bool,
     pub focus_replies: bool,
     pub inspect: bool,
     pub hints: bool,
@@ -44,6 +46,7 @@ impl Default for Options {
             threads: 1,
             depth: 18,
             exploration: 0.48,
+            neural_puct: false,
             focus_replies: false,
             inspect: false,
             hints: false,
@@ -91,6 +94,10 @@ impl Options {
             }
             if flag == "--hints" {
                 o.hints = true;
+                continue;
+            }
+            if flag == "--neural-puct" {
+                o.neural_puct = true;
                 continue;
             }
             if flag == "--focus-replies" {
@@ -402,6 +409,11 @@ fn simulate(
             let exploration = opt.exploration * ((node.visits + 1) as f32).sqrt();
             let pair = if let Some(game) = solver.as_ref().filter(|_| n == 0) {
                 game.select(node, rng)
+            } else if opt.neural_puct && node.mask.iter().all(|m| !m.is_power_of_two()) {
+                [
+                    puct::select(node, 0, opt.exploration, n == 0, rng),
+                    puct::select(node, 1, opt.exploration, false, rng),
+                ]
             } else {
                 [
                     node.select(0, exploration, n == 0),
