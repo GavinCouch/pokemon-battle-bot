@@ -5,6 +5,7 @@ import { availableParallelism } from 'node:os';
 import { dirname, join } from 'node:path';
 import { match, stream, type Offer, type Side } from '../battle';
 import { competitor, type Competitor, type Decision } from '../competitor';
+import { hybridCommand } from '../models';
 import { checkData, FORMAT } from '../data';
 
 export const root = dirname(findPackageJSON('./', __filename)!);
@@ -28,14 +29,21 @@ export interface Policy {
 
 export type Factory = (format: string, side: Side, seed: PRNGSeed, strength: Strength) => Policy;
 
+export interface Bundle {
+  search: string;
+  hybrid?: string[];
+  title: string;
+}
+
 // Keep one engine per active seat. A reusable child sees exactly the same
 // independent random stream and private observations as the benchmark driver.
-export function engineFactory(binary?: string): Factory {
+export function engineFactory(bundle?: Bundle): Factory {
   return (format, side, seed, strength) => {
     const { threads, worlds, budgetMs } = limits(strength);
-    const command = binary && format === FORMAT ?
-      [binary, '--threads', String(threads), '--worlds', String(worlds)] : undefined;
-    const player: Competitor = competitor({ name: command ? 'search' : 'tactical', command, budgetMs });
+    const program = bundle && format === FORMAT ? bundle.hybrid ?? [bundle.search] : undefined;
+    const command = program && [...program, '--threads', String(threads), '--worlds', String(worlds)];
+    const name = command ? (program === bundle?.hybrid ? 'hybrid' : 'search') : 'tactical';
+    const player: Competitor = competitor({ name, command, budgetMs });
     const ready = Promise.resolve(player.start({ format, side, seed }));
     return {
       async decide(offer) {
@@ -50,9 +58,19 @@ export function engineFactory(binary?: string): Factory {
   };
 }
 
-export function bundledEngine() {
-  const search = join(root, 'bin/search');
-  return existsSync(search) ? search : undefined;
+export function bundledEngine(dir = root): Bundle | undefined {
+  const search = join(dir, 'bin/search');
+  if (!existsSync(search)) return;
+  const binary = join(dir, 'bin/hybrid');
+  if (!existsSync(binary)) return { search, title: 'Search' };
+  try {
+    const hybrid = hybridCommand(binary, join(dir, 'models/random'));
+    return { search, hybrid, title: 'Guided search' };
+  } catch {
+    // A benchmark with a named policy fails explicitly. A local room can
+    // safely use the separately bundled search engine on the same rules.
+    return { search, title: 'Search · model unavailable' };
+  }
 }
 
 export async function verifyEngine(factory: Factory) {

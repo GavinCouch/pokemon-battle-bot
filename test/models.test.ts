@@ -1,0 +1,51 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
+import { bundledEngine, limits } from '../src/companion/engine';
+import { checkpoint, hybridCommand, nativeCommand } from '../src/models';
+
+test('bind automatic model selection to the evaluated bytes and current rules', () => {
+  const command = nativeCommand('hybrid');
+  assert.deepEqual(command, hybridCommand(command[0]));
+  assert.deepEqual(command.slice(1), ['--policy', checkpoint('policy'), '--value', checkpoint('value')]);
+  assert.equal(nativeCommand('policy')[1], checkpoint('policy'));
+  assert.equal(nativeCommand('search').length, 1);
+});
+
+test('a missing or changed model leaves the app on search and fails explicit model selection', t => {
+  const root = mkdtempSync(join(tmpdir(), 'studio-models-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const dir = join(root, 'models/random');
+  mkdirSync(dir, { recursive: true });
+  mkdirSync(join(root, 'bin'));
+  const search = join(root, 'bin/search');
+  assert.equal(bundledEngine(root), undefined);
+  writeFileSync(search, '');
+  assert.equal(bundledEngine(root)?.title, 'Search');
+  const hybrid = join(root, 'bin/hybrid');
+  writeFileSync(hybrid, '');
+  const fallback = { search, title: 'Search · model unavailable' };
+  assert.deepEqual(bundledEngine(root), fallback);
+  for (const name of ['policy', 'value'] as const) {
+    copyFileSync(checkpoint(name), join(dir, name + '.safetensors'));
+  }
+  assert.deepEqual(bundledEngine(root)?.hybrid, hybridCommand(hybrid, dir));
+  const file = checkpoint('value', dir);
+  const bytes = readFileSync(file);
+  bytes[bytes.length - 1] ^= 1;
+  writeFileSync(file, bytes);
+  assert.throws(() => hybridCommand(hybrid, dir), /Unverified value/);
+  assert.deepEqual(bundledEngine(root), fallback);
+  writeFileSync(file, '');
+  assert.throws(() => checkpoint('value', dir), /Unexpected value size/);
+  assert.deepEqual(bundledEngine(root), fallback);
+});
+
+test('the maximum preset uses available CPU cores for independent searches', () => {
+  assert.deepEqual(limits('maximum', 32), { threads: 30, worlds: 120, budgetMs: 3000 });
+  assert.equal(limits('maximum', 28).threads, 26);
+  assert.equal(limits('maximum', 1).threads, 1);
+  assert.equal(limits('maximum', 128).threads, 64);
+});

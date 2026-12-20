@@ -6,8 +6,8 @@ import { decoder, frame } from './native';
 
 export function serve(path: string) {
   process.umask(0o077);
-  const binary = bundledEngine();
-  const local = new LocalServer(engineFactory(binary), binary ? 'Search' : 'Tactical');
+  const bundle = bundledEngine();
+  const local = new LocalServer(engineFactory(bundle), bundle?.title ?? 'Tactical');
   const connections = new Set<Socket>();
   let ready: Promise<void> | undefined;
   let timer: NodeJS.Timeout;
