@@ -57,15 +57,22 @@ node scripts/check-browser.mjs --app "$APP" --browser "$BROWSER" --client "$CLIE
 node scripts/check-browser.mjs --app "$APP" --browser "$BROWSER" --client "$CLIENT" --showdown old --seat p2 --format gen9randombattle
 ```
 
-In the December 20, 2026 checks, **92 of 92 submitted decisions** matched the current request. These are integration checks, separate from [strength benchmarks](../benchmarks/stage-6/). They cannot establish compatibility with later website changes.
+Across 28 full matches on December 20, 2026, **775 of 775 submitted decisions** matched their current requests. These included 105 replacement decisions over 667 turns. A toolbar test initially failed before attachment on Gen 2. It passed after the harness stopped retaining a stale popup element. The counts use one completed run per listed configuration. These are integration checks, separate from [strength benchmarks](../benchmarks/stage-6/). They cannot establish compatibility with later website changes.
 
-| Browser | Client | Format | Seat | Turns | Orders | Replacements |
-| --- | --- | --- | --- | ---: | ---: | ---: |
-| Chrome for Testing 161 | Current | Gen 9 OU | P1 | 28 | 34 | 5 |
-| Microsoft Edge 159 | Classic | Gen 9 Random Battle | P2 | 15 | 19 | 4 |
-| Brave 1.101.67 | Current | Gen 9 Random Doubles | P2 | 8 | 12 | 4 |
-| Chrome for Testing 161 | Classic | Gen 9 OU | P2 | 26 | 27 | 0 |
+| Browser | Official client | Test coverage | Matches | Turns | Orders | Replacements |
+| --- | --- | --- | ---: | ---: | ---: | ---: |
+| Chrome for Testing 161 and Brave 1.101.67 | Current | All 13 presets | 13 | 329 | 374 | 44 |
+| Microsoft Edge 159 and Chrome for Testing 161 | Classic | All 13 presets | 13 | 312 | 368 | 55 |
+| Firefox 162.0.1 | Current | Gen 9 OU, P1 | 1 | 18 | 21 | 2 |
+| Firefox 162.0.1 | Classic | Gen 9 Random Doubles, P2 | 1 | 8 | 12 | 4 |
 
-Two additional runs exercised spectator rejection, Escape, a second tab, manual takeover, Stop and reconnect. In both clients each interruption during Maximum search prevented submission. After reconnecting with autoplay off, Chrome completed 29 OU orders and Edge completed 28 Random Battle orders with zero unavailable choices.
+The tests also exercised spectator rejection, Escape, switching tabs, manual takeover, Stop and reconnect. In both clients each interruption during Maximum search prevented submission. After reconnecting, automatic actions stayed off until re-enabled.
+
+For Firefox, use the [driver setup](mac.md#verification-for-local-practice). The [Firefox harness](../scripts/check-firefox-showdown.mjs) uses WebDriver BiDi with local responses and the same in-memory socket. An unavailable loopback proxy blocks unhandled network requests. The temporary add-on uses the same packaged files as the app.
+
+```sh
+node scripts/check-firefox.mjs --app "$APP" --browser "$FIREFOX" --driver "$DRIVER" --client "$CLIENT" --showdown new --format gen9ou
+node scripts/check-firefox.mjs --app "$APP" --browser "$FIREFOX" --driver "$DRIVER" --client "$CLIENT" --showdown old --seat p2 --format gen9randomdoublesbattle
+```
 
 The [native test](../scripts/check-site-host.mjs) launched the packaged helper cold, opened a seat in each of the three formats and checked that the companion process had no listening TCP socket during analysis.

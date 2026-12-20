@@ -12,6 +12,10 @@ import { once } from 'node:events';
 const { values } = parseArgs({
   options: {
     format: { type: 'string', default: 'gen9randombattle' },
+    showdown: { type: 'string' },
+    client: { type: 'string' },
+    seat: { type: 'string' },
+    seed: { type: 'string' },
     app: { type: 'string' },
     browser: { type: 'string' },
     driver: { type: 'string' },
@@ -185,10 +189,27 @@ async function check() {
       capabilities: {
         alwaysMatch: {
           browserName: 'firefox',
+          ...(values.showdown && { webSocketUrl: true }),
           'moz:firefoxOptions': {
             binary: resolve(values.browser),
             args: ['-headless'],
             prefs: {
+              // WebDriver BiDi supplies local fixtures before any HTTP(S)
+              // traffic. A closed loopback proxy blocks missed requests.
+              ...(values.showdown && {
+                'network.proxy.type': 1,
+                'network.proxy.http': '127.0.0.1',
+                'network.proxy.http_port': 9,
+                'network.proxy.ssl': '127.0.0.1',
+                'network.proxy.ssl_port': 9,
+                'network.proxy.failover_direct': false,
+                'network.dns.disablePrefetch': true,
+                'network.trr.mode': 5,
+                'network.http.http3.enable': false,
+                'network.prefetch-next': false,
+                'network.predictor.enabled': false,
+                'dom.serviceWorkers.enabled': false,
+              }),
               'browser.startup.page': 0,
               'browser.download.folderList': 2,
               'browser.download.dir': join(home, 'files'),
@@ -205,6 +226,10 @@ async function check() {
     await wd('window/rect', { width: 1350, height: 940 });
     const installed = await wd('moz/addon/install', { path: extension, temporary: true });
     assert.equal(installed, addon);
+    if (values.showdown) {
+      const { offlineFirefox } = await import('./check-firefox-showdown.mjs');
+      return await offlineFirefox({ values, ws: value.capabilities.webSocketUrl, wd, script, popup, until, windows });
+    }
     const blank = await wd('window');
     const popupAddress = await popup(1);
     if (values['missing-helper']) {

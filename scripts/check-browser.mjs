@@ -70,12 +70,24 @@ async function popup(page, selector, errorText) {
     });
   }
   try {
-    const { root } = await command('DOM.getDocument');
-    const node = async css => (await command('DOM.querySelector', { nodeId: root.nodeId, selector: css })).nodeId;
-    const html = async () => (await command('DOM.getOuterHTML', { nodeId: root.nodeId })).outerHTML;
-    const button = await until(() => node(selector + ':enabled:not([hidden])'), 'Popup control unavailable ' + selector);
-    await delay(100);
-    const box = (await command('DOM.getBoxModel', { nodeId: button })).model.border;
+    // The toolbar target can still be on its initial blank document.
+    // Reacquire the root and control together, never retry the click.
+    const read = async fn => {
+      try {
+        const { root } = await command('DOM.getDocument');
+        return await fn(root.nodeId);
+      } catch (e) {
+        if (!/Could not find node|No node with given id|Could not compute box model/.test(e.message)) throw e;
+        return undefined;
+      }
+    };
+    const html = async () => (await read(async nodeId =>
+      (await command('DOM.getOuterHTML', { nodeId })).outerHTML)) ?? '';
+    const box = await until(() => read(async nodeId => {
+      const button = await command('DOM.querySelector', { nodeId, selector: selector + ':enabled:not([hidden])' });
+      if (!button.nodeId) return;
+      return (await command('DOM.getBoxModel', { nodeId: button.nodeId })).model.border;
+    }), 'Popup control unavailable ' + selector);
     for (const type of ['mousePressed', 'mouseReleased']) {
       await command('Input.dispatchMouseEvent', { type, x: (box[0] + box[2]) / 2,
         y: (box[1] + box[5]) / 2, button: 'left', clickCount: 1 }).catch(async error => {

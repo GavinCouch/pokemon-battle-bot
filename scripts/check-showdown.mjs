@@ -10,7 +10,28 @@ const require = createRequire(import.meta.url);
 const { match } = require('../dist/src/battle.js');
 const { tactical } = require('../dist/src/tactics/rank.js');
 
-export async function offlineClient(ctx, client, generation) {
+export function socketFixture() {
+  if (location.origin !== 'https://play.pokemonshowdown.com') return;
+  const sent = [];
+  window.fixture = { sent };
+  class OfflineSocket {
+    static OPEN = 1;
+    constructor() {
+      this.readyState = 0;
+      setTimeout(() => {
+        this.readyState = 1;
+        this.onopen?.({});
+      }, 60);
+    }
+    send(value) { sent.push(value); }
+    close() { this.readyState = 3; }
+  }
+  window.WebSocket = window.SockJS = OfflineSocket;
+  window.SharedWorker = window.Worker = undefined;
+  window.Notification = undefined;
+}
+
+export function localResources(client, generation) {
   assert(['old', 'new'].includes(generation));
   const root = resolve(client, 'play.pokemonshowdown.com');
   const path = join(root, 'index-' + generation + '.html');
@@ -18,48 +39,46 @@ export async function offlineClient(ctx, client, generation) {
     'data/pokedex.js', 'data/text/en.js', 'data/graphics.js']) {
     assert(existsSync(resolve(root, f)), 'Build the official client locally (node build full --no-update). Missing ' + f);
   }
-  // Disable real networking at multiple layers. All fixtures, including
-  // scripts that the official page uses, are local or return an empty body.
-  await ctx.setOffline(true);
-  await ctx.routeWebSocket('**/*', socket => socket.close());
-  await ctx.route('**/*', async route => {
-    const req = route.request();
-    const url = new URL(req.url());
+  return (url, method, kind) => {
     const file = resolve(root, '.' + url.pathname);
-    if (url.origin === 'https://play.pokemonshowdown.com' && req.method() === 'GET') {
-      if (req.resourceType() === 'document' && url.pathname.startsWith('/battle-')) {
-        return route.fulfill({ path, headers: {
+    if (url.origin === 'https://play.pokemonshowdown.com' && method === 'GET') {
+      if (kind === 'document' && url.pathname.startsWith('/battle-')) {
+        return { path, contentType: 'text/html; charset=utf-8', headers: {
           'Content-Security-Policy': "connect-src 'none'; worker-src 'none'; frame-src 'none'",
-        } });
+        } };
       }
       if (file.startsWith(root + sep) && /^\/(?:js|src|style|config|data)\//.test(url.pathname) &&
           /\.(?:css|js|woff2?)$/.test(file) && existsSync(file) && !file.includes('testclient-key')) {
-        if (url.pathname.includes('sockjs-')) return route.fulfill({ contentType: 'text/javascript', body: '' });
-        return route.fulfill({ path: file });
+        if (url.pathname.includes('sockjs-')) return { contentType: 'text/javascript', body: '' };
+        const contentType = file.endsWith('.js') ? 'text/javascript; charset=utf-8' :
+          file.endsWith('.css') ? 'text/css; charset=utf-8' : 'font/woff2';
+        return { path: file, contentType };
       }
     }
-    return route.fulfill({ status: 200, body: '', contentType: req.resourceType() === 'script' ? 'text/javascript' : 'text/plain' });
+    return { status: 200, body: '', contentType: kind === 'script' ? 'text/javascript' : 'text/plain' };
+  };
+}
+
+export async function offlineClient(ctx, client, generation) {
+  const resolveFile = localResources(client, generation);
+  await ctx.setOffline(true);
+  await ctx.routeWebSocket('**/*', socket => socket.close());
+  await ctx.route('**/*', route => {
+    const req = route.request();
+    return route.fulfill(resolveFile(new URL(req.url()), req.method(), req.resourceType()));
   });
-  await ctx.addInitScript(() => {
-    if (location.origin !== 'https://play.pokemonshowdown.com') return;
-    const sent = [];
-    window.fixture = { sent };
-    class OfflineSocket {
-      static OPEN = 1;
-      constructor() {
-        this.readyState = 0;
-        setTimeout(() => {
-          this.readyState = 1;
-          this.onopen?.({});
-        }, 60);
-      }
-      send(value) { sent.push(value); }
-      close() { this.readyState = 3; }
-    }
-    window.WebSocket = window.SockJS = OfflineSocket;
-    window.SharedWorker = window.Worker = undefined;
-    window.Notification = undefined;
-  });
+  await ctx.addInitScript(socketFixture);
+}
+
+// A classic preview can expand a lead into the entire team order.
+export function decodeOrder(cmd, room, step) {
+  const response = /^(?:\/choose |\/(?=team ))(.+)\|(\d+)$/.exec(cmd.slice(room.length + 1));
+  assert(response, 'Unexpected client command ' + cmd);
+  assert.equal(Number(response[2]), step, 'Stale client order');
+  const normalized = response[1].startsWith('team ') ? response[1].slice(0, 6) :
+    response[1].split(',').map(v => v.trim().replace(/ max\b/, ' dynamax')
+      .replace(/ (tera(?:stallize)?|zmove|dynamax|mega|megax|megay|ultra) ([+-]\d)$/, ' $2 $1')).join(', ');
+  return normalized;
 }
 
 export async function checkShowdown({ ctx, page, values, popup, until, faults }) {
@@ -158,12 +177,7 @@ export async function checkShowdown({ ctx, page, values, popup, until, faults })
     // Decode the actual client wire order back into the referee vocabulary.
     // A classic preview submits all six slots; this runner exposes lead only.
     const apply = cmd => {
-      const response = /^(?:\/choose |\/(?=team ))(.+)\|(\d+)$/.exec(cmd.slice(room.length + 1));
-      assert(response, 'Unexpected client command ' + cmd);
-      assert.equal(Number(response[2]), step, 'Stale client order');
-      const normalized = response[1].startsWith('team ') ? response[1].slice(0, 6) :
-        response[1].split(',').map(v => v.trim().replace(/ max\b/, ' dynamax')
-          .replace(/ (tera(?:stallize)?|zmove|dynamax|mega|megax|megay|ultra) ([+-]\d)$/, ' $2 $1')).join(', ');
+      const normalized = decodeOrder(cmd, room, step);
       const our = current();
       assert(our && our.legal.includes(normalized), 'Not offered to this player: ' + normalized);
       if (our.view.request.forceSwitch) forced++;
