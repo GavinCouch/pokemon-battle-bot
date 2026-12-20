@@ -12,10 +12,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .nth(1)
         .map(PathBuf::from)
         .ok_or("Expected a .safetensors checkpoint")?;
-    let model = Network::load(&path)?;
+    let ou = std::env::args().any(|s| s == "--ou");
+    let model = Network::load_for(&path, if ou { "gen9ou" } else { "gen9randombattle" })?;
     let inspect = std::env::args().any(|s| s == "--inspect");
     let forecast = std::env::args().any(|s| s == "--forecast");
-    protocol::run(|pos| {
+    let decide = |pos: protocol::Position<'_>| {
         let view = pos.channel.view();
         let mut x = [0.; WIDTH];
         Features.encode(&view, pos.channel.tables(), &mut x);
@@ -49,6 +50,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             result["opponent"] = json!(pred.opponent);
         }
         Ok(result)
-    });
+    };
+    if ou {
+        protocol::run_ou(false, decide);
+    } else {
+        protocol::run(decide);
+    }
     Ok(())
 }

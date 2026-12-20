@@ -34,12 +34,12 @@ class Value(nn.Module):
 
 class Data:
     """Read near-contiguous blocks without loading a large corpus into RAM."""
-    def __init__(self, filename, columns):
+    def __init__(self, filename, columns, fmt='gen9randombattle'):
         with Path(filename).open("rb") as stream:
             header = stream.readline()
         meta = json.loads(header)
         self.meta = meta
-        if (meta["revision"] != REVISION or meta["format"] != "gen9randombattle"
+        if (meta["revision"] != REVISION or meta["format"] != fmt
                 or meta["columns"] != columns or meta["dtype"] != "<f4"):
             raise ValueError("Wrong ruleset or incompatible dataset")
         self.rows = np.memmap(filename, dtype="<f4", mode="r", offset=len(header)).reshape(-1, columns)
@@ -93,7 +93,7 @@ def main(args):
     device = args.device
     model = Value(args.width).to(device)
     optimizer = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=0.0003)
-    data = [Data(path, args.columns) for path in args.data]
+    data = [Data(path, args.columns, args.format) for path in args.data]
     if args.columns < 2 * args.width + 2:
         raise ValueError("Matchup network needs the extended training log")
     if args.columns == 386 and any(d.meta.get("schema") != "matchups-v2" for d in data):
@@ -124,7 +124,7 @@ def main(args):
             best = report["log_loss"]
             temp = Path(args.out).with_suffix(".tmp")
             save_file({k: t.cpu() for k, t in model.state_dict().items()}, temp, metadata={
-                "architecture": "value-v2" if args.width == 192 else "value-v1", "revision": REVISION, "format": "gen9randombattle",
+                "architecture": "value-v2" if args.width == 192 else "value-v1", "revision": REVISION, "format": args.format,
                 "seed": str(args.seed), "epoch": str(epoch+1), "training_seeds": json.dumps(seeds),
                 "samples": str(sum(d.split for d in data)),
             })
@@ -134,6 +134,7 @@ def main(args):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("data", nargs="+")
+    parser.add_argument("--format", choices=("gen9ou", "gen9randombattle"), default="gen9randombattle")
     parser.add_argument("--out", required=True)
     parser.add_argument("--device", default="cpu")
     parser.add_argument("--threads", type=int, default=2)

@@ -8,7 +8,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .nth(1)
         .map(PathBuf::from)
         .ok_or("Expected a value model")?;
-    let model = Value::load(&path)?;
+    let ou = std::env::args().any(|s| s == "--ou");
+    let model = Value::load_for(&path, if ou { "gen9ou" } else { "gen9randombattle" })?;
     for line in io::stdin().lock().lines() {
         let row: Vec<f32> = serde_json::from_str(&line?)?;
         if row.len() != model.width * 2 || row.iter().any(|v| !v.is_finite()) {
