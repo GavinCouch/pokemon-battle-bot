@@ -13,6 +13,8 @@ import tempfile
 from pipe import serve, project
 
 CHECKPOINTS = {
+    "Kakuna": (34, "7e7474d5b2ec6624afdeb29a7cf1dc5c84817d5aee8ec39c1d35a153b18df26c"),
+    "Superkazam": (50, "bb8d4b36168048b1912548b8c110c334d5e3683ba7e17ea15056fdfbfbd07297"),
     "Alakazam": (8, "47a98516df7b346118fa824f9137e6aaaa1428d5a7150af01bf606c1ea935944"),
     "Kadabra4": (50, "5f266999409eb4c8cb9bf18a8bbd873585a3dca0b275e95017ab63d7fb92eab2"),
 }
@@ -44,7 +46,7 @@ torch.set_num_interop_threads(1)
 
 @gin.configurable
 class CPUWindow(SelfAttention):
-    """Single-stream inference with Alakazam's 96-step causal left window."""
+    """Single-stream inference with Metamon's 96-step causal left window."""
 
     def forward(self, qkv, key_cache=None, val_cache=None, cache_seqlens=None):
         if self.training or qkv.shape[:2] != (1, 1) or cache_seqlens is None:
