@@ -12,6 +12,14 @@ An endgame option can be relevant in only a handful of games. This diagnostic as
 
 This design measures the effect of one changed order under the recorded reply, random stream, prefix and continuation strategy. The same RNG seed does not force the same subsequent rolls if one branch consumes extra random events. The method cannot give an overall win rate or show that an order was optimal.
 
+## Last active pair
+
+We found at least one eligible decision in **154 of 2,000 source games**. The endgame player examined 213 such requests. It returned a verified finite-game solution 64 times. The modified search can change its ranking even when the formal solver declines, because it allocates visits to different action pairs.
+
+The orders differed in 44 games. Both alternatives were then played out to the finish, giving 88 continuations with 324 later orders and zero corrections. The change improved three results, worsened two and left 39 unchanged. Its estimated impact was **+0.05 percentage points per original start** with a paired 95% interval of **−0.15 to +0.25 points**. The evidence is inconclusive.
+
+[Summary](../../benchmarks/research/decisions/point-last4k.json) · [Every original pair and changed order](../../benchmarks/research/decisions/point-last4k.jsonl)
+
 ## Reproduce locally
 
 Build the branch and the two native executables following [the learning guide](../learning.md). Place the saved source games, traces and summary in `runs/ou-focus1000`. See the [fixed-work OU experiment](https://github.com/GavinCouch/pokemon-battle-bot/tree/stage-6-ou-reply-tests/benchmarks/stage-6/ou/guidance) for details. The command below uses the [endgame candidate](https://github.com/GavinCouch/pokemon-battle-bot/tree/b86d699) and [reference](https://github.com/GavinCouch/pokemon-battle-bot/tree/a166b85) at 4,096 simulations for selection, then 512 for continuations. All commands share eight hidden-team samples and one CPU thread per worker.

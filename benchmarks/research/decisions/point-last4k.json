@@ -1,0 +1,57 @@
+{
+  "format": "gen9ou",
+  "revision": "fffbaec21d70695badea6bdf6b6c2d2747c56954",
+  "seed": 83202048,
+  "mode": "last",
+  "pairs": 1000,
+  "nodes": 4096,
+  "worlds": 8,
+  "continuationNodes": 512,
+  "commands": [
+    [
+      "../tmp/bin/end2",
+      "--ou-transfer",
+      "--ou-policy",
+      "models/ou/policy.safetensors",
+      "--value",
+      "models/random/value.safetensors",
+      "--stratified",
+      "--reply-weight",
+      "0.72",
+      "--solve-endgame"
+    ],
+    [
+      "../tmp/bin/main16",
+      "--ou-transfer",
+      "--ou-policy",
+      "models/ou/policy.safetensors",
+      "--value",
+      "models/random/value.safetensors",
+      "--stratified",
+      "--reply-weight",
+      "0.72"
+    ]
+  ],
+  "files": {
+    "../tmp/bin/end2": "c75f5d25df562308ff9c1531aa1421da73e93797628c7515a1359880eadd076f",
+    "models/ou/policy.safetensors": "d62443b03038fb9d069f5a63f46f5b76aed2795594ffe1b9ac7f18f73f2c6d3a",
+    "models/random/value.safetensors": "422c81a3539be1cde65283dbaaf550e9e4cabd582f55c3be74ed18c0662a0dfd",
+    "../tmp/bin/main16": "890d4cee6cd8b3592e5e7408dbabeb799469524481847f55e0eb174d3eb52f32"
+  },
+  "sourceGames": 2000,
+  "reached": 154,
+  "eligible": 213,
+  "solved": 64,
+  "changed": 44,
+  "continuations": 88,
+  "improved": 3,
+  "worsened": 2,
+  "sameOutcome": 39,
+  "deltaPerStart": 0.0005,
+  "delta95": [
+    -0.0015,
+    0.0025
+  ],
+  "replicates": 10000,
+  "degenerate": false
+}

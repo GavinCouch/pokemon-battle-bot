@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { REVISION } from '../src/data';
 import { play, type Offer } from '../src/battle';
 import { eligible, probe, summarize, type Reading, type RecordLeg } from '../src/forks';
 import type { Competitor, Decision } from '../src/competitor';
@@ -77,4 +80,23 @@ test('replay two complete branches with one held reply and independent future po
   assert.deepEqual(log,original);
   await assert.rejects(probe(log,'p1','tera',trace,[policy('bad'),policy()],
     {p1:policy(),p2:policy()}),/legal engine order/);
+});
+
+test('the endgame table includes every paired start and reproduces the measured differential', () => {
+  const file = join(__dirname, '../../benchmarks/research/decisions/point-last4k');
+  const [metadata, ...rows] = readFileSync(file + '.jsonl','utf8').trim().split('\n').map(line=>JSON.parse(line));
+  assert.equal(metadata.revision, REVISION);
+  assert.equal(metadata.mode, 'last');
+  assert.equal(rows.length, metadata.pairs);
+  for (const [i,legs] of rows.entries()) {
+    assert.equal(legs[0].seed, metadata.seed+i);
+    assert.deepEqual(legs.map((x:RecordLeg)=>x.side), ['p2','p1']);
+    for (const leg of legs as RecordLeg[]) if (leg.point) {
+      assert.match(leg.point.view,/^[0-9a-f]{64}$/);
+      assert.deepEqual(leg.corrections,[0,0]);
+      assert.equal(leg.suffixInputs?.length,2);
+    }
+  }
+  const report = JSON.parse(readFileSync(file + '.json','utf8'));
+  assert.deepEqual({...metadata,...summarize(rows)},report);
 });
