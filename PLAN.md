@@ -61,7 +61,7 @@ On December 20, 2026, Showdown’s [base data](https://github.com/smogon/pokemon
 | 3. Mac companion and browser control | Connect one official Showdown battle to an automatically launched Mac engine. Keep the practice server optional. | Pass the startup, shutdown, tab isolation, and manual takeover tests. Exercise the real client interfaces offline. Complete local matches in each supported browser. |
 | 4. Opponent inference and search | Add weighted team samples and simultaneous decisions. First test inference alone, then deeper search. | Beat the one-turn player. Compare with [Foul Play](https://github.com/pmariglia/foul-play) in local matches under a fixed time budget. Record losses by cause. |
 | 5. Learning from play | Train a compact model in Python with PyTorch. Predict promising actions, win probability, and the opponent’s next choice from each player’s own observations. Train against current and older versions plus different play styles. | Test the model alone, search alone, and both together. Keep each addition only if it improves full-game results at equal time. Target a statistically supported advantage over Foul Play. |
-| 6. Broader coverage | Prioritize Gen 9 OU training. Preserve Gen 9 Random Battle, Champions, older generations and doubles. | Require rules tests and a fresh benchmark for every format. Verify that identical player observations produce equivalent choices across all three modes under controlled randomness. |
+| 6. Broader coverage | Prioritize Gen 9 OU training. Preserve Gen 9 Random Battle, Champions, older generations and doubles. | Require rules tests and a fresh benchmark for each strength claim. Verify that identical player observations produce equivalent choices across all three modes under controlled randomness. |
 
 ### Where to spend training time
 
@@ -85,5 +85,7 @@ This sequence draws on [Foul Play’s Gen 9 OU results](https://arxiv.org/html/2
 ## Gen 9 OU and other formats
 
 In **OU**, use a fixed pool of validated teams and learn lead selection from team preview. Then run a separate team-building tournament across offensive, balanced, and defensive opponents. Track gains from better teams separately from better decisions.
+
+For **website coverage**, recognize battle IDs from the installed rules and build choices from each current request. Make every player seat usable across singles, doubles, triples, multi and free-for-all games. Avoid a fixed four-move assumption for custom battles. Run [local layout checks](benchmarks/website/) with generated teams and validator-approved teams, and verify the official client’s choice handling offline. Mark experimental formats separately from formats with strength benchmarks.
 
 For **doubles**, evaluate pairs of actions and their targets together, including Protect, redirection, spread moves, and speed control. For **other Pokémon games**, reuse the player-view and decision interface. Each game needs a way to read visible battle events, issue allowed actions, and verify its mechanics. Report strength separately for every supported game.

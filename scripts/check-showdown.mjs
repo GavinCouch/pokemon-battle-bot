@@ -8,6 +8,8 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const { match } = require('../dist/src/battle.js');
+const { FORMATS } = require('../dist/src/formats.js');
+const { layoutMatch } = require('../dist/test/layout-match.js');
 const { tactical } = require('../dist/src/tactics/rank.js');
 
 export function socketFixture() {
@@ -71,12 +73,18 @@ export async function offlineClient(ctx, client, generation) {
 }
 
 // A classic preview can expand a lead into the entire team order.
-export function decodeOrder(cmd, room, step) {
+export function decodeOrder(cmd, room, step, size = 1, roster = 6) {
   const response = /^(?:\/choose |\/(?=team ))(.+)\|(\d+)$/.exec(cmd.slice(room.length + 1));
   assert(response, 'Unexpected client command ' + cmd);
   assert.equal(Number(response[2]), step, 'Stale client order');
-  const normalized = response[1].startsWith('team ') ? response[1].slice(0, 6) :
-    response[1].split(',').map(v => v.trim().replace(/ max\b/, ' dynamax')
+  if (response[1].startsWith('team ')) {
+    const raw = response[1].slice(5);
+    const team = raw.split(raw.includes(',') || roster >= 10 ? ',' : '').map(Number);
+    assert(team.length >= size && team.every(n => n > 0 && n <= roster) &&
+      new Set(team).size === team.length, 'Invalid preview order');
+    return 'team ' + team.slice(0, size).join(roster >= 10 ? ',' : '');
+  }
+  const normalized = response[1].split(',').map(v => v.trim().replace(/ max\b/, ' dynamax')
       .replace(/ (tera(?:stallize)?|zmove|dynamax|mega|megax|megay|ultra) ([+-]\d)$/, ' $2 $1')).join(', ');
   return normalized;
 }
@@ -85,10 +93,12 @@ export async function checkShowdown({ ctx, page, values, popup, until, faults })
   const { format, capture, client, showdown } = values;
   const modern = showdown === 'new';
   const side = values.seat || 'p1';
-  assert(['p1', 'p2'].includes(side));
+  const otherLayout = !FORMATS.includes(format);
+  assert(['p1', 'p2'].includes(side) || (otherLayout && ['p3', 'p4'].includes(side)));
   const room = 'battle-' + format + '-68001';
   const url = 'https://play.pokemonshowdown.com/' + room;
-  const sim = match(Number(values.seed ?? 4281), { p1: 'you', p2: 'opponent' }, format);
+  const sim = otherLayout ? layoutMatch(Number(values.seed ?? 4281), format) :
+    match(Number(values.seed ?? 4281), { p1: 'you', p2: 'opponent' }, format);
   let offers = sim.next();
   let step = 0;
   function current() {
@@ -177,15 +187,23 @@ export async function checkShowdown({ ctx, page, values, popup, until, faults })
     // Decode the actual client wire order back into the referee vocabulary.
     // A classic preview submits all six slots; this runner exposes lead only.
     const apply = cmd => {
-      const normalized = decodeOrder(cmd, room, step);
       const our = current();
-      assert(our && our.legal.includes(normalized), 'Not offered to this player: ' + normalized);
+      assert(our);
+      const request = our.view.request;
+      const roster = request.side.pokemon.length;
+      const picks = request.maxChosenTeamSize ?? (otherLayout && our.snapshot.gameType === 'triples' ? 3 : 1);
+      const normalized = decodeOrder(cmd, room, step, picks, roster);
+      if (request.teamPreview && request.maxChosenTeamSize && !our.extended) {
+        assert([...normalized.slice(5)].every(c => our.legal.includes('team ' + c)));
+      } else {
+        assert(our.legal.includes(normalized), 'Not offered to this player: ' + normalized);
+      }
       if (our.view.request.forceSwitch) forced++;
       if (normalized.includes('terastallize')) tera++;
       if (normalized.includes('switch ')) switches++;
-      if (/[+-][12]/.test(normalized)) targets++;
+      if (/[+-][123]/.test(normalized)) targets++;
       do {
-        offers = sim.next(offers.value.map(o => o.side === side ? normalized : tactical(o, format).action));
+        offers = sim.next(offers.value.map(o => o.side === side ? normalized : o.extended?.action ?? tactical(o, format).action));
       } while (!offers.done && !current());
     };
     apply((await moves())[0]);

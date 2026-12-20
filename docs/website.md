@@ -66,7 +66,7 @@ Across 28 full matches on December 20, 2026, **775 of 775 submitted decisions** 
 | Firefox 162.0.1 | Current | Gen 9 OU, P1 | 1 | 18 | 21 | 2 |
 | Firefox 162.0.1 | Classic | Gen 9 Random Doubles, P2 | 1 | 8 | 12 | 4 |
 
-The tests also exercised spectator rejection, Escape, switching tabs, manual takeover, Stop and reconnect. In both clients each interruption during Maximum search prevented submission. After reconnecting, automatic actions stayed off until re-enabled.
+The tests also exercised spectator rejection, Escape, switching tabs, manual takeover, Stop and reconnect. In both clients each interruption during Maximum search prevented submission. [Additional local tests](../benchmarks/website/) cover more formats, including four-player seats, triples and large custom teams. After reconnecting, automatic actions stayed off until re-enabled.
 
 For Firefox, use the [driver setup](mac.md#verification-for-local-practice). The [Firefox harness](../scripts/check-firefox-showdown.mjs) uses WebDriver BiDi with local responses and the same in-memory socket. An unavailable loopback proxy blocks unhandled network requests. The temporary add-on uses the same packaged files as the app.
 

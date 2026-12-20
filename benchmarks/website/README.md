@@ -1,0 +1,29 @@
+# Website coverage
+
+These are local integration checks of Battle Studio on December 20, 2026. They measure whether a player can process the requests and finish the game. Only [separate paired matches](../stage-6/) measure strength. No account or connection to Showdown was involved.
+
+## Player requests
+
+The [local harness](../../scripts/check-layouts.mjs) sends each player's own current request and visible events to a separate companion session. The tactical configuration plays all seats so we can exercise the rules without needing weights or a native build. Showdown resolves every order. The first complete sweep after correcting for extra move slots and Random Roulette covered **63 formats and 630 matches**.
+
+| Team source | Formats | Games | Turns | Orders | Team previews | Replacements | Returned for correction |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| [All built-in team generators](generated.json) | 52 | 520 | 13,223 | 31,741 | 320 | 4,111 | 14 |
+| [Validator-approved teams](supplied.json) | 11 | 110 | 1,668 | 4,961 | 240 | 1,101 | 0 |
+
+All 14 corrections were switches that the request initially allowed. The simulator then revealed a trapping effect, sent a new request and accepted a different choice. We include both attempts in the order count. No invalid choice ended a game. In earlier runs we found that ChatBats, Touhoumons and Halloween games can expose extra moves during battle. The adapter now considers the full current list. Random Roulette requires the generation in the battle log and can produce different battles on repetition.
+
+After `npm ci && npm run build` in the repository root, run these commands offline.
+
+```sh
+node scripts/check-layouts.mjs --seed 419521 --repeats 10
+node scripts/check-layouts.mjs --seed 4281 --repeats 10 \
+  gen9ou gen9ubers gen9doublesou gen9vgc2024regg gen9freeforall gen9triples \
+  gen6battlespottriples gen9customgame gen9doublescustomgame gen6triplescustomgame gen5triplescustomgame
+```
+
+## Browser checks
+
+In [14 additional games](clients.json), the current client in Chrome and classic client in Edge accepted all **254 orders**, including 106 with explicit targets. These tested official client code with an in-memory battle connection and a packaged Mac helper. They include a P3 Multi seat, a P4 Free-For-All seat, triples, VGC previews, doubles and 12-member custom teams with nine moves each. The multi and free-for-all checks each used one of the clients. See the [offline client setup and 13 preset checks](../../docs/website.md#verify-without-contacting-the-website). Use `--format gen9multirandombattle --seat p3` or `--format gen9freeforallrandombattle --seat p4` for four-seat examples.
+
+The website uses changing client code and server rules. Passing these checks cannot establish compatibility with every combination of room, mechanic and browser.

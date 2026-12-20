@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import type { Offer } from '../battle';
 import type { Decision } from '../competitor';
 
-export function advice(offer: Offer, answer: Decision, execute: boolean) {
+export function advice(offer: Pick<Offer, 'legal'>, answer: Decision, execute: boolean) {
   assert(offer.legal.includes(answer.action), 'Engine returned an unavailable action');
   // Never forward the worker's sampled rosters or arbitrary attachments.
   // The browser can see only estimates for available actions on this turn.
