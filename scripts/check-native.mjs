@@ -2,7 +2,7 @@
 // neither team's generation seed, the full log, nor the rival's request.
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { join } from 'node:path';
 
@@ -172,6 +172,10 @@ try {
   assert(hiddenChecks > 0);
   assert(typeChecks > 0);
   console.log({ format, games: count, requests, typeChecks, boostChecks, hiddenChecks });
+  if (dir && process.argv.includes('--save')) {
+    const result = { format, revision: REVISION, seed: summary.seed, games: count, requests, typeChecks, boostChecks, hiddenChecks };
+    writeFileSync(join(dir, 'native.json'), JSON.stringify(result, null, 2) + '\n');
+  }
 } finally {
   for (const bot of [checker, ...search]) bot.stop();
 }

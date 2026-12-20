@@ -32,3 +32,36 @@ node scripts/check-native.mjs --replays runs/ou-transfer
 ```
 
 Battle Factory teams that passed OU validation cover a limited range of strategies. This is an internal comparison. Neither this win rate nor its interval measures performance on the ladder. [Dedicated OU training](../../../../docs/ou-learning.md) isolates the effect of learning the format.
+
+## Adapting the actor and evaluator separately
+
+We ran three more local comparisons with a target of 1,024 simulations over eight possible opponent teams. The actor ranks candidate moves and estimates replies. The evaluator scores future positions. Both players used stratified sampling, a reply weight of 0.72, and the same lead selector. In each row one model changes and the other stays fixed. A time of 100 ms is the reference used to count overruns. These comparisons match simulation counts.
+
+| Change | Held fixed | Wins–losses | Score and paired 95% interval | Median time, candidate / reference |
+| --- | --- | ---: | ---: | ---: |
+| [OU 250 vs Random Battle actor](policy250/summary.json) | Transferred evaluator | 1,034–966 | 51.70% [49.75, 53.70] | 17.43 / 18.03 ms |
+| [OU 750 vs OU 250](policy750/summary.json) | Transferred evaluator | 1,043–957 | 52.15% [50.20, 54.15] | 18.27 / 18.01 ms |
+| [OU evaluator vs transferred](value750/summary.json) | OU 750 actor | 1,028–972 | 51.40% [49.40, 53.45] | 18.52 / 18.43 ms |
+
+Only the middle interval excludes 50%. That gain is modest, and the intervals are individual estimates without adjustment for model selection. The standalone [policy comparisons](../learning/) show a larger benefit from early training. They use a different simulator, randomized leads and no search.
+
+The first comparison used the original team generator and [earlier worker](https://github.com/GavinCouch/pokemon-battle-bot/tree/1db292f). The other two used [extended Battle Factory teams](../../../../docs/ou-coverage.md) and the [expanded set sampler](https://github.com/GavinCouch/pokemon-battle-bot/tree/211a973). Each row has 1,000 fresh pairs with the seats swapped. All 6,000 replays verified. No request needed correction or fallback. The second simulator matched all 2,513,655 public events.
+
+| Experiment | Seed | Results | Independent checks |
+| --- | ---: | --- | --- |
+| OU 250 | 8199168 | [Pairs](policy250/pairs.jsonl) · [Losses](policy250/losses.jsonl) · [Calibration](policy250/calibration.json) | [Replay](policy250/parity.json) · [Requests](policy250/native.json) |
+| OU 750 | 83200000 | [Pairs](policy750/pairs.jsonl) · [Losses](policy750/losses.jsonl) · [Calibration](policy750/calibration.json) | [Replay](policy750/parity.json) · [Requests](policy750/native.json) |
+| OU evaluator | 83201024 | [Pairs](value750/pairs.jsonl) · [Losses](value750/losses.jsonl) · [Calibration](value750/calibration.json) | [Replay](value750/parity.json) · [Requests](value750/native.json) |
+
+### Run the actor comparison
+
+Build the matching source and copy the [experiment files](../learning/checkpoints/) into `runs/actors`. Both players below use the transferred evaluator. Use `--ou-value` with `runs/actors/ou-v1.safetensors` in place of `--value` and remove `--ou-transfer` to run that actor with the OU evaluator.
+
+```sh
+npm run benchmark -- --format gen9ou --ou-teams extended --pairs 1000 --seed 83200000 \
+  --a search --b search-reference --workers 1 --budget 100 --keep all --trace --out runs/actor-match \
+  --a-command '["engine/target/release/hybrid","--worlds","8","--nodes","1024","--ou-transfer","--ou-policy","runs/actors/step-750.safetensors","--value","models/random/value.safetensors","--stratified","--reply-weight","0.72"]' \
+  --b-command '["engine/target/release/hybrid","--worlds","8","--nodes","1024","--ou-transfer","--ou-policy","runs/actors/step-250.safetensors","--value","models/random/value.safetensors","--stratified","--reply-weight","0.72"]'
+```
+
+After the run, use the current audit and validation scripts on the saved matches. Both `node scripts/parity.mjs --replays runs/actor-match --save` and `node scripts/check-native.mjs --replays runs/actor-match --save` write machine-readable counts. The first checks the order and contents of the public events. The second reconstructs each post-preview decision from the first player's own channel and checks moves, ability, HP, stats, types and boosts. The initial games of each batch also test private information isolation and agreement across one and three threads.
