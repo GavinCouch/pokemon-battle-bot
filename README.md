@@ -29,6 +29,10 @@ Only the referee knows both teams and the simulator seed. Each player receives i
 
 Run `npm run benchmark -- --a tactical --b damage --pairs 10` after building. The one-turn policy estimates incoming attacks, scores knockouts and support moves, compares switches and saves Tera for matchups where it changes the outcome. It won **87.35% against Damage** and **87.05% against poke-env SimpleHeuristics**. See [the 6,000-game evaluation](benchmarks/stage-2/README.md) for results, methods, and limitations.
 
+## Play locally on a Mac
+
+[Install Battle Studio for Chrome or Edge](docs/mac.md). **Start Bot** launches the bundled engine and local Showdown server together. You can play either side, spectate, or grant control in one selected tab. Ask for a suggestion, play a single choice or turn on Autoplay. The app runs an offline text client and requires one-time setup for each browser. Local builds are ad hoc signed.
+
 ## Check the data
 
 The offline checks verify the installed revision, format rules, and a generated team against Showdown's Dex. Run `npm run check:data` with Git installed to compare the pin against the upstream branch. Adding `--current` to a batch requires that check to pass before play. A daily GitHub Actions check flags newer revisions. Updates require reviewing the new pin and archive checksum in `package.json`, reinstalling, and retesting. Keep the old revision available for earlier recordings.

@@ -1,0 +1,164 @@
+import assert from 'node:assert/strict';
+import { once } from 'node:events';
+import { createServer } from 'node:net';
+import { setTimeout as delay } from 'node:timers/promises';
+import test from 'node:test';
+import { WebSocket } from 'ws';
+import { FORMAT } from '../src/data';
+import { engineFactory, limits, type Factory } from '../src/companion/engine';
+import { decoder, frame } from '../src/companion/native';
+import { Room } from '../src/companion/room';
+import { LocalServer } from '../src/companion/server';
+import { tactical } from '../src/tactics/rank';
+
+test('native messages can span reads or share a single chunk without mixing requests', () => {
+  const replies: unknown[] = [];
+  const accept = decoder(item => replies.push(item));
+  const messages = [{ user: 'Pokémon', n: 1 }, { n: 2 }, { n: 3 }];
+  const bytes = Buffer.concat(messages.map(frame));
+  for (const b of bytes.subarray(0, 10)) accept(Buffer.from([b]));
+  accept(bytes.subarray(10));
+  assert.deepEqual(replies, messages);
+  assert.throws(() => accept(Buffer.from([255, 255, 255, 255])), /Invalid native/);
+  assert.throws(() => frame('x'.repeat(1_048_576)), /Oversized/);
+});
+
+test('strength presets scale with the available cores and reserve interactive headroom', () => {
+  assert.equal(limits('eco', 32).threads, 1);
+  assert.equal(limits('balanced', 32).threads, 4);
+  assert.equal(limits('maximum', 32).threads, 30);
+  assert.equal(limits('maximum', 1).threads, 1);
+  assert(limits('maximum').budgetMs > limits('balanced').budgetMs);
+});
+
+test('failed engine readiness never announces a local server', async () => {
+  const bad: Factory = () => ({ async decide() { throw Error('Missing engine'); }, stop() {} });
+  const server = new LocalServer(bad, 'broken');
+  await assert.rejects(server.start(), /Engine check failed.*Missing engine/);
+  assert.equal(server.origin, '');
+  server.close();
+});
+
+test('late actions cannot survive pause, manual play, a changed request, or release', async t => {
+  let resume!: () => void;
+  const gate = new Promise<void>(resolve => { resume = resolve; });
+  const slow: Factory = format => ({
+    async decide(offer) { await gate; return tactical(offer, format); }, stop() {},
+  });
+  const room = new Room(FORMAT, 'p1', 'eco', slow, () => {}, 35);
+  t.after(() => room.close());
+  room.setVisible(true);
+  const { request, view, legal } = room.snapshot();
+  const proof = { view, legal };
+  assert.throws(() => room.claim(request, { view, legal: [] }), /visible battle/);
+  const key = room.claim(request, proof);
+  assert.throws(() => room.claim(request, proof), /already has/);
+  const pending = room.suggest(key, request, proof, 'eco', true);
+  room.pause(key);
+  resume();
+  await assert.rejects(pending, /cancelled/);
+  const advice = await room.suggest(key, request, proof, 'eco', false);
+  assert.equal(advice.permit, undefined);
+  assert.equal(room.snapshot().request, request);
+  const one = await room.suggest(key, request, proof, 'eco', true);
+  assert(one.permit);
+  room.pause(key);
+  await assert.rejects(room.choose(request, one.action, one.permit), /cancelled/);
+  const armed = await room.suggest(key, request, proof, 'eco', true);
+  const manual = room.choose(request, legal![0]);
+  await assert.rejects(room.choose(request, armed.action, armed.permit), /Stale/);
+  await manual;
+  assert.notEqual(room.snapshot().request, request);
+  await assert.rejects(room.choose(request, armed.action, armed.permit), /Stale/);
+  room.release(key);
+  assert.throws(() => room.pause(key), /again/);
+});
+
+test('spectators receive only public events and cannot claim either player', t => {
+  const room = new Room(FORMAT, 'watch', 'eco', engineFactory(), () => {}, 44);
+  t.after(() => room.close());
+  room.setVisible(true);
+  const visible = room.snapshot();
+  assert(visible.events?.some(line => line.startsWith('|turn|')));
+  assert(!visible.view && !visible.legal && !visible.display.team.length);
+  assert.throws(() => room.claim(visible.request, {}), /controllable choice/);
+});
+
+function socket(server: LocalServer, origin = server.origin) {
+  return new WebSocket(server.origin.replace('http:', 'ws:') + '/battle', { origin });
+}
+
+test('loopback only, busy port recovery, browser isolation and shutdown', async t => {
+  const busy = createServer();
+  busy.listen(0, '127.0.0.1');
+  await once(busy, 'listening');
+  t.after(() => busy.close());
+  const address = busy.address();
+  assert(address && typeof address !== 'string');
+  const server = new LocalServer(engineFactory(), 'test');
+  t.after(() => server.close());
+  await server.start(address.port);
+  assert(server.origin.startsWith('http://127.0.0.1:'));
+  assert.notEqual(new URL(server.origin).port, String(address.port));
+  assert.equal((await fetch(server.origin + '/.showdown/pin.json')).status, 403);
+  assert.equal((await fetch(server.origin, { headers: { origin: 'https://example.org' } })).status, 403);
+  const bad = socket(server, 'https://example.org');
+  await once(bad, 'error');
+  const guest = socket(server);
+  await once(guest, 'open');
+  guest.send(JSON.stringify({ op: 'open', ticket: 'unpaired' }));
+  assert.equal((await once(guest, 'close'))[0], 1008);
+
+  const profiles = [server.open(() => {}), server.open(() => {})];
+  const tabs = await Promise.all(profiles.map(async profile => {
+    const ws = socket(server);
+    const received: any[] = [];
+    ws.on('message', m => received.push(JSON.parse(m.toString())));
+    await once(ws, 'open');
+    ws.send(JSON.stringify({ op: 'open', ticket: profile.ticket }));
+    for (let i = 0; i < 100 && received.length < 2; i++) await delay(10);
+    assert.equal(received.length, 2);
+    const [hello, state] = received;
+    return { ws, received, grant: { op: 'claim', tab: hello.tab, binding: hello.binding, room: state.room,
+      request: state.request, seat: 'p1', proof: { view: state.view, legal: state.legal } } };
+  }));
+  const first = tabs[0], second = tabs[1];
+  await assert.rejects(profiles[1].handle(first.grant), /Unknown tab/);
+  await assert.rejects(profiles[0].handle({ ...first.grant, binding: 'old' }), /current room/);
+  const claim = await profiles[0].handle(first.grant) as { key: string };
+  const proposal = await profiles[0].handle({ ...first.grant, op: 'suggest', key: claim.key,
+    strength: 'eco', execute: true }) as { action: string; permit: string };
+  first.ws.send(JSON.stringify({ op: 'choose', request: first.grant.request, room: first.grant.room,
+    action: proposal.action, permit: proposal.permit }));
+  await once(first.ws, 'message');
+  assert.equal(first.received[2].accepted, first.grant.request);
+  assert.equal(second.received.length, 2);
+  profiles[0].close();
+  assert.equal(second.ws.readyState, WebSocket.OPEN);
+  assert.equal(server.profiles.size, 1);
+  assert(busy.listening);
+  profiles[1].close();
+  assert.equal(server.profiles.size, 0);
+});
+
+test('Stop invalidates a delayed decision even when another controller claims the same turn', async t => {
+  let resolve!: () => void;
+  const gate = new Promise<void>(done => { resolve = done; });
+  const room = new Room(FORMAT, 'p2', 'balanced', format => ({
+    async decide(offer) { await gate; return tactical(offer, format); }, stop() {},
+  }), () => {}, 9);
+  t.after(() => room.close());
+  room.setVisible(true);
+  const { request, view, legal } = room.snapshot();
+  const proof = { view, legal };
+  const first = room.claim(request, proof);
+  const pending = room.suggest(first, request, proof, 'maximum', true);
+  room.release(first);
+  const next = room.claim(request, proof);
+  assert.notEqual(first, next);
+  resolve();
+  await assert.rejects(pending, /cancelled/);
+  assert.equal(room.snapshot().request, request);
+  const suggestion = await room.suggest(next, request, proof, 'maximum', false);
+  assert.equal(suggestion.permit, undefined);
+});

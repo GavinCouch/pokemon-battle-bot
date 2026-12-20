@@ -1,0 +1,19 @@
+{
+  "manifest_version": 3,
+  "name": "Battle Studio · Local Showdown",
+  "version": "1.0.0",
+  "description": "Start the Mac companion and control one selected local battle. Online play is disabled.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxFzh2kRQtsENY0Q6PeP1UkI+IEIqixa687dgKZSY0HEV1ic61W6Rv1hYW0ztxUjhkxKjH8V2hrtw3Nt371WfSzQWZQ67gGm3O5piAxb4l+g13q243+hHG8R+jkUP9+SNtgIAIitP49yLDaLf/2S3b4XlIBlrCs6JFCcYWcUW/4K9XT6FoYPCWSDuILm+RdZS92qoH1la//r4aXsEEKTs9qyhx6wv5rmq+RN+yLFph9drOm7MNnfH/9MdaaRx/3V56D7vlwNVE9HJZQ+538T38P/fqmoSB4VE+2CUXSuf3iF5ec7fdoiQjDxohh1YTEMRQv2grXjaJQ4o4Ql12rnBPwIDAQAB",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "nativeMessaging"
+  ],
+  "action": {
+    "default_title": "Battle Studio",
+    "default_popup": "popup.html"
+  },
+  "background": {
+    "service_worker": "service.js"
+  }
+}
