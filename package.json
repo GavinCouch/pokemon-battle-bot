@@ -13,7 +13,9 @@
     "battles": "node dist/src/cli.js run",
     "replay": "node dist/src/cli.js replay",
     "check:data": "node dist/src/cli.js check-data",
-    "benchmark": "node dist/src/benchmark.js"
+    "benchmark": "node dist/src/benchmark.js",
+    "engine:build": "node scripts/setup-engine.mjs && cargo build --release --manifest-path engine/Cargo.toml --bins --locked",
+    "engine:test": "cargo test --release --manifest-path engine/Cargo.toml --lib --locked && node scripts/parity.mjs && node scripts/check-native.mjs"
   },
   "dependencies": {
     "ts-chacha20": "1.2.0"

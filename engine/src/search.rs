@@ -272,7 +272,7 @@ fn simulate(
     if legal.contains(&0) {
         return None;
     }
-    let mut nodes = Vec::with_capacity(limit.min(2048).max(16));
+    let mut nodes = Vec::with_capacity(limit.clamp(16, 2048));
     nodes.push(Node::new(legal, scorer.evaluate(b, true)));
     let mut children: HashMap<Edge, usize> = HashMap::with_capacity(limit.min(2048));
     let mut edges = 0;
@@ -421,6 +421,43 @@ pub fn search(pos: Position<'_>, opt: &Options, scorer: &dyn Scorer) -> Result<V
         .enumerate()
         .fold(0u16, |m, (i, x)| m | ((x as u16) << i));
     let ctx = pos.channel.view_ctx();
+    let mid_turn = matches!(
+        ctx.view.own.request,
+        pikapro_view::OwnRequest::ForceSwitch { .. }
+    ) && !pos
+        .history
+        .iter()
+        .rev()
+        .take_while(|s| !s.starts_with("|turn|"))
+        .any(|s| s == "|upkeep");
+    let observation = Information {
+        ctx: &ctx,
+        mask,
+        mid_turn,
+        seed: pos.seed,
+        start: pos.start,
+        budget_ms: pos.budget_ms,
+    };
+    Ok(consider(&observation, opt, scorer).unwrap_or_else(|| {
+        json!({"action":pos.legal[0],"fallback":true,
+         "reason":"No consistent simulated position","nodes":0})
+    }))
+}
+
+/// The search input deliberately excludes the referee's battle, teams,
+/// and random seed. This also lets self-play use the same search path.
+pub struct Information<'a, 'v> {
+    pub ctx: &'a pikapro_rl::encode::ViewCtx<'v>,
+    pub mask: u16,
+    pub mid_turn: bool,
+    pub seed: u64,
+    pub start: Instant,
+    pub budget_ms: u64,
+}
+
+pub fn consider(pos: &Information<'_, '_>, opt: &Options, scorer: &dyn Scorer) -> Option<Value> {
+    let ctx = pos.ctx;
+    let mask = pos.mask;
     let mut worlds = opt.worlds;
     if opt.nodes > 0 {
         worlds = worlds.min(opt.nodes);
@@ -451,9 +488,12 @@ pub fn search(pos: Position<'_>, opt: &Options, scorer: &dyn Scorer) -> Result<V
                 .seed
                 .wrapping_add((w as u64).wrapping_mul(0xa0761d6478bd642f));
             let mut rng = BattleRng::new(Seed::fast(seed));
-            let Ok(b) = sample::draw(&ctx, &mut rng) else {
+            let Ok(mut b) = sample::draw(ctx, &mut rng) else {
                 continue;
             };
+            if pos.mid_turn {
+                sample::pivot(&mut b, ctx, &mut rng);
+            }
             if b.request(SideId::P1) == Request::Wait {
                 continue;
             }
@@ -470,10 +510,7 @@ pub fn search(pos: Position<'_>, opt: &Options, scorer: &dyn Scorer) -> Result<V
     };
     items.sort_by_key(|(i, _)| *i);
     let samples: Vec<_> = items.into_iter().map(|(_, s)| s).collect();
-    Ok(pick(&samples, mask, opt.inspect).unwrap_or_else(|| {
-        json!({"action":pos.legal[0],"fallback":true,
-         "reason":"No consistent simulated position","nodes":0})
-    }))
+    pick(&samples, mask, opt.inspect)
 }
 
 pub fn configure(o: &Options) -> Result<(), String> {
@@ -559,6 +596,48 @@ mod tests {
         assert_eq!(node.select(1, 0.7, false), 0);
         node.record([x, 0], 0.5);
         assert_eq!(node.stats[0][x].total, 0.5);
+    }
+
+    #[test]
+    fn forced_pivot_replacement_takes_the_already_chosen_attack() {
+        use pikapro::{data::gen9::species::SNORLAX, state::SwitchFlag};
+        let team = Team::new(vec![
+            PokemonSet::new(MEW).with_moves(&[m::U_TURN]),
+            PokemonSet::new(SNORLAX).with_moves(&[m::REST]),
+        ]);
+        let foe = Team::new(vec![PokemonSet::new(MEW).with_moves(&[m::WATER_GUN])]);
+        let mut b = Battle::from_sample(
+            Format::gen9_random_battle(),
+            [team, foe],
+            Seed::fast(1),
+            |s| {
+                s.turn = 3;
+                s.field.trick_room_turns = 4;
+                s.field
+                    .pseudo_order
+                    .push(pikapro::state::PseudoWeather::TrickRoom);
+                for side in s.sides.iter_mut() {
+                    side.active[0] = Some(0);
+                }
+                s.sides[0].team[0].switch_flag = SwitchFlag::True;
+                [
+                    Request::ForceSwitch {
+                        slots: [true, false],
+                    },
+                    Request::Wait,
+                ]
+            },
+        )
+        .unwrap();
+        b.pivot_candidates();
+        b.resume_pivot(Some(protocol::slot(0)));
+        assert!(play(&mut b, [9, PASS]));
+        let s = &b.state().sides[0];
+        assert_eq!(s.team[0].species, SNORLAX);
+        assert!(s.team[0].hp < s.team[0].max_hp());
+        assert_eq!(s.team[1].hp, s.team[1].max_hp());
+        assert_eq!(b.state().turn, 4);
+        assert_eq!(b.state().field.trick_room_turns, 3);
     }
 
     #[test]

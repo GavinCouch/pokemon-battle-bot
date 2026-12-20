@@ -526,3 +526,29 @@ pub fn draw(ctx: &ViewCtx<'_>, rng: &mut BattleRng) -> Result<Battle, TeamError>
         },
     )
 }
+
+/// A request for a replacement before upkeep may have a pending attack.
+/// Sample it against the outgoing Pokémon, once per hypothesis, before
+/// choosing the replacement. Never let a simulated rival see our switch.
+pub fn pivot(b: &mut Battle, ctx: &ViewCtx<'_>, rng: &mut BattleRng) {
+    b.pivot_candidates();
+    let mut reply = None;
+    if b.request(SideId::P2) == Request::Move
+        && !ctx.sides[1].this_turn[0].acted()
+        && !ctx.sides[1].slots[0].moved_this_turn
+    {
+        let logits = crate::evaluate::evaluate(b).logits[1];
+        let mut total = 0.;
+        for &move_ in b.legal_actions(SideId::P2).slot(0) {
+            if !matches!(move_, pikapro::SlotAction::Move { gimmick: None, .. }) {
+                continue;
+            }
+            let weight = logits[crate::protocol::index(move_)].exp();
+            total += weight;
+            if weight > unit(rng) * total {
+                reply = Some(move_);
+            }
+        }
+    }
+    b.resume_pivot(reply);
+}
