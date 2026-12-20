@@ -1,7 +1,7 @@
 //! Model-guided search. The policy is consulted once on the live player
 //! view. The value network only sees the search's independent hypotheses.
 use crate::{
-    evaluate::{Evaluation, evaluate},
+    evaluate::{Analysis, Evaluation, evaluate_with},
     model::Prediction,
     protocol,
     search::Scorer,
@@ -60,11 +60,13 @@ fn label(id: MoveId) -> usize {
 
 impl Scorer for Guidance<'_> {
     fn evaluate(&self, b: &Battle, root: bool) -> Evaluation {
-        let mut e = evaluate(b);
+        let mut board = Analysis::new(b);
+        let mut e = evaluate_with(&mut board);
         if let Some(value) = self.value
             && self.blend > 0.
         {
-            let learned = value.predict(&value::encode(b, value.width == value::SIDE));
+            let learned =
+                value.predict(&value::encode_with(&mut board, value.width == value::SIDE));
             e.value += self.blend * (learned - e.value);
         }
         if !root {

@@ -2,7 +2,7 @@
 //! hypotheses only. Synthetic training labels are recorded after play.
 use crate::{
     damage::{Field, Hit, Unit, flag},
-    evaluate::{best, material, status_loss, threat, unit},
+    evaluate::{Analysis, Reserve, best, status_loss, threat},
     model::Linear,
     priors::REVISION,
 };
@@ -12,7 +12,7 @@ use pikapro::{
         MoveCategory as Category, MoveTarget, StatusId,
         gen9::{DEX, abilities as a, items as i, moves as m},
     },
-    state::{SideCondition as C, Volatiles as V},
+    state::Volatiles as V,
 };
 use safetensors::SafeTensors;
 use std::{error::Error, path::Path};
@@ -134,25 +134,24 @@ fn active(b: &Battle, f: &Field, u: &Unit, foe: &Unit, h: Hit, r: Hit, row: &mut
 }
 
 pub fn encode(b: &Battle, full: bool) -> Input {
+    encode_with(&mut Analysis::new(b), full)
+}
+
+pub(crate) fn encode_with(board: &mut Analysis<'_>, full: bool) -> Input {
     let mut obs = [[0.; SIDE]; 2];
+    let b = board.battle;
     let sides = &b.state().sides;
     let f = &b.state().field;
-    let field = Field {
-        weather: f.weather,
-        terrain: f.terrain,
-        trick: f.trick_room_turns > 0,
-        guards: std::array::from_fn(|k| C::ALL.map(|c| sides[k].conditions.turns(c))),
-        lost: std::array::from_fn(|k| sides[k].total_fainted),
-    };
-    let current = std::array::from_fn::<_, 2, _>(|k| unit(&sides[k].team[0], k));
-    let hits = std::array::from_fn::<_, 2, _>(|k| best(&field, &current[k], &current[1 - k]).0);
+    let field = board.field;
+    let current = board.current;
+    let hits = board.hits.map(|pair| pair.0);
     for k in 0..2 {
         let side = SideId::BOTH[k];
         let row = &mut obs[k];
         let s = &sides[k];
         let foe = &current[1 - k];
         let c = s.conditions;
-        row[0] = material(b, k) / 6.;
+        row[0] = board.material[k] / 6.;
         row[1] = s.pokemon_left() as f32 / 6.;
         row[2] = flag(!s.gimmicks_used.contains(Gimmick::Terastallize));
         row[3] = flag(matches!(b.request(side), Request::ForceSwitch { .. }));
@@ -209,16 +208,17 @@ pub fn encode(b: &Battle, full: bool) -> Input {
             if index == 0 {
                 continue;
             }
-            let mut reserve = unit(p, k);
-            let cost = field.entry(reserve);
+            let Reserve {
+                unit: reserve,
+                cost,
+                attack: out,
+                incoming: risk,
+            } = board.reserve(k, index);
             row[112] += cost;
-            if cost >= reserve.hp {
+            if reserve.hp <= 0. {
                 row[113] += 1.;
                 continue;
             }
-            reserve.hp -= cost;
-            let (out, _) = best(&field, &reserve, foe);
-            let (risk, _) = best(&field, foe, &reserve);
             let ahead = reserve.before(foe, &field);
             let quality =
                 threat(&field, &reserve, foe, out, risk) - threat(&field, foe, &reserve, risk, out);
@@ -245,7 +245,7 @@ pub fn encode(b: &Battle, full: bool) -> Input {
         }
     }
     if full {
-        coverage::encode(b, &field, &mut obs);
+        coverage::encode(board, &mut obs);
     }
     obs
 }

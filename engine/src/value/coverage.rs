@@ -2,9 +2,8 @@
 //! team. Inputs depend on matchups, not the order of the bench.
 use crate::{
     damage::{Field, Hit, Unit, flag},
-    evaluate::{best, threat, unit},
+    evaluate::{Analysis, best, threat},
 };
-use pikapro::Battle;
 use pikapro_view::StatusKind;
 
 const METRICS: usize = 8;
@@ -104,17 +103,21 @@ fn aggregate(rows: &[Opponents], dst: &mut [f32]) {
     }
 }
 
-pub(super) fn encode(b: &Battle, f: &Field, dst: &mut super::Input) {
+pub(super) fn encode(board: &mut Analysis<'_>, dst: &mut super::Input) {
+    let b = board.battle;
+    let field = board.field;
+    let f = &field;
     let teams = std::array::from_fn::<_, 2, _>(|side| {
         let mut party = [None; 6];
         for (i, mon) in b.state().sides[side].team.iter().enumerate() {
             if mon.hp == 0 {
                 continue;
             }
-            let mut u = unit(mon, side);
-            if i > 0 {
-                u.hp -= f.entry(u);
-            }
+            let u = if i == 0 {
+                board.current[side]
+            } else {
+                board.reserve(side, i).unit
+            };
             if u.hp > 0. {
                 party[i] = Some(u);
             }
@@ -126,8 +129,18 @@ pub(super) fn encode(b: &Battle, f: &Field, dst: &mut super::Input) {
         let Some(a) = a else { continue };
         for (j, b) in teams[1].iter().enumerate() {
             let Some(b) = b else { continue };
-            let h = best(f, a, b).0;
-            let r = best(f, b, a).0;
+            let (h, r) = match (i, j) {
+                (0, 0) => (board.hits[0].0, board.hits[1].0),
+                (0, _) => {
+                    let v = board.reserve(1, j);
+                    (v.incoming, v.attack)
+                }
+                (_, 0) => {
+                    let v = board.reserve(0, i);
+                    (v.attack, v.incoming)
+                }
+                _ => (best(f, a, b).0, best(f, b, a).0),
+            };
             rows[0][i].see(duel(f, a, b, h, r));
             rows[1][j].see(duel(f, b, a, r, h));
         }
