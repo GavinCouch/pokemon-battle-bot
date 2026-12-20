@@ -2,15 +2,27 @@
 
 Does experience with less typical sets help the policy handle a broader range of games? The [separate pools](../../../benchmarks/stage-6/ou/variety/) use archived Metamon team reconstructions. They separate entire species lineups across splits. Individual moves, builds and common cores can still overlap. Do not treat the teams as records of actual decisions by the original players.
 
-The [parent](../../../models/research/parent.safetensors) is the original OU actor after 2,000 updates. The [candidate](../../../models/research/variety.safetensors) received 500 more updates using the 2,330 extra training lineups. The [checkpoint log](../../../benchmarks/research/diverse/training.jsonl) counts 144,905 additional games, 151 turn cuts and 10,752,000 training examples.
+The [parent](../../../models/research/parent.safetensors) is the original OU actor after 2,000 updates. The [candidate](../../../models/research/variety.safetensors) received 500 more updates using the 2,330 extra training lineups. The [checkpoint log](../../../benchmarks/research/diverse/training.jsonl) counts 144,754 additional completed games, 151 cutoffs and 10,752,000 training examples.
 
 ### Development
 
 [Paired development games](../../../benchmarks/research/diverse/comparisons.jsonl) used the fast simulator, the 2,048-team development pool and the two raw policies. The 500-update candidate finished 2,260–1,832 with four cuts scored as draws. Its score was **55.22%** with a paired 95% interval of **53.86–56.63%**. The 250-update checkpoint scored **55.57%** on the same draws. Neither development result qualifies a policy for release.
 
+### Final checkpoint selection
+
+We finished 1,500 updates on the extra lineups, reaching 32,256,000 samples across 432,471 starts. We counted **431,975 completed training battles** and 496 cutoffs. The first 500 updates are included in these figures. For a second [development comparison](../../../benchmarks/research/diverse/comparisons-final.jsonl), we used CPU inference, the same development pool and 2,048 seat-swapped pairs on new seeds. Both cutoffs and ties carry half a point.
+
+| Updates | Wins | Losses | Cutoffs | Score against parent | Paired 95% interval |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 500 | 2,240 | 1,849 | 7 | 54.77% | 53.41–56.09% |
+| 1,000 | 2,330 | 1,759 | 7 | 56.97% | 55.54–58.34% |
+| 1,500 | 2,377 | 1,713 | 6 | 58.11% | 56.75–59.46% |
+
+The [1,500-update actor](../../../models/research/variety-1500.safetensors) ranked highest here. We selected it for a separate comparison against main on seeds 92017000–92017999. This choice creates selection bias in the development scores. Keep the separate 500-update test and the same promotion criteria for both checkpoints. In particular, raw policy scores cannot predict whether the actor helps a player that also searches.
+
 ### Reproduction and separate test
 
-Prepare the [archived lineup splits](../../../benchmarks/stage-6/ou/variety/#rebuild-offline) and the training environment described in [OU learning](../../ou-learning.md). The training run continues for 1,500 updates. Use the frozen 500-update candidate for these tests.
+Prepare the [archived lineup splits](../../../benchmarks/stage-6/ou/variety/#rebuild-offline) and the training environment described in [OU learning](../../ou-learning.md). The training run used 1,500 updates. Use the frozen 500-update candidate for these tests.
 
 ```sh
 python learning/train.py --out runs/ppo-ou-b --init models/research/parent.safetensors \
@@ -19,6 +31,9 @@ python learning/train.py --out runs/ppo-ou-b --init models/research/parent.safet
   --diverse --decay --updates 1500 --report 25 --save 50 --evaluate 250 --freeze 250 --seed 3140866 \
   --old-fraction 0.25 --lr 0.00009 --entropy 0.012 --gae 0.94 --aux 0.025 --legal-kl 0.001
 python learning/check_inference.py engine/target/release/policy models/research/variety.safetensors
+python learning/check_inference.py engine/target/release/policy models/research/variety-1500.safetensors
+python learning/compare.py models/research/parent.safetensors runs/ppo-ou-b/step-{500,1000,1500}.safetensors \
+  --ou-dev runs/ou-variety/dev.json.gz --pairs 2048 --batch 512 --device cpu --threads 1 --seed 74532001
 npm run benchmark -- --format gen9ou --ou-teams variety --pairs 1000 --workers 1 --seed 88121000 \
   --budget 100 --trace --keep all --out runs/test-actor --a search --b search-reference \
   --a-command '["engine/target/release/hybrid","--worlds","8","--ou-transfer","--ou-policy","models/research/variety.safetensors","--value","models/random/value.safetensors","--stratified","--reply-weight","0.72"]' \
