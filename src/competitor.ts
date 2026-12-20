@@ -109,26 +109,31 @@ export function pipePlayer(command: string[], budgetMs: number): Competitor {
 }
 
 export function competitor({ name, command, budgetMs }: Settings): Competitor {
-  if (name === 'search' || (name === 'search-reference' && command)) {
-    const engine = pipePlayer(command ?? nativeCommand('search'), budgetMs);
+  if (name === 'search' || name === 'policy' || name === 'hybrid' || (name === 'search-reference' && command)) {
+    let engine: Competitor | undefined;
     let format: string;
     return {
       start(game) {
-        format = game.format;
-        assert(format === FORMAT || format === 'gen9ou', 'Unsupported search format ' + format);
+        assert(game.format === FORMAT || game.format === 'gen9ou', 'Unsupported search format ' + game.format);
+        if (!engine || game.format !== format) {
+          engine?.stop();
+          format = game.format;
+          const binary = name === 'search-reference' ? 'search' : name;
+          engine = pipePlayer(command ?? nativeCommand(binary, format), budgetMs);
+        }
         return engine.start(game);
       },
       decide(offer) {
+        assert(engine, 'Start the native player before choosing');
         // A preview asks for a permutation, outside the 14 battle choices.
         // The first regular request carries the entire public preview log.
         if (offer.view.request.teamPreview) return tactical(offer, format);
         return engine.decide(offer);
       },
-      stop: engine.stop,
+      stop() { engine?.stop(); engine = undefined; },
     };
   }
   if (command) return pipePlayer(command, budgetMs);
-  if (name === 'policy' || name === 'hybrid') return pipePlayer(nativeCommand(name), budgetMs);
   if (name === 'inference') {
     return { start(game) { assert.equal(game.format, FORMAT, 'Unsupported inference format'); }, decide: inference, stop() {} };
   }

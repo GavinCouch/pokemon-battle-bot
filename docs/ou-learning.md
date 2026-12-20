@@ -2,6 +2,19 @@
 
 The goal is to improve the decision made for a real player view in **Gen 9 OU**. Development uses fast local simulations. Final comparisons use the separately pinned Showdown simulator with the same initial teams, battle randomness and both seat assignments. A strong training score alone does not promote a checkpoint.
 
+## Use the included model
+
+The app chooses [OU weights](../models/ou/) on an OU player seat. The Random Battle model stays available in its own format. Either format can fall back to the independent search binary if its actor is missing or invalid. Other formats use [tactical evaluation](formats.md).
+
+After `npm ci && npm run build && npm run engine:build`, compare guided search and plain search locally.
+
+```sh
+npm run benchmark -- --format gen9ou --a hybrid --b search --budget 100 \
+  --pairs 10 --seed 8446300 --keep all --trace --out runs/ou-example
+```
+
+Use `--a policy` to run the OU actor without search. [Development results](../benchmarks/stage-6/ou/learning/) and [paired Showdown comparisons](../benchmarks/stage-6/ou/guidance/) measure different things.
+
 ## Separate the data
 
 Use the [learning build instructions](learning.md) to install Python, PyTorch and the Rust extension, then build the native binaries. All commands below run from the repository root after setup. No opponent accounts, remote matches or web server are needed.
