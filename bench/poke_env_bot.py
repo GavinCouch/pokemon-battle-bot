@@ -22,7 +22,7 @@ class EnvBot:
         cls = {"simple": SimpleHeuristicsPlayer, "power": MaxBasePowerPlayer}[sys.argv[1]]
         return cls(battle_format=game["format"], start_listening=False)
 
-    def decide(self, message):
+    def update(self, message):
         events = message["events"]
         for line in events[self.seen:]:
             fields = line.split("|")
@@ -31,6 +31,10 @@ class EnvBot:
         self.seen = len(events)
         request = message["request"]
         self.battle.parse_request(request)
+        return request
+
+    def decide(self, message):
+        request = self.update(message)
         if request.get("teamPreview"):
             command = self.player.teampreview(self.battle)
         else:

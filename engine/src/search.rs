@@ -1,0 +1,575 @@
+//! Simultaneous-move Monte Carlo search. Each information sample gets an
+//! independent tree. Actions are compared over the same set of samples.
+use crate::{
+    evaluate::{self, Evaluation},
+    protocol::{self, Position},
+    sample,
+};
+use pikapro::{Battle, BattleRng, Choice, Request, Seed, SideId};
+use rayon::prelude::*;
+use serde_json::{Value, json};
+use std::{
+    collections::HashMap,
+    time::{Duration, Instant},
+};
+
+pub struct Options {
+    pub nodes: usize,
+    pub worlds: usize,
+    pub threads: usize,
+    pub depth: usize,
+    pub exploration: f32,
+    pub inspect: bool,
+}
+impl Default for Options {
+    fn default() -> Self {
+        Self {
+            nodes: 0,
+            worlds: 6,
+            threads: 1,
+            depth: 18,
+            exploration: 0.48,
+            inspect: false,
+        }
+    }
+}
+
+impl Options {
+    pub fn parse(args: &[String]) -> Result<Self, String> {
+        let mut o = Self::default();
+        let mut args = args.iter();
+        while let Some(flag) = args.next() {
+            if flag == "--inspect" {
+                o.inspect = true;
+                continue;
+            }
+            let value = args
+                .next()
+                .ok_or_else(|| format!("Expected value for {flag}"))?;
+            if flag == "--exploration" {
+                o.exploration = value.parse().map_err(|_| "Expected exploration constant")?;
+                continue;
+            }
+            let n = value
+                .parse()
+                .map_err(|_| format!("Invalid value for {flag}"))?;
+            match flag.as_str() {
+                "--nodes" => o.nodes = n,
+                "--worlds" => o.worlds = n,
+                "--threads" => o.threads = n,
+                "--depth" => o.depth = n,
+                _ => return Err(format!("Unknown argument {flag}")),
+            }
+        }
+        if !(1..=64).contains(&o.threads)
+            || !(1..=512).contains(&o.worlds)
+            || !(1..=64).contains(&o.depth)
+            || !(0.01..=10.).contains(&o.exploration)
+            || o.nodes > 10_000_000
+        {
+            return Err("Invalid search configuration".into());
+        }
+        Ok(o)
+    }
+}
+
+pub trait Scorer: Sync {
+    fn evaluate(&self, b: &Battle, root: bool) -> Evaluation;
+}
+pub struct Heuristic;
+impl Scorer for Heuristic {
+    fn evaluate(&self, b: &Battle, _: bool) -> Evaluation {
+        evaluate::evaluate(b)
+    }
+}
+
+const N: usize = 15;
+const PASS: usize = 14;
+type Legal = u16;
+
+fn choices(b: &Battle) -> [Legal; 2] {
+    SideId::BOTH.map(|s| {
+        let l = b.legal_actions(s);
+        if l.is_waiting() {
+            1 << PASS
+        } else {
+            l.slot(0)
+                .iter()
+                .fold(0, |mask, a| mask | (1 << protocol::index(*a)))
+        }
+    })
+}
+
+fn indices(mask: Legal) -> impl Iterator<Item = usize> {
+    let mut m = mask;
+    std::iter::from_fn(move || {
+        if m == 0 {
+            return None;
+        }
+        let n = m.trailing_zeros() as usize;
+        m &= m - 1;
+        Some(n)
+    })
+}
+
+#[derive(Clone, Copy, Default)]
+struct Action {
+    total: f32,
+    prior: f32,
+    n: u32,
+}
+#[derive(Clone)]
+struct Node {
+    stats: [[Action; N]; 2],
+    mask: [Legal; 2],
+    visits: u32,
+    sum: f32,
+    value: f32,
+}
+
+impl Node {
+    fn new(mask: [Legal; 2], eval: Evaluation) -> Self {
+        let mut stats = [[Action::default(); N]; 2];
+        for k in 0..2 {
+            let mut total = 0.;
+            let logits = &eval.logits[k];
+            let high = indices(mask[k])
+                .map(|a| logits[a])
+                .fold(f32::NEG_INFINITY, f32::max);
+            for a in indices(mask[k]) {
+                let weight = (logits[a] - high).max(-16.).exp();
+                stats[k][a].prior = weight;
+                total += weight;
+            }
+            let uniform = 0.19 / (mask[k].count_ones() as f32).max(1.);
+            for a in indices(mask[k]) {
+                stats[k][a].prior = uniform + 0.81 * stats[k][a].prior / total;
+            }
+        }
+        Self {
+            stats,
+            mask,
+            visits: 0,
+            sum: 0.,
+            value: eval.value,
+        }
+    }
+    fn mean(&self) -> f32 {
+        if self.visits == 0 {
+            self.value
+        } else {
+            self.sum / self.visits as f32
+        }
+    }
+    // Each player picks against their own marginal statistics. Neither
+    // player can condition a decision on the simultaneous choice opposite.
+    fn select(&self, k: usize, explore: f32, root: bool) -> usize {
+        let mask = self.mask[k];
+        if mask.is_power_of_two() {
+            return mask.trailing_zeros() as usize;
+        }
+        let mut chosen = PASS;
+        let mut best = f32::NEG_INFINITY;
+        let base = if k == 0 { self.mean() } else { -self.mean() };
+        for a in indices(mask) {
+            let x = self.stats[k][a];
+            let n = x.n as f32;
+            let score = if x.n == 0 && root {
+                2. + x.prior
+            } else {
+                let q = if x.n == 0 { base - 0.045 } else { x.total / n };
+                q + explore * x.prior / (1. + n)
+                    + (if root { 0.18 } else { 0.055 })
+                        * ((1. + self.visits as f32).ln() / (1. + n)).sqrt()
+            };
+            if score > best {
+                best = score;
+                chosen = a;
+            }
+        }
+        chosen
+    }
+    fn record(&mut self, pair: [usize; 2], value: f32) {
+        self.sum += value;
+        self.visits += 1;
+        for (k, idx) in pair.into_iter().enumerate() {
+            let x = &mut self.stats[k][idx];
+            x.total += if k == 0 { value } else { -value };
+            x.n += 1;
+        }
+    }
+}
+
+// A roll is sampled afresh on every visit. Share statistics across nearby
+// damage rolls but separate KOs, switches, status, boosts, and legal masks.
+// Keeping the parent in this key also keeps different histories separate.
+#[derive(Hash, PartialEq, Eq)]
+struct Edge {
+    parent: u32,
+    pair: [u8; 2],
+    mask: [Legal; 2],
+    outcome: [u64; 2],
+}
+
+fn edge(parent: usize, pair: [usize; 2], mask: [Legal; 2], b: &Battle) -> Edge {
+    let outcome = std::array::from_fn(|k| {
+        let s = &b.state().sides[k];
+        let p = &s.team[0];
+        let hp = (p.hp as u64 * 4).div_ceil(p.max_hp().max(1) as u64);
+        let status: u64 = match p.status {
+            pikapro::Status::None => 0,
+            pikapro::Status::Burn => 1,
+            pikapro::Status::Poison => 2,
+            pikapro::Status::Paralysis => 3,
+            pikapro::Status::Sleep { .. } => 4,
+            pikapro::Status::Toxic { .. } => 5,
+            pikapro::Status::Freeze { .. } => 6,
+        };
+        let mut x = hp + (p.id as u64) * 8 + status * 64 + u64::from(p.terastallized) * 512;
+        let q = p.boosts;
+        for v in [q.atk, q.def, q.spa, q.spd, q.spe, q.accuracy, q.evasion] {
+            x = x * 13 + (v + 6) as u64;
+        }
+        let flags = p.volatiles.bits();
+        x ^ (flags as u64).rotate_left(40) ^ ((flags >> 64) as u64).rotate_left(32)
+    });
+    Edge {
+        parent: parent as u32,
+        pair: pair.map(|k| k as u8),
+        mask,
+        outcome,
+    }
+}
+
+fn play(b: &mut Battle, pair: [usize; 2]) -> bool {
+    for (s, act) in SideId::BOTH.into_iter().zip(pair) {
+        if act != PASS && b.submit(s, Choice::single(protocol::slot(act))).is_err() {
+            return false;
+        }
+    }
+    true
+}
+
+#[derive(Clone)]
+struct Summary {
+    root: Node,
+    edges: usize,
+    terminals: usize,
+    depth: usize,
+}
+
+fn simulate(
+    b: &Battle,
+    mask: Legal,
+    rng: &mut BattleRng,
+    scorer: &dyn Scorer,
+    opt: &Options,
+    limit: usize,
+    deadline: Option<Instant>,
+) -> Option<Summary> {
+    let mut legal = choices(b);
+    legal[0] &= mask;
+    if legal.contains(&0) {
+        return None;
+    }
+    let mut nodes = Vec::with_capacity(limit.min(2048).max(16));
+    nodes.push(Node::new(legal, scorer.evaluate(b, true)));
+    let mut children: HashMap<Edge, usize> = HashMap::with_capacity(limit.min(2048));
+    let mut edges = 0;
+    let mut terminals = 0;
+    let mut path = Vec::with_capacity(opt.depth);
+    let mut depth = 0;
+    let mut i = 0;
+    while i < limit {
+        if i > 0 && i % 4 == 0 && deadline.is_some_and(|end| Instant::now() >= end) {
+            break;
+        }
+        path.clear();
+        let mut state = b.fork(Seed::fast(rng.next_u32() as u64));
+        let mut n = 0;
+        let result = loop {
+            let node = &nodes[n];
+            let exploration = opt.exploration * ((node.visits + 1) as f32).sqrt();
+            let pair = [
+                node.select(0, exploration, n == 0),
+                node.select(1, exploration, n == 0),
+            ];
+            path.push((n, pair));
+            if !play(&mut state, pair) {
+                return None;
+            }
+            edges += 1;
+            if let Some(r) = state.result() {
+                terminals += 1;
+                break match r.winner {
+                    Some(SideId::P1) => 1.,
+                    Some(SideId::P2) => -1.,
+                    None => 0.,
+                };
+            }
+            let mask = choices(&state);
+            if mask.contains(&0) || mask == [1 << PASS; 2] {
+                return None;
+            }
+            let key = edge(n, pair, mask, &state);
+            if let Some(&id) = children.get(&key) {
+                if path.len() >= opt.depth {
+                    break nodes[id].value;
+                }
+                n = id;
+                continue;
+            }
+            let eval = scorer.evaluate(&state, false);
+            let v = eval.value;
+            // Bound memory independently of a long clock or a fixed run.
+            if nodes.len() < 80_000 {
+                children.insert(key, nodes.len());
+                nodes.push(Node::new(mask, eval));
+            }
+            break v;
+        };
+        depth = depth.max(path.len());
+        for &(idx, pair) in path.iter().rev() {
+            nodes[idx].record(pair, result);
+        }
+        i += 1;
+    }
+    Some(Summary {
+        root: nodes.swap_remove(0),
+        edges,
+        terminals,
+        depth,
+    })
+}
+
+fn pick(samples: &[Summary], legal: Legal, inspect: bool) -> Option<Value> {
+    let mut results = vec![];
+    let mut high = f32::NEG_INFINITY;
+    let mut choice = 0;
+    let mut prob = 0.;
+    for a in indices(legal) {
+        let (mut visits, mut advantage, mut score, mut mass, mut prior) = (0u32, 0., 0., 0., 0.);
+        let mut count = 0;
+        for w in samples {
+            let root = &w.root;
+            let x = root.stats[0][a];
+            if x.n == 0 {
+                continue;
+            }
+            count += 1;
+            // Across unequal matchups compare how much the choice helps or
+            // hurts *in the same world*. A rare losing action should not
+            // be judged only in the worlds in which search preferred it.
+            let q = x.total / x.n as f32;
+            let diff = q - root.mean();
+            advantage += diff;
+            visits += x.n;
+            score += q;
+            mass += x.n as f32 / root.visits.max(1) as f32;
+            prior += x.prior;
+        }
+        if count == 0 {
+            continue;
+        }
+        let scale = 1. / count as f32;
+        let probability = (0.5 + 0.5 * score * scale).clamp(0., 1.);
+        let rank = advantage * scale + 0.075 * (mass * scale).sqrt() + 0.02 * prior * scale
+            - 0.10 * (1. - count as f32 / samples.len() as f32);
+        if rank > high {
+            high = rank;
+            choice = a;
+            prob = probability;
+        }
+        results.push((
+            rank,
+            json!({"action":protocol::command(a),"mean":probability,"fraction":mass*scale,
+            "visits":visits,"prior":prior*scale,"samples":count}),
+        ));
+    }
+    if results.is_empty() {
+        return None;
+    }
+    results.sort_by(|a, b| b.0.total_cmp(&a.0));
+    let worlds = samples.len();
+    let edges = samples.iter().map(|w| w.edges).sum::<usize>();
+    let depth = samples.iter().map(|w| w.depth).max().unwrap_or(0);
+    let sims = samples
+        .iter()
+        .map(|w| w.root.visits as usize)
+        .sum::<usize>();
+    let terminals = samples.iter().map(|w| w.terminals).sum::<usize>();
+    let mut out = json!({"action":protocol::command(choice),"probability":prob,"nodes":edges,
+        "worlds":worlds,"simulations":sims,"depth":depth,"terminal":terminals,
+        "reason":format!("Compared simultaneous replies across {worlds} sampled teams, reaching {depth} decisions ahead")});
+    let n = if inspect { N } else { 3 };
+    out["alternatives"] = json!(
+        results
+            .into_iter()
+            .take(n)
+            .map(|(_, v)| v)
+            .collect::<Vec<_>>()
+    );
+    Some(out)
+}
+
+pub fn search(pos: Position<'_>, opt: &Options, scorer: &dyn Scorer) -> Result<Value, String> {
+    if pos.legal.len() == 1 {
+        return Ok(json!({"action":pos.legal[0],"reason":"Only legal choice","nodes":0}));
+    }
+    let mask = protocol::mask(pos.legal)
+        .into_iter()
+        .enumerate()
+        .fold(0u16, |m, (i, x)| m | ((x as u16) << i));
+    let ctx = pos.channel.view_ctx();
+    let mut worlds = opt.worlds;
+    if opt.nodes > 0 {
+        worlds = worlds.min(opt.nodes);
+    }
+    let available = Duration::from_micros((pos.budget_ms * 1000).saturating_sub(1800).max(250));
+    let end = pos.start + available;
+    let threads = opt.threads.min(worlds);
+    let run = |lane: usize| {
+        let mut output = vec![];
+        for w in (lane..worlds).step_by(threads) {
+            let left = (worlds - w).div_ceil(threads);
+            let now = Instant::now();
+            let (limit, deadline) = if opt.nodes == 0 {
+                if now >= end && !output.is_empty() {
+                    break;
+                }
+                (
+                    usize::MAX,
+                    Some(now + end.saturating_duration_since(now) / left as u32),
+                )
+            } else {
+                (
+                    opt.nodes / worlds + usize::from(w < opt.nodes % worlds),
+                    None,
+                )
+            };
+            let seed = pos
+                .seed
+                .wrapping_add((w as u64).wrapping_mul(0xa0761d6478bd642f));
+            let mut rng = BattleRng::new(Seed::fast(seed));
+            let Ok(b) = sample::draw(&ctx, &mut rng) else {
+                continue;
+            };
+            if b.request(SideId::P1) == Request::Wait {
+                continue;
+            }
+            if let Some(summary) = simulate(&b, mask, &mut rng, scorer, opt, limit, deadline) {
+                output.push((w, summary));
+            }
+        }
+        output
+    };
+    let mut items = if threads == 1 {
+        run(0)
+    } else {
+        (0..threads).into_par_iter().flat_map_iter(run).collect()
+    };
+    items.sort_by_key(|(i, _)| *i);
+    let samples: Vec<_> = items.into_iter().map(|(_, s)| s).collect();
+    Ok(pick(&samples, mask, opt.inspect).unwrap_or_else(|| {
+        json!({"action":pos.legal[0],"fallback":true,
+         "reason":"No consistent simulated position","nodes":0})
+    }))
+}
+
+pub fn configure(o: &Options) -> Result<(), String> {
+    rayon::ThreadPoolBuilder::new()
+        .num_threads(o.threads)
+        .stack_size(4 * 1024 * 1024)
+        .build_global()
+        .map_err(|e| e.to_string())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use pikapro::{
+        Format, Gimmick, PokemonSet, Team,
+        data::{
+            MoveId, Stats,
+            gen9::{moves as m, species::MEW},
+        },
+    };
+
+    fn duel(foe_move: MoveId, spa: u16) -> Battle {
+        let our = PokemonSet::new(MEW).with_moves(&[m::HIGH_JUMP_KICK, m::BRICK_BREAK]);
+        let foe = PokemonSet::new(MEW).with_moves(&[foe_move]);
+        let mut format = Format::gen9_random_battle();
+        format.team_size = (1, 6);
+        Battle::from_sample(
+            format,
+            [Team::new(vec![our]), Team::new(vec![foe])],
+            Seed::fast(0),
+            |state| {
+                state.turn = 1;
+                for (s, stats) in state.sides.iter_mut().zip([
+                    [420, 222, 100, 150, 100, 230],
+                    [100, 100, 100, spa, 100, 150],
+                ]) {
+                    s.active[0] = Some(0);
+                    s.gimmicks_used.insert(Gimmick::Terastallize);
+                    let p = &mut s.team[0];
+                    p.stats = Stats(stats);
+                    p.set_stats = p.stats;
+                    p.hp = stats[0].min(210);
+                    p.active_turns = 1;
+                }
+                [Request::Move; 2]
+            },
+        )
+        .unwrap()
+    }
+
+    #[test]
+    fn choose_the_survivable_two_hit_line_or_race_a_lethal_reply() {
+        // Brick Break (100% accurate) needs two hits. High Jump Kick
+        // wins on a hit (90%), and loses on a miss at half HP.
+        // Dark Pulse at 120 SpA only KOs with a crit,
+        // while Hurricane at 280 SpA always KOs on a hit (70%).
+        for (id, spa, desired) in [
+            (m::DARK_PULSE, 120, "move 2"),
+            (m::HURRICANE, 280, "move 1"),
+        ] {
+            let b = duel(id, spa);
+            let mut rng = BattleRng::new(Seed::fast(310));
+            let mut runs = vec![];
+            for _ in 0..8 {
+                runs.push(
+                    simulate(&b, 5, &mut rng, &Heuristic, &Options::default(), 800, None).unwrap(),
+                );
+            }
+            let decision = pick(&runs, 5, true).unwrap();
+            assert_eq!(decision["action"], desired, "{decision}");
+            assert!(decision["terminal"].as_u64().unwrap() > 6_000);
+        }
+    }
+
+    #[test]
+    fn simultaneous_selection_has_no_peek_at_the_other_action() {
+        let b = duel(m::DARK_PULSE, 120);
+        let mut node = Node::new(choices(&b), evaluate::evaluate(&b));
+        let x = node.select(0, 0.7, false);
+        node.stats[1][0].total = 1e8;
+        node.stats[1][0].n = 123;
+        assert_eq!(node.select(0, 0.7, false), x);
+        assert_eq!(node.select(1, 0.7, false), 0);
+        node.record([x, 0], 0.5);
+        assert_eq!(node.stats[0][x].total, 0.5);
+    }
+
+    #[test]
+    fn limits_are_validated() {
+        for args in [
+            ["--threads", "0"],
+            ["--nodes", "-2"],
+            ["--depth", "1000"],
+            ["--exploration", "NaN"],
+        ] {
+            assert!(Options::parse(&args.map(String::from)).is_err());
+        }
+    }
+}
