@@ -52,6 +52,12 @@
       .reply{font-size:11px;color:#b5c2d1;margin-top:9px;justify-content:space-between}
       .reply b{font-weight:600;color:#eff5f9}.bar{display:flex;overflow:hidden;height:4px;border-radius:4px;margin:6px 0}
       .bar i{background:#88e7c1}.bar i+i{background:#b6a1f7}.bar i+i+i{background:#ffb18b}
+      details{margin-top:11px;font-size:11.5px;color:#d0dce5;border-top:1px solid #2b3947;padding-top:8px}
+      summary{cursor:pointer;color:#b2d6fb;font-weight:600;outline-offset:2px}
+      .trial{display:flex;justify-content:space-between;gap:8px;line-height:1.7;font-variant-numeric:tabular-nums}
+      .trial:first-of-type{margin-top:6px}
+      .trial b{color:#ecf4fb;font-weight:550}
+      .analysis details p{color:#abbbca;font-size:11px}
       .actions{margin-top:10px}.actions button{flex:auto;padding:9px 5px}
       button[data-action=suggest],button[aria-pressed=true]{color:#09261d;background:#93f2cb;border-color:#96f4ce}
       .settings{margin:10px 0 0;display:flex;align-items:center;justify-content:space-between;gap:7px}
@@ -220,7 +226,18 @@
           const span = element(names, 'span', label + ' ');
           element(span, 'b', n + '%');
         }
-        replies.title = 'Share of explored replies, including moves sampled to test the downside.';
+        names.title = bar.title = 'Share of explored replies, including moves sampled to test the downside.';
+        if (result.details) {
+          const details = element(replies, 'details');
+          const { simulations, moves } = result.details;
+          element(details, 'summary', 'Search details · ' + simulations.toLocaleString() + ' simulations');
+          for (const { name, visits } of moves) {
+            const trial = element(details, 'div', '', 'trial');
+            element(trial, 'b', name);
+            element(trial, 'span', visits.toLocaleString() + (visits === 1 ? ' trial' : ' trials'));
+          }
+          element(details, 'p', 'Most tested opposing moves, including Tera. These are possibilities. Your opponent may have a different set.');
+        }
       }
     }
     async function decide(intent) {

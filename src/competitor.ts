@@ -27,6 +27,8 @@ export interface Decision {
   fallback?: boolean;
   probability?: number;
   nodes?: number;
+  simulations?: number;
+  replyMoves?: { name: string; visits: number }[];
   replyVisits?: { move: number; tera: number; switch: number };
   alternatives?: { action: string; mean: number }[];
 }

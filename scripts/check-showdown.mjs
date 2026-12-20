@@ -183,6 +183,7 @@ export async function checkShowdown({ ctx, page, values, popup, until, faults })
     assert.equal(await panel.locator('h3').innerText(), recommended, 'One turn changed the displayed order');
     assert.equal((await moves()).length, 1);
     let forced = 0, tera = 0, switches = 0, targets = 0;
+    let lastOrder, correctedOrders = 0;
     let last = first.view.events;
     // Decode the actual client wire order back into the referee vocabulary.
     // A classic preview submits all six slots; this runner exposes lead only.
@@ -198,6 +199,11 @@ export async function checkShowdown({ ctx, page, values, popup, until, faults })
       } else {
         assert(our.legal.includes(normalized), 'Not offered to this player: ' + normalized);
       }
+      if (request.update) {
+        assert(lastOrder && lastOrder !== normalized, 'Repeated an order after a hidden restriction');
+        correctedOrders++;
+      }
+      lastOrder = normalized;
       if (our.view.request.forceSwitch) forced++;
       if (normalized.includes('terastallize')) tera++;
       if (normalized.includes('switch ')) switches++;
@@ -284,6 +290,23 @@ export async function checkShowdown({ ctx, page, values, popup, until, faults })
     await until(async () => (await panel.locator('h3').innerText()).length > 0, 'Missing turn analysis', 15000);
     assert.equal((await moves()).length, 1, 'Suggestion submitted a choice');
     if (capture) await panel.screenshot({ path: join(capture, 'turn.png') });
+    if (values['expect-details']) {
+      const details = panel.locator('details');
+      const summary = details.locator('summary');
+      assert.match(await summary.innerText(), /Search details · .+ simulations/);
+      const first = details.locator('.trial').first();
+      assert(!await first.isVisible());
+      await summary.click();
+      assert(await first.isVisible());
+      assert(await details.locator('.trial').count() <= 3);
+      assert.match(await first.innerText(), /trials?/);
+      assert.match(await details.innerText(), /possibilities/);
+      if (capture) await panel.screenshot({ path: join(capture, 'details.png') });
+      await summary.click();
+      assert(!await first.isVisible());
+      assert.equal((await moves()).length, 1);
+      console.log('Opened simulated moves without submitting a choice');
+    }
     await click('auto');
     while (!offers.done) {
       assert(step < 350);
@@ -296,13 +319,14 @@ export async function checkShowdown({ ctx, page, values, popup, until, faults })
       if (!offers.done) await sendNext();
     }
     const result = offers.value;
+    assert(correctedOrders <= result.unavailable);
     await send('>' + room + '\n' + (result.winner === 'tie' ? '|tie' : '|win|' + result.winner));
     await panel.waitFor({ state: 'detached', timeout: 15000 });
     assert.equal((await moves()).length, step);
     assert.equal(ctx.pages().length, 1);
     console.log('Completed local match through official client', {
       format, side, turns: result.turns, requests: step, forced, tera, switches, targets,
-      unavailable: result.unavailable, result: result.winner,
+      correctedOrders, otherCorrections: result.unavailable - correctedOrders, unavailable: result.unavailable, result: result.winner,
     });
   } catch (e) {
     console.log('Client state', await readState().catch(() => null));
