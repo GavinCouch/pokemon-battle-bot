@@ -1,0 +1,21 @@
+* { box-sizing:border-box }
+[hidden] { display:none!important }
+body { margin:0; padding:18px; width:328px; font:14px/1.45 -apple-system,system-ui,sans-serif; background:#10171f; color:#edf5fa }
+header,p { display:flex; align-items:center; gap:10px }
+header i { width:23px; height:23px; background:linear-gradient(135deg,#96f4ce 45%,transparent 45% 55%,#eef6ff 55%); transform:skew(-12deg); border-radius:3px }
+h1 { margin:0; font-size:20px; letter-spacing:-.05em }
+header span { margin-left:auto; font-size:11px; font-weight:700; letter-spacing:.08em; color:#96f4ce }
+section { margin:16px 0; padding:11px 14px; border:1px solid #30404d; background:#16212b; border-radius:12px }
+p { margin:4px 0 }
+strong { margin-left:auto }
+strong.ready { color:#96f4ce }
+#detail,footer { color:#aebdcb; font-size:12px; overflow-wrap:anywhere }
+#detail { margin-top:11px; border-top:1px solid #2d3944; padding-top:10px }
+footer { margin-top:15px }
+button { display:block; width:100%; font:inherit; font-weight:650; color:inherit; background:#20303e; border:1px solid #354657; margin-top:8px; padding:9px; border-radius:9px; cursor:pointer }
+button.primary { color:#09251b; background:#96f4ce; border-color:transparent }
+button:disabled { opacity:.46; cursor:default }
+button:enabled:hover { filter:brightness(1.12) }
+button:focus-visible { outline:2px solid #fff; outline-offset:2px }
+#quit { background:none; border-color:transparent; font-weight:500; color:#b2c2d2; padding:3px }
+#error { font-size:13px; color:#ffb799; margin-top:10px }

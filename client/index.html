@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Battle Studio · Local Showdown</title>
+  <link rel="stylesheet" href="/studio.css">
+  <script src="/studio.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="wrap bar">
+      <div class="brand"><span class="mark" aria-hidden="true"></span>Battle Studio</div>
+      <span class="status" id="connection">Connecting</span>
+      <button class="primary" id="new" disabled>＋ New battle</button>
+    </div>
+  </header>
+  <main class="wrap">
+    <nav id="tabs" aria-label="Local battles"></nav>
+    <section id="controller" aria-label="Tab control" hidden></section>
+    <p id="error" role="alert" hidden></p>
+    <div id="battle" aria-live="off" hidden>
+      <section class="board">
+        <div class="kicker"><span class="dot"></span><span id="format"></span><span id="weather"></span><strong id="turn"></strong></div>
+        <div class="stage">
+          <section id="left" class="players"></section>
+          <div class="vs" aria-hidden="true">VS</div>
+          <section id="right" class="players"></section>
+        </div>
+        <div class="result" id="result" hidden></div>
+        <div id="choices">
+          <div class="section-title"><h1 id="prompt"></h1><span id="strength"></span></div>
+          <div id="first"></div>
+          <div id="actions"></div>
+        </div>
+      </section>
+      <aside class="timeline">
+        <div class="section-title"><h2>Battle log</h2><span id="live"></span></div>
+        <div id="events" tabindex="0" role="log" aria-label="Battle actions"></div>
+        <details><summary>Showdown protocol</summary><pre id="raw"></pre></details>
+      </aside>
+    </div>
+    <section id="welcome">
+      <h1>Start a local session</h1>
+      <p>Click <b>Start Bot</b> in the Battle Studio extension to open the local simulator.</p>
+    </section>
+    <footer>
+      <p><strong>Local battles only.</strong> Using a bot in online matches can get your account banned.</p>
+      <span id="revision"></span>
+    </footer>
+  </main>
+  <dialog id="setup">
+    <form method="dialog" id="create">
+      <span class="eyebrow">ON THIS MAC</span>
+      <h2>New local battle</h2>
+      <label>Showdown format<select id="rules"></select></label>
+      <label>Your seat<select id="seat">
+        <option value="p1">Play as Player 1</option>
+        <option value="p2">Play as Player 2</option>
+        <option value="watch">Watch two bots</option>
+      </select></label>
+      <label>Computer strength<select id="opponent">
+        <option value="eco">Eco</option>
+        <option value="balanced">Balanced</option>
+        <option value="maximum">Maximum</option>
+      </select></label>
+      <p>To automate your own moves, choose <b>Control this tab</b> in the extension after the battle opens.</p>
+      <div class="row"><button id="cancel" type="button">Cancel</button><button class="primary">Start battle</button></div>
+    </form>
+  </dialog>
+</body>
+</html>

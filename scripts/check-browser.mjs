@@ -1,0 +1,216 @@
+// End-to-end test on a disposable profile, using the packaged native bridge.
+// The CLI cannot drive a toolbar popup. Use Chromium's extension test command
+// and its DOM/input interfaces for that popup, then Playwright for the tab.
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { setTimeout as delay } from 'node:timers/promises';
+import { parseArgs } from 'node:util';
+import { chromium } from 'playwright-core';
+
+const { values } = parseArgs({ options: {
+  app: { type: 'string' }, browser: { type: 'string' }, capture: { type: 'string' },
+  'missing-helper': { type: 'boolean' }, quick: { type: 'boolean' },
+} });
+assert(values.app && values.browser, 'Pass the --app path and the --browser executable');
+const app = resolve(values.app, 'Contents');
+const extension = join(app, 'Resources/Extension');
+const studio = join(app, 'MacOS/Studio');
+const id = 'hnkdneieeochebeomaimnfekbmmjpcgo';
+const home = mkdtempSync(join(tmpdir(), 'studio-profile-'));
+const profile = join(home, 'browser');
+const popupUrl = 'chrome-extension://' + id + '/popup.html';
+let ctx, browser;
+const faults = [];
+async function until(get, why, timeout = 10000) {
+  const end = Date.now() + timeout;
+  while (Date.now() < end) {
+    const value = await get();
+    if (value) return value;
+    await delay(60);
+  }
+  throw Error(why);
+}
+
+async function popup(page, selector, errorText) {
+  await page.bringToFront();
+  const list = async type => (await browser.send('Target.getTargets', { filter: [{ type }] })).targetInfos;
+  const tab = await until(async () => (await list('tab')).find(t => t.url === page.url()), 'No matching tab');
+  await browser.send('Extensions.triggerAction', { id, targetId: tab.targetId });
+  const target = await until(async () => (await list('page')).find(t => t.url === popupUrl), 'Popup did not open');
+  await delay(280);
+  const { sessionId } = await browser.send('Target.attachToTarget', { targetId: target.targetId, flatten: false });
+  let next = 0;
+  const pending = new Map();
+  const receive = ev => {
+    if (ev.sessionId !== sessionId) return;
+    const msg = JSON.parse(ev.message);
+    pending.get(msg.id)?.(msg);
+  };
+  browser.on('Target.receivedMessageFromTarget', receive);
+  function command(method, params = {}) {
+    return new Promise((resolve, reject) => {
+      const seq = ++next;
+      const timeout = setTimeout(() => reject(Error('Popup command timed out ' + method)), 2200);
+      pending.set(seq, answer => {
+        clearTimeout(timeout);
+        pending.delete(seq);
+        if (answer.error) reject(Error(answer.error.message));
+        else resolve(answer.result);
+      });
+      browser.send('Target.sendMessageToTarget', {
+        sessionId, message: JSON.stringify({ id: seq, method, params }),
+      }).catch(reject);
+    });
+  }
+  try {
+    const { root } = await command('DOM.getDocument');
+    const node = async css => (await command('DOM.querySelector', { nodeId: root.nodeId, selector: css })).nodeId;
+    const html = async () => (await command('DOM.getOuterHTML', { nodeId: root.nodeId })).outerHTML;
+    const button = await until(() => node(selector + ':enabled:not([hidden])'), 'Popup control unavailable ' + selector);
+    await delay(100);
+    const box = (await command('DOM.getBoxModel', { nodeId: button })).model.border;
+    for (const type of ['mousePressed', 'mouseReleased']) {
+      await command('Input.dispatchMouseEvent', { type, x: (box[0] + box[2]) / 2,
+        y: (box[1] + box[5]) / 2, button: 'left', clickCount: 1 }).catch(async error => {
+        if ((await list('page')).some(t => t.targetId === target.targetId)) throw error;
+      });
+    }
+    if (errorText) {
+      await until(async () => (await html()).includes(errorText), 'Popup failed to show ' + errorText);
+    } else {
+      await delay(350);
+      if ((await list('page')).some(t => t.targetId === target.targetId)) {
+        const msg = (await html()).match(/<p role="alert" id="error">([^<]+)/);
+        assert(!msg, msg?.[1]);
+      }
+    }
+  } finally {
+    browser.off('Target.receivedMessageFromTarget', receive);
+    await browser.send('Target.detachFromTarget', { sessionId }).catch(() => {});
+    await browser.send('Target.closeTarget', { targetId: target.targetId }).catch(() => {});
+  }
+}
+
+async function run() {
+  if (!values['missing-helper']) execFileSync(studio, ['--register-profile', profile]);
+  ctx = await chromium.launchPersistentContext(profile, {
+    executablePath: values.browser, headless: true,
+    env: { ...process.env, HOME: home, CFFIXED_USER_HOME: home },
+    viewport: { width: 1430, height: 1090 }, ignoreDefaultArgs: ['--disable-extensions'],
+    args: ['--no-first-run', '--no-default-browser-check', '--disable-background-networking',
+      '--disable-component-update', '--disable-sync', '--enable-unsafe-extension-debugging',
+      '--load-extension=' + extension, '--disable-extensions-except=' + extension],
+  });
+  ctx.setDefaultTimeout(10000);
+  ctx.on('weberror', e => faults.push(e.error().message));
+  ctx.on('console', message => { if (message.type() === 'error') faults.push(message.text().slice(0, 120)); });
+  browser = await ctx.browser().newBrowserCDPSession();
+  const version = (await browser.send('Browser.getVersion')).product;
+  console.log('Testing', version);
+  const blank = ctx.pages()[0];
+  await blank.goto('about:blank');
+  await until(async () => (await browser.send('Extensions.getExtensions')).extensions
+    .some(item => item.id === id && item.enabled), 'Extension was not loaded');
+  if (values['missing-helper']) {
+    await popup(blank, '#start', 'install its helper');
+    assert.equal(ctx.pages().length, 1);
+    console.log('Missing helper offers setup instructions');
+    return;
+  }
+  await popup(blank, '#start');
+  const client = await until(() => ctx.pages().find(p => p !== blank), 'Start did not open a local tab', 20000);
+  const panel = client.locator('#battle');
+  const buttons = client.locator('#actions button:visible');
+  const request = () => panel.getAttribute('data-request');
+  const ready = () => client.locator('#battle[data-phase=ready]').waitFor({ state: 'visible' });
+  await ready();
+  assert.match(client.url(), /^http:\/\/127\.0\.0\.1:\d+\/$/);
+  const base = client.url();
+  const initial = await request();
+  assert(await client.locator('#controller').isHidden());
+  console.log('Cold start successful. Control is off');
+  await popup(client, '#start');
+  assert.equal(ctx.pages().length, 2);
+  assert.equal(client.url(), base);
+  console.log('Reused the local session');
+  const control = async () => {
+    await popup(client, '#control');
+    await client.locator('#controller button[data-id=suggest]').waitFor();
+  };
+  const press = key => client.locator('#controller button[data-id=' + key + ']').click();
+  const note = client.locator('#controller output');
+  await control();
+  await press('suggest');
+  await until(async () => await note.innerText(), 'No recommendation');
+  assert.equal(initial, await request());
+  console.log('Suggestion made without playing');
+  if (values.capture) {
+    mkdirSync(values.capture, { recursive: true });
+    await client.screenshot({ path: join(values.capture, 'control.png'), fullPage: true });
+  }
+  await press('once');
+  await until(async () => (await request()) !== initial, 'Single turn was not confirmed');
+  await ready();
+  const advanced = await request();
+  await delay(1000);
+  assert.equal(advanced, await request());
+  assert.equal(await client.locator('#controller p').innerText(), 'Paused');
+  console.log('One turn confirmed, then paused');
+  await press('stop');
+  await client.locator('#controller').waitFor({ state: 'hidden' });
+  if (values.quick) return;
+  await control();
+  await press('auto');
+  await until(async () => (await request()) !== advanced, 'Autoplay did not move');
+  await ready();
+  await buttons.first().click();
+  await until(async () => (await client.locator('#controller p').innerText()) === 'Paused', 'Manual takeover failed');
+  await ready();
+  const afterManual = await request();
+  await delay(1100);
+  assert.equal(afterManual, await request());
+  console.log('Manual action paused Autoplay');
+  await client.locator('#new').click();
+  await client.locator('#seat').selectOption('p2');
+  await client.locator('#create .primary').click();
+  await client.locator('#battle[data-seat=p2]').waitFor();
+  assert(await client.locator('#controller button').count() === 0);
+  await control();
+  await press('auto');
+  const over = client.locator('#battle[data-phase=ended]');
+  await over.waitFor({ timeout: 200000 });
+  console.log('Finished Player 2 game', await client.locator('#result').textContent());
+  await client.getByRole('button', { name: /Battle 1 / }).click();
+  await ready();
+  assert.equal(afterManual, await request());
+  console.log('First room unchanged while Player 2 finished');
+  await control();
+  await client.reload();
+  await ready();
+  assert.equal(afterManual, await request());
+  assert(await client.locator('#controller').isHidden());
+  await client.locator('#new').click();
+  await client.locator('#seat').selectOption('watch');
+  await client.locator('#create .primary').click();
+  await client.locator('#battle[data-seat=watch]').waitFor();
+  await popup(client, '#control', 'Spectator rooms are read-only');
+  assert.equal(await buttons.count(), 0);
+  console.log('Reload revoked control and spectator selection was refused');
+  await popup(client, '#quit');
+  await client.locator('#battle[data-phase=disconnected]').waitFor();
+  assert.deepEqual(faults, []);
+  console.log('Session disconnected cleanly');
+}
+
+try {
+  await run();
+} catch (e) {
+  console.error('Browser errors', faults);
+  throw e;
+} finally {
+  await ctx?.close();
+  rmSync(home, { force: true, recursive: true });
+}

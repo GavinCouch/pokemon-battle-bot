@@ -1,0 +1,194 @@
+'use strict';
+
+const host = 'com.gavincouch.battlestudio';
+const setup = 'Open the Battle Studio Mac app and install its helper for this browser. Then choose Retry.';
+const requests = new Map();
+let port, service, opening, home, selected, error;
+let sequence = 0;
+
+function tell(tab, message) {
+  return chrome.tabs.sendMessage(tab, message, { frameId: 0 }).catch(() => null);
+}
+function status() {
+  const problem = error ?? '';
+  return {
+    server: service?.server ?? (problem.includes('Showdown') ? 'failed' : 'off'),
+    engine: service?.engine ?? (problem.includes('Engine') ? 'failed' : 'off'),
+    url: service?.url,
+    selection: selected && 'Room ' + selected.room.slice(0, 6) + ' · ' + selected.seat.toUpperCase(),
+    error,
+  };
+}
+
+function lost(reason) {
+  const old = selected;
+  selected = undefined;
+  if (old) void tell(old.id, { op: 'disable', reason });
+  for (const r of requests.values()) r.reject(Error(reason || 'Disconnected'));
+  requests.clear();
+  service = undefined;
+  home = undefined;
+  port = undefined;
+  error = reason;
+}
+
+function connect() {
+  const instance = chrome.runtime.connectNative(host);
+  port = instance;
+  instance.onDisconnect.addListener(() => {
+    const missing = chrome.runtime.lastError?.message;
+    if (port === instance) lost(missing ? setup : 'Connection ended. Click Start Bot to reconnect.');
+  });
+  instance.onMessage.addListener(answer => {
+    if (port !== instance) return;
+    const item = requests.get(answer.id);
+    if (!item) {
+      if (!answer.id && answer.error) lost(answer.error);
+      return;
+    }
+    requests.delete(answer.id);
+    if (answer.error) item.reject(Error(answer.error));
+    else item.resolve(answer);
+  });
+}
+
+function rpc(message) {
+  return new Promise((resolve, reject) => {
+    if (!port) return reject(Error('Start the Mac companion first'));
+    const id = ++sequence;
+    const timer = setTimeout(() => {
+      requests.delete(id);
+      reject(Error('The companion did not answer in time. Retry or reopen the Mac app.'));
+    }, 20_000);
+    const finish = fn => value => { clearTimeout(timer); fn(value); };
+    requests.set(id, { resolve: finish(resolve), reject: finish(reject) });
+    try { port.postMessage({ ...message, id }); }
+    catch { requests.delete(id); clearTimeout(timer); reject(Error(setup)); }
+  });
+}
+
+async function launch() {
+  if (!port) connect();
+  const answer = await rpc({ op: 'start' });
+  const url = new URL(answer.url);
+  if (url.protocol !== 'http:' || url.hostname !== '127.0.0.1' || !url.port ||
+      answer.url !== url.origin + '/' || !/^[a-zA-Z0-9_-]{32}$/.test(answer.ticket) ||
+      answer.engine !== 'ready' || answer.server !== 'ready') throw Error('Invalid companion startup');
+  service = answer;
+  if (home !== undefined) {
+    const tab = await chrome.tabs.get(home).catch(() => null);
+    if (tab && (!tab.url || tab.url === answer.url)) {
+      await chrome.tabs.update(home, { active: true });
+      await chrome.windows.update(tab.windowId, { focused: true });
+      return;
+    }
+  }
+  const tab = await chrome.tabs.create({ url: answer.url + '#' + answer.ticket });
+  home = tab.id;
+}
+
+const identity = c => ({ tab: c.tab, room: c.room, seat: c.seat, binding: c.binding, key: c.key });
+async function release(reason = '') {
+  const c = selected;
+  selected = undefined;
+  if (!c) return;
+  c.epoch++;
+  await Promise.all([tell(c.id, { op: 'disable', reason }),
+    rpc({ ...identity(c), op: 'release' }).catch(() => {})]);
+}
+
+async function claim() {
+  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  if (!service || !tab?.id || tab.url !== service.url) throw Error('Select a local Battle Studio tab first.');
+  await release();
+  await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ['control.js'] });
+  const reply = await tell(tab.id, { op: 'probe' });
+  if (!reply || reply.error) throw Error(reply?.error ?? 'Could not read the local battle');
+  const { binding, room, seat, proof, request } = reply;
+  const c = { id: tab.id, tab: reply.tab, room, binding, seat, epoch: 0 };
+  const result = await rpc({ op: 'claim', ...identity(c), proof, request });
+  c.key = result.key;
+  selected = c;
+  const activated = await tell(c.id, { op: 'enable', room, seat, binding, request });
+  if (!activated?.ok) {
+    await release();
+    throw Error('The selected room changed. Choose it again.');
+  }
+}
+
+async function fromPopup(op) {
+  if (op !== 'status') error = undefined;
+  try {
+    if (op === 'start') {
+      opening ??= launch().finally(() => { opening = undefined; });
+      await opening;
+    } else if (op === 'control') await claim();
+    else if (op === 'stop') await release();
+    else if (op === 'quit') {
+      await release();
+      const old = port;
+      lost();
+      old?.disconnect();
+    }
+  } catch (e) {
+    error = e.message;
+    if (op === 'start' && !service) {
+      const old = port;
+      lost(error);
+      old?.disconnect();
+    }
+  }
+  return status();
+}
+
+async function page(message, sender) {
+  const c = selected;
+  if (!c || !service || sender.frameId !== 0 || sender.tab?.id !== c.id || sender.url !== service.url ||
+      message.binding !== c.binding || message.room !== c.room || message.seat !== c.seat) {
+    throw Error('Select this tab and room again.');
+  }
+  if (message.op === 'stop') {
+    await release();
+    return { ok: true };
+  }
+  const epoch = ++c.epoch;
+  if (message.op === 'pause') return rpc({ ...identity(c), op: 'pause' });
+  if (message.op !== 'suggest' || !sender.tab.active) throw Error('Inactive battle');
+  const { execute, request, proof, strength } = message;
+  const result = await rpc({ ...identity(c), op: 'suggest', execute, request, proof, strength });
+  const tab = await chrome.tabs.get(c.id);
+  if (!tab.active || tab.url !== service?.url || selected !== c || c.epoch !== epoch) {
+    throw Error('Selection changed.');
+  }
+  return result;
+}
+
+chrome.runtime.onMessage.addListener((message, sender, send) => {
+  if (sender.id !== chrome.runtime.id) return false;
+  if (sender.url === chrome.runtime.getURL('popup.html') && message.from === 'popup') {
+    fromPopup(message.op).then(send, e => send({ error: e.message }));
+  } else if (message.from === 'controller') {
+    page(message, sender).then(send, e => send({ error: e.message }));
+  } else return false;
+  return true;
+});
+
+chrome.tabs.onRemoved.addListener(id => {
+  if (id === home) home = undefined;
+  if (id === selected?.id) void release();
+});
+chrome.tabs.onUpdated.addListener((id, change) => {
+  if (change.status === 'loading' || (change.url && change.url !== service?.url)) {
+    if (id === selected?.id) void release();
+    if (id === home && change.url && change.url !== service?.url + '#' + service?.ticket &&
+        change.url !== service?.url) home = undefined;
+  }
+});
+chrome.tabs.onActivated.addListener(({ tabId }) => {
+  const c = selected;
+  if (c && c.id !== tabId) {
+    c.epoch++;
+    void rpc({ op: 'pause', ...identity(c) }).catch(() => {});
+    void tell(c.id, { op: 'pause', reason: 'Paused after switching tabs.' });
+  }
+});
