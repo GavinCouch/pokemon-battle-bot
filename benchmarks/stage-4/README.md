@@ -1,12 +1,13 @@
 # Opponent inference and search
 
-All games used [the checked Showdown simulator](https://github.com/smogon/pokemon-showdown/tree/fffbaec21d70695badea6bdf6b6c2d2747c56954) for Gen 9 Random Battle singles on December 20, 2026. Each row uses **1,000 separate team pairs**. We played both seats, reset the players each game and replayed all accepted inputs. Intervals resample the two games of a matchup together 10,000 times. There were no draws in the first three comparisons.
+All games used [the checked Showdown simulator](https://github.com/smogon/pokemon-showdown/tree/fffbaec21d70695badea6bdf6b6c2d2747c56954) for Gen 9 Random Battle singles on December 20, 2026. Each row uses **1,000 separate team pairs**. We played both seats, reset the players each game and replayed all accepted inputs. Intervals resample the two games of a matchup together 10,000 times. There were no draws.
 
 | Player | Opponent | Wins | Losses | Score | Paired 95% interval | Evidence |
 | --- | --- | ---: | ---: | ---: | ---: | --- |
 | One turn with set inference | Tactical | 1,055 | 945 | 52.75% | 50.90–54.50% | [Report](inference/summary.json) · [Pairs](inference/pairs.jsonl) |
 | Tree search | Tactical | 1,689 | 311 | 84.45% | 82.90–86.00% | [Report](search/summary.json) · [Pairs](search/pairs.jsonl) · [Audit](search/audit.json) |
 | Tree search | Foul Play | 1,237 | 763 | 61.85% | 59.75–63.90% | [Report](foul/summary.json) · [Pairs](foul/pairs.jsonl) · [Audit](foul/audit.json) |
+| Tree search | Laplace 1.1 | 1,521 | 479 | 76.05% | 74.25–77.85% | [Report](laplace/summary.json) · [Pairs](laplace/pairs.jsonl) · [Audit](laplace/audit.json) |
 
 Inference alone had a modest advantage. Search won **23.7 percentage points more games than Foul Play** in this local test, with a paired 95% interval of 19.5 to 27.8 points for the difference. This result applies to these versions, settings, rules and time limits. A ranking across untested bots, private weights, human opponents or other formats would require additional evidence.
 
@@ -17,12 +18,13 @@ The native search used [revision 0c53ea9](https://github.com/GavinCouch/pokemon-
 | Opponent | Our median / 95th percentile | Their median / 95th percentile | Our overruns | Their overruns |
 | --- | ---: | ---: | ---: | ---: |
 | Foul Play | 98.66 / 105.85 ms | 93.82 / 108.17 ms | 16,875 of 68,519 | 13,169 of 69,673 |
+| Laplace 1.1 | 98.57 / 102.94 ms | 104.80 / 169.52 ms | 10,133 of 64,860 | 39,377 of 67,731 |
 
-Search used no fallback against Foul Play. Its adapter recovered once from an unavailable Tera request and once from a missing Revival Blessing target. Giving Foul Play both games reduces our score to **61.75%** (59.70–63.80%). Showdown may reject an initially offered switch when hidden trapping is revealed. The recorder checks the replacement request and replays the correction too. See the [adapter versions and settings](../../bench/README.md).
+Search used no fallback in any of the three runs. Foul Play's adapter recovered once from an unavailable Tera request and once from a missing Revival Blessing target. Giving Foul Play both games reduces our score to **61.75%** (59.70–63.80%). Laplace's adapter supplied a Revival Blessing target once. Giving it that game changes our score to **76.00%** (74.20–77.80%). Showdown may reject an initially offered switch when hidden trapping is revealed. The recorder checks the replacement request and replays the correction too. See the [adapter versions and settings](../../bench/README.md).
 
 ## Lessons from losses
 
-The [Tactical loss log](search/losses.jsonl) and [Foul Play loss log](foul/losses.jsonl) record the largest drop between our estimated win chances for consecutive choices, with the final result included. A tag describes a visible event in that interval. Multiple things can happen at once. An event alone does not establish a mistake or an unavoidable loss.
+The [Tactical loss log](search/losses.jsonl), [Foul Play loss log](foul/losses.jsonl) and [Laplace loss log](laplace/losses.jsonl) record the largest drop between our estimated win chances for consecutive choices, with the final result included. A tag describes a visible event in that interval. Multiple things can happen at once. An event alone does not establish a mistake or an unavoidable loss.
 
 | Replay | Decision | What happened |
 | --- | --- | --- |
@@ -43,7 +45,7 @@ For Foul Play, the largest declines included 89 incoming critical hits, 81 misse
 
 The saved pair files contain both outcomes and turn counts per matchup. `npm test` recomputes the summaries, intervals and loss counts. Six extra full replays above support the case reviews. The [regression fixtures](examples/) cover Tera, Wish, Healing Wish, Lunar Dance, a delayed attack and mid-turn Roost.
 
-After further reconstruction fixes in [579238b](https://github.com/GavinCouch/pokemon-battle-bot/tree/579238b), the native simulator reproduced 574,307 public messages from the Tactical comparison and 665,988 from Foul Play without a mismatch. The separate player-view checks found no differences in offered actions over 57,467 and 68,519 requests respectively. They checked 327,552 and 388,650 defensive types across sampled worlds. These tests check the recorded paths. They cannot certify every possible branch.
+After further reconstruction fixes in [579238b](https://github.com/GavinCouch/pokemon-battle-bot/tree/579238b), the native simulator reproduced 574,307 public messages from the Tactical comparison, 665,988 from Foul Play and 640,942 from Laplace without a mismatch. The separate player-view checks found no differences in offered actions over 57,467, 68,519 and 64,860 requests respectively. They checked 327,552, 388,650 and 369,570 defensive types across sampled worlds. On a subset of 1,099 decisions, altering the other seat's private request and switching from one to three threads produced identical fixed-work results. These tests check the recorded paths. They cannot certify every possible branch.
 
 Follow [the build guide](../../docs/search.md) and [opponent setup](../../bench/README.md). Examples assume Cargo's default target directory and the reviewed simulator pin. `--current` additionally requires the pin to match the live repository. For historical runs leave it off. A timed rerun can give different choices. To replay an exact loss, use `npm run replay -- benchmarks/stage-4/reviews/420183672-1.json.gz`.
 
@@ -58,6 +60,10 @@ npm run benchmark -- --a s4 --b foul --pairs 1000 --seed 420183000 \
   --a-command '["engine/target/release/search","--worlds","8"]' \
   --b-command '["runs/opponents/foul-env/bin/python","bench/foul_play.py","runs/opponents/foul"]' \
   --budget 100 --workers 9 --keep all --trace --out runs/check-search-foul
+npm run benchmark -- --a s4 --b laplace11 --pairs 1000 --seed 420191000 \
+  --a-command '["engine/target/release/search","--worlds","8"]' \
+  --b-command '["runs/opponents/laplace-env/bin/python","bench/laplace.py","runs/opponents/laplace"]' \
+  --budget 100 --workers 5 --keep all --trace --out runs/check-search-laplace
 node scripts/audit.mjs runs/check-search-foul
 node scripts/parity.mjs --replays runs/check-search-foul
 node scripts/check-native.mjs --replays runs/check-search-foul

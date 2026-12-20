@@ -7,7 +7,7 @@ An offline player for **Gen 9 Random Battle singles** on [Pokémon Showdown](htt
 
 ## Measured results
 
-In local, seat-swapped tests the search player won **1,237 of 2,000 games against Foul Play** (61.85%, paired 95% interval 59.75–63.90%) and **1,689 of 2,000 against our one-turn player** (84.45%). Both search bots had a soft 100 ms target against each other. Both sometimes exceeded it. The [benchmark report](benchmarks/stage-4/README.md) includes matchup data, latency, adapter settings, fallbacks and examples of losses. These scores apply only to the opponents and configurations tested.
+In local, seat-swapped tests the search player won **1,237 of 2,000 games against Foul Play** (61.85%, paired 95% interval 59.75–63.90%), **1,521 of 2,000 against Laplace 1.1** (76.05%, 74.25–77.85%) and **1,689 of 2,000 against our one-turn player** (84.45%). Each player in the public-bot comparisons had a soft 100 ms target. All sometimes exceeded it. The [benchmark report](benchmarks/stage-4/README.md) includes matchup data, latency, adapter settings, fallbacks and examples of losses. These scores apply only to the opponents and configurations tested.
 
 ## How it works
 
