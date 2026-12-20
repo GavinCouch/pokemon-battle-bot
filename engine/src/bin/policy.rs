@@ -1,5 +1,5 @@
 use battle_engine::{
-    features::{Features, WIDTH},
+    features::{Features, GLOBAL, ROW, WIDTH},
     model::Network,
     protocol,
 };
@@ -14,6 +14,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .ok_or("Expected a .safetensors checkpoint")?;
     let model = Network::load(&path)?;
     let inspect = std::env::args().any(|s| s == "--inspect");
+    let forecast = std::env::args().any(|s| s == "--forecast");
     protocol::run(|pos| {
         let view = pos.channel.view();
         let mut x = [0.; WIDTH];
@@ -33,6 +34,18 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             result["inputs"] = json!(&x[..]);
             result["mask"] = json!(mask);
             result["logits"] = json!(pred.logits);
+        }
+        if forecast || inspect {
+            let classes: serde_json::Map<_, _> = (0..14)
+                .filter(|&i| mask[i])
+                .map(|i| {
+                    (
+                        protocol::command(i),
+                        json!(x[GLOBAL + i * ROW + 95] as usize),
+                    )
+                })
+                .collect();
+            result["classes"] = json!(classes);
             result["opponent"] = json!(pred.opponent);
         }
         Ok(result)

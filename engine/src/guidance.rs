@@ -7,13 +7,7 @@ use crate::{
     search::Scorer,
     value,
 };
-use pikapro::{
-    Battle, SideId, SlotAction,
-    data::{
-        MoveCategory, MoveId,
-        gen9::{DEX, moves as m},
-    },
-};
+use pikapro::{Battle, SideId, SlotAction};
 
 pub struct Guidance<'a> {
     pub prediction: Option<Prediction>,
@@ -21,41 +15,6 @@ pub struct Guidance<'a> {
     pub policy_weight: f32,
     pub rival_weight: f32,
     pub blend: f32,
-}
-
-fn label(id: MoveId) -> usize {
-    let d = DEX.move_(id);
-    if d.self_switch.is_some() {
-        2
-    } else if d.category != MoveCategory::Status {
-        3 + d.ty as usize
-    } else if d.heal.is_some()
-        || matches!(
-            id,
-            m::WISH
-                | m::STRENGTH_SAP
-                | m::REST
-                | m::SHORE_UP
-                | m::SYNTHESIS
-                | m::MOONLIGHT
-                | m::MORNING_SUN
-        )
-    {
-        22
-    } else if matches!(
-        id,
-        m::PROTECT | m::BANEFUL_BUNKER | m::SPIKY_SHIELD | m::BURNING_BULWARK | m::KINGS_SHIELD
-    ) {
-        23
-    } else if d.side_condition.is_some() {
-        24
-    } else if d.status.is_some() {
-        25
-    } else if d.boosts.is_some() {
-        26
-    } else {
-        27
-    }
 }
 
 impl Scorer for Guidance<'_> {
@@ -89,7 +48,7 @@ impl Scorer for Guidance<'_> {
                     SlotAction::Move { index, .. } => b.state().sides[1].team[0]
                         .moves
                         .get(index as usize)
-                        .map(|v| label(v.id))
+                        .map(|v| crate::features::move_class(v.id))
                         .unwrap_or(27),
                     SlotAction::Pass => continue,
                 };

@@ -19,6 +19,43 @@ pub const ROW: usize = 128;
 pub const WIDTH: usize = GLOBAL + 14 * ROW;
 pub struct Features;
 
+/// Action classes are shared between supervision, evaluation and search.
+/// Switches use 0 and actions spending Tera use 1.
+pub fn move_class(id: MoveId) -> usize {
+    let d = DEX.move_(id);
+    if d.self_switch.is_some() {
+        2
+    } else if d.category != Category::Status {
+        3 + d.ty as usize
+    } else if d.heal.is_some()
+        || matches!(
+            id,
+            m::WISH
+                | m::STRENGTH_SAP
+                | m::REST
+                | m::SHORE_UP
+                | m::SYNTHESIS
+                | m::MOONLIGHT
+                | m::MORNING_SUN
+        )
+    {
+        22
+    } else if matches!(
+        id,
+        m::PROTECT | m::BANEFUL_BUNKER | m::SPIKY_SHIELD | m::BURNING_BULWARK | m::KINGS_SHIELD
+    ) {
+        23
+    } else if d.side_condition.is_some() {
+        24
+    } else if d.status.is_some() {
+        25
+    } else if d.boosts.is_some() {
+        26
+    } else {
+        27
+    }
+}
+
 #[derive(Default, Clone, Copy)]
 struct Attack {
     best: Hit,
@@ -323,25 +360,7 @@ fn encode_move(
             .is_some_and(|m| DEX.move_(m).category == Category::Status),
     );
     row[94] = id.index() as f32;
-    row[95] = if tera {
-        1.
-    } else if md.self_switch.is_some() {
-        2.
-    } else if !status {
-        3. + md.ty as usize as f32
-    } else if row[40] > 0. {
-        22.
-    } else if row[47] > 0. {
-        23.
-    } else if row[48] > 0. {
-        24.
-    } else if md.status.is_some() {
-        25.
-    } else if md.boosts.is_some() {
-        26.
-    } else {
-        27.
-    };
+    row[95] = if tera { 1. } else { move_class(id) as f32 };
 
     // A modest prior lowers early exploration cost. Learned logits can
     // override every term, including the recommendation to save Tera.

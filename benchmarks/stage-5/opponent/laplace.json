@@ -1,0 +1,278 @@
+{
+  "format": "gen9randombattle",
+  "revision": "fffbaec21d70695badea6bdf6b6c2d2747c56954",
+  "seed": 420191000,
+  "opponent": "laplace11",
+  "games": 2000,
+  "eligible": 57046,
+  "excludedBatches": 17288,
+  "observedFrequencyBaseline": {
+    "majority": "switch",
+    "accuracy": 0.132016,
+    "logLoss": 3.112027,
+    "brier": 0.945776
+  },
+  "model": {
+    "accuracy": 0.500666,
+    "logLoss": 1.405386,
+    "brier": 0.663563
+  },
+  "accuracyGain95": [
+    0.362254,
+    0.375035
+  ],
+  "classes": [
+    {
+      "label": "switch",
+      "count": 7531,
+      "predicted": 9172,
+      "correct": 4111,
+      "forecast": 0.149104,
+      "frequency": 0.132016,
+      "brier": 0.093944
+    },
+    {
+      "label": "tera",
+      "count": 1189,
+      "predicted": 2443,
+      "correct": 626,
+      "forecast": 0.053735,
+      "frequency": 0.020843,
+      "brier": 0.023799
+    },
+    {
+      "label": "pivot",
+      "count": 947,
+      "predicted": 1177,
+      "correct": 271,
+      "forecast": 0.026668,
+      "frequency": 0.016601,
+      "brier": 0.017389
+    },
+    {
+      "label": "attack-normal",
+      "count": 2917,
+      "predicted": 2769,
+      "correct": 1467,
+      "forecast": 0.047219,
+      "frequency": 0.051134,
+      "brier": 0.032071
+    },
+    {
+      "label": "attack-fire",
+      "count": 1846,
+      "predicted": 1338,
+      "correct": 858,
+      "forecast": 0.023992,
+      "frequency": 0.03236,
+      "brier": 0.018663
+    },
+    {
+      "label": "attack-water",
+      "count": 2724,
+      "predicted": 2373,
+      "correct": 1438,
+      "forecast": 0.039209,
+      "frequency": 0.047751,
+      "brier": 0.026365
+    },
+    {
+      "label": "attack-electric",
+      "count": 1571,
+      "predicted": 1561,
+      "correct": 874,
+      "forecast": 0.024319,
+      "frequency": 0.027539,
+      "brier": 0.015625
+    },
+    {
+      "label": "attack-grass",
+      "count": 1541,
+      "predicted": 1534,
+      "correct": 786,
+      "forecast": 0.027457,
+      "frequency": 0.027013,
+      "brier": 0.017473
+    },
+    {
+      "label": "attack-ice",
+      "count": 1880,
+      "predicted": 1749,
+      "correct": 999,
+      "forecast": 0.030428,
+      "frequency": 0.032956,
+      "brier": 0.019282
+    },
+    {
+      "label": "attack-fighting",
+      "count": 2761,
+      "predicted": 2777,
+      "correct": 1451,
+      "forecast": 0.048237,
+      "frequency": 0.0484,
+      "brier": 0.030266
+    },
+    {
+      "label": "attack-poison",
+      "count": 1594,
+      "predicted": 1434,
+      "correct": 786,
+      "forecast": 0.024273,
+      "frequency": 0.027942,
+      "brier": 0.017363
+    },
+    {
+      "label": "attack-ground",
+      "count": 2307,
+      "predicted": 1850,
+      "correct": 978,
+      "forecast": 0.033411,
+      "frequency": 0.040441,
+      "brier": 0.026446
+    },
+    {
+      "label": "attack-flying",
+      "count": 1774,
+      "predicted": 1657,
+      "correct": 904,
+      "forecast": 0.028306,
+      "frequency": 0.031098,
+      "brier": 0.018832
+    },
+    {
+      "label": "attack-psychic",
+      "count": 1932,
+      "predicted": 1842,
+      "correct": 1019,
+      "forecast": 0.031128,
+      "frequency": 0.033867,
+      "brier": 0.020281
+    },
+    {
+      "label": "attack-bug",
+      "count": 543,
+      "predicted": 407,
+      "correct": 234,
+      "forecast": 0.007879,
+      "frequency": 0.009519,
+      "brier": 0.006005
+    },
+    {
+      "label": "attack-rock",
+      "count": 929,
+      "predicted": 828,
+      "correct": 452,
+      "forecast": 0.014547,
+      "frequency": 0.016285,
+      "brier": 0.010537
+    },
+    {
+      "label": "attack-ghost",
+      "count": 1298,
+      "predicted": 1278,
+      "correct": 720,
+      "forecast": 0.021413,
+      "frequency": 0.022754,
+      "brier": 0.013494
+    },
+    {
+      "label": "attack-dragon",
+      "count": 1019,
+      "predicted": 876,
+      "correct": 441,
+      "forecast": 0.015969,
+      "frequency": 0.017863,
+      "brier": 0.011896
+    },
+    {
+      "label": "attack-dark",
+      "count": 3259,
+      "predicted": 2690,
+      "correct": 1525,
+      "forecast": 0.051556,
+      "frequency": 0.057129,
+      "brier": 0.035034
+    },
+    {
+      "label": "attack-steel",
+      "count": 1313,
+      "predicted": 1023,
+      "correct": 638,
+      "forecast": 0.017623,
+      "frequency": 0.023017,
+      "brier": 0.0131
+    },
+    {
+      "label": "attack-fairy",
+      "count": 2186,
+      "predicted": 1910,
+      "correct": 1185,
+      "forecast": 0.031383,
+      "frequency": 0.03832,
+      "brier": 0.020997
+    },
+    {
+      "label": "attack-stellar",
+      "count": 0,
+      "predicted": 0,
+      "correct": 0,
+      "forecast": 0,
+      "frequency": 0,
+      "brier": 0
+    },
+    {
+      "label": "heal",
+      "count": 4737,
+      "predicted": 4549,
+      "correct": 2404,
+      "forecast": 0.074287,
+      "frequency": 0.083038,
+      "brier": 0.055731
+    },
+    {
+      "label": "protect",
+      "count": 1268,
+      "predicted": 783,
+      "correct": 483,
+      "forecast": 0.014081,
+      "frequency": 0.022228,
+      "brier": 0.014909
+    },
+    {
+      "label": "sideCondition",
+      "count": 1034,
+      "predicted": 1142,
+      "correct": 484,
+      "forecast": 0.02113,
+      "frequency": 0.018126,
+      "brier": 0.013281
+    },
+    {
+      "label": "status",
+      "count": 1041,
+      "predicted": 1277,
+      "correct": 396,
+      "forecast": 0.02559,
+      "frequency": 0.018248,
+      "brier": 0.016728
+    },
+    {
+      "label": "boost",
+      "count": 4117,
+      "predicted": 4605,
+      "correct": 2133,
+      "forecast": 0.077712,
+      "frequency": 0.07217,
+      "brier": 0.05136
+    },
+    {
+      "label": "other",
+      "count": 1788,
+      "predicted": 2002,
+      "correct": 898,
+      "forecast": 0.039341,
+      "frequency": 0.031343,
+      "brier": 0.022694
+    }
+  ]
+}
