@@ -84,6 +84,8 @@ for (const dir of readdirSync(root, {recursive: true, encoding: 'utf8'})) {
     assert.equal(audit.first, report.first);
     assert.equal(audit.games, report.pairs);
     assert.equal(audit.revision, report.revision);
+    assert.equal(audit.wrong, 0);
+    assert.equal(report.stratified, dir.includes('/stratified/'));
     assert.equal(audit.identified + audit.wrong, report.inferred);
     assert.equal(audit.identified + audit.ignored, audit.disguised);
     assert.equal(audit.identified, Object.values<number>(audit.forms).reduce((a,b) => a+b, 0));

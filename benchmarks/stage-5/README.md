@@ -77,6 +77,10 @@ We replayed two [earlier search benchmarks](../stage-4/), with the PPO model obs
 
 For hidden items, adding public clues such as missed Leftovers recovery improved accuracy from 81.11% to 85.89% on [35,553 Foul Play positions](items/foul.json) and from 80.49% to 85.30% on [34,523 Laplace positions](items/laplace.json). We excluded ambiguous cases such as transformed Pokémon, disguises and item transfers. This is a separate prediction experiment. The main comparison above used the standard sampler.
 
+## What happens when the opponent is disguised?
+
+In [two matched tests on teams with an Illusion user](illusion/), the detector improved win rate by 7.5 and 4.9 percentage points. It identified the right form on 3,358 decisions, missed 3,044 and made zero wrong identifications. The historical results above used the original search without the detector.
+
 ## Which Pokémon could still be hidden?
 
 We tested the [optional roster filter](../../engine/src/composition.rs) on [20,000 independent teams](items/teammates.json) from the pinned generator. After keeping the lead and shuffling the bench, we predicted each of the next five species before revealing it. The baseline uses individual frequencies and pairwise co-occurrence. The filter also considers shared types, weaknesses, level and incompatible support roles. The two distributions use the same frequencies for the Crowned and ordinary forms. All 100,000 actual reveals retained positive probability.

@@ -1,0 +1,64 @@
+{
+  "games": 2000,
+  "seed": 52106000,
+  "revision": "fffbaec21d70695badea6bdf6b6c2d2747c56954",
+  "identities": {
+    "decisions": 59883,
+    "disguised": 96,
+    "correctForm": 55,
+    "falseAlarm": 0,
+    "wrongForm": 0
+  },
+  "excludedGames": 40,
+  "skipped": 366,
+  "alreadyKnown": 26571,
+  "groups": {
+    "unrevealed": {
+      "n": 23909,
+      "missing": 11,
+      "mass": 0.8373414672532193,
+      "independent8": 0.9928249513942987,
+      "stratified8": 0.9971901969625148,
+      "stratified16": 0.9991081081407647
+    },
+    "otherAttack": {
+      "n": 16338,
+      "missing": 10,
+      "mass": 0.8581505372425368,
+      "independent8": 0.9945967849292319,
+      "stratified8": 0.9978723176117041,
+      "stratified16": 0.999126039419739
+    },
+    "status": {
+      "n": 6953,
+      "missing": 1,
+      "mass": 0.7958682440718557,
+      "independent8": 0.9891797767118187,
+      "stratified8": 0.9958201063196168,
+      "stratified16": 0.999094524913902
+    },
+    "priorityAttack": {
+      "n": 618,
+      "missing": 0,
+      "mass": 0.7538216214515274,
+      "independent8": 0.9869943418047142,
+      "stratified8": 0.9945716744279038,
+      "stratified16": 0.9987868831253568
+    },
+    "extremeSpeed": {
+      "n": 29,
+      "missing": 0,
+      "mass": 0.8149721648319271,
+      "independent8": 0.9979502553906637,
+      "stratified8": 0.9999980103082747,
+      "stratified16": 1
+    }
+  },
+  "missing": {
+    "bittermalice": 4,
+    "focusblast": 1,
+    "hypervoice": 4,
+    "nastyplot": 1,
+    "poltergeist": 1
+  }
+}

@@ -14,13 +14,14 @@ const { pipePlayer } = require('../dist/src/competitor.js');
 const { checkpoint } = require('../dist/src/models.js');
 const { pairedStats } = require('../dist/src/statistics.js');
 const { Teams, toID } = require('#showdown');
-const [out, count = '1000', first = '80310000', binary] = process.argv.slice(2);
+const independent = process.argv.includes('--independent');
+const [out, count = '1000', first = '80310000', binary] = process.argv.slice(2).filter(a => a !== '--independent');
 assert(out && Number.isSafeInteger(+count) && +count > 0 && Number.isSafeInteger(+first));
 mkdirSync(out);
 const nodes = 1024, worlds = 8;
 const cmd = [binary || join(process.env.CARGO_TARGET_DIR || 'engine/target', 'release/hybrid'),
   '--policy', checkpoint('policy'), '--value', checkpoint('value'),
-  '--nodes', String(nodes), '--worlds', String(worlds), '--stratified'];
+  '--nodes', String(nodes), '--worlds', String(worlds), ...(independent ? [] : ['--stratified'])];
 const players = [pipePlayer(cmd, 1000), pipePlayer(cmd, 1000), pipePlayer([...cmd, '--illusion'], 1000)];
 const rows = [];
 async function play(seed, seat, useDetector) {
@@ -86,7 +87,7 @@ try {
 // The mean paired margin on [trial, 1 - control] is trial - control.
 const paired = pairedStats(rows.map(r => [r.trial, 1 - r.control]));
 const sum = key => rows.reduce((n, r) => n + Number(r[key]), 0);
-const report = { format: FORMAT, revision: REVISION, nodes, worlds, first: +first, examined: seed - first,
+const report = { format: FORMAT, revision: REVISION, nodes, worlds, stratified: !independent, first: +first, examined: seed - first,
   pairs: rows.length, verifiedReplays: 2 * rows.length, changedGames: sum('changed'),
   inferred: sum('alerts'), checked: sum('checked'), control: sum('control') / rows.length,
   trial: sum('trial') / rows.length, delta: paired.margin, delta95: paired.margin95,

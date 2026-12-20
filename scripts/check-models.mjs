@@ -44,7 +44,8 @@ function checkRejection() {
 checkRejection();
 
 async function compare(flags, begin) {
-  const fixed = n => [...nativeCommand('hybrid'), '--nodes', '192', '--worlds', '3', '--threads', String(n), ...flags];
+  const command = nativeCommand('hybrid');
+  const fixed = n => [...command, '--nodes', '192', '--worlds', '3', '--threads', String(n), ...flags];
   const policy = competitor({ name: 'policy', budgetMs: 100 });
   const a = competitor({ name: 'hybrid', command: fixed(1), budgetMs: 100 });
   const b = competitor({ name: 'hybrid', command: fixed(3), budgetMs: 100 });
@@ -106,7 +107,7 @@ async function checkIllusion() {
   const record = JSON.parse(gunzipSync(readFileSync('benchmarks/stage-5/examples/52106506-1.json.gz')));
   const first = pipePlayer([join(process.env.CARGO_TARGET_DIR || 'engine/target', 'release/posterior'),
     '--sets', '--illusion'], 1000);
-  const search = pipePlayer([...nativeCommand('hybrid'), '--stratified', '--illusion',
+  const search = pipePlayer([...nativeCommand('hybrid'), '--stratified',
     '--worlds', '8', '--nodes', '4096', '--inspect'], 1000);
   const start = { side: 'p1', format: FORMAT, seed: stream(record.seed, 'p1-bot') };
   const game = match(record.seed, record.players);
@@ -155,5 +156,5 @@ await checkIllusion();
 await compare([], 53100200);
 await compare(['--stratified'], 53100300);
 await compare(['--stratified', '--composition'], 53100400);
-await compare(['--stratified', '--illusion'], 53100500);
+await compare(['--hints'], 53100500);
 await compare(['--stratified', '--habits'], 53100600);
