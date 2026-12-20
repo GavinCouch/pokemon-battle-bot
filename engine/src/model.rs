@@ -1,5 +1,6 @@
 //! Inference for learning/network.py. Weights stay resident and the
 //! executable needs neither a Python interpreter nor a GPU.
+pub mod head;
 use crate::features::{GLOBAL, ROW, WIDTH};
 use crate::priors::REVISION;
 use safetensors::{Dtype, SafeTensors};
@@ -133,6 +134,15 @@ impl Network {
     }
 
     pub fn predict(&self, obs: &[f32], mask: &[bool; 14]) -> Prediction {
+        self.forward(obs, mask, None)
+    }
+
+    fn forward(
+        &self,
+        obs: &[f32],
+        mask: &[bool; 14],
+        mut trace: Option<&mut head::Trace>,
+    ) -> Prediction {
         assert_eq!(obs.len(), WIDTH);
         let n = self.width;
         let mut tmp = vec![0.; n * 21];
@@ -179,14 +189,28 @@ impl Network {
             context[j] += silu(hidden[j]);
         }
         self.context.apply(context, projected);
+        if let Some(t) = trace.as_deref_mut() {
+            t.context.copy_from_slice(context);
+        }
         let mut logits = [-1e4; 14];
         for i in 0..14 {
             if !mask[i] {
                 continue;
             }
             self.rank.apply(&rows[i * n..(i + 1) * n], hidden);
+            if let Some(t) = trace.as_deref_mut() {
+                t.inputs[i].copy_from_slice(&rows[i * n..(i + 1) * n]);
+                for (k, v) in t.partial[i].iter_mut().enumerate() {
+                    let j = t.offset + k;
+                    let z = hidden[j] + projected[j];
+                    *v = self.actor.matrix[j] * head::slope(z);
+                }
+            }
             for j in 0..n {
                 hidden[j] = silu(hidden[j] + projected[j]);
+            }
+            if let Some(t) = trace.as_deref_mut() {
+                t.activation[i].copy_from_slice(hidden);
             }
             let mut out = [0.];
             self.actor.apply(hidden, &mut out);

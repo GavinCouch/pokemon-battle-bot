@@ -1,0 +1,52 @@
+# Native Gen 9 OU league
+
+This branch trains the last two stages of the [OU actor](../../models/ou/) on CPU. It keeps the feature extraction, embeddings, state representation, value and opponent prediction layers fixed. A normal `shared-v2` inference file is the only artifact needed by the player. Neither the app nor existing PPO runs read the optimizer.
+
+## Opponents and teams
+
+The [sampler](../../engine/src/bin/selfplay/league.rs) chooses one of three match types, independently of the current teams and outcome.
+
+| Probability | Match type | Sides that train |
+| ---: | --- | --- |
+| 50% | Current actor on both sides | Both |
+| 25% | Current actor versus a uniformly sampled permanent checkpoint | Current only |
+| 25% | Current actor versus one of three rolling snapshots | Current only |
+
+The rolling slots start as copies of the starting policy. Replace one slot every 256 updates in round-robin order. The frozen side is chosen uniformly and uses temperature 0.15, 0.6, 0.9 or 1. The learning side always samples at unit temperature. The [population training pool](https://github.com/GavinCouch/pokemon-battle-bot/blob/f1eaf26/docs/research/search/population.md) has 28,000 slots spanning balance, offense, stall, weather and terrain. Initial leads are randomized. Each actor sees its own request and the public event tracker. A hidden restriction can lead to another request. The referee checks legality.
+
+## Learning rule
+
+For an action selected with probability π, terminal score z in {−1, 0, 1}, frozen estimate v and entropy H, accumulate
+
+```text
+(z − v) ∇ log π(action | observation) + 0.008 ∇ H(π).
+```
+
+The [gradient implementation](../../engine/src/model/head.rs) accumulates the coefficient of z separately. Only after a completed game does it multiply by the result from the player's own perspective. Rejected attempts remain part of the trajectory that led to a new request. Forced choices have no gradient. A cutoff at 200 turns or 450 requests discards that game’s entire gradient. The trainer counts cutoffs separately, and only completed games count toward the target.
+
+The optimizer maximizes the mean gradient over trainable decisions. Each update trains all 128 final action weights plus a rotating block of eight hidden units, including each unit’s action weights, context weights and one bias. Sixteen updates cover every hidden unit. This covers 33,024 trainable parameters across a cycle, with 2,184 active per update. Adam uses independent update counts for the final vector and the less frequently visited blocks. The norm is clipped at one, and a small pull toward the initial parameters and a per-parameter displacement bound of 0.12 limit drift. The actor multiplier is 0.4. The initial step size decays by the square root of one plus updates divided by 12,000.
+
+A fixed partition of eight games per simulation task, followed by ordered accumulation, keeps the reduction independent of scheduling. The trainer checkpoints actual game counts, Adam moments, weights and all rolling heads, using their exact bit patterns. A saved update ends on a complete batch. The [driver](../../learning/league.py) verifies the binary, driver, base policy, training pool, archived models, seed and optimization schedule by digest. Changing worker count is allowed. Keep the old output and resume into a new directory. Do not add cumulative counts from two points in the same run.
+
+## Run locally
+
+Build the [OU environment](../ou-learning.md) first. The paths below refer to the starting policy, four independent archives and the training split generated from the population recipe. The development and test teams stay out of the training pool.
+
+```sh
+cargo build --manifest-path engine/Cargo.toml --locked --release --bin selfplay --bin policy
+cargo test --manifest-path engine/Cargo.toml --locked --release --lib --bin selfplay
+OU_LEAGUE_BINARY=engine/target/release/selfplay python -m unittest discover -s learning -p test_league.py
+
+set -- --binary engine/target/release/selfplay --initial runs/variety-1500.safetensors \
+  --pool runs/pop.json.gz --archive models/ou/policy.safetensors runs/ou-250.safetensors \
+  runs/ou-2000.safetensors runs/population-2000.safetensors \
+  --batch 512 --updates 200000 --goal 100000000 --refresh 256 --save 512 --report 32 \
+  --seed 68150314 --threads 8
+python learning/league.py train "$@" --out runs/league-a --stop 512
+python learning/league.py train "$@" --out runs/league-b --resume runs/league-a/update-512.json
+python learning/league.py export runs/league-a/update-512.json runs/variety-1500.safetensors runs/actor-512.safetensors
+npm run build
+python learning/check_inference.py engine/target/release/policy runs/actor-512.safetensors
+```
+
+Only completed battles count toward the 100 million target. See the logs for actual totals. Compare exported actors with their parent on independent seeds. The [Showdown gate](../../benchmarks/research/) still requires the whole player to improve on two independent blocks at equal budgets. Training scores and win rates against older snapshots do not determine promotion.

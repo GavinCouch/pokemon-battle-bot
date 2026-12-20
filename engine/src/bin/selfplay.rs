@@ -1,10 +1,12 @@
 //! Offline data generation. Agents only receive views and their own
 //! random streams. A separate observer labels synthetic positions after
 //! both players have committed. No training log is fed back to the players.
+#[path = "selfplay/league.rs"]
+mod league;
 use battle_engine::{
     features::{Features, WIDTH},
     guidance::Guidance,
-    model::Network,
+    model::{Network, head::Trace},
     priors::{REVISION, ou_priors, priors},
     protocol,
     search::{self, Information, Options},
@@ -81,6 +83,7 @@ fn draw_u64(r: &mut BattleRng) -> u64 {
 
 struct Agent<'a> {
     cfg: &'a Config,
+    model: &'a Network,
     rng: BattleRng,
     temp: f32,
     use_search: bool,
@@ -94,6 +97,7 @@ impl Agent<'_> {
         mask: u16,
         mid_turn: bool,
         save: bool,
+        mut trace: Option<&mut Trace>,
     ) -> (SlotAction, Option<Vec<f32>>, bool) {
         let mask = protocol::playable(mask);
         if mask.is_power_of_two() {
@@ -103,7 +107,10 @@ impl Agent<'_> {
         let cfg = self.cfg;
         let mut x = [0.; WIDTH];
         Features.encode(&view, &cfg.tables, &mut x);
-        let prediction = cfg.policy.predict(&x, &valid);
+        let prediction = match trace.as_deref_mut() {
+            Some(t) => t.predict(self.model, &x, &valid),
+            None => self.model.predict(&x, &valid),
+        };
         if self.use_search {
             let ctx = ViewCtx::new(&view, &cfg.tables);
             let info = Information {
@@ -152,11 +159,15 @@ impl Agent<'_> {
             }
         }
         assert!(chosen < 14);
+        if let Some(t) = trace {
+            assert_eq!(self.temp, 1.);
+            t.record(&prediction, &valid, chosen);
+        }
         (protocol::slot(chosen), None, self.use_search)
     }
 }
 
-fn play(cfg: &Config, index: usize) -> Trial {
+fn play(cfg: &Config, index: usize, mut training: Option<&mut league::Round<'_>>) -> Trial {
     let mut rng = BattleRng::new(Seed::fast(
         cfg.seed
             .wrapping_add(0x9e3779b97f4a7c15u64.wrapping_mul(index as u64)),
@@ -178,12 +189,21 @@ fn play(cfg: &Config, index: usize) -> Trial {
         BattleOptions::new(Seed::fast(draw_u64(&mut rng))),
     )
     .unwrap();
+    let rival = training.as_deref().and_then(|r| r.rival);
     let mut players = SideId::BOTH.map(|side| Agent {
         cfg,
+        model: rival
+            .filter(|r| r.0 == side.index())
+            .map_or(&cfg.policy, |r| r.1),
         rng: BattleRng::new(Seed::fast(draw_u64(&mut rng))),
         temp: [0.08, 0.55, 0.85, 1.05][rng.random(4) as usize],
         use_search: cfg.options.nodes > 0 && (side == SideId::P1 || !index.is_multiple_of(3)),
     });
+    if training.is_some() {
+        for (i, player) in players.iter_mut().enumerate() {
+            player.temp = rival.filter(|r| r.0 == i).map_or(1., |r| r.2);
+        }
+    }
     let mut result = Trial {
         states: vec![],
         examples: vec![],
@@ -229,7 +249,7 @@ fn play(cfg: &Config, index: usize) -> Trial {
         if result.turns >= 200 {
             break;
         }
-        let save = step % cfg.stride == offset;
+        let save = training.is_none() && step % cfg.stride == offset;
         let mut choices = [None, None];
         for side in SideId::BOTH {
             let i = side.index();
@@ -246,8 +266,16 @@ fn play(cfg: &Config, index: usize) -> Trial {
                     .fold(0u16, |m, a| m | (1 << protocol::index(*a)));
                 assert_ne!(mask, 0);
                 let view = PlayerView::new(side, &tracker, &overlay).with_team(&own[i]);
-                let (act, example, fallback) =
-                    players[i].choose(view, &history, mask, mid_turn, save);
+                let (act, example, fallback) = players[i].choose(
+                    view,
+                    &history,
+                    mask,
+                    mid_turn,
+                    save,
+                    training
+                        .as_deref_mut()
+                        .and_then(|r| r.learning[i].as_deref_mut()),
+                );
                 let choice = Choice::single(act);
                 if b.legal_actions(side).is_legal(&choice) {
                     if let Some(mut example) = example {
@@ -292,6 +320,12 @@ fn floats(dst: &mut impl Write, row: &[f32]) -> std::io::Result<()> {
 
 fn main() -> Result<(), Box<dyn Error>> {
     let mut a: Vec<_> = env::args().skip(1).collect();
+    if a.first().is_some_and(|x| x == "--league") {
+        if a.len() != 2 {
+            return Err("Expected --league CONFIG.json".into());
+        }
+        return league::run(Path::new(&a[1]));
+    }
     let ou_pool = if let Some(i) = a.iter().position(|a| a == "--ou-pool") {
         a.remove(i);
         if i >= a.len() {
@@ -392,7 +426,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         let end = count.min(begin + 256);
         let games: Vec<_> = (begin..end)
             .into_par_iter()
-            .map(|i| play(&cfg, i))
+            .map(|i| play(&cfg, i, None))
             .collect();
         for (i, game) in games.into_iter().enumerate() {
             let outcome = [(begin + i) as f32, game.score];
