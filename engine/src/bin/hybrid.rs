@@ -1,3 +1,5 @@
+#[path = "hybrid/tera_rank.rs"]
+mod tera_rank;
 use battle_engine::{
     features::{Features, WIDTH},
     guidance::Guidance,
@@ -65,6 +67,12 @@ fn main() -> Result<(), Box<dyn Error>> {
         Some(p) => Some(Value::load_for(Path::new(&p), "gen9ou")?),
         None => value,
     };
+    let timing = pop(&mut args, "--tera-value")?
+        .map(|p| tera_rank::Model::read(Path::new(&p)))
+        .transpose()?;
+    if timing.is_some() && (!ou || policy.is_none()) {
+        return Err("Tera valuation requires a Gen 9 OU policy worker".into());
+    }
     let policy_weight = weight(&mut args, "--policy-weight", 0.57)?;
     let rival_weight = weight(&mut args, "--rival-weight", 0.3)?;
     let reply_weight = weight(&mut args, "--reply-weight", 0.)?;
@@ -75,6 +83,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     let options = Options::parse(&args)?;
     search::configure(&options)?;
     let decide = |pos: protocol::Position<'_>| {
+        let mut timing_input = None;
         let prediction = policy
             .as_ref()
             .filter(|_| pos.legal.len() > 1)
@@ -92,7 +101,11 @@ fn main() -> Result<(), Box<dyn Error>> {
                 }
                 let mut x = [0.; WIDTH];
                 Features.encode(&view, pos.channel.tables(), &mut x);
-                model.predict(&x, &protocol::mask(pos.legal))
+                let legal = protocol::mask(pos.legal);
+                if timing.is_some() && legal[1..8].iter().step_by(2).any(|&v| v) {
+                    timing_input = Some((x, legal));
+                }
+                model.predict(&x, &legal)
             });
         let guidance = Guidance {
             prediction,
@@ -105,7 +118,11 @@ fn main() -> Result<(), Box<dyn Error>> {
             rival_weight,
             blend,
         };
-        search::search(pos, &options, &guidance)
+        let mut result = search::search(pos, &options, &guidance)?;
+        if let (Some(model), Some((x, legal))) = (&timing, timing_input) {
+            model.refine(&mut result, &x, &legal);
+        }
+        Ok(result)
     };
     if ou {
         protocol::run_ou(options.illusion, decide);

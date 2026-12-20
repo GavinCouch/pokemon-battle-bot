@@ -1,6 +1,8 @@
 //! Offline data generation. Agents only receive views and their own
 //! random streams. A separate observer labels synthetic positions after
 //! both players have committed. No training log is fed back to the players.
+#[path = "selfplay/paired.rs"]
+mod paired;
 use battle_engine::{
     features::{Features, WIDTH},
     guidance::Guidance,
@@ -66,6 +68,7 @@ struct Config {
     seed: u64,
 }
 struct Trial {
+    paired: Option<paired::Position>,
     states: Vec<Input>,
     examples: Vec<Vec<f32>>,
     score: f32,
@@ -156,7 +159,8 @@ impl Agent<'_> {
     }
 }
 
-fn play(cfg: &Config, index: usize) -> Trial {
+fn play(cfg: &Config, index: usize, spend: Option<bool>) -> Trial {
+    let (owner, earliest) = paired::target(cfg.seed, index);
     let mut rng = BattleRng::new(Seed::fast(
         cfg.seed
             .wrapping_add(0x9e3779b97f4a7c15u64.wrapping_mul(index as u64)),
@@ -185,6 +189,7 @@ fn play(cfg: &Config, index: usize) -> Trial {
         use_search: cfg.options.nodes > 0 && (side == SideId::P1 || !index.is_multiple_of(3)),
     });
     let mut result = Trial {
+        paired: None,
         states: vec![],
         examples: vec![],
         score: 0.,
@@ -231,6 +236,8 @@ fn play(cfg: &Config, index: usize) -> Trial {
         }
         let save = step % cfg.stride == offset;
         let mut choices = [None, None];
+        let mut played = [14; 2];
+        let mut intervention = None;
         for side in SideId::BOTH {
             let i = side.index();
             if b.request(side) == Request::Wait {
@@ -255,7 +262,22 @@ fn play(cfg: &Config, index: usize) -> Trial {
                         result.examples.push(example);
                     }
                     result.fallback += usize::from(fallback);
+                    played[i] = protocol::index(act);
                     choices[i] = Some(choice);
+                    if spend.is_some()
+                        && result.paired.is_none()
+                        && owner == i
+                        && result.turns >= earliest
+                        && played[i] < 8
+                        && b.request(side.foe()) != Request::Wait
+                        && mask & (1 << (played[i] ^ 1)) != 0
+                        && b.legal_actions(side)
+                            .is_legal(&Choice::single(protocol::slot(played[i] ^ 1)))
+                    {
+                        let observed = PlayerView::new(side, &tracker, &overlay).with_team(&own[i]);
+                        intervention =
+                            Some(paired::position(observed, cfg, i, result.turns, played[i]));
+                    }
                     break;
                 }
                 let refusal = match act {
@@ -270,7 +292,14 @@ fn play(cfg: &Config, index: usize) -> Trial {
         }
         // This observer is the only non-referee reader of the full state.
         // The decisions above are already final and have no handle to it.
-        if save {
+        if let (Some(mut p), Some(spend)) = (intervention, spend) {
+            p.opposing = played[1 - owner];
+            choices[owner] = Some(Choice::single(protocol::slot(
+                p.ordinary + usize::from(spend),
+            )));
+            result.paired = Some(p);
+        }
+        if save && spend.is_none() {
             result.states.push(value::encode(&b, true));
         }
         for (side, choice) in SideId::BOTH.into_iter().zip(choices) {
@@ -292,6 +321,11 @@ fn floats(dst: &mut impl Write, row: &[f32]) -> std::io::Result<()> {
 
 fn main() -> Result<(), Box<dyn Error>> {
     let mut a: Vec<_> = env::args().skip(1).collect();
+    let paired_tera = a
+        .iter()
+        .position(|v| v == "--paired-tera")
+        .map(|i| a.remove(i))
+        .is_some();
     let ou_pool = if let Some(i) = a.iter().position(|a| a == "--ou-pool") {
         a.remove(i);
         if i >= a.len() {
@@ -371,6 +405,18 @@ fn main() -> Result<(), Box<dyn Error>> {
         demonstrations: a.len() == 9,
         seed: a[3].parse()?,
     };
+    if paired_tera {
+        if format_id != "gen9ou"
+            || cfg.options.nodes > 0
+            || cfg.critic.is_some()
+            || cfg.demonstrations
+        {
+            return Err(
+                "Paired Tera collection requires an OU training pool and raw policies".into(),
+            );
+        }
+        return paired::collect(&cfg, count, &a[1]);
+    }
     let stream = |path: &str, columns: usize| -> std::io::Result<_> {
         let mut out = BufWriter::with_capacity(1 << 20, File::create_new(path)?);
         writeln!(
@@ -392,7 +438,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         let end = count.min(begin + 256);
         let games: Vec<_> = (begin..end)
             .into_par_iter()
-            .map(|i| play(&cfg, i))
+            .map(|i| play(&cfg, i, None))
             .collect();
         for (i, game) in games.into_iter().enumerate() {
             let outcome = [(begin + i) as f32, game.score];
