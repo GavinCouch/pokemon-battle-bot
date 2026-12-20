@@ -1,0 +1,73 @@
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { tmpdir } from 'node:os';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { join, resolve } from 'node:path';
+import { parseArgs } from 'node:util';
+
+process.chdir(join(import.meta.dirname, '..'));
+assert.equal(process.platform, 'darwin', 'Build the app on macOS');
+const { values } = parseArgs({ options: {
+  out: { type: 'string', default: 'runs/mac-' + Date.now() },
+  node: { type: 'string' },
+  search: { type: 'string' },
+} });
+const runtime = 'node-v24.24.0-darwin-' + process.arch;
+const hashes = {
+  arm64: 'a729e07b7a04780eaf657544ab0a6d6c25a64a06f835cbc4caf50d9fe4126e14',
+  x64: '584e8ea7a28ae61bd74d550c23883026b6febf7c0def35588a0ff62128875272',
+};
+const hash = hashes[process.arch];
+assert(hash);
+const url = 'https://nodejs.org/dist/v24.24.0/' + runtime + '.tar.gz';
+const archive = values.node ? readFileSync(values.node) :
+  execFileSync('curl', ['-fsSL', '--retry', '3', url], { maxBuffer: 90 * 1024 * 1024 });
+assert.equal(createHash('sha256').update(archive).digest('hex'), hash, 'Unverified Node runtime');
+const out = resolve(values.out);
+assert(!existsSync(out), 'Choose a new --out directory');
+// Sync providers can add Finder metadata to an app while it is being
+// signed. Sign and archive in a private temporary folder, then move the zip.
+const staging = mkdtempSync(join(tmpdir(), 'battle-build-'));
+process.on('exit', () => rmSync(staging, { recursive: true, force: true }));
+const app = join(staging, 'Battle Studio.app');
+const contents = join(app, 'Contents');
+const bin = join(contents, 'MacOS');
+const resources = join(contents, 'Resources');
+const root = join(resources, 'runtime');
+const node = join(bin, 'node');
+const studio = join(bin, 'Studio');
+const command = (exe, args) => execFileSync(exe, args, { stdio: 'inherit' });
+mkdirSync(root, { recursive: true });
+mkdirSync(bin);
+execFileSync('tar', ['-xzf', '-', '-C', staging, runtime + '/bin/node', runtime + '/LICENSE'], { input: archive });
+renameSync(join(staging, runtime, 'bin/node'), node);
+renameSync(join(staging, runtime, 'LICENSE'), join(resources, 'Node-LICENSE'));
+cpSync('mac/Info.plist', join(contents, 'Info.plist'));
+cpSync('extension', join(resources, 'Extension'), { recursive: true });
+for (const src of ['package.json', 'dist/src', 'client', '.showdown/dist', '.showdown/LICENSE',
+  '.showdown/package.json', '.showdown/pin.json', 'node_modules/ts-chacha20', 'node_modules/ws']) {
+  cpSync(src, join(root, src), { recursive: true, filter: f => !/\.map$|\.d\.ts$|\.DS_Store$/.test(f) });
+}
+if (values.search) {
+  mkdirSync(join(root, 'bin'));
+  cpSync(values.search, join(root, 'bin/search'));
+  for (const notice of ['LICENSE', 'THIRD_PARTY_NOTICES']) {
+    cpSync('.pikapro/' + notice, join(resources, 'pikapro-' + notice));
+  }
+  command('codesign', ['--force', '--sign', '-', join(root, 'bin/search')]);
+}
+command('xcrun', ['swiftc', '-O', '-swift-version', '5', '-parse-as-library',
+  '-target', (process.arch === 'arm64' ? 'arm64' : 'x86_64') + '-apple-macos13.5',
+  '-framework', 'AppKit', '-framework', 'SwiftUI', 'mac/Studio.swift', '-o', studio]);
+command('plutil', ['-lint', join(contents, 'Info.plist')]);
+command(node, ['-e', "const engine = require(process.argv[1]);" +
+  " engine.verifyEngine(engine.engineFactory(engine.bundledEngine()))", join(root, 'dist/src/companion/engine.js')]);
+command('codesign', ['--force', '--sign', '-', app]);
+command('codesign', ['--verify', '--deep', '--strict', app]);
+mkdirSync(out, { recursive: true });
+const zip = join(out, 'Battle-Studio-' + process.arch + '.zip');
+command('ditto', ['-c', '-k', '--keepParent', app, zip]);
+const sha = createHash('sha256').update(readFileSync(zip)).digest('hex');
+writeFileSync(zip + '.sha256', sha + '  Battle-Studio-' + process.arch + '.zip\n');
+console.log('Packaged', zip, sha);
