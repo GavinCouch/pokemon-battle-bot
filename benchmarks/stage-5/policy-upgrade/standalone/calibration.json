@@ -1,0 +1,19 @@
+{
+  "format": "gen9randombattle",
+  "revision": "fffbaec21d70695badea6bdf6b6c2d2747c56954",
+  "seed": 52140000,
+  "player": "candidate",
+  "opponent": "incumbent",
+  "fitPairs": 1000,
+  "testPairs": 1000,
+  "fitPositions": 69844,
+  "testPositions": 70204,
+  "slope": 1.0345086190733126,
+  "rawBrier": 0.1712597484411429,
+  "adjustedBrier": 0.17124887197809724,
+  "difference": -1.0876463045627028e-05,
+  "difference95": [
+    -0.00013224196187280833,
+    0.00011249101060897564
+  ]
+}

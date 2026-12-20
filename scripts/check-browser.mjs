@@ -13,7 +13,7 @@ import { chromium } from 'playwright-core';
 const { values } = parseArgs({ options: {
   format: { type: 'string', default: 'gen9randombattle' },
   app: { type: 'string' }, browser: { type: 'string' }, capture: { type: 'string' },
-  'missing-helper': { type: 'boolean' }, quick: { type: 'boolean' },
+  'missing-helper': { type: 'boolean' }, quick: { type: 'boolean' }, 'expected-engine': { type: 'string' },
 } });
 assert(values.app && values.browser, 'Pass the --app path and the --browser executable');
 const app = resolve(values.app, 'Contents');
@@ -168,7 +168,9 @@ async function run() {
     assert(data.includes(review.usage.month));
     assert(data.includes(review.checkedAt.slice(0, 10)));
   } else assert(data.includes('Offline pin'));
-  console.log('Cold start successful. Control is off', data);
+  const label = await client.locator('#strength').innerText();
+  if (values['expected-engine']) assert(label.split(' · ').slice(1).join(' · ').startsWith(values['expected-engine']), label);
+  console.log('Cold start successful. Control is off.', label, data);
   await popup(client, '#start');
   assert.equal(ctx.pages().length, 2);
   assert.equal(client.url(), base);
@@ -288,7 +290,10 @@ async function run() {
       ['Eco · 120 ms', 'Balanced · 750 ms', 'Maximum · 3 s']);
     await picker.selectOption('eco');
   }
-  assert.match(await client.locator('#strength').innerText(), /^Opponent · /);
+  const seatLabel = await client.locator('#strength').innerText();
+  if (!timed) assert.equal(seatLabel, 'Opponent · Tactical');
+  else if (values.format === 'gen9ou') assert.match(seatLabel, /^Opponent · Search · /);
+  else if (values['expected-engine']) assert(seatLabel.startsWith('Opponent · ' + values['expected-engine'] + ' · '), seatLabel);
   if (values.format === 'gen9ou') {
     assert((await client.locator('#left .preview').textContent()).includes('Ting-Lu'));
     assert.equal(await client.locator('#right .preview > div').count(), 6);

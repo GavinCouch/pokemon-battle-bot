@@ -52,6 +52,40 @@ function checkRoster(roster, offer, seed, turn) {
   }
 }
 
+// Check stat identity and source from public messages, independently of
+// the native stat enum. This test never supplies a boost to the player.
+function checkBoosts(side) {
+  let previous = 0;
+  const slots = { p1: {}, p2: {} };
+  return (events, active, tag) => {
+    for (; previous < events.length; previous++) {
+      const [, kind, actor, arg, source] = events[previous].split('|');
+      if (!actor || !/^p[12]a:/.test(actor)) continue;
+      const seat = actor.slice(0, 2);
+      const slot = slots[seat];
+      if (kind === 'switch' || kind === 'drag') slots[seat] = {};
+      if (kind === 'faint') slot.out = true;
+      if (kind === '-activate' && ['ability: Quark Drive', 'ability: Protosynthesis'].includes(arg)) {
+        slot.item = source === '[fromitem]';
+      }
+      if (kind === '-start' && /^(quarkdrive|protosynthesis)(atk|def|spa|spd|spe)$/.test(arg)) {
+        slot.stat = ['atk', 'def', 'spa', 'spd', 'spe'].indexOf(arg.slice(-3));
+      }
+      if (kind === '-end' && ['Quark Drive', 'Protosynthesis'].includes(arg)) slot.stat = null;
+    }
+    for (const [seat, slot] of Object.entries(slots)) {
+      if (slot.out) continue;
+      const p = active[Number(side !== seat)];
+      assert.equal(p.paradox, slot.stat ?? null, 'Paradox stat ' + seat + ' ' + tag);
+      if (slot.stat == null) continue;
+      assert.equal(p.booster, slot.item, 'Boost source ' + seat + ' ' + tag);
+      const i = slot.stat + 1;
+      assert.equal(p.abilityStats[i], p.stats[i] * (i === 5 ? 1.5 : 5325 / 4096), tag);
+      boostChecks++;
+    }
+  };
+}
+
 const dir = process.argv[2] === '--replays' ? process.argv[3] : undefined;
 const summary = dir ? JSON.parse(readFileSync(join(dir, 'summary.json'))) : undefined;
 const format = summary?.format ?? (process.argv.includes('--ou') ? 'gen9ou' : FORMAT);
@@ -86,12 +120,13 @@ if (format === 'gen9ou') {
 const checker = pipePlayer([engine('sample_check')], 1000);
 const search = [1, 3].map(n => pipePlayer([engine('search'), '--nodes', '144',
   '--worlds', '3', '--threads', String(n)], 1000));
-let requests = 0, hiddenChecks = 0, typeChecks = 0;
+let requests = 0, hiddenChecks = 0, typeChecks = 0, boostChecks = 0;
 try {
   for (let n = 0; n < count; n++) {
     const seed = summary ? summary.seed + Math.floor(n / 2) : 990 + n;
     const side = dir ? (n % 2 ? 'p2' : 'p1') : seed % 2 ? 'p1' : 'p2';
     const file = dir && join(dir, seed + (n % 2 ? '-2' : '-1') + '.json.gz');
+    const verify = checkBoosts(side);
     const start = { side, format, seed: stream(seed, side + '-bot') };
     await Promise.all([checker, ...search].map(bot => bot.start(start)));
     const record = file ? JSON.parse(gunzipSync(readFileSync(file))) : play(seed, players, undefined, format);
@@ -111,6 +146,7 @@ try {
         assert.deepEqual(check.extra, [], 'Unexpected move in seed ' + seed + ' turn ' + check.turn);
         typeChecks += check.typeChecks;
         checkRoster(check.roster, offer, seed, check.turn);
+        verify(offer.view.events, check.slots, seed + '/' + check.turn);
         requests++;
         if (n < 12) {
           const one = await search[0].decide(offer);
@@ -135,7 +171,7 @@ try {
   }
   assert(hiddenChecks > 0);
   assert(typeChecks > 0);
-  console.log({ format, games: count, requests, typeChecks, hiddenChecks });
+  console.log({ format, games: count, requests, typeChecks, boostChecks, hiddenChecks });
 } finally {
   for (const bot of [checker, ...search]) bot.stop();
 }

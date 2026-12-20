@@ -1,0 +1,19 @@
+{
+  "format": "gen9randombattle",
+  "revision": "fffbaec21d70695badea6bdf6b6c2d2747c56954",
+  "seed": 52124000,
+  "player": "guided",
+  "opponent": "power",
+  "fitPairs": 500,
+  "testPairs": 500,
+  "fitPositions": 18378,
+  "testPositions": 18065,
+  "slope": 3.3306873881607313,
+  "rawBrier": 0.08162874925500992,
+  "adjustedBrier": 0.058592038572841974,
+  "difference": -0.023036710682167963,
+  "difference95": [
+    -0.025766997294119725,
+    -0.020104519545370802
+  ]
+}

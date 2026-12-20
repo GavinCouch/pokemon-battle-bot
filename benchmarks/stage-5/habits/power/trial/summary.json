@@ -1,0 +1,55 @@
+{
+  "format": "gen9randombattle",
+  "revision": "fffbaec21d70695badea6bdf6b6c2d2747c56954",
+  "checkedAt": "2026-12-20T15:43:57.682Z",
+  "seed": 52200000,
+  "pairs": 1000,
+  "workers": 1,
+  "budgetMs": 100,
+  "playerA": {
+    "name": "guided",
+    "decisions": 34312,
+    "medianMs": 12.685,
+    "p95Ms": 34.525,
+    "maxMs": 153.143,
+    "overBudget": 9,
+    "fallbacks": 0,
+    "nodes": 72338949
+  },
+  "playerB": {
+    "name": "power",
+    "decisions": 41279,
+    "medianMs": 0.426,
+    "p95Ms": 0.743,
+    "maxMs": 44.825,
+    "overBudget": 0,
+    "fallbacks": 0,
+    "nodes": 0
+  },
+  "games": 2000,
+  "wins": 1999,
+  "ties": 0,
+  "losses": 1,
+  "score": 0.9995,
+  "margin": 0.999,
+  "score95": [
+    0.9985,
+    1
+  ],
+  "margin95": [
+    0.997,
+    1
+  ],
+  "replicates": 10000,
+  "degenerate": false,
+  "aheadPairs": 999,
+  "evenPairs": 1,
+  "behindPairs": 0,
+  "verifiedReplays": 2000,
+  "turns": 31191,
+  "unavailable": 17,
+  "cpu": "Apple M5 Pro",
+  "node": "v26.10.0",
+  "nodePeakKiB": 264880,
+  "wallSeconds": 656.04
+}

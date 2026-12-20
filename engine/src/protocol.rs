@@ -91,17 +91,25 @@ struct Game {
     seed: u64,
 }
 
-/// Trained policies only cover random battles.
+/// A trained worker only accepts the rules its weights were tested on.
 pub fn run(decide: impl FnMut(Position<'_>) -> Result<Value, String>) {
-    run_inner(false, decide);
+    run_projected(false, decide);
 }
 
-/// Search also supports post-preview OU decisions with a separate prior.
-pub fn run_search(decide: impl FnMut(Position<'_>) -> Result<Value, String>) {
-    run_inner(true, decide);
+pub fn run_projected(illusion: bool, decide: impl FnMut(Position<'_>) -> Result<Value, String>) {
+    run_inner(false, illusion, decide);
 }
 
-fn run_inner(ou: bool, mut decide: impl FnMut(Position<'_>) -> Result<Value, String>) {
+/// Unguided search also supports post-preview OU with its own set prior.
+pub fn run_search(illusion: bool, decide: impl FnMut(Position<'_>) -> Result<Value, String>) {
+    run_inner(true, illusion, decide);
+}
+
+fn run_inner(
+    ou: bool,
+    illusion: bool,
+    mut decide: impl FnMut(Position<'_>) -> Result<Value, String>,
+) {
     let mut game: Option<Game> = None;
     for raw in io::stdin().lock().lines().map_while(Result::ok) {
         let start = Instant::now();
@@ -173,7 +181,11 @@ fn run_inner(ou: bool, mut decide: impl FnMut(Position<'_>) -> Result<Value, Str
                         return Err("Team preview requires the search player’s lead selector. Use --a search or --b search for this worker.".into());
                     }
                     let channel = &mut current.channel;
-                    channel.feed_many(&events[current.events.len()..]);
+                    if illusion {
+                        crate::illusion::feed(channel, &events, current.events.len());
+                    } else {
+                        channel.feed_many(&events[current.events.len()..]);
+                    }
                     channel.feed(&format!("|request|{request}"));
                     current.events = events;
                     if let Some(e) = channel.error() {

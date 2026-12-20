@@ -19,14 +19,26 @@ The app targets macOS 13.5 or newer. The tested build runs on Apple silicon. Chr
 ```sh
 npm ci
 npm test
-npm run mac:build -- --out runs/mac
+npm run engine:build
+npm run engine:test
+npm run mac:build -- --current --out runs/mac --search engine/target/release/search --hybrid engine/target/release/hybrid
 ```
 
 On macOS, [Brave looks for native helpers in Chrome's folder](https://github.com/brave/brave-core/blob/master/app/brave_main_delegate.cc). Installing or removing that helper affects both browsers. Install the extension only in profiles where you want it. Each profile still needs its own active-tab grant.
 
 Firefox uses [Mozilla's native messaging protocol](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/Native_messaging) and a [separate registration directory](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/Native_manifests#macos). Its add-on ID is `battle-studio@gavincouch.local`. Use the Firefox manifest for Firefox and the Extension folder for the other browsers. Both builds request only active tab access, script injection and native messaging.
 
-The default build uses the tactical policy. A search-enabled build can use separate thinking budgets. All three presets make the same tactical calculation when search is absent.
+The `--current` flag verifies the simulator and OU tables and dates the app's [data status](formats.md#keeping-rules-and-estimates-current). If you need an offline build after installing the dependencies, omit `--current`. The game then labels the data as an offline pin. Gameplay runs locally in either case.
+
+These commands include [guided search](learning.md) and a separate search binary for use if the model check fails. Install Rust with Cargo and a C linker before building and adjust the binary paths if you set `CARGO_TARGET_DIR`. No Python installation or cloud AI service is needed to play. To build just the tactical player, omit the two engine steps and both binary flags. The tactical player makes the same calculation at each strength. The [format list](formats.md) shows which strategies are available in each ruleset.
+
+| Search preset | Target time per decision | CPU threads | Sampled teams |
+| --- | ---: | ---: | ---: |
+| Eco | 120 ms | 1 | 8 |
+| Balanced | 750 ms | Up to 4 | 20 |
+| Maximum | 3 seconds | Available cores minus two, between 1 and 64 | Four per thread |
+
+On a high-core-count Mac Studio, use Maximum to explore more opponent teams in parallel. A single forced choice returns immediately. Different clocks and scheduling can change which action wins the search. Maximum is the largest compute budget. Its win rate depends on the opponent.
 
 ## Play a battle
 
@@ -72,3 +84,5 @@ DRIVER="$(command -v geckodriver)"
 node scripts/check-firefox.mjs --app "$APP" --browser "$FIREFOX" --driver "$DRIVER" --missing-helper
 node scripts/check-firefox.mjs --app "$APP" --browser "$FIREFOX" --driver "$DRIVER" --format gen9ou
 ```
+
+The guided build also completed a 25-turn Chrome game with 32 automated clicks and a 23-turn Edge game with 25 clicks. Across those two games the tests checked six forced replacements and two Tera moves. A separate Chrome run with the value weights removed confirmed that the app switched to search.

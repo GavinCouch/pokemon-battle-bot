@@ -132,6 +132,7 @@ fn decode(format: &str, buf: &[u8]) -> Priors {
 pub struct Evidence {
     pub ou: bool,
     pub species: SpeciesId,
+    pub level: u8,
     pub ability: Option<AbilityId>,
     pub item: Option<ItemId>,
     pub tera: Option<Type>,
@@ -149,6 +150,7 @@ impl Evidence {
         Self {
             ou: format == "gen9ou",
             species: mon.species().unwrap_or_default(),
+            level: mon.level(),
             ability,
             item,
             tera: mon.public.and_then(|p| p.tera_type),
@@ -176,7 +178,8 @@ impl Evidence {
             .flatten()
             .filter(|id| !set.moves.contains(id))
             .count();
-        8 * missing
+        64 * usize::from(self.level != 0 && self.level != set.level)
+            + 8 * missing
             + 4 * usize::from(self.ability.is_some_and(|a| a != set.ability))
             + 2 * usize::from(self.tera.is_some_and(|t| Some(t) != set.tera_type))
             + usize::from(self.item.is_some() && self.item != set.item)
@@ -187,7 +190,8 @@ impl Evidence {
     // the live position. Never silently replace a fact with a prediction.
     pub fn candidates(&self) -> impl Iterator<Item = &'static (PokemonSet, u32)> + '_ {
         let sets = self.bucket().map_or(&[][..], |e| &e.sets);
-        let best = if self.item.is_none()
+        let best = if self.level == 0
+            && self.item.is_none()
             && self.ability.is_none()
             && self.tera.is_none()
             && self.moves.iter().all(Option::is_none)

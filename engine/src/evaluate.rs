@@ -9,7 +9,19 @@ use pikapro::state::{SideCondition as C, Volatiles as V};
 use pikapro::{Battle, Gimmick, PokemonState, Request, SideId, Status};
 use pikapro_view::{PublicVolatiles as P, StatusKind};
 
-fn unit(p: &PokemonState, k: usize) -> Unit {
+/// Stats for move ordering, before stage, status and field multipliers.
+pub fn ability_stats(p: &PokemonState) -> [f32; 6] {
+    let mut stats = p.stats.0.map(f32::from);
+    if p.volatiles.has(V::PROTOSYNTHESIS | V::QUARK_DRIVE) {
+        crate::damage::paradox_bonus(&mut stats, p.volatile_counters.paradox_stat);
+    }
+    if p.volatiles.has(V::UNBURDEN) && p.item.is_none() {
+        stats[5] *= 2.;
+    }
+    stats
+}
+
+pub(crate) fn unit(p: &PokemonState, k: usize) -> Unit {
     let b = p.boosts;
     let mut effects = P::default();
     if p.volatiles.has(V::SUBSTITUTE) {
@@ -21,16 +33,7 @@ fn unit(p: &PokemonState, k: usize) -> Unit {
     if p.volatiles.has(V::MUST_RECHARGE) {
         effects.set(P::MUST_RECHARGE);
     }
-    let mut stats = p.stats.0.map(f32::from);
-    if p.volatiles.has(V::PROTOSYNTHESIS | V::QUARK_DRIVE) {
-        let n = p.volatile_counters.paradox_stat as usize;
-        if (1..6).contains(&n) {
-            stats[n] *= if n == 5 { 1.5 } else { 1.3 };
-        }
-    }
-    if p.volatiles.has(V::UNBURDEN) {
-        stats[5] *= 2.;
-    }
+    let stats = ability_stats(p);
     Unit {
         side: k,
         id: p.species,
@@ -65,7 +68,7 @@ fn unit(p: &PokemonState, k: usize) -> Unit {
     }
 }
 
-fn best(f: &Field, u: &Unit, v: &Unit) -> (Hit, Option<MoveId>) {
+pub(crate) fn best(f: &Field, u: &Unit, v: &Unit) -> (Hit, Option<MoveId>) {
     let mut hit = Hit::default();
     let mut m = None;
     if u.hp <= 0. || v.hp <= 0. || u.effects.has(P::MUST_RECHARGE) {
@@ -84,7 +87,7 @@ fn best(f: &Field, u: &Unit, v: &Unit) -> (Hit, Option<MoveId>) {
     (hit, m)
 }
 
-fn status_loss(p: &PokemonState) -> f32 {
+pub(crate) fn status_loss(p: &PokemonState) -> f32 {
     if matches!(p.ability, a::COMATOSE | a::GUTS) {
         return -0.05;
     }
@@ -106,7 +109,7 @@ fn status_loss(p: &PokemonState) -> f32 {
     }
 }
 
-fn material(b: &Battle, k: usize) -> f32 {
+pub(crate) fn material(b: &Battle, k: usize) -> f32 {
     let s = &b.state().sides[k];
     let mut total = 0.;
     let mut alive = 0;
@@ -229,7 +232,7 @@ fn first(f: &Field, u: &Unit, v: &Unit, h: Hit, r: Hit) -> f32 {
     }
 }
 
-fn threat(f: &Field, u: &Unit, v: &Unit, h: Hit, r: Hit) -> f32 {
+pub(crate) fn threat(f: &Field, u: &Unit, v: &Unit, h: Hit, r: Hit) -> f32 {
     let can_move = match u.status {
         StatusKind::Paralysis => 0.75,
         StatusKind::Sleep | StatusKind::Freeze => 0.26,
@@ -246,19 +249,82 @@ pub struct Evaluation {
     pub value: f32,
     pub logits: [[f32; 15]; 2],
 }
+// Priors and the learned evaluator ask about many of the same matchups.
+// Compute them once for this position. Nothing survives into the next leaf.
+#[derive(Clone, Copy)]
+pub(crate) struct Reserve {
+    pub unit: Unit,
+    pub cost: f32,
+    pub attack: Hit,
+    pub incoming: Hit,
+}
+
+pub(crate) struct Analysis<'a> {
+    pub battle: &'a Battle,
+    pub field: Field,
+    pub current: [Unit; 2],
+    pub hits: [(Hit, Option<MoveId>); 2],
+    pub material: [f32; 2],
+    reserves: [[Option<Reserve>; 6]; 2],
+}
+
+impl<'a> Analysis<'a> {
+    pub fn new(b: &'a Battle) -> Self {
+        let s = &b.state().sides;
+        let f = &b.state().field;
+        let field = Field {
+            weather: f.weather,
+            terrain: f.terrain,
+            trick: f.trick_room_turns > 0,
+            guards: std::array::from_fn(|k| C::ALL.map(|c| s[k].conditions.turns(c))),
+            lost: std::array::from_fn(|k| s[k].total_fainted),
+        };
+        let current = std::array::from_fn(|k| unit(&s[k].team[0], k));
+        let hits = std::array::from_fn(|k| best(&field, &current[k], &current[1 - k]));
+        Self {
+            battle: b,
+            field,
+            current,
+            hits,
+            material: [material(b, 0), material(b, 1)],
+            reserves: [[None; 6]; 2],
+        }
+    }
+
+    pub fn reserve(&mut self, k: usize, index: usize) -> Reserve {
+        *self.reserves[k][index].get_or_insert_with(|| {
+            let p = &self.battle.state().sides[k].team[index];
+            let mut reserve = unit(p, k);
+            // Revival Blessing can offer a fainted target.
+            if p.hp == 0 {
+                reserve.hp = 0.5;
+            }
+            let cost = self.field.entry(reserve);
+            reserve.hp -= cost;
+            let foe = &self.current[1 - k];
+            let attack = best(&self.field, &reserve, foe).0;
+            let incoming = best(&self.field, foe, &reserve).0;
+            Reserve {
+                unit: reserve,
+                cost,
+                attack,
+                incoming,
+            }
+        })
+    }
+}
+
 pub fn evaluate(b: &Battle) -> Evaluation {
+    evaluate_with(&mut Analysis::new(b))
+}
+
+pub(crate) fn evaluate_with(board: &mut Analysis<'_>) -> Evaluation {
+    let b = board.battle;
     let s = &b.state().sides;
-    let f = &b.state().field;
-    let field = Field {
-        weather: f.weather,
-        terrain: f.terrain,
-        trick: f.trick_room_turns > 0,
-        guards: std::array::from_fn(|k| C::ALL.map(|c| s[k].conditions.turns(c))),
-        lost: std::array::from_fn(|k| s[k].total_fainted),
-    };
-    let u = std::array::from_fn::<_, 2, _>(|k| unit(&s[k].team[0], k));
-    let hits = std::array::from_fn::<_, 2, _>(|k| best(&field, &u[k], &u[1 - k]));
-    let mut diff = material(b, 0) - material(b, 1);
+    let field = board.field;
+    let u = board.current;
+    let hits = board.hits;
+    let mut diff = board.material[0] - board.material[1];
     let alive = s[0].pokemon_left() + s[1].pokemon_left();
     let mut logits = [[0.; 15]; 2];
     for k in 0..2 {
@@ -290,18 +356,15 @@ pub fn evaluate(b: &Battle) -> Evaluation {
                     move_score(&field, me, foe, id, risk, alive)
                 }
             } else if idx < 14 {
-                let p = &s[k].team[idx - 8];
-                let mut other = unit(p, k);
-                if p.hp == 0 {
-                    other.hp = 0.5;
-                }
-                let cost = field.entry(other);
-                if cost >= other.hp {
+                let Reserve {
+                    unit: other,
+                    cost,
+                    attack,
+                    incoming,
+                } = board.reserve(k, idx - 8);
+                if other.hp <= 0. {
                     -1.1
                 } else {
-                    other.hp -= cost;
-                    let (attack, _) = best(&field, &other, foe);
-                    let (incoming, _) = best(&field, foe, &other);
                     let our = threat(&field, &other, foe, attack, incoming);
                     let enemy = threat(&field, foe, &other, incoming, attack);
                     let mut merit = 0.59 * (our - enemy) + 0.12 * other.hp - cost;

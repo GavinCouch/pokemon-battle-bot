@@ -4,8 +4,9 @@ import { findPackageJSON } from 'node:module';
 import { availableParallelism } from 'node:os';
 import { dirname, join } from 'node:path';
 import { match, stream, type Offer, type Side } from '../battle';
-import { competitor, type Competitor, type Decision } from '../competitor';
+import { competitor, type Competitor, type Decision, type Settings } from '../competitor';
 import { FORMATS, rules } from '../formats';
+import { hybridCommand } from '../models';
 import { checkData, FORMAT } from '../data';
 
 export const root = dirname(findPackageJSON('./', __filename)!);
@@ -29,14 +30,26 @@ export interface Policy {
 
 export type Factory = (format: string, side: Side, seed: PRNGSeed, strength: Strength) => Policy;
 
+export interface Bundle {
+  search: string;
+  hybrid?: string[];
+  title: string;
+}
+
+// Never apply Random Battle weights to OU or either Champions ruleset.
+export function settingsFor(bundle: Bundle | undefined, format: string, strength: Strength): Settings {
+  const { threads, worlds, budgetMs } = limits(strength);
+  if (!bundle || (format !== FORMAT && format !== 'gen9ou')) return { name: 'tactical', budgetMs };
+  const hybrid = format === FORMAT ? bundle.hybrid : undefined;
+  const command = [...(hybrid ?? [bundle.search]), '--threads', String(threads), '--worlds', String(worlds)];
+  return { name: hybrid ? 'hybrid' : 'search', command, budgetMs };
+}
+
 // Keep one engine per active seat. A reusable child sees exactly the same
 // independent random stream and private observations as the benchmark driver.
-export function engineFactory(binary?: string): Factory {
+export function engineFactory(bundle?: Bundle): Factory {
   return (format, side, seed, strength) => {
-    const { threads, worlds, budgetMs } = limits(strength);
-    const command = binary && (format === FORMAT || format === 'gen9ou') ?
-      [binary, '--threads', String(threads), '--worlds', String(worlds)] : undefined;
-    const player: Competitor = competitor({ name: command ? 'search' : 'tactical', command, budgetMs });
+    const player: Competitor = competitor(settingsFor(bundle, format, strength));
     const ready = Promise.resolve(player.start({ format, side, seed }));
     return {
       async decide(offer) {
@@ -51,9 +64,19 @@ export function engineFactory(binary?: string): Factory {
   };
 }
 
-export function bundledEngine() {
-  const search = join(root, 'bin/search');
-  return existsSync(search) ? search : undefined;
+export function bundledEngine(dir = root): Bundle | undefined {
+  const search = join(dir, 'bin/search');
+  if (!existsSync(search)) return;
+  const binary = join(dir, 'bin/hybrid');
+  if (!existsSync(binary)) return { search, title: 'Search' };
+  try {
+    const hybrid = hybridCommand(binary, join(dir, 'models/random'));
+    return { search, hybrid, title: 'Guided search' };
+  } catch {
+    // A benchmark with a named policy fails explicitly. A local room can
+    // safely use the separately bundled search engine on the same rules.
+    return { search, title: 'Search · model unavailable' };
+  }
 }
 
 export async function verifyEngine(factory: Factory) {

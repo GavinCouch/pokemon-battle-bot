@@ -86,6 +86,14 @@ fn effect(ty: Type, def: TypeSet) -> f32 {
     ty.against_set(def).apply(16) as f32 / 16.
 }
 
+/// This array includes HP at zero. BoostId and the simulator do not.
+pub(crate) fn paradox_bonus(stats: &mut [f32; 6], stat: u8) {
+    let index = usize::from(stat) + 1;
+    if let Some(value) = stats.get_mut(index) {
+        *value *= if index == 5 { 1.5 } else { 5325. / 4096. };
+    }
+}
+
 impl Unit {
     pub fn use_spread(&mut self, set: &pikapro::PokemonSet) {
         let base = DEX.species(self.id).base_stats;
@@ -128,6 +136,9 @@ impl Unit {
             });
         for n in &mut stats {
             *n = (*n).max(1.);
+        }
+        if let Some(stat) = mon.active.and_then(|a| a.boosted_stat) {
+            paradox_bonus(&mut stats, stat as u8);
         }
         let mut moves = evidence.moves;
         if let Some(s) = set {

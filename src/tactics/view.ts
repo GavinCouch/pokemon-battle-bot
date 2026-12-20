@@ -216,15 +216,32 @@ export function observe(view: PlayerView, format = FORMAT): Board {
     case '-curestatus': mon.status = ''; break;
     case '-status': mon.status = what; break;
     case '-terastallize': mon.tera = what; break;
-    case '-ability': mon.ability = toID(what); break;
-    case '-endability': mon.ability = ''; break;
-    case '-item': mon.item = toID(what); mon.removed = false; break;
-    case '-enditem': mon.item = ''; mon.removed = true; break;
+    case '-ability': case '-endability':
+      mon.ability = event === '-ability' ? toID(what) : '';
+      mon.effects.delete('unburden');
+      break;
+    case '-item':
+      mon.item = toID(what); mon.removed = false;
+      mon.effects.delete('unburden');
+      break;
+    case '-enditem':
+      mon.item = ''; mon.removed = true;
+      // The lost item stays lost across switches. Unburden ends on exit.
+      mon.effects.add('unburden');
+      break;
     case '-start': case '-singleturn':
       if (what === 'typechange') mon.types = value.split('/');
       else if (event === '-start') mon.effects.add(effect(what));
       break;
-    case '-end': mon.effects.delete(effect(what)); break;
+    case '-end': {
+      const id = effect(what);
+      mon.effects.delete(id);
+      if (id === 'quarkdrive' || id === 'protosynthesis') {
+        // Showdown appends the stat to -start but omits it on -end.
+        for (const key of mon.effects) if (key.startsWith(id)) mon.effects.delete(key);
+      }
+      break;
+    }
     case 'detailschange': case '-formechange': form(dex, mon, what.split(',')[0]); break;
     case '-boost': case '-unboost': case '-setboost': {
       const change = Number(value) * (event === '-unboost' ? -1 : 1);

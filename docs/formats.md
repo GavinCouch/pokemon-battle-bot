@@ -7,7 +7,7 @@ Pick a format in the [Mac app](mac.md) or pass its ID to `--format`. The runner,
 
 | Format ID | Available strategy |
 | --- | --- |
-| `gen9randombattle` | Tactical, inference and [search](search.md) |
+| `gen9randombattle` | Tactical, inference, [search](search.md), [policy or guided search](learning.md) |
 | `gen9ou` | Tactical previews, then Tactical or search |
 | `gen9championsrandombattle` | Tactical with Champions rules |
 | `gen1randombattle` through `gen8randombattle` | Tactical using each generation's rules |

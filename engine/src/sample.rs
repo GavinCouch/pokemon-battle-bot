@@ -44,7 +44,7 @@ fn choose(proof: &Evidence, rng: &mut BattleRng) -> PokemonSet {
 // Use observed speed order only when both original actors stayed in, used
 // equal-priority moves and have no obvious speed-changing effects. Damage
 // is a soft likelihood too. A roll outside our estimate is not a proof.
-fn likelihood(ctx: &ViewCtx<'_>, other: &MonRef<'_>, set: &PokemonSet) -> f32 {
+pub(crate) fn likelihood(ctx: &ViewCtx<'_>, other: &MonRef<'_>, set: &PokemonSet) -> f32 {
     let Some(us) = ctx.active_in(0, 0) else {
         return 1.;
     };
@@ -104,13 +104,20 @@ fn likelihood(ctx: &ViewCtx<'_>, other: &MonRef<'_>, set: &PokemonSet) -> f32 {
     w
 }
 
-fn observed(ctx: &ViewCtx<'_>, mon: &MonRef<'_>, rng: &mut BattleRng) -> PokemonSet {
+fn observed(
+    ctx: &ViewCtx<'_>,
+    mon: &MonRef<'_>,
+    rng: &mut BattleRng,
+    clues: Option<crate::evidence::Draw<'_>>,
+) -> PokemonSet {
     let proof = Evidence::from_mon(mon, ctx.tables.format);
     let mut set = if mon.own {
         PokemonSet::new(proof.species).with_investment(Investment::Evs {
             evs: Stats([85; 6]),
             ivs: Stats([31; 6]),
         })
+    } else if let Some(set) = clues.and_then(|c| c.sample(mon, rng)) {
+        set
     } else {
         let mut sample = choose(&proof, rng);
         if mon.is_active() && proof.bucket().is_some_and(|entry| entry.sets.len() > 1) {
@@ -189,7 +196,61 @@ fn remaining(elapsed: u8, duration: u8) -> u8 {
     duration.saturating_sub(elapsed).max(1)
 }
 
-fn restore_mon(mon: &MonRef<'_>, p: &mut PokemonState, side: SideId, rng: &mut BattleRng) {
+/// Losing an item persists across switches, but its Speed effect does not.
+/// Field-triggered Paradox boosts expire even if an item was lost earlier.
+#[derive(Clone, Copy, Default)]
+pub struct Activation {
+    lost_item: bool,
+    from_booster: bool,
+}
+
+/// Return our field slot first. In singles, a switch or drag starts a new
+/// stay. An Illusion reveal ("replace") keeps the same Pokémon in play.
+pub fn activations(history: &[String], me: SideId) -> [Activation; 2] {
+    let mut slots = [Activation::default(); 2];
+    for line in history {
+        let mut fields = line.split('|').skip(1);
+        let kind = fields.next().unwrap_or_default();
+        if !matches!(
+            kind,
+            "switch" | "drag" | "-activate" | "-item" | "-enditem" | "-endability" | "-ability"
+        ) {
+            continue;
+        }
+        let Some(actor) = fields.next() else { continue };
+        let side = if actor.starts_with("p1a:") {
+            SideId::P1
+        } else if actor.starts_with("p2a:") {
+            SideId::P2
+        } else {
+            continue;
+        };
+        let slot = &mut slots[usize::from(side != me)];
+        match kind {
+            "switch" | "drag" => *slot = Activation::default(),
+            "-enditem" => slot.lost_item = true,
+            "-item" | "-endability" | "-ability" => slot.lost_item = false,
+            "-activate"
+                if matches!(
+                    fields.next(),
+                    Some("ability: Protosynthesis" | "ability: Quark Drive")
+                ) =>
+            {
+                slot.from_booster = fields.any(|x| x == "[fromitem]");
+            }
+            _ => {}
+        }
+    }
+    slots
+}
+
+fn restore_mon(
+    mon: &MonRef<'_>,
+    p: &mut PokemonState,
+    side: SideId,
+    rng: &mut BattleRng,
+    activation: Activation,
+) {
     if let Some(stats) = mon.exact_stats() {
         p.stats = Stats(stats.map(|v| v.max(1)));
         p.set_stats = p.stats;
@@ -290,12 +351,13 @@ fn restore_mon(mon: &MonRef<'_>, p: &mut PokemonState, side: SideId, rng: &mut B
     if p.ability == a::SLOW_START {
         c.ability_state.slow_start = remaining(d.slow_start_turns, 5);
     }
-    if matches!(mon.item(), ItemState::Gone { .. }) && p.ability == a::UNBURDEN {
+    if activation.lost_item && p.item.is_none() && p.ability == a::UNBURDEN {
         v.set(V::UNBURDEN);
     }
     if let Some(stat) = active.boosted_stat {
-        c.paradox_stat = stat as u8 + 1;
-        c.paradox_booster = matches!(mon.item(), ItemState::Gone { .. });
+        // The simulator indexes only the five boostable stats, starting at Attack.
+        c.paradox_stat = stat as u8;
+        c.paradox_booster = activation.from_booster;
         v.set(if p.ability == a::QUARK_DRIVE {
             V::QUARK_DRIVE
         } else {
@@ -432,6 +494,123 @@ fn restore_mon(mon: &MonRef<'_>, p: &mut PokemonState, side: SideId, rng: &mut B
     }
 }
 
+// A request still reports the user's own base stats while Transform
+// temporarily copies the target's non-HP stats, types and attacks. The
+// target can already have left the field, so identify it by public row.
+fn restore_transforms(ctx: &ViewCtx<'_>, state: &mut BattleState, teams: [&[&MonRef<'_>]; 2]) {
+    use pikapro::{MoveSlot, data::gen9::species, state::TransformBase};
+    for (k, team) in teams.iter().enumerate() {
+        let Some(mon) = team.first() else { continue };
+        let Some(active) = mon.active else { continue };
+        let Some(t) = active.transformed.filter(|_| !mon.is_fainted()) else {
+            continue;
+        };
+        let other = usize::from(t.side != ctx.view.me);
+        let source = teams[other]
+            .iter()
+            .position(|target| {
+                let row = if target.own {
+                    ctx.view.own_row(target.row)
+                } else {
+                    Some(target.row)
+                };
+                row == Some(t.row)
+            })
+            .map(|i| state.sides[other].team[i]);
+        let p = &mut state.sides[k].team[0];
+        let mut base = TransformBase {
+            species: t.species,
+            own_species: p.species,
+            stats: p.set_stats,
+            types: p.base_types,
+            base_types: p.base_types,
+            moves: p.moves,
+        };
+        if p.species == species::DITTO {
+            let max_pp = DEX.move_(m::TRANSFORM).pp * 8 / 5;
+            let pp = mon
+                .team
+                .filter(|team| team.moves.first() == Some(&m::TRANSFORM))
+                .and_then(|team| team.last_pp(0))
+                .unwrap_or(max_pp);
+            base.moves.clear();
+            base.moves.push(MoveSlot {
+                id: m::TRANSFORM,
+                pp,
+                max_pp,
+                ..Default::default()
+            });
+        } else if mon.own
+            && let Some(team) = mon.team.filter(|team| !team.moves.is_empty())
+        {
+            base.moves = team
+                .moves
+                .iter()
+                .enumerate()
+                .map(|(i, &id)| {
+                    let max_pp = team.max_pp[i].max(DEX.move_(id).pp);
+                    MoveSlot {
+                        id,
+                        max_pp,
+                        pp: team.last_pp(i).unwrap_or(max_pp),
+                        ..Default::default()
+                    }
+                })
+                .collect();
+        }
+        p.volatiles.set(V::TRANSFORMED);
+        p.volatile_counters.transform = Some(base);
+        p.base_types = active
+            .types
+            .unwrap_or_else(|| ctx.tables.species_types(t.species));
+        p.volatile_counters.types = Some(p.base_types);
+        if let Some(target) = source {
+            p.stats.0[1..].copy_from_slice(&target.stats.0[1..]);
+            if !mon.own {
+                // Our opponent copied a member of our own team. Its moves
+                // are known to us even if that opponent has not used them.
+                p.moves = target
+                    .moves
+                    .iter()
+                    .map(|slot| {
+                        let pp = DEX.move_(slot.id).pp.min(5);
+                        MoveSlot {
+                            id: slot.id,
+                            pp,
+                            max_pp: pp,
+                            target: slot.target,
+                            disabled: false,
+                        }
+                    })
+                    .collect();
+                if mon.ability().known().is_none() {
+                    p.ability = target.ability;
+                }
+                if let Some(id) = active.choice_move.or(active.last_move)
+                    && p.moves.iter().any(|slot| slot.id == id)
+                    && matches!(
+                        p.item,
+                        Some(i::CHOICE_SCARF | i::CHOICE_BAND | i::CHOICE_SPECS)
+                    )
+                    && !active.item_received
+                {
+                    p.volatiles.set(V::CHOICE_LOCK);
+                    p.volatile_counters.choice_lock = id;
+                    for slot in p.moves.iter_mut() {
+                        slot.disabled = slot.id != id;
+                    }
+                }
+            }
+        }
+        if mon.own {
+            for slot in p.moves.iter_mut() {
+                slot.max_pp = DEX.move_(slot.id).pp.min(5);
+                slot.pp = slot.pp.min(slot.max_pp);
+            }
+        }
+    }
+}
+
 /// Prefer a known user of a delayed move over an unrevealed teammate
 /// that happened to draw it. A called move may leave no known source.
 fn source(team: &[&MonRef<'_>], id: pikapro::data::MoveId) -> usize {
@@ -508,17 +687,28 @@ pub fn before_upkeep(history: &[String]) -> bool {
         .any(|s| s == "|upkeep")
 }
 
+pub(crate) fn foe_order<'a, 'b>(ctx: &'a ViewCtx<'b>) -> Vec<&'a MonRef<'b>> {
+    let mut foes: Vec<_> = ctx.mons[1].iter().filter(|p| p.present()).collect();
+    foes.sort_by_key(|p| (!p.is_active(), !p.is_fainted()));
+    foes
+}
+
 /// Construct an independent sample with our own side consistently at P1.
-pub fn draw(ctx: &ViewCtx<'_>, rng: &mut BattleRng, mid_turn: bool) -> Result<Battle, TeamError> {
+pub fn draw(
+    ctx: &ViewCtx<'_>,
+    rng: &mut BattleRng,
+    mid_turn: bool,
+    activations: [Activation; 2],
+    clues: Option<crate::evidence::Draw<'_>>,
+) -> Result<Battle, TeamError> {
     let mut own: Vec<_> = ctx.mons[0]
         .iter()
         .filter(|m| m.team_pos.is_some())
         .collect();
     own.sort_by_key(|p| p.team_pos);
-    let mut foes: Vec<_> = ctx.mons[1].iter().filter(|p| p.present()).collect();
-    foes.sort_by_key(|p| (!p.is_active(), !p.is_fainted()));
-    let ours = own.iter().map(|m| observed(ctx, m, rng)).collect();
-    let mut theirs: Vec<_> = foes.iter().map(|m| observed(ctx, m, rng)).collect();
+    let foes = foe_order(ctx);
+    let ours = own.iter().map(|m| observed(ctx, m, rng, clues)).collect();
+    let mut theirs: Vec<_> = foes.iter().map(|m| observed(ctx, m, rng, clues)).collect();
     let expected = ctx.sides[1].team_size.clamp(1, 6);
     // OU exposes every species during preview. An incomplete observation
     // must never be filled with partners from Random Battle.
@@ -529,15 +719,19 @@ pub fn draw(ctx: &ViewCtx<'_>, rng: &mut BattleRng, mid_turn: bool) -> Result<Ba
             max: expected,
         });
     }
+    let mut roster = clues.and_then(|c| c.roster).cloned();
     while theirs.len() < expected as usize {
-        let species = partner(&theirs, rng);
-        theirs.push(choose(
-            &Evidence {
-                species,
+        let proof = if let Some(r) = &mut roster {
+            let id = r.sample(unit(rng)).unwrap_or_else(|| partner(&theirs, rng));
+            r.add(id);
+            r.proof(id)
+        } else {
+            Evidence {
+                species: partner(&theirs, rng),
                 ..Default::default()
-            },
-            rng,
-        ));
+            }
+        };
+        theirs.push(choose(&proof, rng));
     }
     let seed = Seed::fast(rng.next_u32() as u64);
     let format = if ctx.tables.format == "gen9ou" {
@@ -597,7 +791,7 @@ pub fn draw(ctx: &ViewCtx<'_>, rng: &mut BattleRng, mid_turn: bool) -> Result<Ba
                 let known = ctx.sides[k];
                 let s = &mut state.sides[k];
                 for (j, mon) in team.iter().enumerate() {
-                    restore_mon(mon, &mut s.team[j], side, rng);
+                    restore_mon(mon, &mut s.team[j], side, rng, activations[k]);
                 }
                 s.total_fainted = known.fainted;
                 if known.tera_used {
@@ -638,6 +832,7 @@ pub fn draw(ctx: &ViewCtx<'_>, rng: &mut BattleRng, mid_turn: bool) -> Result<Ba
                     }
                 }
             }
+            restore_transforms(ctx, state, [&own, &foes]);
             pending(ctx, state, [&own, &foes], forced && !mid_turn);
             req
         },

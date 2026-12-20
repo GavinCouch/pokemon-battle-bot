@@ -31,6 +31,26 @@ The [opponent setup guide](../bench/README.md) describes how to run the same har
 
 The TypeScript `inference` player isolates the change in opponent information. It averages the original one-turn tactical scores over consistent sets for the active opponent. This makes the comparison against `tactical` easier to interpret.
 
+## Controlling the search
+
+The [guided engine](learning.md) shares the simulator and accepts the same search flags. These options let you isolate changes on the same observations.
+
+- `--worlds 8` asks for eight hypothetical opponents. `--threads 4` distributes the samples across four CPU workers. Use `--nodes` to select a fixed total number of simulations or omit it to use the benchmark clock.
+- `--hints` reweights candidates with public evidence over multiple turns, such as a missing recovery message after damage. These clues change likelihood and can be misleading if an effect was suppressed.
+- `--stratified` includes those clues and uses Latin hypercube sampling. For each observed opponent, group the remaining complete sets by item, ability and Tera type. Divide the probability distribution into equal intervals, draw once within each and independently shuffle the intervals across team samples for each member. This reduces clustering while preserving the distribution of each draw. The plan is generated before dispatch so thread count cannot change the fixed-work samples.
+- `--composition` adds public clues and [team-wide limits](../benchmarks/stage-5/#which-pokémon-could-still-be-hidden) to the teammate draw. It can run with `--stratified`. It filters new species as the hypothetical team fills up. The sampler still approximates pairwise frequencies, move synergies and the order in which teams were built.
+- `--matrix` experiments with a joint payoff table and regret matching at the root. It draws both sides' actions independently. A small development test was inconclusive, so the standard search keeps independent selection by each player.
+
+### Temporary forms
+
+Showdown's request lists Ditto's own stats even when it copies another Pokémon. The search keeps its original moves and stats for switching out and estimates the copied stats using the target's public row. If the target is on our team, we can use our own roster. The [regression battle](../benchmarks/stage-5/examples/52104624-1.json.gz) includes a turn on which Ditto has copied Terapagos and cannot use Tera. The tests check the legal choices from both seats. Hidden stat investments and unobserved PP use can still differ.
+
+### Stat boosts and switches
+
+The simulator counts Attack as stat zero. The array used to order moves starts with HP. The [stat conversion](../engine/src/damage.rs) uses the correct index in each representation and the multiplier for the revealed stat. The public `[fromitem]` tag distinguishes Booster Energy from a boost that ends when the weather or terrain changes. Unburden requires losing the item since the latest switch or drag. A returning Pokémon can have no item and no boost.
+
+The [regression checks](../scripts/check-situations.mjs) cover every boostable stat from both seats, a weather change and a returning Hawlucha. The [bulk checker](../scripts/check-native.mjs) independently reads `-start`, `-activate` and `-end` lines to check the current stat, source and multiplier. Hidden effects and changes of ability can still create uncertain cases.
+
 ## Reproduce a decision
 
 Use fixed work to compare changes without clock noise. The command below restores the first player's observations, then runs 10,000 simulations per nontrivial choice across eight samples. The recorded actions still determine the next request. The newly recommended action does not rewrite the game.

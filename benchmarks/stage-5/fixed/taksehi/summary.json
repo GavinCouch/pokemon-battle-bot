@@ -1,0 +1,55 @@
+{
+  "format": "gen9randombattle",
+  "revision": "fffbaec21d70695badea6bdf6b6c2d2747c56954",
+  "checkedAt": "2026-12-20T15:50:09.042Z",
+  "seed": 52132000,
+  "pairs": 1000,
+  "workers": 1,
+  "budgetMs": 100,
+  "playerA": {
+    "name": "guided",
+    "decisions": 39706,
+    "medianMs": 11.142,
+    "p95Ms": 35.568,
+    "maxMs": 157.547,
+    "overBudget": 18,
+    "fallbacks": 0,
+    "nodes": 74232775
+  },
+  "playerB": {
+    "name": "taksehi",
+    "decisions": 44900,
+    "medianMs": 1.084,
+    "p95Ms": 2.03,
+    "maxMs": 26.984,
+    "overBudget": 0,
+    "fallbacks": 0,
+    "nodes": 0
+  },
+  "games": 2000,
+  "wins": 1955,
+  "ties": 0,
+  "losses": 45,
+  "score": 0.9775,
+  "margin": 0.955,
+  "score95": [
+    0.971,
+    0.9835
+  ],
+  "margin95": [
+    0.942,
+    0.967
+  ],
+  "replicates": 10000,
+  "degenerate": false,
+  "aheadPairs": 955,
+  "evenPairs": 45,
+  "behindPairs": 0,
+  "verifiedReplays": 2000,
+  "turns": 34630,
+  "unavailable": 32,
+  "cpu": "Apple M5 Pro",
+  "node": "v26.10.0",
+  "nodePeakKiB": 268880,
+  "wallSeconds": 741.143
+}
