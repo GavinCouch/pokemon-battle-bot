@@ -10,7 +10,7 @@ import { match, replay, stream, type Replay, type Side } from './battle';
 import { competitor, type Competitor, type Decision, type Settings } from './competitor';
 import { checkData, FORMAT, REVISION } from './data';
 import { current, ouStats } from './freshness';
-import { rules, testFixture, type OUPool } from './formats';
+import { rules, testFixture, VARIETY_DIGEST, VARIETY_PAIRS, type OUPool } from './formats';
 import { pairedStats, timing } from './statistics';
 
 interface Config {
@@ -72,7 +72,7 @@ function prepare(config: Config, current: string | null) {
   const file = join(config.dir, 'run.json');
   const identity = createHash('sha256').update(JSON.stringify({
     format: config.format, revision: REVISION, seed: config.seed, pairs: config.pairs,
-    pool: config.pool, a: config.a, b: config.b, trace: config.trace, keep: config.keep,
+    pool: config.pool, variety: config.pool === 'variety' ? VARIETY_DIGEST : undefined, a: config.a, b: config.b, trace: config.trace, keep: config.keep,
     node: process.version, cpu: cpus()[0]?.model,
   })).digest('hex');
   if (config.resume) {
@@ -222,8 +222,9 @@ export async function benchmark(args: string[]) {
   assert(['all', 'losses', 'none'].includes(v.keep));
   const teamPool = v['ou-teams'];
   if (teamPool !== undefined) {
-    assert(v.format === 'gen9ou' && (teamPool === 'extended' || teamPool === 'mixed'),
-      'Choose extended or mixed teams for Gen 9 OU only');
+    assert(v.format === 'gen9ou' && (teamPool === 'extended' || teamPool === 'mixed' || teamPool === 'variety'),
+      'Choose extended, mixed or variety teams for Gen 9 OU only');
+    if (teamPool === 'variety') assert(pairs <= VARIETY_PAIRS, 'Do not reuse a roster in the same comparison');
     testFixture(seed + pairs - 1, teamPool);
   }
   const config: Config = {
@@ -272,6 +273,7 @@ export async function benchmark(args: string[]) {
   const games = rows.flatMap(r => r.games);
   const report = {
     ...rules(config.format), revision: REVISION, checkedAt,
+    ...(config.pool === 'variety' ? { variety: VARIETY_DIGEST } : {}),
     ...(config.format === 'gen9ou' ? { usage: ouStats, pool: config.pool } : {}), seed, pairs, workers: config.workers, budgetMs,
     ...(config.resume && { restoredGames: chunks.reduce((n, c) => n + c.restored, 0),
       resumeCheckedAt: latest, secondsIncludingInterruptions: (Date.now() - firstStart) / 1000 }),

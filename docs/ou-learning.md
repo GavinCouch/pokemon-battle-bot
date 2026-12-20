@@ -27,6 +27,8 @@ python -m unittest discover -s learning
 
 Both files contain six-member teams drawn from independent Showdown Battle Factory streams. Every roster must pass the current OU validator after packing and unpacking. The first training draw rejected 5,650 teams and the development draw rejected 713. Their random seeds differ from the team tournament, opponent prior and Showdown benchmarks. The generators can still produce similar sets. The trainer checks the split, rules revision and exact roster overlap before starting. The training source and the held-out development source must stay separate.
 
+An additional [dataset of reconstructed OU teams](../benchmarks/stage-6/ou/variety/) covers a wider range of species and strategies. It excludes lineups seen in either of these two original pools. The separate test split works with `--ou-teams variety` after local setup.
+
 ## Policy
 
 Start from the smaller Random Battle actor to transfer tactical features. In the OU environment, players receive their own private request plus public preview species and battle history. Preview is resolved by random ordering during training to expose the network to varied openings. The deployed player uses the [lead selector](../src/tactics/lead.ts). Only the 14 singles move, Tera and switch choices enter the policy. A waiting seat is excluded from the action loss. The environment rejects unresolved team preview masks.

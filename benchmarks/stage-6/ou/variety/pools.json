@@ -1,0 +1,31 @@
+{
+  "revision": "fffbaec21d70695badea6bdf6b6c2d2747c56954",
+  "format": "gen9ou",
+  "source": "jakegrigsby/metamon-teams",
+  "commit": "bff785c80a06273faee1c675d368948f5dd65d44",
+  "set": "hl_05_26",
+  "seed": "ou-variety-v1",
+  "counts": {
+    "sourceTeams": 43764,
+    "invalid": 0,
+    "blocked": 110,
+    "repeats": 35276
+  },
+  "splits": {
+    "test": {
+      "teams": 4000,
+      "species": 361,
+      "sha256": "b47e6521cdaeb15b914ecabc4b0979c09e6f04188d918370e67db71d2e102a06"
+    },
+    "dev": {
+      "teams": 2048,
+      "species": 307,
+      "sha256": "43420c8eb74f1a90a7b81abe06c80d6825c70ec15fb1d3f6d1eb58e8ca32cea4"
+    },
+    "train": {
+      "teams": 2330,
+      "species": 319,
+      "sha256": "b6f3fa2a191b91a645e438f3f4430912b95b260f3fab29129e3e1fe19583b56c"
+    }
+  }
+}
