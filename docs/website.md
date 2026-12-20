@@ -22,7 +22,7 @@ After a manual or partial choice, finish or cancel the decision in Showdown. Rec
 
 ![An example recommendation and simulated replies in a local test using the official client](showdown-panel.png)
 
-**Reading the estimates.** Search samples possible hidden teams and explores simultaneous actions. The percentages next to choices estimate outcomes in those simulations. The engine accounts for the number of visits when ranking options, so estimates can appear out of order. The reply bar counts opponents’ actions explored, including deliberate tests of risky lines. Neither display is a calibrated forecast of this opponent. Choose a [time budget](mac.md) that leaves time on your clock. Other [formats](formats.md) use tactical scoring and omit the search budget.
+**Reading the estimates.** Search samples possible hidden teams and explores simultaneous actions. The percentages next to choices estimate outcomes in those simulations. The engine compares each option against the alternatives on the same sampled teams. Ranking also considers how often the search explored an option, the initial policy score and the number of teams where it could test the choice. The top pick can have a slightly lower win estimate. When that happens the panel explains why. The reply bar counts opponents’ actions explored, including deliberate tests of risky lines. Neither display is a calibrated forecast of this opponent. Choose a [time budget](mac.md) that leaves time on your clock. Other [formats](formats.md) use tactical scoring and omit the search budget.
 
 Open **Search details** to compare the immediate risks of up to three choices. **Our side** and **Foe** show the share of trials in which at least one Pokémon on that side fainted before the next input from either player. A double knockout counts in both columns. A pivot or forced switch can stop the count partway through a turn. Hover over a percentage for the underlying counts. A low trial count makes a percentage especially uncertain.
 
@@ -36,7 +36,7 @@ The top choice can win without scoring an immediate knockout. A safer attack, a 
 - For a decision it copies the player’s own request and filtered battle events. These include the team, nicknames and revealed moves, items, effects, health and status. The adapter omits chat, credentials, private room suffixes and account fields. It has no access to the opponent’s hidden roster through the battle protocol. Treat your player view as private.
 - The [extension worker](../extension/site-worker.js) forwards that snapshot by native messaging. The Mac helper starts the bundled Node runtime and the appropriate player. A private Unix socket shares the process across browser profiles. Each profile has its own selection. Simultaneous claims on the same room and seat are rejected.
 - The [Mac player](../src/companion/website.ts) rebuilds the available actions using the pinned Showdown rules, checks the player’s history and validates the result. When an unsupported position prevents search, the panel can show a tactical fallback. The engine never learns from an online opponent in the background or sends this data to a training service.
-- Before submission the adapter checks the active tab, focus, room, seat, exact request, history and choice state again. It invokes the client’s own decision path. Showdown has final authority over legality. If the checks fail, play manually. Changes to either client may require a new adapter.
+- Before submission the adapter checks the active tab, focus, room, seat, exact request, history and choice state again. The worker targets the original [document ID](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/API/scripting/InjectionTarget) when available and checks that the page is still the one that opened the panel, even if a reload left the address unchanged. It invokes the client’s own decision path. Showdown has final authority over legality. If the checks fail, play manually. Changes to either client may require a new adapter.
 - **Local practice** is separate. Its loopback HTTP and WebSocket service starts only if requested. Programmatic training, loss analysis and benchmarks run directly against local simulation.
 
 ## Verify without contacting the website
@@ -91,8 +91,16 @@ On December 20, 2026 the Apple silicon package started its native helper with lo
 
 Two offline games used the current official client with the packaged extension. Chrome for Testing 161 played P1 for 30 turns with 33 accepted orders, including two forced switches and one Tera. Firefox 162 played P2 for 20 turns with 24 accepted orders, including three replacements. Neither game needed a correction. A separate Chrome practice game accepted 29 extension orders and shut down cleanly. These checks cover integration only. No live site, account or opponent was involved.
 
+### Search details and window changes
+
+The packaged risk table passed a 630-pixel window test. The analysis scrolls independently, leaving Pause, Stop and the play controls visible. The current client can update browser history when switching layouts. This once detached the panel during a resize. The worker now checks that the same isolated script still owns the seat. Reloading the page releases the selection, even at the same URL.
+
+Chrome for Testing 161 played a separate 26-turn OU game as P1 and submitted 32 orders, including five replacements. Firefox 162 played 20 turns as P2 with 24 orders and three replacements. On the classic client, Brave 1.101.67 played a Random Battle as P2 for 11 turns with 12 orders, one replacement and one Tera. All 68 orders were accepted on their first attempt. The Chromium runs tested the reload before reattaching and the resize with the table open.
+
 ### Joining a battle already in progress
 
 You can connect on a later turn. The helper reconstructs the position from the history in the selected room and your current request. It does not need to have been running at preview. Hidden information remains uncertain and some client histories may be incomplete.
 
 Using the packaged OU build, Chrome joined an offline OU game as P2 on turn 9 with 125 earlier events. Edge joined the classic client on turn 8 of a Random Battle as P1 with 89 earlier events. Both used guided search, displayed alternatives and submitted exactly one legal order before pausing. The test deliberately started each request counter above 100.
+
+The updated Edge 159 run on the current client connected as P2 on OU turn 9 with 125 earlier events. It verified release on reload, reconnected, and completed the match on turn 15. The engine made nine legal decisions, including two forced replacements and one Tera. There were no corrected requests.

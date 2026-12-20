@@ -160,29 +160,43 @@ export async function checkShowdown({ ctx, page, values, popup, until, faults })
   try {
     await offlineClient(ctx, client, showdown);
     await page.goto(url, { waitUntil: 'load', timeout: 45000 });
-    await until(async () => {
-      const current = await readState();
-      return current.connected === true || current.connected === 1;
-    }, 'The local client failed to initialize', 10000);
-    await send('|updateuser| ' + side + '|1|1|{}');
     const first = current();
     assert(first);
-    await send('>' + room + '\n|init|battle\n|title|p1 vs. p2\n' + first.view.events.join('\n'));
-    await delay(200);
-    if (values.guards) {
+    const initialID = nextRequest();
+    async function loadRoom(spectator) {
+      await until(async () => {
+        const current = await readState();
+        return current.connected === true || current.connected === 1;
+      }, 'The local client failed to initialize', 10000);
+      await send('|updateuser| ' + side + '|1|1|{}');
+      await send('>' + room + '\n|init|battle\n|title|p1 vs. p2\n' + first.view.events.join('\n'));
+      await delay(200);
+      if (spectator) {
+        await page.evaluate(({ room, modern }) => {
+          (modern ? window.PS : window.app).focusRoom(room);
+        }, { room, modern });
+        await popup(page, '#connect', 'Spectators cannot control');
+        assert.equal(await panel.count(), 0);
+      }
+      await send('>' + room + '\n|request|' + JSON.stringify({ ...first.view.request, rqid: initialID }));
       await page.evaluate(({ room, modern }) => {
-        (modern ? window.PS : window.app).focusRoom(room);
+        const app = modern ? window.PS : window.app;
+        app.focusRoom(room);
+        app.rooms[room].battle.seekTurn(Infinity);
       }, { room, modern });
-      await popup(page, '#connect', 'Spectators cannot control');
-      assert.equal(await panel.count(), 0);
+      await delay(700);
     }
-    await send('>' + room + '\n|request|' + JSON.stringify({ ...first.view.request, rqid: nextRequest() }));
-    await page.evaluate(({ room, modern }) => {
-      const app = modern ? window.PS : window.app;
-      app.focusRoom(room);
-      app.rooms[room].battle.seekTurn(Infinity);
-    }, { room, modern });
-    await delay(700);
+    await loadRoom(values.guards);
+    if (values.guards) {
+      await popup(page, '#connect');
+      await page.bringToFront();
+      await waitReady();
+      await page.reload({ waitUntil: 'load', timeout: 45000 });
+      await loadRoom(false);
+      assert.equal(await panel.count(), 0, 'Reload must revoke the selected seat');
+      assert(!(await orders()).some(v => /\/(?:choose|team) /.test(v)));
+      console.log('Reloaded the same battle. Control was released and no choices were sent.');
+    }
     console.log('Client ready', await readState());
     await popup(page, '#connect');
     await page.bringToFront();
@@ -332,6 +346,9 @@ export async function checkShowdown({ ctx, page, values, popup, until, faults })
       const trialRows = details.locator('tbody tr');
       const labels = await panel.locator('.row span').allTextContents();
       assert(labels.length >= 2 && labels.length <= 3);
+      assert.match(await panel.locator('.analysis').innerText(), /Estimated win chances/);
+      const pct = (await panel.locator('.row b').allTextContents()).map(t => parseInt(t));
+      assert.equal(await panel.locator('.rank').count(), Number(pct.some(n => n > pct[0])));
       assert.deepEqual(await trialRows.locator('th').allTextContents(), labels);
       for (let i = 0; i < labels.length; i++) {
         const [n, us, them] = await trialRows.nth(i).locator('td').allTextContents();
@@ -342,6 +359,11 @@ export async function checkShowdown({ ctx, page, values, popup, until, faults })
       if (capture) await panel.screenshot({ path: join(capture, 'details.png') });
       const size = page.viewportSize();
       await page.setViewportSize({ width: 1170, height: 630 });
+      // Resize may trigger history.replaceState on the selected URL.
+      // Repeat the event even if the client no longer does this itself.
+      await page.evaluate(() => history.replaceState(history.state, '', location.href));
+      await delay(700);
+      assert.equal(await panel.count(), 1, 'Lost the selected document while resizing');
       const scroll = panel.locator('.analysis');
       await until(() => scroll.evaluate(el => el.scrollHeight > el.clientHeight), 'Details should scroll');
       await scroll.evaluate(el => { el.scrollTop = el.scrollHeight; });

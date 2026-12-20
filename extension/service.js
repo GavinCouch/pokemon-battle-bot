@@ -197,11 +197,21 @@ api.tabs.onRemoved.addListener(id => {
   if (id === selected?.id) void release();
 });
 api.tabs.onUpdated.addListener((id, change) => {
-  if (change.status === 'loading' || (change.url && change.url !== service?.url)) {
-    if (id === selected?.id && (change.status === 'loading' || change.url !== selected?.url)) void release();
-    if (id === home && change.url && change.url !== service?.url + '#' + service?.ticket &&
-        change.url !== service?.url) home = undefined;
+  const c = selected;
+  if (id === c?.id) {
+    if ((change.url && change.url !== c.url) || (!c.site && change.status === 'loading')) {
+      void release();
+    } else if (c.site && c.mounted && change.status) {
+      // The official client can replace the current history entry on a
+      // resize. Chromium then reports "loading" on the very same document.
+      // Only the original isolated script can confirm this binding.
+      void tell(id, { op: 'site-bound', binding: c.binding }).then(reply => {
+        if (selected === c && !reply?.ok) void release();
+      });
+    }
   }
+  if (id === home && change.url && change.url !== service?.url + '#' + service?.ticket &&
+      change.url !== service?.url) home = undefined;
 });
 api.tabs.onActivated.addListener(({ tabId }) => {
   const c = selected;
