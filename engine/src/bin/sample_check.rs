@@ -18,9 +18,22 @@ fn main() {
         let mut extra = vec![];
         let mut type_checks = 0;
         let mut slots = vec![];
+        let mut roster = vec![];
         for draw in 0..3 {
             let mut b = sample::draw(&ctx, &mut rng, sample::before_upkeep(pos.history), None)
                 .map_err(|e| format!("{e:?}"))?;
+            if draw == 0 {
+                for p in b.state().sides[0].team.iter() {
+                    roster.push(json!({
+                        "name": DEX.species(p.species).name,
+                        "hp": p.hp,
+                        "stats":p.stats.0,
+                        "ability":DEX.ability(p.ability).name,
+                        "item":p.item.map_or("", |id|DEX.item(id).name),
+                        "moves":p.moves.iter().map(|mv| (DEX.move_(mv.id).name,mv.pp)).collect::<Vec<_>>()
+                    }));
+                }
+            }
             for k in 0..2 {
                 let side = &b.state().sides[k];
                 if draw == 0 {
@@ -94,7 +107,7 @@ fn main() {
             }
         }
         Ok(
-            json!({"action":pos.legal[0],"typeChecks":type_checks,"missing":missing,"extra":extra,"turn":ctx.view.turn(),"slots":slots}),
+            json!({"action":pos.legal[0],"roster":roster,"typeChecks":type_checks,"missing":missing,"extra":extra,"turn":ctx.view.turn(),"slots":slots}),
         )
     });
 }
