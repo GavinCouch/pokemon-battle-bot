@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { Dex, Teams, TeamValidator } from '#showdown';
+import { alterEVs } from './rare';
 import { FORMAT } from './data';
 
 // Adding a Showdown mod also requires a request test and a replay benchmark.
@@ -39,12 +40,13 @@ const cache = new Map<number, string>();
 // assign direct, nonwrapping indices so each seed gets two new teams.
 const extended = 1_000_000;
 const mixed = 1_000_000_000;
-export type OUPool = 'extended' | 'mixed';
+const rare = 3_000_000_000;
+export type OUPool = 'extended' | 'mixed' | 'rare';
 export function testFixture(seed: number, pool?: OUPool): Fixture {
   if (pool !== undefined) {
-    assert((pool === 'extended' || pool === 'mixed') &&
+    assert((pool === 'extended' || pool === 'mixed' || pool === 'rare') &&
       Number.isSafeInteger(seed) && seed >= 0 && seed < (mixed - extended) / 2, 'Invalid OU fixture');
-    const i = (pool === 'extended' ? extended : mixed) + 2 * seed;
+    const i = (pool === 'rare' ? rare : pool === 'extended' ? extended : mixed) + 2 * seed;
     return [i, i + 1];
   }
   const i = TRAIN_TEAMS + 2 * (seed % (TEST_TEAMS / 2));
@@ -70,6 +72,13 @@ export function validateOU(team: PokemonSet[]): string {
 }
 
 export function ouTeam(index: number): string {
+  if (Number.isSafeInteger(index) && index >= rare && index < rare + mixed - extended) {
+    const existing = cache.get(index);
+    if (existing) return existing;
+    const packed = rareFixture(index).packed;
+    cache.set(index, packed);
+    return packed;
+  }
   assert(Number.isInteger(index) && index >= 0 && (index < TRAIN_TEAMS + TEST_TEAMS ||
     (index >= extended && index < 2 * mixed - extended)), 'Invalid OU pool index');
   const existing = cache.get(index);
@@ -96,4 +105,22 @@ export function ouTeam(index: number): string {
     return packed;
   }
   throw Error('Unable to build a legal team for index ' + index);
+}
+
+export function rareFixture(index: number) {
+  assert(Number.isSafeInteger(index) && index >= rare && index < rare + mixed - extended);
+  for (let attempt = 0; attempt < 100; attempt++) {
+    const digest = createHash('sha256').update('ou-rare-v1/' + index + '/' + attempt).digest('hex').slice(0, 16);
+    const generator = Teams.getGenerator('gen9battlefactory', ('gen5,' + digest) as PRNGSeed);
+    generator.factoryTier = 'OU';
+    const source = generator.getTeam();
+    if (source.length !== 6 || TeamValidator.get('gen9ou').validateTeam(source)) continue;
+    const team = alterEVs(source, digest);
+    if (!team) continue;
+    // Round-trip and validate before either participant sees a request.
+    const restored = Teams.unpack(Teams.pack(team))!;
+    if (TeamValidator.get('gen9ou').validateTeam(restored)) continue;
+    return {source, packed:validateOU(restored),attempt};
+  }
+  throw Error('Could not prepare the requested OU EV test');
 }
