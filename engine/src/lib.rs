@@ -1,3 +1,4 @@
+pub mod composition;
 pub mod evidence;
 pub mod features;
 pub mod model;

@@ -1,0 +1,71 @@
+{
+  "revision": "fffbaec21d70695badea6bdf6b6c2d2747c56954",
+  "format": "gen9randombattle",
+  "seed": "gen5,a405cca9b71d01be",
+  "count": 20000,
+  "byKnown": [
+    {
+      "conditioned": {
+        "averageLogLoss": 6.208230642930849,
+        "brier": 0.9978670733591661
+      },
+      "excludedMass": 0.0010960905185692558,
+      "known": 1,
+      "original": {
+        "averageLogLoss": 6.209329704006663,
+        "brier": 0.9978674565791844
+      }
+    },
+    {
+      "conditioned": {
+        "averageLogLoss": 6.191487752138647,
+        "brier": 0.9978419565853698
+      },
+      "excludedMass": 0.009097704064680216,
+      "known": 2,
+      "original": {
+        "averageLogLoss": 6.200837658328637,
+        "brier": 0.9978528716690406
+      }
+    },
+    {
+      "conditioned": {
+        "averageLogLoss": 6.157309491136743,
+        "brier": 0.9977712968353659
+      },
+      "excludedMass": 0.03562681213876948,
+      "known": 3,
+      "original": {
+        "averageLogLoss": 6.19546088225583,
+        "brier": 0.9978297547677434
+      }
+    },
+    {
+      "conditioned": {
+        "averageLogLoss": 6.0774594769432175,
+        "brier": 0.9976056239626591
+      },
+      "excludedMass": 0.09259976537199041,
+      "known": 4,
+      "original": {
+        "averageLogLoss": 6.180913326602842,
+        "brier": 0.9977891728621086
+      }
+    },
+    {
+      "conditioned": {
+        "averageLogLoss": 5.944904260294486,
+        "brier": 0.9973081634549595
+      },
+      "excludedMass": 0.1897178834533987,
+      "known": 5,
+      "original": {
+        "averageLogLoss": 6.16987536504565,
+        "brier": 0.9977602476663957
+      }
+    }
+  ],
+  "example": null,
+  "excluded": 0,
+  "predictions": 100000
+}

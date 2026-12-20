@@ -101,3 +101,4 @@ async function compare(flags, begin) {
 
 await compare([], 53100200);
 await compare(['--stratified'], 53100300);
+await compare(['--stratified', '--composition'], 53100400);

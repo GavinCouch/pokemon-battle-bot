@@ -45,6 +45,22 @@ We replayed two [earlier search benchmarks](../stage-4/), with the PPO model obs
 
 For hidden items, adding public clues such as missed Leftovers recovery improved accuracy from 81.11% to 85.89% on [35,553 Foul Play positions](items/foul.json) and from 80.49% to 85.30% on [34,523 Laplace positions](items/laplace.json). We excluded ambiguous cases such as transformed Pokémon, disguises and item transfers. This is a separate prediction experiment. The main comparison above used the standard sampler.
 
+## Which Pokémon could still be hidden?
+
+We tested the [optional roster filter](../../engine/src/composition.rs) on [20,000 independent teams](items/teammates.json) from the pinned generator. After keeping the lead and shuffling the bench, we predicted each of the next five species before revealing it. The baseline uses individual frequencies and pairwise co-occurrence. The filter also considers shared types, weaknesses, level and incompatible support roles. The two distributions use the same frequencies for the Crowned and ordinary forms. All 100,000 actual reveals retained positive probability.
+
+| Members revealed | Baseline probability removed | Original log loss | Filtered log loss |
+| ---: | ---: | ---: | ---: |
+| 1 | 0.11% | 6.2093 | 6.2082 |
+| 2 | 0.91% | 6.2008 | 6.1915 |
+| 3 | 3.56% | 6.1955 | 6.1573 |
+| 4 | 9.26% | 6.1809 | 6.0775 |
+| 5 | 18.97% | 6.1699 | 5.9449 |
+
+Lower log loss means the distribution places more probability on the true reveal. Most uncertainty remains. A bench shuffled uniformly differs from a player choosing who to switch in. The filter handles a subset of the [team generator's rules](https://github.com/smogon/pokemon-showdown/blob/fffbaec21d70695badea6bdf6b6c2d2747c56954/data/random-battles/gen9/teams.ts). It does not infer the generation order or every ability and set interaction.
+
+An earlier check on 10,000 separate development teams falsely excluded nine reveals. Showdown lists Crowned Zacian and Zamazenta under their ordinary species with a Rusted Sword or Shield, while team generation uses the Crowned types. The sampler now keeps those variants separate and conditions compatible sets on visible level. A regression test checks both forms. To repeat the independent check after building both engines, run `node scripts/score-composition.mjs 20000`.
+
 ## Are the reported probabilities reliable?
 
 In the [guided audit](guided-vs-search/audit.json), the 6,088 decisions with estimates between 70 and 80% averaged 74.80% and eventually won 85.81% of the time. In the [network-only audit](policy-vs-search/audit.json), the 5,412 decisions in that range averaged 74.84% and won 66.61%. Every scored position counts, so longer games carry more weight. See also the [guided vs policy audit](guided-vs-policy/audit.json). The loss tags name an event near the largest estimate decline. Several events can coincide.

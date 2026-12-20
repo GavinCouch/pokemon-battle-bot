@@ -24,6 +24,7 @@ pub struct Options {
     pub hints: bool,
     pub matrix: bool,
     pub stratified: bool,
+    pub composition: bool,
 }
 impl Default for Options {
     fn default() -> Self {
@@ -37,6 +38,7 @@ impl Default for Options {
             hints: false,
             matrix: false,
             stratified: false,
+            composition: false,
         }
     }
 }
@@ -46,6 +48,11 @@ impl Options {
         let mut o = Self::default();
         let mut args = args.iter();
         while let Some(flag) = args.next() {
+            if flag == "--composition" {
+                o.hints = true;
+                o.composition = true;
+                continue;
+            }
             if flag == "--stratified" {
                 o.hints = true;
                 o.stratified = true;
@@ -537,6 +544,16 @@ pub fn consider(pos: &Information<'_, '_>, opt: &Options, scorer: &dyn Scorer) -
     if opt.nodes > 0 {
         worlds = worlds.min(opt.nodes);
     }
+    let roster =
+        (opt.composition && ctx.mons[1].iter().filter(|p| p.present()).count() < 6).then(|| {
+            let mut roster = crate::composition::Roster::empty();
+            for m in ctx.mons[1].iter().filter(|p| p.present()) {
+                if let Some(id) = m.species() {
+                    roster.add(id);
+                }
+            }
+            roster
+        });
     let plan = opt.stratified.then(|| {
         if let Some(prior) = clues.as_mut() {
             prior.group();
@@ -571,6 +588,7 @@ pub fn consider(pos: &Information<'_, '_>, opt: &Options, scorer: &dyn Scorer) -
             let mut rng = BattleRng::new(Seed::fast(seed));
             let draw = clues.as_ref().map(|posterior| crate::evidence::Draw {
                 posterior,
+                roster: roster.as_ref(),
                 strata: plan.as_ref().map(|samples| &samples[w]),
             });
             let Ok(mut b) = sample::draw(ctx, &mut rng, pos.mid_turn, draw) else {

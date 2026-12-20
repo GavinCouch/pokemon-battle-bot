@@ -267,6 +267,7 @@ impl Posterior {
 #[derive(Clone, Copy)]
 pub struct Draw<'a> {
     pub posterior: &'a Posterior,
+    pub roster: Option<&'a crate::composition::Roster>,
     pub strata: Option<&'a [f32; 6]>,
 }
 

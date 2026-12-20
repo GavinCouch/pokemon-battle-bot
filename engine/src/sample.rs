@@ -645,15 +645,19 @@ pub fn draw(
     foes.sort_by_key(|p| (!p.is_active(), !p.is_fainted()));
     let ours = own.iter().map(|m| observed(ctx, m, rng, clues)).collect();
     let mut theirs: Vec<_> = foes.iter().map(|m| observed(ctx, m, rng, clues)).collect();
+    let mut roster = clues.and_then(|c| c.roster).cloned();
     while theirs.len() < ctx.sides[1].team_size.clamp(1, 6) as usize {
-        let species = partner(&theirs, rng);
-        theirs.push(choose(
-            &Evidence {
-                species,
+        let proof = if let Some(r) = &mut roster {
+            let id = r.sample(unit(rng)).unwrap_or_else(|| partner(&theirs, rng));
+            r.add(id);
+            r.proof(id)
+        } else {
+            Evidence {
+                species: partner(&theirs, rng),
                 ..Default::default()
-            },
-            rng,
-        ));
+            }
+        };
+        theirs.push(choose(&proof, rng));
     }
     let seed = Seed::fast(rng.next_u32() as u64);
     let format = Format::gen9_random_battle();
