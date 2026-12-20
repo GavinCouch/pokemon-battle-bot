@@ -322,6 +322,9 @@ fn play(b: &mut Battle, pair: [usize; 2]) -> bool {
 #[derive(Clone)]
 struct Summary {
     root: Node,
+    // One entry per legal root action. Each column counts trials with
+    // at least one faint on our side or theirs before the next input.
+    faints: [[u32; 2]; N],
     reply_names: [Option<&'static str>; 4],
     edges: usize,
     terminals: usize,
@@ -394,6 +397,7 @@ fn simulate(
         && legal.iter().all(|actions| !actions.is_power_of_two()))
     .then(|| matrix::Matrix::new(&nodes[0]));
     let mut children: HashMap<Edge, usize> = HashMap::with_capacity(limit.min(2048));
+    let mut faints = [[0; 2]; N];
     let mut edges = 0;
     let mut terminals = 0;
     let mut path = Vec::with_capacity(opt.depth);
@@ -429,6 +433,15 @@ fn simulate(
             path.push((n, pair));
             if !play(&mut state, pair) {
                 return None;
+            }
+            if n == 0 {
+                // Stop before exploring any continuation. A pivot can end
+                // this interval early and a double knockout increments both.
+                for (k, total) in faints[pair[0]].iter_mut().enumerate() {
+                    *total += u32::from(
+                        state.state().sides[k].total_fainted > b.state().sides[k].total_fainted,
+                    );
+                }
             }
             edges += 1;
             if let Some(r) = state.result() {
@@ -476,6 +489,7 @@ fn simulate(
         analysis: opt.inspect.then(|| inspect(b, &nodes[0])),
         reply_names: reply_names(b, legal[1]),
         root: nodes.swap_remove(0),
+        faints,
         edges,
         terminals,
         depth,
@@ -551,6 +565,7 @@ fn pick(samples: &[Summary], legal: Legal, inspect: bool) -> Option<Value> {
     for a in indices(legal) {
         let (mut visits, mut advantage, mut score, mut mass, mut prior) = (0u32, 0., 0., 0., 0.);
         let mut count = 0;
+        let mut faints = [0; 2];
         for w in samples {
             let root = &w.root;
             let x = root.stats[0][a];
@@ -565,6 +580,8 @@ fn pick(samples: &[Summary], legal: Legal, inspect: bool) -> Option<Value> {
             let diff = q - root.mean();
             advantage += diff;
             visits += x.n;
+            faints[0] += w.faints[a][0];
+            faints[1] += w.faints[a][1];
             score += q;
             mass += x.n as f32 / root.visits.max(1) as f32;
             prior += x.prior;
@@ -584,7 +601,8 @@ fn pick(samples: &[Summary], legal: Legal, inspect: bool) -> Option<Value> {
         results.push((
             rank,
             json!({"action":protocol::command(a),"mean":probability,"fraction":mass*scale,
-            "visits":visits,"prior":prior*scale,"samples":count}),
+            "visits":visits,"prior":prior*scale,"samples":count,
+            "ownFaints":faints[0],"foeFaints":faints[1]}),
         ));
     }
     if results.is_empty() {
@@ -910,6 +928,41 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn count_only_faints_before_the_next_input_for_each_alternative() {
+        let b = duel(m::DARK_PULSE, 120);
+        let mut rng = BattleRng::new(Seed::fast(982));
+        let samples: Vec<_> = (0..4)
+            .map(|_| {
+                simulate(
+                    &b,
+                    5,
+                    &mut rng,
+                    &Heuristic,
+                    &Options::default(),
+                    (1024, None),
+                    (false, None),
+                )
+                .unwrap()
+            })
+            .collect();
+        let result = pick(&samples, 5, true).unwrap();
+        let rows = result["alternatives"].as_array().unwrap();
+        let top = rows.iter().find(|x| x["action"] == "move 2").unwrap();
+        let risk = rows.iter().find(|x| x["action"] == "move 1").unwrap();
+        // The reliable two-hit attack only gets an immediate KO on a crit.
+        // The riskier move wins on a hit and faints from crash damage otherwise.
+        let n = |row: &Value, field: &str| row[field].as_u64().unwrap();
+        assert!(n(top, "foeFaints") * 4 < n(top, "visits"), "{result}");
+        assert!(n(risk, "foeFaints") > n(risk, "ownFaints"));
+        assert!(n(risk, "ownFaints") > 0);
+        assert_eq!(
+            n(risk, "foeFaints") + n(risk, "ownFaints"),
+            n(risk, "visits")
+        );
+        assert_eq!(n(top, "visits") + n(risk, "visits"), 4096);
     }
 
     #[test]
