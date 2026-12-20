@@ -1,5 +1,6 @@
 //! Inference for learning/network.py. Weights stay resident and the
 //! executable needs neither a Python interpreter nor a GPU.
+use crate::dynamics::Dynamics;
 use crate::features::{GLOBAL, ROW, WIDTH};
 use crate::priors::REVISION;
 use safetensors::{Dtype, SafeTensors};
@@ -133,6 +134,15 @@ impl Network {
     }
 
     pub fn predict(&self, obs: &[f32], mask: &[bool; 14]) -> Prediction {
+        self.predict_with(obs, mask, None)
+    }
+
+    pub fn predict_with(
+        &self,
+        obs: &[f32],
+        mask: &[bool; 14],
+        dynamics: Option<&Dynamics>,
+    ) -> Prediction {
         assert_eq!(obs.len(), WIDTH);
         let n = self.width;
         let mut tmp = vec![0.; n * 21];
@@ -195,6 +205,12 @@ impl Network {
         let mut predictions = [0.; 29];
         self.outcomes.apply(context, &mut predictions);
         let value = (predictions[0] + 1.6 * obs[10] + 0.9 * obs[11]).tanh();
+        if let Some(net) = dynamics {
+            let delta = net.plan(context, value, obs, mask);
+            for (v, d) in logits.iter_mut().zip(delta) {
+                *v += d;
+            }
+        }
         Prediction {
             logits,
             value,

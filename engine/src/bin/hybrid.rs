@@ -1,4 +1,5 @@
 use battle_engine::{
+    dynamics::Dynamics,
     features::{Features, WIDTH},
     guidance::Guidance,
     illusion,
@@ -43,6 +44,9 @@ fn main() -> Result<(), Box<dyn Error>> {
         false
     };
     let ou_policy = pop(&mut args, "--ou-policy")?;
+    let dynamics = pop(&mut args, "--dynamics")?
+        .map(|path| Dynamics::load(Path::new(&path), ou_policy.as_deref().map(Path::new)))
+        .transpose()?;
     let ou_value = pop(&mut args, "--ou-value")?;
     let ou = transfer || ou_policy.is_some() || ou_value.is_some();
     let policy = pop(&mut args, "--policy")?
@@ -92,7 +96,7 @@ fn main() -> Result<(), Box<dyn Error>> {
                 }
                 let mut x = [0.; WIDTH];
                 Features.encode(&view, pos.channel.tables(), &mut x);
-                model.predict(&x, &protocol::mask(pos.legal))
+                model.predict_with(&x, &protocol::mask(pos.legal), dynamics.as_ref())
             });
         let guidance = Guidance {
             prediction,

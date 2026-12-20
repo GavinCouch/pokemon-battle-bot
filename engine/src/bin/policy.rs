@@ -1,4 +1,5 @@
 use battle_engine::{
+    dynamics::Dynamics,
     features::{Features, GLOBAL, ROW, WIDTH},
     model::Network,
     protocol,
@@ -14,6 +15,15 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .ok_or("Expected a .safetensors checkpoint")?;
     let ou = std::env::args().any(|s| s == "--ou");
     let model = Network::load_for(&path, if ou { "gen9ou" } else { "gen9randombattle" })?;
+    let dynamics = if let Some(i) = std::env::args().position(|a| a == "--dynamics") {
+        let weights = std::env::args().nth(i + 1).ok_or("Missing dynamics file")?;
+        Some(Dynamics::load(
+            std::path::Path::new(&weights),
+            ou.then_some(path.as_path()),
+        )?)
+    } else {
+        None
+    };
     let inspect = std::env::args().any(|s| s == "--inspect");
     let forecast = std::env::args().any(|s| s == "--forecast");
     let decide = |pos: protocol::Position<'_>| {
@@ -21,7 +31,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let mut x = [0.; WIDTH];
         Features.encode(&view, pos.channel.tables(), &mut x);
         let mask = protocol::mask(pos.legal);
-        let pred = model.predict(&x, &mask);
+        let pred = model.predict_with(&x, &mask, dynamics.as_ref());
         let action = (0..14)
             .filter(|&i| mask[i])
             .max_by(|&i, &j| pred.logits[i].total_cmp(&pred.logits[j]))
