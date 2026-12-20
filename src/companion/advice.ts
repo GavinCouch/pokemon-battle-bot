@@ -29,15 +29,37 @@ function searchDetails(answer: Decision, visits: NonNullable<Decision['replyVisi
   return { simulations, moves: rows };
 }
 
+// Count trials where at least one Pokémon fainted on a side before
+// either player was asked for another choice. A trial may count for both.
+type Alternative = NonNullable<Decision['alternatives']>[number];
+function outcomes(rows: Alternative[], simulations: number | undefined) {
+  if (!Number.isSafeInteger(simulations) || !simulations || simulations < 1) return;
+  let left = simulations;
+  const seen = new Set<string>();
+  const counts = [];
+  for (const { action, visits, ownFaints, foeFaints } of rows) {
+    if (seen.has(action) || visits === undefined || ownFaints === undefined || foeFaints === undefined ||
+        !Number.isSafeInteger(visits) || visits < 1 || visits > left ||
+        !Number.isSafeInteger(ownFaints) || ownFaints < 0 || ownFaints > visits ||
+        !Number.isSafeInteger(foeFaints) || foeFaints < 0 || foeFaints > visits) return;
+    left -= visits;
+    seen.add(action);
+    counts.push({ visits, ownFaints, foeFaints });
+  }
+  return counts;
+}
+
 export function advice(offer: Pick<Offer, 'legal'>, answer: Decision, execute: boolean) {
   assert(offer.legal.includes(answer.action), 'Engine returned an unavailable action');
   // Never forward the worker's sampled rosters or arbitrary attachments.
   // The browser can see only estimates for available actions on this turn.
-  const alternatives = !execute && answer.alternatives?.[0]?.action === answer.action
+  const rows = !execute && answer.alternatives?.[0]?.action === answer.action
     ? answer.alternatives.slice(0, 3).filter(entry => offer.legal.includes(entry.action) &&
       Number.isFinite(entry.mean) && entry.mean >= 0 && entry.mean <= 1)
-      .map(({ action, mean }) => ({ action, mean }))
     : undefined;
+  const counts = rows && outcomes(rows, answer.simulations);
+  const alternatives = rows?.map(({ action, mean }, i) =>
+    ({ action, mean, ...(counts && { immediate: counts[i] }) }));
   const replies = !execute && alternatives && answer.replyVisits;
   let replyVisits: Decision['replyVisits'];
   if (replies) {

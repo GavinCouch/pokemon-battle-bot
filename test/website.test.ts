@@ -130,7 +130,7 @@ function classic() {
   };
   const app = { rooms: { [id]: room }, curRoom: room,
     socket: { readyState: 1 }, user: { get: () => 'p1' } };
-  const win: any = { app, Config: { server: { id: 'showdown' } } };
+  const win: any = { app, performance: { timeOrigin: 42741 }, Config: { server: { id: 'showdown' } } };
   win.top = win;
   const location = { origin: 'https://play.pokemonshowdown.com', pathname: '/' + id, hash: '' };
   const doc = { visibilityState: 'visible', hasFocus: () => true };
@@ -148,6 +148,17 @@ test('read only this seat. Ignore chat, arbitrary commands and private-room cred
   assert(client({ expected: view, action: 'move 1' }).sent);
   assert.equal(client({ expected: view, action: 'move 1' }).state, 'waiting');
   assert.deepEqual(order, ['move 1']);
+});
+
+test('a reload at the same address cannot inherit an order from the original document', () => {
+  const { client, win, order } = classic();
+  const { view, documentStart } = client();
+  assert.equal(documentStart, 42741);
+  assert(!view.includes('documentStart'));
+  win.performance.timeOrigin++;
+  assert.equal(client().view, view);
+  assert.match(client({ expected: view, action: 'move 1', documentStart }).error, /reloaded/);
+  assert.deepEqual(order, []);
 });
 
 test('changed room, tab, request, order, account, connection and history block submission', () => {

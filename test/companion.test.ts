@@ -7,6 +7,7 @@ import { WebSocket } from 'ws';
 import { FORMAT } from '../src/data';
 import { engineFactory, limits, type Factory } from '../src/companion/engine';
 import { decoder, frame } from '../src/companion/native';
+import { advice } from '../src/companion/advice';
 import { Room } from '../src/companion/room';
 import { LocalServer } from '../src/companion/server';
 import { tactical } from '../src/tactics/rank';
@@ -222,4 +223,23 @@ test('Suggest only shares bounded scores for legal choices and omits private ana
   assert.equal(turn.alternatives, undefined);
   assert.equal(turn.replyVisits, undefined);
   assert.equal(turn.details, undefined);
+});
+
+test('return immediate faint counts only for consistent trials of visible suggestions', () => {
+  const legal = ['move 1', 'move 2'];
+  const first = { action: legal[0], mean: .6, visits: 8, ownFaints: 2, foeFaints: 7, private: 'hidden' };
+  const second = { action: legal[1], mean: .5, visits: 2, ownFaints: 0, foeFaints: 1 };
+  const answer = { action: legal[0], alternatives: [first, second], simulations: 10 };
+  const shown = advice({ legal }, answer, false);
+  assert.deepEqual(shown.alternatives?.map(a => a.immediate), [
+    { visits: 8, ownFaints: 2, foeFaints: 7 },
+    { visits: 2, ownFaints: 0, foeFaints: 1 },
+  ]);
+  assert(!JSON.stringify(shown).includes('hidden'));
+  assert.equal(advice({ legal }, answer, true).alternatives, undefined);
+  for (const bad of [{ visits: 3 }, { visits: 0 }, { ownFaints: NaN }, { foeFaints: 3 },
+      { ownFaints: -1 }, { foeFaints: 1.2 }, { action: 'move 1' }]) {
+    const result = advice({ legal }, { ...answer, alternatives: [first, { ...second, ...bad }] }, false);
+    assert(result.alternatives?.every(row => !row.immediate));
+  }
 });
