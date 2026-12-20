@@ -316,6 +316,7 @@ fn play(b: &mut Battle, pair: [usize; 2]) -> bool {
 #[derive(Clone)]
 struct Summary {
     root: Node,
+    reply_names: [Option<&'static str>; 4],
     edges: usize,
     terminals: usize,
     depth: usize,
@@ -454,6 +455,7 @@ fn simulate(
     }
     Some(Summary {
         analysis: opt.inspect.then(|| inspect(b, &nodes[0])),
+        reply_names: reply_names(b, legal[1]),
         root: nodes.swap_remove(0),
         edges,
         terminals,
@@ -476,6 +478,50 @@ fn reply_visits<'a>(roots: impl Iterator<Item = &'a Node>) -> [u64; 3] {
         }
     }
     totals
+}
+
+// Only the simulator's move request can identify a forced action. Looking
+// up slot zero directly can call a Recharge or Struggle the wrong move.
+fn reply_names(b: &Battle, mask: Legal) -> [Option<&'static str>; 4] {
+    use pikapro::{data::gen9::DEX, request::MoveChoices};
+    if mask & 0xff == 0 {
+        return [None; 4];
+    }
+    let Some(request) = b.active_request(SideId::P2, 0) else {
+        return [None; 4];
+    };
+    match request.moves {
+        MoveChoices::Recharge => [Some("Recharge"); 4],
+        MoveChoices::Locked(id) => [Some(DEX.move_(id).name); 4],
+        MoveChoices::Moves(moves) if b.state().sides[1].team[0].has_usable_move() => {
+            std::array::from_fn(|i| moves.get(i).map(|m| DEX.move_(m.id).name))
+        }
+        _ => [Some("Struggle"); 4],
+    }
+}
+
+// Pool by move name across independently sampled teams. Slot numbers may
+// differ in every simulation. A move with and without Tera counts once per
+// root visit. Expose no individual sample or additional team information.
+fn explored_moves(samples: &[Summary]) -> Vec<Value> {
+    let mut visits = std::collections::BTreeMap::new();
+    for world in samples {
+        for a in indices(world.root.mask[1] & 0xff) {
+            let n = world.root.stats[1][a].n;
+            if n > 0
+                && let Some(name) = world.reply_names[a / 2]
+            {
+                *visits.entry(name).or_insert(0u64) += u64::from(n);
+            }
+        }
+    }
+    let mut ranked = visits.into_iter().collect::<Vec<_>>();
+    ranked.sort_by_key(|&(_, n)| std::cmp::Reverse(n));
+    ranked
+        .into_iter()
+        .take(3)
+        .map(|(name, visits)| json!({ "name": name, "visits": visits }))
+        .collect()
 }
 
 fn pick(samples: &[Summary], legal: Legal, inspect: bool) -> Option<Value> {
@@ -539,6 +585,7 @@ fn pick(samples: &[Summary], legal: Legal, inspect: bool) -> Option<Value> {
         "reason":format!("Compared simultaneous replies across {worlds} sampled teams, reaching {depth} decisions ahead")});
     let [ordinary, tera, switches] = reply_visits(samples.iter().map(|s| &s.root));
     if ordinary + tera > 0 {
+        out["replyMoves"] = json!(explored_moves(samples));
         out["replyVisits"] = json!({"move":ordinary,"tera":tera,"switch":switches});
     }
     if inspect {
@@ -794,6 +841,46 @@ mod tests {
             assert_eq!(decision["action"], desired, "{decision}");
             assert!(decision["terminal"].as_u64().unwrap() > 6_000);
         }
+    }
+
+    #[test]
+    fn reply_names_combine_move_slots_tera_and_independent_worlds() {
+        let b = duel(m::DARK_PULSE, 120);
+        let mut rng = BattleRng::new(Seed::fast(8));
+        let mut first = simulate(
+            &b,
+            5,
+            &mut rng,
+            &Heuristic,
+            &Options::default(),
+            (2, None),
+            (false, None),
+        )
+        .unwrap();
+        assert_eq!(first.reply_names[0], Some("Dark Pulse"));
+        assert_eq!(reply_names(&b, 1 << PASS), [None; 4]);
+        let mut second = first.clone();
+        first.root.mask[1] = 0xff;
+        first.reply_names = [
+            Some("Surf"),
+            Some("Protect"),
+            Some("Dark Pulse"),
+            Some("U-turn"),
+        ];
+        second.root.mask[1] = 1 << 6;
+        second.reply_names[3] = Some("Dark Pulse");
+        for (idx, visits) in [1, 1, 2, 0, 1, 2, 1, 0].into_iter().enumerate() {
+            first.root.stats[1][idx].n = visits;
+        }
+        second.root.stats[1][6].n = 3;
+        assert_eq!(
+            explored_moves(&[first, second]),
+            vec![
+                json!({"name":"Dark Pulse","visits":6}),
+                json!({"name":"Protect","visits":2}),
+                json!({"name":"Surf","visits":2}),
+            ]
+        );
     }
 
     #[test]

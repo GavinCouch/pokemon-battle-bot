@@ -7,7 +7,7 @@
 
 1. [Set up your browser and Mac helper once](mac.md). You can quit the setup app.
 2. On [play.pokemonshowdown.com](https://play.pokemonshowdown.com/), select your own battle room. Open the extension and choose **Connect to battle**. The browser launches the helper on demand. Analysis needs neither a local Showdown server nor a hosted AI account.
-3. Confirm the format and side in the panel. Drag it by its title or minimize it. The first connection leaves all play controls off. Opening a different tab does not transfer control.
+3. Confirm the format and side in the panel. **Guided search** automatically uses the [Gen 9 OU policy](ou-learning.md) in OU and the [Random Battle policy](learning.md) in that format. Other formats use tactical scoring. Drag it by its title or minimize it. The first connection leaves all play controls off. Opening a different tab does not transfer control.
 
 | Control | Effect |
 | --- | --- |
@@ -23,6 +23,10 @@ After a manual or partial choice, finish or cancel the decision in Showdown. Rec
 ![An example recommendation and simulated replies in a local test using the official client](showdown-panel.png)
 
 **Reading the estimates.** Search samples possible hidden teams and explores simultaneous actions. The percentages next to choices estimate outcomes in those simulations. The engine accounts for the number of visits when ranking options, so estimates can appear out of order. The reply bar counts opponents’ actions explored, including deliberate tests of risky lines. Neither display is a calibrated forecast of this opponent. Choose a [time budget](mac.md) that leaves time on your clock. Other [formats](formats.md) use tactical scoring and omit the search budget.
+
+Open **Search details** to see how many simulations the engine ran and which opposing moves it tested most often. A move keeps its name when used with Tera. The panel counts root choices across all sampled teams and our candidate actions, even when a knockout would prevent the reply. A high count means the search spent time on that possibility. Only moves actually shown in the battle log are confirmed.
+
+<img src="showdown-details.png" width="338" alt="The expanded search details show three hypothetical opposing moves and the number of trials for each">
 
 ## What runs where
 
@@ -53,7 +57,7 @@ Set `APP` to the extracted app path and `BROWSER` to a Chromium-based browser ex
 
 ```sh
 node scripts/check-site-host.mjs "$APP"
-node scripts/check-browser.mjs --app "$APP" --browser "$BROWSER" --client "$CLIENT" --showdown new --format gen9ou --guards
+node scripts/check-browser.mjs --app "$APP" --browser "$BROWSER" --client "$CLIENT" --showdown new --format gen9ou --guards --expect-details
 node scripts/check-browser.mjs --app "$APP" --browser "$BROWSER" --client "$CLIENT" --showdown old --seat p2 --format gen9randombattle
 ```
 
@@ -76,3 +80,9 @@ node scripts/check-firefox.mjs --app "$APP" --browser "$FIREFOX" --driver "$DRIV
 ```
 
 The [native test](../scripts/check-site-host.mjs) launched the packaged helper cold, opened a seat in each of the three formats and checked that the companion process had no listening TCP socket during analysis.
+
+### Packaged Gen 9 OU check
+
+On December 20, 2026 the Apple silicon package started its native helper with local practice closed. The helper produced five legal decisions each in OU, Random Battle and Random Doubles without opening an HTTP listener. The first two used guided search. Doubles used tactical scoring.
+
+Two offline games used the current official client with the packaged extension. Chrome for Testing 161 played P1 for 30 turns with 33 accepted orders, including two forced switches and one Tera. Firefox 162 played P2 for 20 turns with 24 accepted orders, including three replacements. Neither game needed a correction. A separate Chrome practice game accepted 29 extension orders and shut down cleanly. These checks cover integration only. No live site, account or opponent was involved.

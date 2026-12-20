@@ -23,6 +23,8 @@ The benchmark’s original test pool is unchanged. Two other choices give each s
 - `--ou-teams extended` draws additional Battle Factory OU teams.
 - `--ou-teams mixed` brings in two members per side from UU, RU, NU or PU factory teams before validation. Each whole team must pass OU rules. This stresses the hidden-set model with less common opponents. It is a synthetic test and does not estimate the distribution of ladder teams.
 
+In [2,000 mixed-team games](../benchmarks/stage-6/ou/coverage/), search with the extended sample won 56.70% against search with the original sample alone. The paired 95% interval was 54.75–58.70%.
+
 Neither pool draws any sets from the file used by the search engine. Use `search-reference` alongside `search` with an explicit `--b-command` to compare two native binaries with identical preview handling.
 
 ```sh

@@ -7,14 +7,16 @@ import type { ChoiceRequest } from '#showdown/side';
 import { stream } from '../src/battle';
 import { layout } from '../src/companion/layout';
 import { websiteOffer, type Snapshot, type SiteGame } from '../src/companion/website';
+import { fixtureTeam } from './format-teams';
 
 const sides: SideID[] = ['p1', 'p2', 'p3', 'p4'];
 const players = [1, 2, 3, 4] as const;
 
-function player(seed: number, format: string, name: SideID) {
+function player(seed: number, format: string, name: SideID, fixtures: boolean) {
   const f = Dex.formats.get(format);
   const init = { name, seed: stream(seed, name + '-team') };
   if (f.team) return init;
+  if (fixtures) return { ...init, team: fixtureTeam(seed, format, name) };
   const rules = Dex.formats.getRuleTable(f);
   const custom = format.endsWith('customgame') && rules.maxTeamSize > 6;
   const validator = TeamValidator.get(format);
@@ -37,11 +39,12 @@ function player(seed: number, format: string, name: SideID) {
   throw Error('Could not generate a valid fixture for ' + format);
 }
 
-export function* layoutMatch(seed: number, format: string) {
+export function* layoutMatch(seed: number, format: string, fixtures = false) {
   const gameType = Dex.formats.get(format).gameType as SiteGame;
   const { four } = layout(gameType);
   const events: Record<SideID, string[]> = { p1: [], p2: [], p3: [], p4: [] };
   const pending = new Map<SideID, ChoiceRequest>();
+  const previous = new Map<SideID, string>();
   let unavailable = 0, step = 0, why = '';
   const send = (kind: string, data: string | string[]) => {
     if (kind === 'update') {
@@ -63,8 +66,8 @@ export function* layoutMatch(seed: number, format: string) {
     }
   };
   const battle = new Battle({ formatid: toID(format), send, seed: stream(seed, 'layout'),
-    p1: player(seed, format, 'p1'), p2: player(seed, format, 'p2'),
-    ...(four && { p3: player(seed, format, 'p3'), p4: player(seed, format, 'p4') }) });
+    p1: player(seed, format, 'p1', fixtures), p2: player(seed, format, 'p2', fixtures),
+    ...(four && { p3: player(seed, format, 'p3', fixtures), p4: player(seed, format, 'p4', fixtures) }) });
   try {
     battle.sendUpdates();
     while (!battle.ended) {
@@ -83,8 +86,13 @@ export function* layoutMatch(seed: number, format: string) {
       assert.equal(decisions.length, current.length);
       for (const [i, offer] of current.entries()) {
         const action = decisions[i];
+        if (previous.has(offer.side)) {
+          assert.notEqual(action, previous.get(offer.side), 'Repeated an unavailable choice on a correction');
+          previous.delete(offer.side);
+        }
         const before = unavailable;
         if (!battle.choose(offer.side, action)) {
+          previous.set(offer.side, action);
           assert(unavailable === before + 1 && pending.has(offer.side),
             format + ' ' + seed + ' ' + offer.side + ' ' + step + ' ' + action + ' ' + why);
         }

@@ -13,6 +13,8 @@ All automated tests, training and benchmarks use local simulations. **Local prac
 
 ## Measured results
 
+**Gen 9 OU** uses a [dedicated policy](models/ou/) trained by playing both sides of local matches. The packaged checkpoint learned from 43,008,000 positions and won [1,972 of 2,048 development games](benchmarks/stage-6/ou/learning/) against Pikapro’s Simple player without search. In a separate [local Showdown experiment](benchmarks/stage-6/ou/guidance/), adding guidance from the earlier Random Battle models to OU search won 1,294 of 2,000 games against plain search (64.70%, paired 95% interval 62.70–66.60%). The two tests used different opponents and engines.
+
 **69.85% against Foul Play.** The guided player won [1,397 of 2,000 Gen 9 Random Battles](benchmarks/stage-5/foul/summary.json) with no ties or fallback choices. The paired 95% interval was **67.95–71.85%**. Each player had a soft 100 ms target on the same CPU. Median time was 98.60 ms for guided search and 92.08 ms for Foul Play. See [the comparison](benchmarks/stage-5/#guided-search-against-foul-play) for overruns, rules and limitations.
 
 In [6,000 seat-swapped battles](benchmarks/stage-5/README.md), the learned player with search won **1,109 of 2,000 against search alone** (55.45%, paired 95% interval 53.40–57.45%) and **1,367 of 2,000 against the neural policy alone** (68.35%, 66.40–70.25%). The neural policy by itself won 38.85% against search. The hybrid was the strongest of those three at the tested 100 ms target. A [wider policy](benchmarks/stage-5/policy-upgrade/) later won 56.10% against the original in 4,000 games without search. With search, the two policies split 2,000 games evenly. The report includes the training logs, calibration errors, prediction accuracy and every paired outcome.
@@ -29,12 +31,12 @@ In [Gen 9 OU](benchmarks/stage-6/#search-after-ou-preview), search won **1,773 o
 
 - **TypeScript and Node.js** run the pinned Showdown simulator, split private messages between players, enforce legal choices and verify replays. No account is required.
 - **Rust and Rayon** sample plausible teams and explore simultaneous decisions through a pinned Pikapro build. The Monte Carlo search tests both sides' moves, switches and Tera options under different damage rolls, then combines results across hidden teams. The [search guide](docs/search.md) covers the algorithm, build, time controls and debugging.
-- **Python, PyTorch and NumPy** train on local self-play. A policy network ranks choices and forecasts the opponent's next action category. A second model estimates the chance of winning from sampled positions. The [reply predictor](benchmarks/stage-5/replies/) also estimates exact moves, Tera and switches from the opponent’s perspective using sampled sets. The [learning guide](docs/learning.md) covers PPO, search guidance, model verification and training. The [shipped models](models/random/) run directly in Rust.
+- **Python, PyTorch and NumPy** train on local self-play. A policy network ranks choices and forecasts the opponent's next action category. A second model estimates the chance of winning from sampled positions. The [reply predictor](benchmarks/stage-5/replies/) also estimates exact moves, Tera and switches from the opponent’s perspective using sampled sets. The [learning guide](docs/learning.md) covers PPO, search guidance, model verification and training. Rust runs the [Gen 9 OU](docs/ou-learning.md) and [Random Battle](models/random/) models directly.
 - **Swift and a Manifest V3 extension** connect a selected browser tab to the engine using native messaging. Showdown handles the match. A separate loopback HTTP and WebSocket service starts only for local practice.
 
 ### Limitations
 
-The extension works with an existing player seat. It cannot sign you in, queue for battles or play console games. Changes to Showdown’s client or rules may break the integration. Search covers Gen 9 OU and Random Battle. Most other formats use tactical scoring. [Experimental layouts](benchmarks/website/) have less testing, and custom rules may require manual play. The first shipped neural weights are specific to Gen 9 Random Battle. The sampled teams can be wrong. Unknown abilities, item swaps, Illusion and pending effects can change an evaluation. The search has finite depth, uses approximate values for unfinished lines and can overestimate a predictable opponent. Prediction scores are imperfectly calibrated. Random teams, misses, critical hits and opposing decisions can all turn a game. The project has no verified global ranking or guarantee of a particular win rate.
+The extension works with an existing player seat. It cannot sign you in, queue for battles or play console games. Changes to Showdown’s client or rules may break the integration. Search covers Gen 9 OU and Random Battle. Most other formats use tactical scoring. [Experimental layouts](benchmarks/website/) have less testing, and custom rules may require manual play. OU and Random Battle each have their own action model. Both use a position evaluator trained on Random Battle. The OU training teams cover only a sample of possible lineups. The sampled teams can be wrong. Unknown abilities, item swaps, Illusion and pending effects can change an evaluation. The search has finite depth, uses approximate values for unfinished lines and can overestimate a predictable opponent. Prediction scores are imperfectly calibrated. Random teams, misses, critical hits and opposing decisions can all turn a game. The project has no verified global ranking or guarantee of a particular win rate.
 
 
 ## Run a pair of battles
@@ -57,17 +59,18 @@ Each matchup runs twice. The policies switch sides while both starting teams and
 
 Only the referee knows both teams and the simulator seed. Each player receives its own choice request and filtered battle events. Replays include the matchup seed, ordered choices, outcome, and spectator log. They omit wall-clock timestamps. Invalid actions, unresolved requests, and replay differences stop the run with a nonzero exit status.
 
-## Use guided search for Gen 9 Random Battles
+## Use guided search for Gen 9 OU or Random Battle
 
 With Rust and Cargo installed, build the native engine and run a small local comparison. The trained model files are included. Training is optional.
 
 ```sh
 npm run engine:build
 npm run engine:test
-npm run benchmark -- --a hybrid --b search --pairs 10 --workers 2 --budget 100 --seed 90254 --out runs/guided
+npm run benchmark -- --format gen9ou --a hybrid --b search --pairs 10 --workers 2 --budget 100 --seed 90254 --out runs/ou-guided
+npm run benchmark -- --format gen9randombattle --a hybrid --b search --pairs 10 --workers 2 --budget 100 --seed 90274 --out runs/guided
 ```
 
-For Gen 9 OU use `npm run benchmark -- --format gen9ou --a search --b tactical --pairs 10 --budget 100`. Both players choose a lead from team preview. The other 11 [supported formats](docs/formats.md) use generation-specific tactical estimates or joint actions for doubles.
+In Gen 9 OU both players choose a lead from team preview. The other 11 [practice presets](docs/formats.md) use generation-specific tactical estimates or joint actions for doubles. The [extension handles a wider range of formats](benchmarks/website/).
 
 ## Tactical play
 

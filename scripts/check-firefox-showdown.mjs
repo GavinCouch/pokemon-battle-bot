@@ -107,6 +107,7 @@ export async function offlineFirefox({ values, ws, wd, script, popup, until, win
     const send = frame => js((modern, line) => { (modern ? window.PS : window.app).receive(line); }, modern, frame);
     await send('|updateuser| ' + side + '|1|1|{}');
     let offers = sim.next(), last = [], step = 0, replacements = 0;
+    let lastOrder, correctedOrders = 0;
     while (!offers.done) {
       const our = offers.value.find(o => o.side === side);
       let decision;
@@ -147,6 +148,11 @@ export async function offlineFirefox({ values, ws, wd, script, popup, until, win
         assert.equal(orders.length, step);
         decision = decodeOrder(orders.at(-1), room, step);
         assert(our.legal.includes(decision), 'Unrecognized order ' + decision);
+        if (request.update) {
+          assert(lastOrder && lastOrder !== decision, 'Repeated an order after a hidden restriction');
+          correctedOrders++;
+        }
+        lastOrder = decision;
         if (request.forceSwitch) replacements++;
         if (values.quick) {
           await press('stop');
@@ -159,12 +165,13 @@ export async function offlineFirefox({ values, ws, wd, script, popup, until, win
       assert(step < 400);
     }
     const result = offers.value;
+    assert(correctedOrders <= result.unavailable);
     await send('>' + room + '\n' + (result.winner === 'tie' ? '|tie' : '|win|' + result.winner));
     await until(async () => !(await snapshot()).status, 'No release after game end');
     assert.equal((await snapshot()).orders.length, step);
     assert.equal((await windows()).length, 1);
     console.log('Verified Firefox match', { format, side, turns: result.turns, requests: step, replacements,
-      unavailable: result.unavailable, winner: result.winner });
+      correctedOrders, otherCorrections: result.unavailable - correctedOrders, unavailable: result.unavailable, winner: result.winner });
   } catch (e) {
     if (snapshot) console.error('Offline state', await snapshot().catch(() => null));
     throw e;
