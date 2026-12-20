@@ -1,0 +1,111 @@
+{
+  "format": "gen9randombattle",
+  "revision": "fffbaec21d70695badea6bdf6b6c2d2747c56954",
+  "seed": 52118000,
+  "player": "guided",
+  "opponent": "futuresight",
+  "fallbackGames": [
+    0,
+    0
+  ],
+  "fallbackReasons": [
+    {},
+    {}
+  ],
+  "countingOpponentFallbacksAsLosses": {
+    "games": 2000,
+    "wins": 1967,
+    "ties": 0,
+    "losses": 33,
+    "score": 0.9835,
+    "margin": 0.967,
+    "score95": [
+      0.9775,
+      0.9885
+    ],
+    "margin95": [
+      0.955,
+      0.977
+    ],
+    "replicates": 10000,
+    "degenerate": false,
+    "aheadPairs": 967,
+    "evenPairs": 33,
+    "behindPairs": 0
+  },
+  "lossesWithoutTera": 2,
+  "largestDeclineByEvent": {
+    "incomingCriticalHit": 4,
+    "ownKnockout": 13,
+    "ownSwitch": 4,
+    "unableToMove": 2,
+    "ownTera": 4,
+    "other": 2,
+    "ownMiss": 2,
+    "opponentSwitch": 2
+  },
+  "predictions": 42604,
+  "brier": 0.0855,
+  "bins": [
+    {
+      "from": 0,
+      "n": 248,
+      "mean": 0.05469,
+      "achieved": 0.11694
+    },
+    {
+      "from": 0.1,
+      "n": 160,
+      "mean": 0.15304,
+      "achieved": 0.3625
+    },
+    {
+      "from": 0.2,
+      "n": 255,
+      "mean": 0.25861,
+      "achieved": 0.70588
+    },
+    {
+      "from": 0.3,
+      "n": 560,
+      "mean": 0.35725,
+      "achieved": 0.85
+    },
+    {
+      "from": 0.4,
+      "n": 2303,
+      "mean": 0.4629,
+      "achieved": 0.93356
+    },
+    {
+      "from": 0.5,
+      "n": 5372,
+      "mean": 0.55115,
+      "achieved": 0.97152
+    },
+    {
+      "from": 0.6,
+      "n": 6141,
+      "mean": 0.65093,
+      "achieved": 0.97313
+    },
+    {
+      "from": 0.7,
+      "n": 6579,
+      "mean": 0.75029,
+      "achieved": 0.98419
+    },
+    {
+      "from": 0.8,
+      "n": 7517,
+      "mean": 0.85136,
+      "achieved": 0.99441
+    },
+    {
+      "from": 0.9,
+      "n": 13469,
+      "mean": 0.96247,
+      "achieved": 0.99911
+    }
+  ]
+}

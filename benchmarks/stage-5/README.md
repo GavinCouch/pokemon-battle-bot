@@ -18,6 +18,12 @@ All three comparisons used the same 128-unit policy. A [later 192-unit network](
 
 The [reply predictor](replies/) improved both exact action forecasts and play in a separate test with fixed simulation counts.
 
+## Further comparisons
+
+- Against [FutureSightBot](timed/#futuresightbot) with the public defaults available for this test, guided search won 1,967 of 2,000 at a soft 500 ms limit. The opponent typically used much less time.
+- With [the opponent forecast](replies/#a-new-comparison-with-foul-play) enabled, guided search won 1,348 of 2,000 against Foul Play at a soft 100 ms limit. The teams differed from the earlier run below.
+- [Training on 8,000 recorded games](recorded/) improved prediction of the search player's choices. The student lost its head-to-head test 941–1,059. It remains an experiment.
+
 ## Guided search against Foul Play
 
 The [guided player](https://github.com/GavinCouch/pokemon-battle-bot/tree/8bdffeb/engine) won **1,397–603** against [Foul Play](https://github.com/pmariglia/foul-play/tree/8f541f80f91f960603673796559f796b10ccf0fb) on 1,000 additional team pairs. Its score was **69.85%**, with a paired 95% interval of **67.95–71.85%**. It won both seats on 471 pairs and lost both on 74. The other 455 split evenly. [Summary](foul/summary.json) · [Pair results](foul/pairs.jsonl) · [Loss review](foul/losses.jsonl) · [Audit](foul/audit.json).
