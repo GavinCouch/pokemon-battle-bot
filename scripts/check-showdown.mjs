@@ -9,6 +9,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { match } = require('../dist/src/battle.js');
 const { FORMATS } = require('../dist/src/formats.js');
+const { layout } = require('../dist/src/companion/layout.js');
 const { layoutMatch } = require('../dist/test/layout-match.js');
 const { tactical } = require('../dist/src/tactics/rank.js');
 
@@ -72,7 +73,14 @@ export async function offlineClient(ctx, client, generation) {
   await ctx.addInitScript(socketFixture);
 }
 
-// A classic preview can expand a lead into the entire team order.
+// Classic can expand a preview into the entire roster. Keep every selected
+// lead for larger teams, including two in a Doubles Custom Game.
+export function previewCount(offer) {
+  const request = offer.view.request;
+  if (request.maxChosenTeamSize) return request.maxChosenTeamSize;
+  if (!offer.extended || !request.teamPreview) return 1;
+  return Math.min(layout(offer.snapshot.gameType).width, request.side.pokemon.length);
+}
 export function decodeOrder(cmd, room, step, size = 1, roster = 6) {
   const response = /^(?:\/choose |\/(?=team ))(.+)\|(\d+)$/.exec(cmd.slice(room.length + 1));
   assert(response, 'Unexpected client command ' + cmd);
@@ -80,7 +88,7 @@ export function decodeOrder(cmd, room, step, size = 1, roster = 6) {
   if (response[1].startsWith('team ')) {
     const raw = response[1].slice(5);
     const team = raw.split(raw.includes(',') || roster >= 10 ? ',' : '').map(Number);
-    assert(team.length >= size && team.every(n => n > 0 && n <= roster) &&
+    assert(team.length >= size && team.every(n => Number.isInteger(n) && n > 0 && n <= roster) &&
       new Set(team).size === team.length, 'Invalid preview order');
     return 'team ' + team.slice(0, size).join(roster >= 10 ? ',' : '');
   }
@@ -193,7 +201,7 @@ export async function checkShowdown({ ctx, page, values, popup, until, faults })
       assert(our);
       const request = our.view.request;
       const roster = request.side.pokemon.length;
-      const picks = request.maxChosenTeamSize ?? (otherLayout && our.snapshot.gameType === 'triples' ? 3 : 1);
+      const picks = previewCount(our);
       const normalized = decodeOrder(cmd, room, step, picks, roster);
       if (request.teamPreview && request.maxChosenTeamSize && !our.extended) {
         assert([...normalized.slice(5)].every(c => our.legal.includes('team ' + c)));
