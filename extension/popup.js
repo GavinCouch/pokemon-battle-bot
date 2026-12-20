@@ -2,7 +2,7 @@
 
 const by = id => document.getElementById(id);
 let busy = false;
-const browser = navigator.userAgent.includes('Edg/') ? 'Edge' : 'Chrome / Chromium';
+const browser = navigator.userAgent.includes('Edg/') ? 'Edge' : navigator.brave ? 'Brave' : 'Chrome / Chromium';
 function show(state) {
   const ready = state.engine === 'ready' && state.server === 'ready';
   for (const id of ['engine', 'server']) {

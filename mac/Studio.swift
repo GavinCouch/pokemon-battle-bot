@@ -9,7 +9,8 @@ private let resources = Bundle.main.resourceURL!
 private let launcher = Bundle.main.executableURL!
 private let extensionURL = resources.appendingPathComponent("Extension")
 private let browsers = [
-    ("Google Chrome", "Google/Chrome"),
+    // On macOS Brave reads Chrome's native host directory.
+    ("Chrome and Brave", "Google/Chrome"),
     ("Microsoft Edge", "Microsoft Edge"),
 ]
 
@@ -57,7 +58,7 @@ private func nativeHost(_ extensionOrigin: String) -> Never {
 
 struct Setup: View {
     @State private var selected = Set([0, 1])
-    @State private var note = "Choose the browsers you want to use."
+    @State private var note = "Chrome and Brave share one helper. Load the extension only in the profiles you choose."
     @State private var failed = false
     private let support = files.urls(for: .applicationSupportDirectory, in: .userDomainMask).first!
 
@@ -98,7 +99,7 @@ struct Setup: View {
             Text(note).foregroundStyle(failed ? Color.red : .secondary).fixedSize(horizontal: false, vertical: true)
             Divider()
             Text("2. Load the extension").font(.title3.weight(.semibold))
-            Text("Open chrome://extensions or edge://extensions and enable Developer mode. Click Load unpacked and select the Extension folder. Use ⇧⌘G to paste its path.")
+            Text("Open chrome://extensions, brave://extensions or edge://extensions and enable Developer mode. Click Load unpacked and select the Extension folder. Use ⇧⌘G to paste its path.")
                 .fixedSize(horizontal: false, vertical: true)
             HStack {
                 Button("Copy folder path") {

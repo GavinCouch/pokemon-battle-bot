@@ -7,12 +7,12 @@
 
 ## Build and install once
 
-The app targets macOS 13.5 or newer. The tested build runs on Apple silicon. Use a current Chrome or Edge installation. Safari and Firefox are unsupported.
+The app targets macOS 13.5 or newer. The tested build runs on Apple silicon. Use a current Chrome, Edge or Brave installation. Safari and Firefox are unsupported.
 
 1. In a checkout on your Mac, install Node.js 22.18 or newer, npm and the Xcode Command Line Tools. Run the commands below. This step downloads the pinned simulator and a checksum-verified Node.js 24 runtime.
 2. Unzip the archive from the new output directory and put **Battle Studio.app** in Applications. Local builds are ad hoc signed. They have no Apple Developer ID or notarization. If macOS rejects a downloaded build, build from the source you reviewed.
-3. Open Battle Studio, check only the browsers you want and choose **Install helper**. The app registers one native messaging host per selected browser for your macOS account. Use **Copy folder path**.
-4. Open `chrome://extensions` or `edge://extensions`. Enable **Developer mode** and choose **Load unpacked**. Press ⇧⌘G, paste the folder path and select **Extension**. Repeat in each browser profile where you want the bot. Pin its toolbar icon.
+3. Open Battle Studio and choose **Chrome and Brave**, **Microsoft Edge**, or both. Select **Install helper**. The app registers one native messaging host per selected browser for your macOS account. Use **Copy folder path**.
+4. Open `chrome://extensions`, `brave://extensions` or `edge://extensions`. Enable **Developer mode** and choose **Load unpacked**. Press ⇧⌘G, paste the folder path and select **Extension**. Repeat in each browser profile where you want the bot. Pin its toolbar icon.
 5. Close the setup window. No additional Terminal commands or manual server launch are needed for play.
 
 ```sh
@@ -20,6 +20,8 @@ npm ci
 npm test
 npm run mac:build -- --out runs/mac
 ```
+
+On macOS, [Brave looks for native helpers in Chrome's folder](https://github.com/brave/brave-core/blob/master/app/brave_main_delegate.cc). Installing or removing that helper affects both browsers. Install the extension only in profiles where you want it. Each profile still needs its own active-tab grant.
 
 The default build uses the tactical policy. A search-enabled build can use separate thinking budgets. All three presets make the same tactical calculation when search is absent.
 
@@ -42,7 +44,7 @@ Battle Studio runs Showdown's battle simulator with a small text client. It omit
 
 ## Verification
 
-From a built checkout, set `APP` to the extracted app path and `BROWSER` to a Chrome for Testing or Edge **executable**. Tests use disposable profiles and the packaged extension. Run the native test with other sessions for this build closed so it can check shutdown.
+From a built checkout, set `APP` to the extracted app path and `BROWSER` to a Chrome for Testing, Edge or Brave **executable**. Tests use disposable profiles and the packaged extension. Run the native test with other sessions for this build closed so it can check shutdown.
 
 ```sh
 codesign --verify --deep --strict "$APP"
@@ -52,3 +54,5 @@ node scripts/check-browser.mjs --app "$APP" --browser "$BROWSER"
 ```
 
 On December 20, 2026 the packaged tactical build completed a 28-turn Player 2 game in Chrome for Testing 161 and an 18-turn game in Microsoft Edge 159. The browser tests matched all 56 automated clicks to accepted choices, including seven forced replacements and two Tera moves. They checked manual takeover, a second tab and room, a mismatched remote endpoint, reload, spectator refusal and disconnect. Native tests covered simultaneous launches, session isolation and shutdown. The Node suite also exercises busy ports, failed engine readiness and late replies after a pause or stop.
+
+With the search build on December 20, Brave 1.101.67 completed 17 turns using 26 accepted extension choices, including seven replacements and one Tera. Chrome for Testing completed a 41-turn OU game with 53 accepted choices. Edge completed 12 turns in Champions Random Doubles with 18 accepted choices. Tests used temporary browser profiles and local rooms. The suite checks that the three displayed search choices match the current buttons. In Chrome and Brave it also stopped a Maximum search during calculation and checked that the pending move was never played.

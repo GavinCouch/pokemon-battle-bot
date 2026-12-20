@@ -1,4 +1,4 @@
-// Exercise the same executable the two browsers launch, without touching
+// Exercise the same executable the browsers launch, without touching
 // a user's browser configuration. No protocol bytes are printed to stdout.
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';

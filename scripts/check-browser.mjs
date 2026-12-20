@@ -21,7 +21,9 @@ const extension = join(app, 'Resources/Extension');
 const studio = join(app, 'MacOS/Studio');
 const id = 'hnkdneieeochebeomaimnfekbmmjpcgo';
 const home = mkdtempSync(join(tmpdir(), 'studio-profile-'));
-const profile = join(home, 'browser');
+const brave = values.browser.endsWith('/Brave Browser');
+const profile = brave ? join(home, 'Library', 'Application Support', 'BraveSoftware', 'Brave-Browser') :
+  join(home, 'browser');
 const popupUrl = 'chrome-extension://' + id + '/popup.html';
 let ctx, browser;
 const faults = [];
@@ -96,7 +98,10 @@ async function popup(page, selector, errorText) {
 }
 
 async function run() {
-  if (!values['missing-helper']) execFileSync(studio, ['--register-profile', profile]);
+  // Brave on macOS always reads the Chrome host directory, even with a
+  // different user data directory. Both paths stay inside this fixture.
+  const host = brave ? join(home, 'Library', 'Application Support', 'Google', 'Chrome') : profile;
+  if (!values['missing-helper']) execFileSync(studio, ['--register-profile', host]);
   ctx = await chromium.launchPersistentContext(profile, {
     executablePath: values.browser, headless: true,
     env: { ...process.env, HOME: home, CFFIXED_USER_HOME: home },
@@ -110,7 +115,7 @@ async function run() {
   ctx.on('console', message => { if (message.type() === 'error') faults.push(message.text().slice(0, 120)); });
   browser = await ctx.browser().newBrowserCDPSession();
   const version = (await browser.send('Browser.getVersion')).product;
-  console.log('Testing', version);
+  console.log('Testing', brave ? 'Brave ' + version : version);
   const blank = ctx.pages()[0];
   await blank.goto('about:blank');
   await until(async () => (await browser.send('Extensions.getExtensions')).extensions
