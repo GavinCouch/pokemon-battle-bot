@@ -25,6 +25,10 @@ Each matchup runs twice. The policies switch sides while both starting teams and
 
 Only the referee knows both teams and the simulator seed. Each player receives its own choice request and filtered battle events. Replays include the matchup seed, ordered choices, outcome, and spectator log. They omit wall-clock timestamps. Invalid actions, unresolved requests, and replay differences stop the run with a nonzero exit status.
 
+## Tactical play
+
+Run `npm run benchmark -- --a tactical --b damage --pairs 10` after building. The one-turn policy estimates incoming attacks, scores knockouts and support moves, compares switches and saves Tera for matchups where it changes the outcome. It won **87.35% against Damage** and **87.05% against poke-env SimpleHeuristics**. See [the 6,000-game evaluation](benchmarks/stage-2/README.md) for results, methods, and limitations.
+
 ## Check the data
 
 The offline checks verify the installed revision, format rules, and a generated team against Showdown's Dex. Run `npm run check:data` with Git installed to compare the pin against the upstream branch. Adding `--current` to a batch requires that check to pass before play. A daily GitHub Actions check flags newer revisions. Updates require reviewing the new pin and archive checksum in `package.json`, reinstalling, and retesting. Keep the old revision available for earlier recordings.
