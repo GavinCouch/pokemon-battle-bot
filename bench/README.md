@@ -22,6 +22,12 @@ The [poke-env](https://github.com/hsahovic/poke-env/tree/3a896fe58dae42b44fc7ec2
 - `--budget 1000` requests 1,000 milliseconds per decision for both players. The runner counts overruns, allows workers to finish and aborts a stalled process. An error, illegal command, or diverging replay aborts the comparison. Neither player earns a win from a crash. Report overruns and any recovery policy when comparing bots.
 - `--current` requires the reviewed simulator revision to match upstream. Leave it off to reproduce old results offline. `--keep losses` retains A's losses. `--keep none` still verifies every replay in memory. `--trace` saves matching decision records separately. Use a new directory per run.
 
+## Resuming a long benchmark
+
+Start with `--trace --keep all --out runs/my-test` and a fresh directory. After an interruption, repeat the same command with `--resume`. You can change the worker count. The runner requires the same player labels, command strings, seed range, format, Showdown revision, Node version, CPU type and budget. It stores a digest of the settings. **Keep the same player executables, models and source versions.** The digest cannot detect an in-place replacement of a dependency. Start another run after changing a player.
+
+For each saved game the runner reconstructs the complete Showdown replay, checks every trace entry against it and rebuilds timing statistics. It refuses corrupt recordings and completed runs. If the interruption left only a trace, it keeps the partial trace separately and reruns that game. Only a complete set of pairs receives a summary. A resumed report includes the number of recovered games and elapsed time including interruptions. `wallSeconds` measures the final process. Keep `--current` to repeat the upstream revision check on restart.
+
 ## Local player protocol
 
 Only run trusted programs. A player is a normal local process with your user permissions. Pass an explicit JSON array of executable and arguments to `--a-command` or `--b-command`. No shell evaluates it. Use standard input and output for newline-delimited JSON and standard error for diagnostics.
