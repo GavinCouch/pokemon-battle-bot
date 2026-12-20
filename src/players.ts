@@ -107,8 +107,25 @@ function score(action: Action, user: PokemonSwitchRequestData, target: ReturnTyp
   return damage * accuracy * stab * effectiveness * hits;
 }
 
+// Showdown can go back to "maybe trapped" on the next turn. Remember the
+// private correction until the opposing active Pokémon or its ability changes.
+function knownTrap({ request, events }: PlayerView) {
+  if (!('active' in request) || !request.active[0].maybeTrapped) return false;
+  const foe = request.side.id === 'p1' ? 'p2a:' : 'p1a:';
+  for (let i = events.length - 1; i >= 0; i--) {
+    const line = events[i];
+    if (line.startsWith("|error|[Unavailable choice] Can't switch:")) return true;
+    const [, type, who] = line.split('|');
+    if (who?.startsWith(foe) && ['switch', 'drag', 'replace', '-ability', '-endability'].includes(type)) {
+      return false;
+    }
+  }
+  return false;
+}
+
 export function chooseAction(policy: Policy, view: PlayerView, rng: PRNG): string {
-  const options = actions(view.request);
+  let options = actions(view.request);
+  if (knownTrap(view)) options = options.filter(option => option.move);
   if (!options.length) throw new Error('No action available for this request');
   if (policy === 'random' || view.request.forceSwitch) return rng.sample(options).command;
 
