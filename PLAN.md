@@ -15,9 +15,28 @@ Use TypeScript and Node.js to run Showdown and translate battle events into the 
 | --- | --- | --- |
 | Local simulations | A match runner starts Showdown’s [battle simulator](https://github.com/smogon/pokemon-showdown/blob/master/sim/SIMULATOR.md) directly and passes each bot its own [player stream](https://github.com/smogon/pokemon-showdown/blob/master/sim/battle-stream.ts#L378-L446). | Run batches, reproduce losses, and compare versions without opening a browser or signing in. |
 | Control a selected browser tab | A browser extension reads the local battle and clicks the visible game controls in the tab you select. | Have the bot play your side, request a suggestion, or take over mid-battle. |
-| Play against the bot | Run a [local Showdown server](https://github.com/smogon/pokemon-showdown/blob/master/server/README.md). Your [browser client](https://github.com/smogon/pokemon-showdown-client#other-servers) and the bot connect separately. The bot uses [WebSocket messages](https://github.com/smogon/pokemon-showdown/blob/master/PROTOCOL.md). | Control your own side while the bot plays the opponent, or spectate a local match. |
+| Play against the bot | The Mac companion starts a [local Showdown server](https://github.com/smogon/pokemon-showdown/blob/master/server/README.md). Your [browser client](https://github.com/smogon/pokemon-showdown-client#other-servers) and the bot connect separately. The bot uses [WebSocket messages](https://github.com/smogon/pokemon-showdown/blob/master/PROTOCOL.md). | Control your own side while the bot plays the opponent, or spectate a local match. |
 
 Build simulations first. For interactive play, bind the server to the local machine and allow the bot to connect only to that machine. Omit public matchmaking and account credentials. For a fully offline viewer, plan for local assets or a text display because the [client repository](https://github.com/smogon/pokemon-showdown-client#warning) omits sprites and audio.
+
+### Mac companion app and automatic startup
+
+After a one-time installation, click **Start Bot** in the browser extension. The Mac companion app will start the AI engine and local Showdown server automatically. You can leave Terminal closed. Batch simulations will still run directly without a browser or server.
+
+**One-time setup.** Install the companion app and enable the extension in each browser you want to use. The Mac installer will register a small helper for [Chrome](https://developer.chrome.com/docs/extensions/develop/concepts/native-messaging) and [Edge](https://learn.microsoft.com/en-us/microsoft-edge/extensions/developer-guide/native-messaging), limiting access to the approved extension IDs. Bundle the runtime, a tested Showdown server and local client, and the AI engine with the app.
+
+#### What happens when you click Start Bot
+
+1. **Launch the companion.** The extension’s background service opens a persistent native messaging connection. The browser starts the registered helper, which opens the companion app or connects to the running copy. Closing the extension popup leaves the session active.
+2. **Start both services.** The companion starts the AI engine with the latest verified battle data and starts Showdown on a port accessible only from this Mac. Reuse healthy services managed by the app. If another program occupies the port, choose a free one.
+3. **Check readiness.** Show separate status indicators for the engine and server. Verify that the engine can answer a test request and the server accepts a local battle connection. Check that both use the same rules revision. If startup fails, identify the failed step and offer **Retry** or setup instructions.
+4. **Open the local client.** Once both services are ready, open or focus the companion’s local Showdown page in the initiating browser profile. Choose a battle and click **Control this tab** to grant access. Starting the services alone never enables Autoplay.
+
+**During play.** The extension reads the battle and applies the chosen action. The companion handles simulations, predictions, and model inference. Offer **Eco**, **Balanced**, and **Maximum strength** settings to adjust CPU use and thinking time within the turn deadline.
+
+**Pause and shutdown.** Pause cancels pending actions and keeps the match available. Stop releases tab control immediately. When the last local session ends, shut down only the services the companion started. On a lost connection, cancel pending clicks and require a fresh selection before resuming.
+
+**Startup tests.** With the app closed and both services stopped, verify that one click opens a working local client. Repeat with the app already running, a busy port, a missing helper, and a failed engine check. Confirm that repeated clicks never start duplicate services and that stopping one session leaves other active matches running.
 
 ### Control a selected browser tab
 
@@ -60,7 +79,7 @@ On December 20, 2026, Showdown’s [base data](https://github.com/smogon/pokemon
 | --- | --- | --- |
 | 1. Reliable local play | Build the match runner, data checks, player views, replay logs, and simple opponents that pick random actions or maximize immediate damage. | Finish 1,000 seeded battles with no crashes, unresolved requests, or avoidable illegal choices. Reproduce a saved match from its recorded inputs. |
 | 2. Tactical play | Score one turn ahead. Include safe switches, priority, knockouts, setup, recovery, hazards, and the cost of spending Tera. Identify which teammate can still win the endgame. | Beat the damage baseline on unseen matchups. Pass targeted tests for immunities, forced switches, hidden trapping, and preserving a critical teammate. |
-| 3. Browser control | Connect the local server and the selected-tab extension to the tactical player. Support both playing a side through the browser and challenging a separate bot. | Complete a local battle in each supported browser. Pass the tab isolation and manual takeover tests above. |
+| 3. Mac companion and browser control | Package the companion, register the native helper, and connect the extension to the tactical player. Start the AI engine and local Showdown server from **Start Bot**. | Pass the startup, shutdown, tab isolation, and manual takeover tests. Complete a local battle in each supported browser without starting any services manually. |
 | 4. Opponent inference and search | Add weighted team samples and simultaneous decisions. First test inference alone, then deeper search. | Beat the one-turn player. Compare with [Foul Play](https://github.com/pmariglia/foul-play) in local matches under a fixed time budget. Record losses by cause. |
 | 5. Learning from play | Train a compact model in Python with PyTorch. Predict promising actions, win probability, and the opponent’s next choice from each player’s own observations. Train against current and older versions plus different play styles. | Test the model alone, search alone, and both together. Keep each addition only if it improves full-game results at equal time. Target a statistically supported advantage over Foul Play. |
 | 6. Broader coverage | Add Gen 9 OU, Champions, older generations, and doubles in separate steps. | Require rules tests and a fresh benchmark for every format. Verify that identical player observations produce equivalent choices across all three modes under controlled randomness. |
