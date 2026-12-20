@@ -1,0 +1,76 @@
+{
+  "device": "mps",
+  "updates": 6,
+  "batch": 512,
+  "horizon": 16,
+  "threads": 3,
+  "measurements": [
+    {
+      "seed": 68008915,
+      "order": [
+        "split",
+        "pipeline"
+      ],
+      "split": {
+        "seconds": 21.66,
+        "samples_per_second": 3309,
+        "games_per_second": 37.211,
+        "roll_seconds": 10.8,
+        "train_seconds": 10.77,
+        "games": 806,
+        "completed": 806,
+        "samples": 86016,
+        "cuts": 0,
+        "unfinished": 503
+      },
+      "pipeline": {
+        "seconds": 29.7,
+        "samples_per_second": 2413,
+        "games_per_second": 27.138,
+        "roll_seconds": 12.47,
+        "train_seconds": 16.98,
+        "games": 806,
+        "completed": 806,
+        "samples": 86016,
+        "cuts": 0,
+        "unfinished": 503
+      },
+      "matched_tensors": 88,
+      "ratio": 0.7292929292929293
+    },
+    {
+      "seed": 68008916,
+      "order": [
+        "pipeline",
+        "split"
+      ],
+      "pipeline": {
+        "seconds": 22.56,
+        "samples_per_second": 3177,
+        "games_per_second": 35.239,
+        "roll_seconds": 9.78,
+        "train_seconds": 12.63,
+        "games": 797,
+        "completed": 797,
+        "samples": 86016,
+        "cuts": 0,
+        "unfinished": 502
+      },
+      "split": {
+        "seconds": 15.42,
+        "samples_per_second": 4649,
+        "games_per_second": 51.556,
+        "roll_seconds": 8.44,
+        "train_seconds": 6.98,
+        "games": 797,
+        "completed": 797,
+        "samples": 86016,
+        "cuts": 0,
+        "unfinished": 502
+      },
+      "matched_tensors": 88,
+      "ratio": 0.6835106382978724
+    }
+  ],
+  "median_ratio": 0.7064017837954009
+}

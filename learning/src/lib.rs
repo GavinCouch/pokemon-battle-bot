@@ -106,8 +106,10 @@ impl Rollouts {
         py: Python<'py>,
         actions: PyReadonlyArray1<'py, i64>,
     ) -> PyResult<Results<'py>> {
-        self.games
-            .step(actions.as_slice()?, &mut self.batch.as_out())
+        // Own every order while detached. No Python buffer may be accessed
+        // while a different batch is being inferred by the training thread.
+        let orders = actions.as_slice()?.to_vec();
+        py.detach(|| self.games.step(&orders, &mut self.batch.as_out()))
             .map_err(PyRuntimeError::new_err)?;
         self.output(py)
     }

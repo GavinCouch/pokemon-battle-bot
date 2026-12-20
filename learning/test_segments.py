@@ -34,7 +34,14 @@ class SegmentTests(unittest.TestCase):
     def test_mps_resume(self):
         self.check_resume("mps")
 
-    def check_resume(self, device):
+    def test_split_and_pipeline(self):
+        self.check_resume("cpu", True)
+
+    @unittest.skipUnless(os.environ.get("TEST_APPLE_GPU") == "1", "optional Apple GPU test")
+    def test_pipeline_mps(self):
+        self.check_resume("mps", True)
+
+    def check_resume(self, device, pipeline=False):
         with TemporaryDirectory() as tmp, redirect_stdout(StringIO()):
             base = Path(tmp)
             pool = base / "pool.gz"
@@ -47,7 +54,7 @@ class SegmentTests(unittest.TestCase):
 
             def train(folder, *args):
                 out = base / folder
-                flags = ["--reproducible", "--out", out, "--ou-pool", pool, "--population", a, b,
+                flags = ["--rollout", "pipeline" if pipeline else "single", "--reproducible", "--out", out, "--ou-pool", pool, "--population", a, b,
                          "--batch", 12, "--threads", 1, "--horizon", 32, "--epochs", 1,
                          "--device", device, "--torch-threads", 1, "--minibatch", 144,
                          "--evaluate", 0, "--save", 1, "--report", 1, "--width", 32,
@@ -61,6 +68,11 @@ class SegmentTests(unittest.TestCase):
             resumed = train("continued", "--resume", mid)
             whole = load_file(full)
             continued = load_file(resumed)
+            if pipeline:
+                serial = load_file(train("serial", "--rollout", "split"))
+                self.assertEqual(whole.keys(), serial.keys())
+                for key in whole:
+                    torch.testing.assert_close(whole[key], serial[key], rtol=0, atol=0, msg=key)
             self.assertEqual(whole.keys(), continued.keys())
             for key in whole:
                 torch.testing.assert_close(whole[key], continued[key], rtol=0, atol=0, msg=key)
@@ -78,6 +90,11 @@ class SegmentTests(unittest.TestCase):
                 for field in ["segment_seed", "update", "samples", "games", "cuts", "unfinished",
                               "frozen_win", "pg", "vf", "aux", "kl", "grad", "entropy"]:
                     self.assertEqual(x[field], y[field], field)
+            if pipeline:
+                for x, y in zip(history, records("serial"), strict=True):
+                    for field in ["games", "cuts", "completed", "samples", "unfinished",
+                                  "frozen_win", "pg", "vf", "opp", "grad", "aux"]:
+                        self.assertEqual(x[field], y[field], field)
             self.assertEqual(len(records("continued")), 2)
             total = audit([mid.parent,resumed.parent])
             self.assertEqual(total["completed"], history[-1]["completed"])

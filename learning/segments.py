@@ -44,7 +44,7 @@ def fingerprint(args, revision, runtime):
         config[key] = digest(config[key])
     config["population"] = [digest(path) for path in (args.population or [])]
     sources = {name: digest(Path(__file__).with_name(name)) for name in
-               ("train.py", "segments.py", "population.py", "network.py")}
+               ("train.py", "segments.py", "population.py", "network.py", "lanes.py")}
     header = dict(version=1, revision=revision, settings=config, sources=sources,
                   torch=str(torch.__version__), numpy=np.__version__, runtime=digest(runtime))
     header["sha256"] = sha256(json.dumps(header, sort_keys=True).encode()).hexdigest()

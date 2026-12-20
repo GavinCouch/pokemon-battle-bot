@@ -52,3 +52,28 @@ TEST_APPLE_GPU=1 python -m unittest discover -s learning -p test_segments.py
 ```
 
 The test compares every model tensor, optimizer moment, reported loss and game count after a pause with the same schedule completed in one process. It also checks rejection of changed settings and opponents, skipped or repeated checkpoints, and a training log ahead of its last saved boundary. The short tests use small local OU batches and do not establish reproducibility across different hardware.
+
+## Can CPU simulation overlap Metal inference?
+
+The optional [two-lane trainer](../../learning/lanes.py) divides an even batch of OU games in half and uses separate reset seeds. Both seats stay together, including any fixed opponent. The active GPU policy can score the next half while one CPU worker advances the previous half. A lane must finish its pending transition before the same lane can request another decision. A native advance first copies the selected orders into Rust memory, then releases the Python interpreter lock. Each lane returns observations, results and masks in slot order. Both lanes finish before any optimization.
+
+`--rollout single` keeps one simulator batch. `--rollout split` is the sequential control with two separate simulators. `--rollout pipeline` runs those same simulators with overlap. The latter two require an even batch and at most half the games against frozen opponents. The trained state contains all 88 tensors in this test. The training config and code hashes also identify the chosen mode, so make a separate run to compare them.
+
+### Measured on an Apple M5 Pro
+
+The [short loaded-machine comparison](../../benchmarks/research/rollouts/loaded.json) found **lower throughput in both trials with overlap**. We reversed the order in the second trial. All 88 state tensors, complete and incomplete game totals, and sample counts matched within each seed. Each run used 512 environments, 16 steps per update, three simulator threads, a 128-wide policy and six updates. The first update warmed up the model and is excluded from the speed figures. Game counts include the warm-up. These smoke tests are excluded from the main training totals.
+
+| Seed | Matched completed games | Sequential samples/s | Overlapped samples/s |
+| --- | ---: | ---: | ---: |
+| 68008915 | 806 | 3,309 | 2,413 |
+| 68008916 | 797 | 4,649 | 3,177 |
+
+The median ratio of overlapped to sequential throughput was 0.706. Other CPU and GPU tasks were active, so these numbers cannot predict idle-machine throughput or the relative speed on a different Mac. We kept the original schedule for ongoing experiments.
+
+Rebuild the Python module on this branch. Run the deterministic trainer tests and the [timing experiment](../../learning/compare_rollouts.py) from the repository root.
+
+```sh
+TEST_APPLE_GPU=1 python -m unittest discover -s learning
+python learning/compare_rollouts.py runs/ou-train.json.gz models/ou/policy.safetensors runs/pipe-times-a \
+  --batch 512 --threads 3 --horizon 16 --updates 6 --minibatch 3584 --device mps
+```

@@ -1,6 +1,8 @@
 """Offline PPO for Gen 9 OU and Random Battle. See README for seeds and evaluation."""
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import nullcontext
 import copy
 import gzip
 import hashlib
@@ -17,6 +19,7 @@ from safetensors.torch import load_file, save_file
 
 from local_rollouts import Rollouts, WIDTH, local_rollouts
 import segments
+import lanes
 from network import Policy, GLOBAL, ROW, expand
 from population import Population
 
@@ -158,12 +161,14 @@ def run(args):
     try:
         if args.reproducible:
             torch.use_deterministic_algorithms(True)
-        train(args)
+        lanes.validate(args)
+        with (ThreadPoolExecutor(max_workers=1) if args.rollout == 'pipeline' else nullcontext()) as worker:
+            train(args, worker)
     finally:
         torch.set_deterministic_debug_mode(previous)
 
 
-def train(args):
+def train(args, worker=None):
     segments.validate(args)
     if WIDTH != GLOBAL + 14 * ROW:
         raise RuntimeError('Rebuild local-rollouts after changing the feature layout')
@@ -226,7 +231,9 @@ def train(args):
     n = args.batch
     width = 2 * n
     horizon = args.horizon
-    env = Rollouts(n, args.threads, "self", args.seed, 180, teams)
+    env = lanes.Lanes(args, teams, unpack, worker)
+    ends = np.empty((horizon, n), dtype=np.uint8)
+    winners = np.empty((horizon, n), dtype=np.int8)
     actions = np.empty((horizon, width), dtype=np.int64)
     labels = np.empty((horizon, width), dtype=np.int64)
     rewards = np.empty((horizon, width), dtype=np.float32)
@@ -245,7 +252,7 @@ def train(args):
             # The same deterministic reset in uninterrupted and resumed runs.
             seed = segments.segment_seed(args.seed, update - 1)
             rng = np.random.default_rng(seed)
-            x, mask, *_ = unpack(env.reset(seed))
+            env.reset(seed)
             train_idx = np.flatnonzero(np.tile(trained, horizon))
         if args.decay:
             ratio = max(0., (update - 1) / args.updates)
@@ -253,13 +260,13 @@ def train(args):
         t = time.perf_counter()
         with torch.no_grad():
             old_logits, vs = [], []
-            for j in range(horizon):
-                xs[j] = x
-                masks[j] = mask
-                obs_t = tensor(xs[j], device)
-                mask_t = tensor(masks[j], device)
+            for j, seats, x, mask in env.collect(actions, rewards, ends, winners):
+                xs[j, seats] = x
+                masks[j, seats] = mask
+                obs_t = tensor(xs[j, seats], device)
+                mask_t = tensor(masks[j, seats], device)
                 logits, value, _ = policy(obs_t, mask_t)
-                if args.old_fraction:
+                if seats.start == 0 and round(width * args.old_fraction) >= 2:
                     stop = round(width * args.old_fraction)
                     rival = slice(1, stop, 2)
                     alt = (rivals.logits(obs_t[rival], mask_t[rival]) if rivals else
@@ -276,20 +283,23 @@ def train(args):
                     logits[rival] = alt
                 old_logits.append(logits)
                 vs.append(value)
-                actions[j] = act(logits, rng)
-                if not mask[np.arange(width), actions[j]].all():
+                chosen = act(logits, rng)
+                actions[j, seats] = chosen
+                rows = np.arange(len(chosen))
+                if not mask[rows, chosen].all():
                     raise RuntimeError("Sample outside the visible action mask")
-                labels[j] = x[np.arange(width), GLOBAL + ROW * actions[j] + 95].astype(np.int64)
-                labels[j][mask.sum(axis=1) < 2] = -1
-                x, mask, rewards[j], end, _, wins = unpack(env.step(actions[j]))
-                dones[j] = (end != 0).repeat(2)
-                games += np.count_nonzero(end)
-                cuts += np.count_nonzero(end == 4)
-                frozen_games += np.count_nonzero((end != 0) & ~trained[1::2])
-                frozen_wins += np.count_nonzero((wins == 0) & ~trained[1::2])
-            vs.append(policy(tensor(x, device), tensor(mask, device))[1])
+                labels[j, seats] = x[rows, GLOBAL + ROW * chosen + 95].astype(np.int64)
+                labels[j, seats][mask.sum(axis=1) < 2] = -1
+            end = ends[-1]
+            dones[:] = (ends != 0).repeat(2, axis=1)
+            games += np.count_nonzero(ends)
+            cuts += np.count_nonzero(ends == 4)
+            frozen_games += np.count_nonzero((ends != 0) & ~trained[1::2])
+            frozen_wins += np.count_nonzero((winners == 0) & ~trained[1::2])
+            for x, mask in env.current:
+                vs.append(policy(tensor(x, device), tensor(mask, device))[1])
             old_logits = torch.cat(old_logits, dim=0)
-            old_values = torch.stack(vs)
+            old_values = torch.cat(vs).reshape(horizon + 1, width)
             adv, target = advantages(old_values, rewards, dones, args.gamma, args.gae)
             flat_actions = tensor(actions.reshape(-1), device)
             old_lp = old_logits.log_softmax(-1).gather(1, flat_actions[:, None]).squeeze(1)
@@ -398,6 +408,7 @@ def parser():
     p.add_argument("--segment", type=int, default=0, help="Period between resumable rollout resets")
     p.add_argument("--game-goal", type=int, default=0, help="Check completed games at each boundary")
     p.add_argument("--stop-after", type=int, default=0, help="Pause at this update number")
+    p.add_argument("--rollout", choices=("single", "split", "pipeline"), default="single")
     p.add_argument("--ou-pool")
     p.add_argument("--ou-dev")
     p.add_argument("--population", nargs="+", metavar="ARCHIVE")
