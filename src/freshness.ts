@@ -53,16 +53,57 @@ export function latestGeneration(formats: readonly { name: string; mod: string }
   return Math.max(0, ...gens);
 }
 
-export async function current(selected?: string, upstream = checkUpstream, tables = verifyOU) {
+type Entry = { path: string; mode: string; type: string; sha: string };
+type Tree = { sha: string; truncated: boolean; tree: Entry[] };
+const objectId = /^[a-f0-9]{40}$/;
+export const inputs: readonly string[] = require(join(root, 'package.json')).showdownInputs;
+
+// Use only the two exact public revisions. Do not execute upstream code,
+// fetch a moving branch twice or trust a list of changed files that could
+// have been truncated. A tree object covers every nested file and its mode.
+async function tree(revision: string): Promise<Tree> {
+  assert.match(revision, objectId);
+  const response = await fetch('https://api.github.com/repos/smogon/pokemon-showdown/git/trees/' +
+    revision + '?recursive=1', {
+    headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'Battle-Studio-Data-Check' },
+    signal: AbortSignal.timeout(20_000), redirect: 'error',
+  });
+  assert(response.ok, 'Unable to verify Showdown inputs (' + response.status + ')');
+  return await response.json() as Tree;
+}
+
+function objects(revision: string, raw: Tree) {
+  assert(raw.sha === revision && raw.truncated === false && Array.isArray(raw.tree),
+    'Incomplete Showdown tree for ' + revision);
+  const entries = new Map(raw.tree.map(v => [v.path, v]));
+  assert(entries.size === raw.tree.length, 'Duplicate paths in Showdown tree');
+  return inputs.map(path => {
+    const item = entries.get(path);
+    assert(item && objectId.test(item.sha) &&
+      (item.type === 'blob' && ['100644', '100755'].includes(item.mode) ||
+       item.type === 'tree' && item.mode === '040000'), 'Missing or invalid Showdown input ' + path);
+    return item.mode + ' ' + item.sha;
+  });
+}
+
+export async function compareInputs(head: string, load = tree) {
+  assert.match(head, objectId);
+  if (head === REVISION) return;
+  const [pinned, remote] = await Promise.all([REVISION, head].map(async rev => objects(rev, await load(rev))));
+  const changed = inputs.filter((_, i) => pinned[i] !== remote[i]);
+  assert(!changed.length, 'New Showdown revision ' + head + ' changes ' + changed.join(', ') +
+    '. Review and retest it before labeling a run current.');
+}
+
+export async function current(selected?: string, upstream = checkUpstream, tables = verifyOU, load = tree) {
   checkData();
   const formats = (selected ? [selected] : FORMATS).map(rules);
   const generation = latestGeneration(Dex.formats.all());
   assert.equal(generation, 9, 'Unreviewed simulator generation ' + generation);
-  const revision = await upstream();
-  assert.equal(revision, REVISION, 'New Showdown revision ' + revision +
-    '. Review it before labeling a run current.');
+  const upstreamRevision = await upstream();
+  await compareInputs(upstreamRevision, load);
   const usage = formats.some(f => f.format === 'gen9ou') ? await tables() : undefined;
-  return { revision, generation, formats, usage, checkedAt: new Date().toISOString() };
+  return { revision: REVISION, upstreamRevision, generation, formats, usage, checkedAt: new Date().toISOString() };
 }
 
 // In an offline app, always label the check by date. A pin alone is
@@ -71,7 +112,7 @@ export function receipt(raw: string, now = Date.now()) {
   const fallback = { month, checkedAt: null, stale: true };
   try {
     const data = JSON.parse(raw);
-    if (data.revision !== REVISION || data.generation !== 9 ||
+    if (data.revision !== REVISION || data.generation !== 9 || !objectId.test(data.upstreamRevision) ||
         data.usage?.month !== month || data.usage?.cutoff !== cutoff || data.usage?.format !== format ||
         !Array.isArray(data.formats) || data.formats.length !== FORMATS.length ||
         data.formats.some((v: ReturnType<typeof rules>, i: number) => {
