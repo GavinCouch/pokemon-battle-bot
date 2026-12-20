@@ -9,8 +9,51 @@ WIDTH = GLOBAL + 14 * ROW
 LABELS = 28
 
 
+class AttentionBlock(nn.Module):
+    """Pre-RMSNorm, four heads of width eight and a two-layer feed-forward block."""
+    def __init__(self):
+        super().__init__()
+        self.qkv = nn.Linear(32, 96)
+        self.mix = nn.Linear(32, 32)
+        self.expand = nn.Linear(32, 64)
+        self.reduce = nn.Linear(64, 32)
+
+    @staticmethod
+    def normalize(x):
+        return x * torch.rsqrt((x * x).mean(-1, keepdim=True) + 1e-5)
+
+    def forward(self, x, keys):
+        n, length, _ = x.shape
+        q, k, v = self.qkv(self.normalize(x)).reshape(n, length, 3, 4, 8).permute(2, 0, 3, 1, 4).unbind(0)
+        weights = ((q @ k.transpose(-1, -2)) * (8 ** -0.5)).masked_fill(~keys, -1e4)
+        context = (weights.softmax(-1) @ v).transpose(1, 2).reshape(n, length, 32)
+        x = x + self.mix(context)
+        return x + self.reduce(F.silu(self.expand(self.normalize(x))))
+
+
+class BattleTransformer(nn.Module):
+    """One public-state token and the legal action tokens, with no slot-order bias."""
+    def __init__(self, width):
+        super().__init__()
+        self.board = nn.Linear(width, 32)
+        self.action = nn.Linear(width, 32)
+        self.blocks = nn.ModuleList([AttentionBlock() for _ in range(2)])
+        self.output = nn.Linear(32, width)
+        # Identical initial policy to a verified OU checkpoint.
+        nn.init.zeros_(self.output.weight)
+        nn.init.zeros_(self.output.bias)
+
+    def forward(self, context, rows, mask):
+        x = torch.cat([self.board(context)[:, None], self.action(rows)], dim=1)
+        keys = torch.cat([torch.ones_like(mask[:, :1]), mask], dim=1)[:, None, None]
+        for block in self.blocks:
+            x = block(x, keys)
+        delta = self.output(AttentionBlock.normalize(x))
+        return context + delta[:, 0], rows + delta[:, 1:]
+
+
 class Policy(nn.Module):
-    def __init__(self, width=96, prior=3.5):
+    def __init__(self, width=96, prior=3.5, *, attention=False):
         super().__init__()
         self.width = width
         self.prior = prior
@@ -27,6 +70,8 @@ class Policy(nn.Module):
         nn.init.normal_(self.actor.weight, std=0.003)
         nn.init.zeros_(self.outcomes.weight)
         nn.init.zeros_(self.outcomes.bias)
+        self.attention = BattleTransformer(width) if attention else None
+        self.attributes = nn.Linear(width, 27) if attention else None
 
     def forward(self, obs, mask, *, with_context=False):
         tokens = self.ids(obs[:, 128:136].long()).flatten(1)
@@ -42,6 +87,8 @@ class Policy(nn.Module):
         summary = torch.cat((F.silu(state), masked.amax(dim=1), masked.sum(dim=1) * 0.15), -1)
         context = F.silu(self.pool(summary))
         context = context + F.silu(self.refine(context))
+        if self.attention is not None:
+            context, rows = self.attention(context, rows, mask)
         y = F.silu(self.rank(rows) + self.context(context)[:, None])
         logits = self.actor(y).squeeze(-1) + self.prior * moves[:, :, 0]
         logits = logits.masked_fill(~mask, -1e4)
@@ -60,8 +107,15 @@ def expand(policy, source):
     if policy.width < old:
         raise ValueError("Cannot shrink a checkpoint")
     if old == policy.width:
-        policy.load_state_dict(source)
+        if policy.attention is not None and "attention.board.weight" not in source:
+            missing, extra = policy.load_state_dict(source, strict=False)
+            if extra or any(not k.startswith(("attention.", "attributes.")) for k in missing):
+                raise ValueError("Incomplete base actor")
+        else:
+            policy.load_state_dict(source)
         return
+    if policy.attention is not None:
+        raise ValueError("Transformer transfer requires the original width")
     n = policy.width
     # Extra units have independent incoming weights but initially have no
     # influence on any copied unit. The pool concatenates three blocks.

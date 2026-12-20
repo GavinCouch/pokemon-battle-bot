@@ -35,6 +35,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             result["inputs"] = json!(&x[..]);
             result["mask"] = json!(mask);
             result["logits"] = json!(pred.logits);
+            if let Some(attrs) = pred.attributes {
+                result["attributes"] = json!(attrs);
+            }
         }
         if forecast || inspect {
             let classes: serde_json::Map<_, _> = (0..14)

@@ -1,5 +1,6 @@
 //! Inference for learning/network.py. Weights stay resident and the
 //! executable needs neither a Python interpreter nor a GPU.
+mod attention;
 use crate::features::{GLOBAL, ROW, WIDTH};
 use crate::priors::REVISION;
 use safetensors::{Dtype, SafeTensors};
@@ -81,6 +82,7 @@ pub struct Network {
     rank: Linear,
     actor: Linear,
     outcomes: Linear,
+    transformer: Option<attention::Attention>,
 }
 
 #[derive(Clone, Copy)]
@@ -88,6 +90,7 @@ pub struct Prediction {
     pub logits: [f32; 14],
     pub value: f32,
     pub opponent: [f32; 28],
+    pub attributes: Option<[f32; 27]>,
 }
 
 impl Network {
@@ -102,15 +105,16 @@ impl Network {
         let bytes = std::fs::read(path)?;
         let (_, header) = SafeTensors::read_metadata(&bytes)?;
         let metadata = header.metadata().as_ref().ok_or("Missing manifest")?;
-        for (key, expected) in [
-            ("revision", REVISION),
-            ("format", format),
-            ("architecture", "shared-v2"),
-        ] {
+        for (key, expected) in [("revision", REVISION), ("format", format)] {
             if metadata.get(key).map(String::as_str) != Some(expected) {
                 return Err(format!("Model {key} mismatch").into());
             }
         }
+        let attention = match (metadata.get("architecture").map(String::as_str), format) {
+            (Some("ou-transformer-v1"), "gen9ou") => true,
+            (Some("shared-v2"), _) => false,
+            _ => return Err("Model architecture mismatch".into()),
+        };
         let n: usize = metadata.get("width").ok_or("Missing width")?.parse()?;
         let prior: f32 = metadata.get("prior").ok_or("Missing prior")?.parse()?;
         if !(16..=512).contains(&n) || !(0.0..=20.).contains(&prior) {
@@ -119,6 +123,9 @@ impl Network {
         let file = SafeTensors::deserialize(&bytes)?;
         Ok(Self {
             width: n,
+            transformer: attention
+                .then(|| attention::Attention::load(&file, n))
+                .transpose()?,
             prior,
             embeddings: read(&file, "ids.weight", &[6144, 18])?,
             board: Linear::load(&file, "board", 392, n)?,
@@ -178,6 +185,10 @@ impl Network {
         for j in 0..n {
             context[j] += silu(hidden[j]);
         }
+        let attributes = self
+            .transformer
+            .as_ref()
+            .map(|net| net.apply(context, rows, mask, hidden));
         self.context.apply(context, projected);
         let mut logits = [-1e4; 14];
         for i in 0..14 {
@@ -198,6 +209,7 @@ impl Network {
         Prediction {
             logits,
             value,
+            attributes,
             opponent: predictions[1..].try_into().unwrap(),
         }
     }

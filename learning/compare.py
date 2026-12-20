@@ -21,9 +21,11 @@ def load(path, device, ou=False):
     with safe_open(path, framework="pt") as f:
         meta = f.metadata()
     if (meta["revision"] != REVISION or meta["format"] not in ({"gen9randombattle", "gen9ou"} if ou else {"gen9randombattle"})
-            or meta["architecture"] != "shared-v2"):
+            or meta["architecture"] not in ({"shared-v2", "ou-transformer-v1"}
+               if meta["format"] == "gen9ou" else {"shared-v2"})):
         raise ValueError("Incompatible policy")
-    model = Policy(int(meta["width"]), float(meta["prior"]))
+    model = Policy(int(meta["width"]), float(meta["prior"]),
+                   attention=meta["architecture"] == "ou-transformer-v1")
     model.load_state_dict(load_file(path))
     return model.to(device).eval()
 

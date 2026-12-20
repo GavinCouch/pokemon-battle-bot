@@ -117,7 +117,8 @@ def save(model, dst, games, steps, seed, fmt="gen9randombattle"):
     save_file({k: v.contiguous().cpu() for k, v in model.state_dict().items()}, path,
               metadata={"games": str(games), "samples": str(steps), "seed": str(seed),
                         "revision": REVISION, "format": fmt,
-                        "architecture": "shared-v2", "width": str(model.width), "prior": str(model.prior)})
+                        "architecture": "ou-transformer-v1" if model.attention is not None else "shared-v2",
+                        "width": str(model.width), "prior": str(model.prior)})
     path.replace(dst)
 
 
@@ -169,20 +170,25 @@ def run(args):
     torch.manual_seed(args.seed)
     torch.set_num_threads(args.torch_threads)
     rng = np.random.default_rng(args.seed)
-    policy = Policy(args.width, args.prior)
+    if args.attention and (not teams or args.aux <= 0):
+        raise ValueError("OU transformer requires an OU pool and positive auxiliary supervision")
+    policy = Policy(args.width, args.prior, attention=args.attention)
     if args.init:
         with safe_open(args.init, framework="pt") as f:
             meta = f.metadata()
         if (meta["revision"] != REVISION or meta["format"] not in {fmt, "gen9randombattle"} or
-                meta["architecture"] != "shared-v2" or float(meta["prior"]) != args.prior):
+                meta["architecture"] not in ({"shared-v2", "ou-transformer-v1"} if args.attention else {"shared-v2"}) or float(meta["prior"]) != args.prior):
             raise ValueError("Incompatible initialization")
         expand(policy, load_file(args.init))
     policy = policy.to(device)
     frozen = copy.deepcopy(policy).eval()
-    # Extra supervision shapes the shared representation. Keep the deployed
-    # policy compact by discarding this training-only head at export.
-    extra = torch.nn.Linear(policy.width, 27).to(device) if args.aux else None
-    params = list(policy.parameters()) + (list(extra.parameters()) if extra is not None else [])
+    # Preserve the hidden attribute head in the OU transformer. The
+    # original MLP uses a temporary training-only auxiliary layer.
+    extra = policy.attributes
+    params = list(policy.parameters())
+    if args.aux and extra is None:
+        extra = torch.nn.Linear(policy.width, 27).to(device)
+        params.extend(extra.parameters())
     optimizer = torch.optim.AdamW(params, lr=args.lr, eps=1e-5, weight_decay=1e-4)
     out = Path(args.out)
     out.mkdir(exist_ok=False, parents=True)
@@ -344,6 +350,7 @@ if __name__ == "__main__":
     p.add_argument("--init")
     p.add_argument("--ou-pool")
     p.add_argument("--ou-dev")
+    p.add_argument("--attention", action="store_true")
     p.add_argument("--diverse", action="store_true")
     p.add_argument("--decay", action="store_true")
     p.add_argument("--device", default="mps" if torch.backends.mps.is_available() else
