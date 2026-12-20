@@ -45,7 +45,7 @@ renameSync(join(staging, runtime, 'bin/node'), node);
 renameSync(join(staging, runtime, 'LICENSE'), join(resources, 'Node-LICENSE'));
 cpSync('mac/Info.plist', join(contents, 'Info.plist'));
 cpSync('extension', join(resources, 'Extension'), { recursive: true });
-for (const src of ['package.json', 'dist/src', 'client', 'models/ou.json', '.showdown/dist', '.showdown/LICENSE',
+for (const src of ['package.json', 'dist/src', 'client', 'models/ou.json', 'models/gen1.json', '.showdown/dist', '.showdown/LICENSE',
   '.showdown/package.json', '.showdown/pin.json', 'node_modules/ts-chacha20', 'node_modules/ws']) {
   cpSync(src, join(root, src), { recursive: true, filter: f => !/\.map$|\.d\.ts$|\.DS_Store$/.test(f) });
 }

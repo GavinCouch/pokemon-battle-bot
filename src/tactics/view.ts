@@ -1,3 +1,4 @@
+import { firstGenMoves } from './rby';
 import { findPackageJSON } from 'node:module';
 import { dirname, join } from 'node:path';
 import { Dex, toID } from '#showdown';
@@ -72,7 +73,10 @@ function form(dex: DexView, mon: Mon, name: string) {
   mon.species = species.name;
   mon.types = [...species.types];
   for (const [key, value] of Object.entries(species.baseStats)) {
-    const base = Math.floor((2 * value + 52) * mon.level / 100);
+    // Gen 1 and 2 Random Battle use 30 IVs and up to 255 EVs in
+    // each stat. Substitute and Hidden Power may adjust particular stats.
+    const investment = dex.gen <= 2 ? 93 : 52;
+    const base = Math.floor((2 * value + investment) * mon.level / 100);
     if (key === 'hp') mon.max = base + mon.level + 10;
     else mon.stats[key] = base + 5;
   }
@@ -264,6 +268,7 @@ export function observe(view: PlayerView, format = FORMAT): Board {
 }
 
 export function probableMoves(board: Board, target: Mon) {
+  if (board.dex.gen === 1) return firstGenMoves(target);
   const known = target.moves;
   const choices = new Map(known.map(m => [m, 1]));
   if (target.last && target.item.startsWith('choice')) return new Map([[target.last, 1]]);

@@ -32,6 +32,30 @@ npm run benchmark -- --format gen9ou --a tactical --b damage --pairs 1000 \
   --seed 8192000 --workers 2 --budget 1000 --keep all --trace --out runs/format-ou
 ```
 
+## Gen 1 follow-up
+
+In the first 2,000 games, Tactical saw 359 failed Reflect events and lost 1,168 turns to freeze. Gen 1 Reflect protects the active Pokémon, and a frozen Pokémon cannot expect to thaw on its own. We changed the treatment of those positions and the value of Hyper Beam on a knockout. We also sample entire movesets, estimate Gen 1 stat investment and account for speed-based critical hits, integer rounding and both critical and ordinary rolls. The [damage checks](../../test/rby.test.ts) compare expected damage and KO chances against 39 rolls in both branches for ten attacks. The estimates still approximate unrevealed stats, rounded HP, volatile effects and unusual moves.
+
+| Opponent | Wins | Ties | Losses | Score | Paired 95% interval |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [Damage, new seeds](gen1/damage/) | 1,638 | 2 | 360 | 81.95% | 80.35–83.50% |
+| [Previous Tactical, same teams on both sides](gen1/previous/) | 1,321 | 5 | 674 | 66.18% | 64.28–68.13% |
+
+Each matchup used 1,000 pairs and the current-revision check. The previous player comes from [ce1ef3f](https://github.com/GavinCouch/pokemon-battle-bot/tree/ce1ef3f). The direct comparison is the better test of the changes because comparing the two Damage scores also changes the teams. A separate 300-pair development run was excluded from this table.
+
+```sh
+mkdir -p runs
+node scripts/rby-sets.mjs runs/first-gen.json
+cmp runs/first-gen.json models/gen1.json
+git worktree add --detach runs/previous ce1ef3f
+(cd runs/previous && npm ci && npm run build)
+npm run benchmark -- --format gen1randombattle --pairs 1000 --workers 2 --trace --keep all \
+  --seed 65316000 --a tactical --b previous --out runs/gen1-head-to-head \
+  --b-command '["node","bench/previous-tactical.mjs","runs/previous/dist/src"]'
+npm run benchmark -- --format gen1randombattle --pairs 1000 --workers 2 --trace --keep all \
+  --seed 65312000 --a tactical --b damage --out runs/gen1-damage
+```
+
 ## Does choosing a team help in OU?
 
 The [tournament](ou/ou-cup.json) compared 128 legal lineups. Each faced the same 15 opponents. The 12 finalists faced 108 different opponents. Each opponent group contained equal numbers from the offensive, balanced and defensive thirds of the comparison pool, ranked by bulk, investment, speed and recovery. All 6,432 games used the same tactical policy on both sides. Team 83 won the trial with Ting-Lu, Clodsire, Darkrai, Dragapult, Ogerpon-Wellspring and Iron Crown.

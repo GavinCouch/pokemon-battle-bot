@@ -1,3 +1,4 @@
+import { firstGenHit } from './rby';
 import type { Board, Mon } from './view';
 
 type Move = ReturnType<Board['dex']['moves']['get']>;
@@ -136,7 +137,7 @@ export function hit(board: Board, a: Mon, d: Mon, id: string, ours: boolean, bur
     (board.terrain === 'psychicterrain' && grounded(d)) ||
     (a.ability === 'prankster' && m.category === 'Status' && def.includes('Dark')))) return zero;
   if (d.removed && id === 'poltergeist') return zero;
-  if (m.flags.powder && (def.includes('Grass') || d.item === 'safetygoggles' || ability === 'overcoat')) return zero;
+  if (m.flags.powder && ((board.dex.gen >= 6 && def.includes('Grass')) || d.item === 'safetygoggles' || ability === 'overcoat')) return zero;
   if (m.flags.sound && ability === 'soundproof' && targetsFoe) return zero;
   if (m.flags.bullet && ability === 'bulletproof') return zero;
   if (m.flags.wind && ability === 'windrider') return zero;
@@ -151,6 +152,7 @@ export function hit(board: Board, a: Mon, d: Mon, id: string, ours: boolean, bur
       (['thunder', 'hurricane'].includes(id) && board.weather === 'raindance') ||
       (m.id === 'blizzard' && board.weather === 'snowscape')) accuracy = 1;
   accuracy = Math.min(1, accuracy);
+  if (board.dex.gen === 1 && m.accuracy !== true) accuracy = Math.floor(accuracy * 255) / 256;
   if (m.category === 'Status') {
     if (targetsFoe && m.flags.reflectable && ['magicbounce', 'goodasgold'].includes(ability)) return zero;
     return { ...zero, accuracy, blocked: false };
@@ -160,6 +162,7 @@ export function hit(board: Board, a: Mon, d: Mon, id: string, ours: boolean, bur
       (type === 'Ground' && m.id === 'thousandarrows'))) return zero;
   if (type === 'Ground' && id !== 'thousandarrows' && d.item === 'airballoon') return zero;
   if (absorbers[type]?.includes(ability) && id !== 'thousandarrows') return zero;
+  if (board.dex.gen === 1) return firstGenHit(board, a, d, m, accuracy, priority);
   let effectiveness = 2 ** board.dex.getEffectiveness(type, def);
   if (id === 'freezedry' && def.includes('Water')) effectiveness *= 4;
   if (id === 'flyingpress') effectiveness *= 2 ** board.dex.getEffectiveness('Flying', def);
