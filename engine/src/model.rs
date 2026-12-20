@@ -92,12 +92,19 @@ pub struct Prediction {
 
 impl Network {
     pub fn load(path: &Path) -> Result<Self> {
+        Self::load_for(path, "gen9randombattle")
+    }
+
+    pub fn load_for(path: &Path, format: &str) -> Result<Self> {
+        if !matches!(format, "gen9randombattle" | "gen9ou") {
+            return Err("Unsupported model format".into());
+        }
         let bytes = std::fs::read(path)?;
         let (_, header) = SafeTensors::read_metadata(&bytes)?;
         let metadata = header.metadata().as_ref().ok_or("Missing manifest")?;
         for (key, expected) in [
             ("revision", REVISION),
-            ("format", "gen9randombattle"),
+            ("format", format),
             ("architecture", "shared-v2"),
         ] {
             if metadata.get(key).map(String::as_str) != Some(expected) {

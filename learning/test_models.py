@@ -1,6 +1,10 @@
 """Fixed-seed tests for training, view boundaries and model export."""
 
+import gzip
 import json
+from pathlib import Path
+import subprocess
+from tempfile import TemporaryDirectory
 import unittest
 
 import numpy as np
@@ -8,14 +12,78 @@ import torch
 
 from calibration import fit, transform
 from network import Policy, expand, GLOBAL, ROW
-from train import Rollouts, unpack, aux_labels, aux_loss, advantages, terminal_scores, legal_divergence, evaluation
-from train_value import Value
+from train import ROOT, ou_pool, Rollouts, unpack, aux_labels, aux_loss, advantages, terminal_scores, legal_divergence, evaluation
+from train_value import Value, REVISION
+from imitate import demonstrations, unpack as unpack_teacher
 
 
 class Tests(unittest.TestCase):
     def setUp(self):
         torch.set_num_threads(1)
         torch.manual_seed(917)
+
+    def test_ou_teams_reject_another_split_and_hide_preview_from_the_actor(self):
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "teams.json.gz"
+            subprocess.run(["node", "scripts/ou-train-pool.mjs", str(path), "train", "8"],
+                           cwd=ROOT, check=True, stdout=subprocess.DEVNULL)
+            teams = ou_pool(path, "train")
+            self.assertEqual(len(teams), 8)
+            with self.assertRaisesRegex(ValueError, "split"):
+                ou_pool(path, "dev")
+            data = json.loads(gzip.decompress(path.read_bytes()))
+            data["format"] = "gen9randombattle"
+            path.write_bytes(gzip.compress(json.dumps(data).encode()))
+            with self.assertRaisesRegex(ValueError, "Incompatible"):
+                ou_pool(path, "train")
+        with self.assertRaisesRegex(ValueError, "Invalid OU team pool"):
+            Rollouts(2, 1, "self", 99, 30, [])
+        small = Rollouts(8, 1, "self", 99, 30, teams)
+        parallel = Rollouts(8, 3, "self", 99, 30, teams)
+        x, y = small.reset(99), parallel.reset(99)
+        for _ in range(36):
+            for a, b in zip(x, y):
+                np.testing.assert_array_equal(a, b)
+            obs, legal, _, _, needs, _ = unpack(x)
+            self.assertEqual(legal.shape, (16, 14))
+            self.assertTrue(legal[needs].any(axis=1).all())
+            self.assertTrue(np.isfinite(obs).all())
+            actions = legal.argmax(axis=1).astype(np.int64)
+            x, y = small.step(actions), parallel.step(actions)
+
+    def test_recorded_demos_keep_both_seats_together_and_reverse_the_target(self):
+        rows = np.zeros((40, GLOBAL + 14 * ROW + 19), dtype='<f4')
+        rows[:, 0] = np.arange(40)
+        rows[:, 1] = 1
+        rows[:, 3] = .75
+        rows[:, 4:6] = 1
+        rows[::2, -1] = 1
+        rows[1::2, -1] = -1
+        meta = dict(format="gen9randombattle", revision=REVISION, dtype="<f4",
+                    kind="recorded-search", games=40, pairsPerSource=20,
+                    sources=[{}], columns=rows.shape[1])
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "demo.bin"
+            path.write_bytes((json.dumps(meta) + "\n").encode() + rows.tobytes())
+            data = demonstrations(path)
+            self.assertEqual(data.split, 38)
+            obs, mask, action, outcome, teaching = unpack_teacher(next(data.batches(2)), "cpu")
+            self.assertEqual(outcome.tolist(), [1., -1.])
+            self.assertEqual(teaching.tolist(), [.5, .5])
+            self.assertEqual(mask.sum().item(), 4)
+            self.assertEqual(action.tolist(), [0, 0])
+            self.assertEqual(obs.shape[1], GLOBAL + 14 * ROW)
+            rows[1, 0], rows[2, 0] = 2, 1
+            bad = Path(folder) / "bad.bin"
+            bad.write_bytes((json.dumps(meta) + "\n").encode() + rows.tobytes())
+            with self.assertRaisesRegex(ValueError, "ordered"):
+                demonstrations(bad)
+        rows[0, 4] = 0
+        with self.assertRaisesRegex(ValueError, "Unavailable"):
+            unpack_teacher(rows, "cpu")
+        rows[0, 4] = 2
+        with self.assertRaisesRegex(ValueError, "mask"):
+            unpack_teacher(rows, "cpu")
 
     def test_win_calibration_is_symmetric_and_recovers_a_known_slope(self):
         x = np.array([-2., -1., -.4, 0., .4, 1., 2.])

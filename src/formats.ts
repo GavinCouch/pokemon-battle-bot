@@ -35,7 +35,18 @@ export const TEST_TEAMS = 32768;
 export type Fixture = [number, number];
 const cache = new Map<number, string>();
 
-export function testFixture(seed: number): Fixture {
+// The original pool is immutable for replay compatibility. Opt-in pools
+// assign direct, nonwrapping indices so each seed gets two new teams.
+const extended = 1_000_000;
+const mixed = 1_000_000_000;
+export type OUPool = 'extended' | 'mixed';
+export function testFixture(seed: number, pool?: OUPool): Fixture {
+  if (pool !== undefined) {
+    assert((pool === 'extended' || pool === 'mixed') &&
+      Number.isSafeInteger(seed) && seed >= 0 && seed < (mixed - extended) / 2, 'Invalid OU fixture');
+    const i = (pool === 'extended' ? extended : mixed) + 2 * seed;
+    return [i, i + 1];
+  }
   const i = TRAIN_TEAMS + 2 * (seed % (TEST_TEAMS / 2));
   return [i, i + 1];
 }
@@ -59,7 +70,8 @@ export function validateOU(team: PokemonSet[]): string {
 }
 
 export function ouTeam(index: number): string {
-  assert(Number.isInteger(index) && index >= 0 && index < TRAIN_TEAMS + TEST_TEAMS, 'Invalid OU pool index');
+  assert(Number.isInteger(index) && index >= 0 && (index < TRAIN_TEAMS + TEST_TEAMS ||
+    (index >= extended && index < 2 * mixed - extended)), 'Invalid OU pool index');
   const existing = cache.get(index);
   if (existing) return existing;
   for (let attempt = 0; attempt < 50; attempt++) {
@@ -67,6 +79,17 @@ export function ouTeam(index: number): string {
     const generator = Teams.getGenerator('gen9battlefactory', ('gen5,' + digest) as PRNGSeed);
     generator.factoryTier = 'OU';
     const team = generator.getTeam();
+    if (index >= mixed) {
+      // Stress-test less common species. None of these sets are drawn
+      // from the engine's usage estimates. Both seats use the same recipe.
+      const key = createHash('sha256').update('mix-v1/' + index + '/' + attempt).digest('hex').slice(0, 16);
+      const other = Teams.getGenerator('gen9battlefactory', ('gen5,' + key) as PRNGSeed);
+      other.factoryTier = ['UU', 'UU', 'RU', 'RU', 'NU', 'PU'][Math.floor(index / 2) % 6];
+      const guests = other.getTeam();
+      const slot = Number.parseInt(key.slice(0, 4), 16) % 6;
+      team[slot] = guests[0];
+      team[(slot + 3) % 6] = guests[1];
+    }
     if (team.length !== 6 || TeamValidator.get('gen9ou').validateTeam(team)) continue;
     const packed = validateOU(Teams.unpack(Teams.pack(team))!);
     cache.set(index, packed);

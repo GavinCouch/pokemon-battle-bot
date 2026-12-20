@@ -1,7 +1,9 @@
-"""Offline PPO for Gen 9 Random Battle. See README for seeds and evaluation."""
+"""Offline PPO for Gen 9 OU and Random Battle. See README for seeds and evaluation."""
 
 import argparse
 import copy
+import gzip
+import hashlib
 import json
 import math
 from pathlib import Path
@@ -18,6 +20,19 @@ from network import Policy, GLOBAL, ROW, expand
 
 ROOT = Path(__file__).resolve().parents[1]
 REVISION = json.loads((ROOT / "package.json").read_text())["showdown"]["revision"]
+
+
+def ou_pool(path, split):
+    if not path:
+        return None
+    raw = Path(path).read_bytes()
+    data = json.loads(gzip.decompress(raw))
+    if (data["format"], data["revision"], data["split"]) != ("gen9ou", REVISION, split):
+        raise ValueError("Incompatible OU team pool or split")
+    if not data["teams"] or not all(isinstance(team, str) and team for team in data["teams"]):
+        raise ValueError("Empty or malformed OU teams")
+    print("OU", split, len(data["teams"]), data["seed"], hashlib.sha256(raw).hexdigest(), flush=True)
+    return data["teams"]
 
 
 def tensor(x, device):
@@ -50,14 +65,14 @@ def terminal_scores(winners):
 
 
 @torch.no_grad()
-def evaluation(policy, device, bots, seed, threads, count, n, rival=None):
+def evaluation(policy, device, bots, seed, threads, count, n, rival=None, teams=None):
     # Use the same number of *started* battles on all runs. Freeze each
     # result the first time its vector slot terminates to avoid length bias.
     total = np.zeros(3, dtype=np.int64)
     maxsteps = cuts = 0
     for start in range(0, count, n):
         k = min(n, count - start)
-        env = Rollouts(k, threads, bots, seed + start, 180)
+        env = Rollouts(k, threads, bots, seed + start, 180, teams)
         obs, mask, *_ = unpack(env.reset(seed + start))
         playing = np.ones(k, dtype=bool)
         for step in range(512):
@@ -97,11 +112,11 @@ def advantages(values, rewards, ends, gamma, decay):
     return adv.astype(np.float32), (adv + values[:-1]).clip(-1., 1.)
 
 
-def save(model, dst, games, steps, seed):
+def save(model, dst, games, steps, seed, fmt="gen9randombattle"):
     path = dst.with_suffix(".tmp")
     save_file({k: v.contiguous().cpu() for k, v in model.state_dict().items()}, path,
               metadata={"games": str(games), "samples": str(steps), "seed": str(seed),
-                        "revision": REVISION, "format": "gen9randombattle",
+                        "revision": REVISION, "format": fmt,
                         "architecture": "shared-v2", "width": str(model.width), "prior": str(model.prior)})
     path.replace(dst)
 
@@ -143,6 +158,13 @@ def run(args):
         raise ValueError('old-fraction must lie between zero and one')
     if not 0 <= args.legal_kl <= 1:
         raise ValueError('legal-kl must lie between zero and one')
+    teams = ou_pool(args.ou_pool, "train")
+    dev = ou_pool(args.ou_dev, "dev")
+    fmt = "gen9ou" if teams else "gen9randombattle"
+    if (dev and not teams) or (args.evaluate and teams and not dev):
+        raise ValueError("OU evaluation needs separate training and development pools")
+    if teams and dev and not set(teams).isdisjoint(dev):
+        raise ValueError("An exact training team occurs in the development pool")
     device = args.device
     torch.manual_seed(args.seed)
     torch.set_num_threads(args.torch_threads)
@@ -151,7 +173,7 @@ def run(args):
     if args.init:
         with safe_open(args.init, framework="pt") as f:
             meta = f.metadata()
-        if (meta["revision"] != REVISION or meta["format"] != "gen9randombattle" or
+        if (meta["revision"] != REVISION or meta["format"] not in {fmt, "gen9randombattle"} or
                 meta["architecture"] != "shared-v2" or float(meta["prior"]) != args.prior):
             raise ValueError("Incompatible initialization")
         expand(policy, load_file(args.init))
@@ -170,7 +192,7 @@ def run(args):
     n = args.batch
     width = 2 * n
     horizon = args.horizon
-    env = Rollouts(n, args.threads, "self", args.seed, 180)
+    env = Rollouts(n, args.threads, "self", args.seed, 180, teams)
     x, mask, *_ = unpack(env.reset(args.seed))
     actions = np.empty((horizon, width), dtype=np.int64)
     labels = np.empty((horizon, width), dtype=np.int64)
@@ -303,12 +325,12 @@ def run(args):
             rollout_time = update_time = 0.
             report_start = now
         if final or update % args.save == 0:
-            save(policy, out / "latest.safetensors", games, samples, args.seed)
+            save(policy, out / "latest.safetensors", games, samples, args.seed, fmt)
             if final or update % (args.save * 5) == 0:
-                save(policy, out / f"step-{update}.safetensors", games, samples, args.seed)
+                save(policy, out / f"step-{update}.safetensors", games, samples, args.seed, fmt)
         if args.evaluate and (final or update % args.evaluate == 0):
             t = time.perf_counter()
-            result = evaluation(policy, device, "simple", 80_311_000, args.threads, 2048, 1024)
+            result = evaluation(policy, device, "simple", 80_311_000, args.threads, 2048, 1024, teams=dev)
             result["update"] = update
             print("dev", result, flush=True)
             with (out / "development.jsonl").open("a") as f:
@@ -320,6 +342,8 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("--out", required=True)
     p.add_argument("--init")
+    p.add_argument("--ou-pool")
+    p.add_argument("--ou-dev")
     p.add_argument("--diverse", action="store_true")
     p.add_argument("--decay", action="store_true")
     p.add_argument("--device", default="mps" if torch.backends.mps.is_available() else

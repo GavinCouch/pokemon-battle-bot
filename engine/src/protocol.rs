@@ -97,16 +97,20 @@ pub fn run(decide: impl FnMut(Position<'_>) -> Result<Value, String>) {
 }
 
 pub fn run_projected(illusion: bool, decide: impl FnMut(Position<'_>) -> Result<Value, String>) {
-    run_inner(false, illusion, decide);
+    run_inner(&["gen9randombattle"], illusion, decide);
 }
 
 /// Unguided search also supports post-preview OU with its own set prior.
 pub fn run_search(illusion: bool, decide: impl FnMut(Position<'_>) -> Result<Value, String>) {
-    run_inner(true, illusion, decide);
+    run_inner(&["gen9randombattle", "gen9ou"], illusion, decide);
+}
+
+pub fn run_ou(illusion: bool, decide: impl FnMut(Position<'_>) -> Result<Value, String>) {
+    run_inner(&["gen9ou"], illusion, decide);
 }
 
 fn run_inner(
-    ou: bool,
+    allowed: &[&str],
     illusion: bool,
     mut decide: impl FnMut(Position<'_>) -> Result<Value, String>,
 ) {
@@ -126,9 +130,7 @@ fn run_inner(
                     seed,
                 } => {
                     game = None;
-                    if (format != "gen9randombattle" && !(ou && format == "gen9ou"))
-                        || revision != REVISION
-                    {
+                    if !allowed.contains(&format.as_str()) || revision != REVISION {
                         return Err("Engine format or rules revision mismatch".into());
                     }
                     let player = match side.as_str() {

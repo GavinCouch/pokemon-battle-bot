@@ -189,3 +189,22 @@ test('OU selection swaps exactly one validated lineup and keeps pool identities 
     replay(next.value);
   }
 });
+
+test('expanded OU pools are distinct, legal and replayable without a usage table', () => {
+  const indices = new Set<number>();
+  for (const pool of [undefined, 'extended', 'mixed'] as const) {
+    for (const id of testFixture(8496432, pool)) {
+      assert(!indices.has(id));
+      indices.add(id);
+      assert.equal(validateOU(Teams.unpack(ouTeam(id))!), ouTeam(id));
+    }
+  }
+  const players = { p1: 'random', p2: 'damage' };
+  const fixture = testFixture(8496432, 'mixed');
+  const log = play(8496432, players, undefined, 'gen9ou', fixture);
+  assert.deepEqual(log.fixture, fixture);
+  replay(log);
+  assert.throws(() => testFixture(-1, 'extended'));
+  assert.throws(() => testFixture(Number.MAX_SAFE_INTEGER, 'mixed'));
+  assert.throws(() => ouTeam(999999));
+});

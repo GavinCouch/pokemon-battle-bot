@@ -26,6 +26,7 @@ pub struct Options {
     pub threads: usize,
     pub depth: usize,
     pub exploration: f32,
+    pub focus_replies: bool,
     pub inspect: bool,
     pub hints: bool,
     pub matrix: bool,
@@ -42,6 +43,7 @@ impl Default for Options {
             threads: 1,
             depth: 18,
             exploration: 0.48,
+            focus_replies: false,
             inspect: false,
             hints: false,
             matrix: false,
@@ -82,6 +84,10 @@ impl Options {
             }
             if flag == "--hints" {
                 o.hints = true;
+                continue;
+            }
+            if flag == "--focus-replies" {
+                o.focus_replies = true;
                 continue;
             }
             if flag == "--inspect" {
@@ -387,7 +393,10 @@ fn simulate(
             } else {
                 [
                     node.select(0, exploration, n == 0),
-                    node.select(1, exploration, n == 0),
+                    // Cover every legal action of our own at the root. On
+                    // the other side, optionally let the prior guide early
+                    // visits just as it does deeper in the tree.
+                    node.select(1, exploration, n == 0 && !opt.focus_replies),
                 ]
             };
             path.push((n, pair));
@@ -794,6 +803,23 @@ mod tests {
             [3, 2, 2]
         );
         assert_eq!(reply_visits([&waiting].into_iter()), [0, 0, 0]);
+    }
+
+    #[test]
+    fn focused_replies_do_not_require_each_opponent_action_to_be_tried_first() {
+        let opt = Options::parse(&["--focus-replies".to_owned()]).unwrap();
+        assert!(!Options::default().focus_replies);
+        assert!(opt.focus_replies);
+        let b = duel(m::DARK_PULSE, 120);
+        let mut node = Node::new([3, 3], evaluate::evaluate(&b));
+        for side in 0..2 {
+            node.stats[side][0].prior = 0.99;
+            node.stats[side][1].prior = 0.01;
+        }
+        node.record([0, 0], 0.0);
+        assert_eq!(node.select(0, 0.7, true), 1);
+        assert_eq!(node.select(1, 0.7, true), 1);
+        assert_eq!(node.select(1, 0.7, !opt.focus_replies), 0);
     }
 
     #[test]
