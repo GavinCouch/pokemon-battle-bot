@@ -34,3 +34,7 @@ node scripts/audit.mjs runs/mixed
 node scripts/parity.mjs --replays runs/mixed
 node scripts/check-native.mjs --replays runs/mixed
 ```
+
+## Learning from turn order
+
+The experimental [Speed estimator](../benchmarks/stage-6/ou/speed/) reweights candidate sets after ordinary attacks. It tracks possible ties, priority and effects that can change move order. In two 2,000-game tests the evidence changed about 1% of post-preview predictions. On changed positions the most likely Speed was correct more often. The linked report explains the sample restrictions and how to enable the option.
