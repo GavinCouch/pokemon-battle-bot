@@ -107,7 +107,7 @@ export function pipePlayer(command: string[], budgetMs: number): Competitor {
 }
 
 export function competitor({ name, command, budgetMs }: Settings): Competitor {
-  if (name === 'search') {
+  if (name === 'search' || (name === 'search-reference' && command)) {
     const engine = pipePlayer(command ?? nativeCommand('search'), budgetMs);
     let format: string;
     return {

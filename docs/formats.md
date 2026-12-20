@@ -37,6 +37,8 @@ After preview, search draws complete sets for the visible roster. Its [OU table]
 
 The app can give one seat the winning lineup from the [team tournament](../benchmarks/stage-6/#does-choosing-a-team-help-in-ou). Standard benchmarks never force that lineup. The lead model and team choices were evaluated separately.
 
+See [OU opponent sets and independent test teams](ou-coverage.md) for the extended coverage, current bans and the mixed-team stress test.
+
 ## Keeping rules and estimates current
 
 Run `npm run check:data` after building. It compares the [installed revision](../package.json) with Showdown's default branch, scans for a newer generation, checks the 13 rulesets and looks for the latest month with both OU files. A new revision, a newer complete month, a changed format or a failed connection stops verification. The [daily workflow](../.github/workflows/battles.yml) runs this check too. `--current` on a benchmark verifies the chosen ruleset before play and checks the usage tables for OU. Without this flag the result records an offline pin.
