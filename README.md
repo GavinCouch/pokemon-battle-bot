@@ -79,7 +79,7 @@ Select **Local practice** in the extension to start the bundled simulator and pr
 
 ## Check the data
 
-The offline checks verify the installed revision, format rules, and a generated team against Showdown's Dex. Run `npm run check:data` with Git installed to compare the pin against the upstream branch, scan for a newer generation, check all 13 formats and confirm the latest complete OU usage and lead tables. Add `--current` to require the relevant checks for a batch or to mark the [Mac build](docs/mac.md) with a successful check date. A daily GitHub Actions check flags newer revisions. Updates require reviewing the new pin and archive checksum in `package.json`, reinstalling, and retesting. Keep the old revision available for earlier recordings.
+The offline checks verify the installed revision, format rules, and a generated team against Showdown's Dex. Run `npm run check:data` with Git installed to compare the pin against the upstream branch, scan for a newer generation, check all 13 formats and confirm the latest complete OU usage and lead tables. Add `--current` to require the relevant checks for a batch or to mark the [Mac build](docs/mac.md) with a successful check date. A daily GitHub Actions check flags [changes to the simulator inputs](docs/formats.md#keeping-rules-and-estimates-current). Updates require reviewing the new pin and archive checksum in `package.json`, reinstalling, and retesting. Keep the old revision available for earlier recordings.
 
 ## Stage 1 results
 
