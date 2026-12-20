@@ -13,6 +13,7 @@ use pikapro_rl::encode::{Encoder, ViewCtx};
 use pikapro_view::{OwnOverlay, OwnTeam, PlayerView};
 
 pub struct Guidance<'a> {
+    pub continuation: Option<(&'a crate::continuation::Continuation, f32)>,
     pub prediction: Option<Prediction>,
     pub reply: Option<(&'a Network, f32)>,
     pub value: Option<&'a value::Value>,
@@ -33,6 +34,9 @@ impl Scorer for Guidance<'_> {
             e.value += self.blend * (learned - e.value);
         }
         let Some(observation) = root else {
+            if let Some((net, weight)) = self.continuation {
+                net.apply(&mut board, &mut e, weight);
+            }
             return e;
         };
         if let Some(p) = self.prediction {

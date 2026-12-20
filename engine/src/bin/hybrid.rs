@@ -65,6 +65,18 @@ fn main() -> Result<(), Box<dyn Error>> {
         Some(p) => Some(Value::load_for(Path::new(&p), "gen9ou")?),
         None => value,
     };
+    let continuation = pop(&mut args, "--continuation")?
+        .map(|name| {
+            battle_engine::continuation::Continuation::load(
+                Path::new(&name),
+                if ou { "gen9ou" } else { "gen9randombattle" },
+            )
+        })
+        .transpose()?;
+    if continuation.is_none() && args.iter().any(|arg| arg == "--continuation-weight") {
+        return Err("Continuation weight needs a model".into());
+    }
+    let continuation_weight = weight(&mut args, "--continuation-weight", 0.72)?;
     let policy_weight = weight(&mut args, "--policy-weight", 0.57)?;
     let rival_weight = weight(&mut args, "--rival-weight", 0.3)?;
     let reply_weight = weight(&mut args, "--reply-weight", 0.)?;
@@ -95,6 +107,10 @@ fn main() -> Result<(), Box<dyn Error>> {
                 model.predict(&x, &protocol::mask(pos.legal))
             });
         let guidance = Guidance {
+            continuation: continuation
+                .as_ref()
+                .filter(|_| continuation_weight > 0.)
+                .map(|n| (n, continuation_weight)),
             prediction,
             reply: policy
                 .as_ref()

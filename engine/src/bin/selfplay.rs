@@ -63,6 +63,7 @@ struct Config {
     options: Options,
     stride: usize,
     demonstrations: bool,
+    continuations: bool,
     seed: u64,
 }
 struct Trial {
@@ -84,6 +85,7 @@ struct Agent<'a> {
     rng: BattleRng,
     temp: f32,
     use_search: bool,
+    forecast: Option<[f32; 14]>,
 }
 
 impl Agent<'_> {
@@ -95,6 +97,7 @@ impl Agent<'_> {
         mid_turn: bool,
         save: bool,
     ) -> (SlotAction, Option<Vec<f32>>, bool) {
+        self.forecast = None;
         let mask = protocol::playable(mask);
         if mask.is_power_of_two() {
             return (protocol::slot(mask.trailing_zeros() as usize), None, false);
@@ -104,6 +107,9 @@ impl Agent<'_> {
         let mut x = [0.; WIDTH];
         Features.encode(&view, &cfg.tables, &mut x);
         let prediction = cfg.policy.predict(&x, &valid);
+        if cfg.continuations && save {
+            self.forecast = Some(prediction.logits);
+        }
         if self.use_search {
             let ctx = ViewCtx::new(&view, &cfg.tables);
             let info = Information {
@@ -116,6 +122,7 @@ impl Agent<'_> {
                 budget_ms: 1000,
             };
             let guide = Guidance {
+                continuation: None,
                 prediction: Some(prediction),
                 reply: None,
                 value: cfg.critic.as_ref(),
@@ -182,6 +189,7 @@ fn play(cfg: &Config, index: usize) -> Trial {
         cfg,
         rng: BattleRng::new(Seed::fast(draw_u64(&mut rng))),
         temp: [0.08, 0.55, 0.85, 1.05][rng.random(4) as usize],
+        forecast: None,
         use_search: cfg.options.nodes > 0 && (side == SideId::P1 || !index.is_multiple_of(3)),
     });
     let mut result = Trial {
@@ -233,6 +241,7 @@ fn play(cfg: &Config, index: usize) -> Trial {
         let mut choices = [None, None];
         for side in SideId::BOTH {
             let i = side.index();
+            players[i].forecast = None;
             if b.request(side) == Request::Wait {
                 continue;
             }
@@ -272,6 +281,16 @@ fn play(cfg: &Config, index: usize) -> Trial {
         // The decisions above are already final and have no handle to it.
         if save {
             result.states.push(value::encode(&b, true));
+            if cfg.continuations {
+                for side in SideId::BOTH {
+                    if let Some(logits) = players[side.index()].forecast
+                        && let Some(row) =
+                            battle_engine::continuation::demonstration(&b, side, &logits)
+                    {
+                        result.examples.push(row);
+                    }
+                }
+            }
         }
         for (side, choice) in SideId::BOTH.into_iter().zip(choices) {
             if let Some(c) = choice {
@@ -292,6 +311,12 @@ fn floats(dst: &mut impl Write, row: &[f32]) -> std::io::Result<()> {
 
 fn main() -> Result<(), Box<dyn Error>> {
     let mut a: Vec<_> = env::args().skip(1).collect();
+    let continuations = if let Some(i) = a.iter().position(|s| s == "--continuations") {
+        a.remove(i);
+        true
+    } else {
+        false
+    };
     let ou_pool = if let Some(i) = a.iter().position(|a| a == "--ou-pool") {
         a.remove(i);
         if i >= a.len() {
@@ -317,7 +342,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     };
     if a.len() != 8 && a.len() != 9 {
         return Err(
-            "Expected POLICY OUTPUT GAMES SEED THREADS STRIDE NODES WORLDS [DEMONSTRATIONS] [--value CHECKPOINT] [--ou-pool TRAINING_SET]".into(),
+            "Expected POLICY OUTPUT GAMES SEED THREADS STRIDE NODES WORLDS [DEMONSTRATIONS] [--value CHECKPOINT] [--ou-pool TRAINING_SET] [--continuations]".into(),
         );
     }
     let count: usize = a[2].parse()?;
@@ -333,7 +358,8 @@ fn main() -> Result<(), Box<dyn Error>> {
     if !(1..=64).contains(&threads)
         || !(1..=64).contains(&stride)
         || !(1..=10_000_000).contains(&count)
-        || (a.len() == 9 && options.nodes == 0)
+        || (a.len() == 9 && options.nodes == 0 && !continuations)
+        || (continuations && a.len() != 9)
     {
         return Err("Invalid generator settings".into());
     }
@@ -368,7 +394,8 @@ fn main() -> Result<(), Box<dyn Error>> {
         tables: Tables::for_format(&format),
         options,
         stride,
-        demonstrations: a.len() == 9,
+        demonstrations: a.len() == 9 && !continuations,
+        continuations,
         seed: a[3].parse()?,
     };
     let stream = |path: &str, columns: usize| -> std::io::Result<_> {
@@ -379,12 +406,24 @@ fn main() -> Result<(), Box<dyn Error>> {
             json!({"revision":REVISION,"format":format_id,"columns":columns,
             "games":count,"seed":cfg.seed,"stride":cfg.stride,"nodes":cfg.options.nodes,
             "worlds":cfg.options.worlds,"dtype":"<f4", "value_guide":cfg.critic.is_some(),
-             "schema":"matchups-v2"})
+             "schema": if continuations && columns==battle_engine::continuation::COLUMNS {"continuation-v1"} else {"matchups-v2"}})
         )?;
         Ok(out)
     };
     let mut values = stream(&a[1], 2 * value::SIDE + 2)?;
-    let mut demos = a.get(8).map(|path| stream(path, WIDTH + 19)).transpose()?;
+    let mut demos = a
+        .get(8)
+        .map(|path| {
+            stream(
+                path,
+                if continuations {
+                    battle_engine::continuation::COLUMNS
+                } else {
+                    WIDTH + 19
+                },
+            )
+        })
+        .transpose()?;
     let start = Instant::now();
     let (mut states, mut examples, mut turns, mut cuts, mut fallbacks, mut rejected) =
         (0, 0, 0, 0, 0, 0);

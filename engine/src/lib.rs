@@ -1,4 +1,5 @@
 pub mod composition;
+pub mod continuation;
 pub mod evidence;
 pub mod features;
 pub mod illusion;
