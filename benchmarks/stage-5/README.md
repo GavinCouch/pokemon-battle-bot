@@ -16,6 +16,19 @@ The two searches used eight independently sampled teams and one search thread. E
 | Network vs Search | 0.45 / 1.77 ms | 98.64 / 111.74 ms | 0 / 20,836 |
 | Guided vs Network | 98.73 / 115.66 ms | 0.45 / 1.66 ms | 23,749 / 0 |
 
+## Guided search against Foul Play
+
+The [guided player](https://github.com/GavinCouch/pokemon-battle-bot/tree/8bdffeb/engine) won **1,397–603** against [Foul Play](https://github.com/pmariglia/foul-play/tree/8f541f80f91f960603673796559f796b10ccf0fb) on 1,000 additional team pairs. Its score was **69.85%**, with a paired 95% interval of **67.95–71.85%**. It won both seats on 471 pairs and lost both on 74. The other 455 split evenly. [Summary](foul/summary.json) · [Pair results](foul/pairs.jsonl) · [Loss review](foul/losses.jsonl) · [Audit](foul/audit.json).
+
+We used the same self-play policy and value checkpoints, eight independent samples and one search thread. Four games ran concurrently on the same machine. Each decision had a 100 ms target. [Foul Play's adapter](../../bench/#search-opponents) reserves 26 ms for Python and transport and splits the remainder among its sampled teams. Both players sometimes ran over. Neither made a fallback choice. Results count every game, including those with overruns.
+
+| Player | Decisions | Median | 95th percentile | Over target |
+| --- | ---: | ---: | ---: | ---: |
+| Guided | 67,778 | 98.60 ms | 113.62 ms | 18,752 |
+| Foul Play | 69,419 | 92.08 ms | 102.39 ms | 5,206 |
+
+All 2,000 matches replayed and all 663,953 public messages matched the accelerated simulator. The run included 27 corrected requests for previously hidden restrictions. A player-view audit checked 67,778 requests and 384,669 defensive types. These checks cover the available actions and types. They did not catch a mistake in how the simulator reconstructed Speed boosts, which we found by reviewing a loss. The teams and rolls differ from the [earlier comparison](../stage-4/), so subtracting the scores does not isolate the effect of adding the models. The direct guided-versus-search comparison above measures that effect.
+
 ## Replay checks
 
 The accelerated simulator reproduced all 2,037,387 public messages from the three comparisons. On a private-view check we found an extra set of simulated Tera choices when [Ditto copied Terapagos](examples/52104624-1.json.gz). The live root mask had excluded the unavailable actions. We restored the temporary transformation in the sampled positions and checked both seats of that game. The original timed outcomes above remain unchanged. Repeating the full private-view checks with the fix covered 211,819 requests and 1,197,285 defensive types with no discrepancies. See the [reconstruction notes](../../docs/search.md#temporary-forms).
@@ -72,6 +85,7 @@ We fit one slope on the predicted log odds using even seeds, then evaluated odd 
 | [Guided vs Search](guided-vs-search/calibration.json) | 0.16488 | 0.16219 | −0.00436 to −0.00093 |
 | [Network vs Search](policy-vs-search/calibration.json) | 0.17617 | 0.17651 | −0.00029 to +0.00098 |
 | [Guided vs Network](guided-vs-policy/calibration.json) | 0.16477 | 0.16293 | −0.00283 to −0.00080 |
+| [Guided vs Foul Play](foul/calibration.json) | 0.16296 | 0.16113 | −0.00382 to +0.00030 |
 
 ## Reproduce the comparisons
 
@@ -91,6 +105,16 @@ node scripts/audit.mjs runs/guided-vs-search
 node scripts/parity.mjs --replays runs/guided-vs-search
 node scripts/check-native.mjs --replays runs/guided-vs-search
 python learning/calibration.py runs/guided-vs-search
+```
+
+For the Foul Play run, prepare [the pinned opponent](../../bench/#search-opponents) and use the same `GUIDED` command. The benchmark used the independent sampler before later changes to temporary forms and level filtering.
+
+```sh
+export PYTHONHASHSEED=0 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
+npm run benchmark -- --pairs 1000 --workers 4 --seed 52106000 --budget 100 \
+  --a guided --a-command "$GUIDED" --b foul \
+  --b-command '["runs/opponents/foul-env/bin/python","bench/foul_play.py","runs/opponents/foul"]' \
+  --trace --keep all --out runs/guided-vs-foul
 ```
 
 For the prediction experiments, repeat the Stage 4 opponents with `--trace --keep all`, then give each complete directory to `node scripts/score-opponent.mjs` and `node scripts/score-items.mjs`. The scripts need local recordings. The published pair files contain the individual outcomes. Recreate each full trace locally to inspect individual positions.
