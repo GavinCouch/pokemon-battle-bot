@@ -16,12 +16,16 @@ function sameSeat(c, state) {
   return ['room', 'seat', 'format', 'gameType', 'client'].every(k => c[k] === state[k]);
 }
 
-async function inspectSite(tab, op) {
+async function inspectSite(tab, op, c) {
   if (!tab?.active || !isShowdown(tab.url)) throw Error('Select a battle on play.pokemonshowdown.com.');
+  // A tab can be reloaded at the exact same address during analysis.
+  // Keep every submission bound to the document that mounted the panel.
+  const scope = c?.documentId ? { documentIds: [c.documentId] } : { frameIds: [0] };
   const [frame] = await api.scripting.executeScript({
-    target: { tabId: tab.id, frameIds: [0] }, world: 'MAIN', func: showdownPage, args: [op],
+    target: { tabId: tab.id, ...scope }, world: 'MAIN', func: showdownPage,
+    args: [c ? { ...op, documentStart: c.documentStart } : op],
   });
-  if (frame?.frameId !== 0 || !frame.result) throw Error('Showdown is unavailable. Reconnect in the battle tab.');
+  if (frame?.frameId !== 0 || (c?.documentId && c.documentId !== frame.documentId) || !frame.result) throw Error('Showdown is unavailable. Reconnect in the battle tab.');
   return frame.result;
 }
 
@@ -39,7 +43,7 @@ async function connectSite() {
   await release();
   const { room, seat, format, gameType, client } = probe;
   const c = { id: tab.id, url: tab.url, room, seat, format, gameType, client,
-    binding: crypto.randomUUID(), site: true, epoch: 0 };
+    binding: crypto.randomUUID(), site: true, epoch: 0, documentStart: probe.documentStart };
   if (!port) connect();
   const result = await rpc({ op: 'site-open', seat: { room, seat, format, gameType } });
   c.key = result.key;
@@ -52,7 +56,7 @@ async function connectSite() {
   try {
     const current = await foreground();
     if (current?.id !== c.id || current.url !== c.url ||
-        !sameSeat(c, await inspectSite(current, { brief: true }))) throw Error('The selected room changed.');
+        !sameSeat(c, await inspectSite(current, { brief: true }, c))) throw Error('The selected room changed.');
     if (selected !== c) throw Error('Selection cancelled.');
     const [frame] = await api.scripting.executeScript({ target: { tabId: c.id }, files: ['assistant.js'] });
     c.documentId = frame?.documentId;
@@ -60,6 +64,7 @@ async function connectSite() {
     const response = await tell(c.id, { op: 'site-enable', binding: c.binding, room, seat,
       mode: result.mode, name: result.name, revision: result.revision, tested: result.tested });
     if (!response?.ok) throw Error('The battle changed. Select it again.');
+    c.mounted = true;
   } catch (e) {
     if (selected === c) await release();
     throw e;
@@ -96,7 +101,7 @@ async function siteMessage(message, sender) {
     if (message.op === 'status') return { inactive: true };
     throw Error('Inactive battle tab.');
   }
-  const first = await inspectSite(initial, { brief: message.op === 'status' });
+  const first = await inspectSite(initial, { brief: message.op === 'status' }, c);
   if (first.error || !sameSeat(c, first)) {
     const reason = first.ended ? 'Battle finished.' : 'Room, seat or connection changed.';
     if (selected === c) await release(reason);
@@ -115,10 +120,10 @@ async function siteMessage(message, sender) {
   if (execute) {
     // Never retry an uncertain submission for this request, even on timeout.
     c.submitted = rqid;
-    const sent = await inspectSite(tab, { expected: first.view, action: result.action });
+    const sent = await inspectSite(tab, { expected: first.view, action: result.action }, c);
     if (!sent.sent || sent.rqid !== rqid) throw Error(sent.error ?? 'Order was not confirmed. Check the battle.');
   } else {
-    const after = await inspectSite(tab, {});
+    const after = await inspectSite(tab, {}, c);
     if (after.view !== first.view) throw Error('The position changed. Ask for a new suggestion.');
   }
   await present();
