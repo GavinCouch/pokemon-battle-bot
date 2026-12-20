@@ -22,6 +22,8 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run battles -- --games 20 --seed 12345
+      - name: Verify the offline search engine
+        run: npm run engine:build && npm run engine:test
       - name: Check for newer Showdown data
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         run: npm run check:data

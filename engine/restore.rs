@@ -23,4 +23,22 @@ impl Battle {
         b.refresh_legal();
         Ok(b)
     }
+
+    /// A mid-turn pivot changes the active Pokémon before the rest of the
+    /// queue resolves. Offer only replies that could already be committed.
+    pub fn pivot_candidates(&mut self) {
+        self.requests[1] = if self.state.sides[1].active[0].is_some() {
+            Request::Move
+        } else {
+            Request::Wait
+        };
+        self.refresh_legal();
+    }
+
+    /// Put the sampled, already-committed action behind the forced switch.
+    pub fn resume_pivot(&mut self, reply: Option<crate::SlotAction>) {
+        self.requests[1] = Request::Wait;
+        resolve::resume_pivot(self, reply);
+        self.refresh_legal();
+    }
 }
