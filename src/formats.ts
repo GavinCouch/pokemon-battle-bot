@@ -38,6 +38,17 @@ export function testFixture(seed: number): Fixture {
   return [i, i + 1];
 }
 
+// The winner of the separate team trial. Local games can opt into it.
+// The default benchmark still draws both teams from the test pool.
+export const OU_SELECTION = 83;
+export function localFixture(format: string, seed: number, selected: unknown): Fixture | undefined {
+  if (selected === undefined || selected === 'none') return;
+  assert(format === 'gen9ou' && (selected === 'p1' || selected === 'p2'), 'Invalid team selection');
+  const fixture = testFixture(seed);
+  fixture[selected === 'p1' ? 0 : 1] = OU_SELECTION;
+  return fixture;
+}
+
 export function validateOU(team: PokemonSet[]): string {
   assert(team.length === 6, 'Expected six OU members');
   const problems = TeamValidator.get('gen9ou').validateTeam(team);

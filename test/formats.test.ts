@@ -3,7 +3,7 @@ import test from 'node:test';
 import { Dex, Teams, toID } from '#showdown';
 import type { MoveRequest } from '#showdown/side';
 import { match, play, replay, type Offer } from '../src/battle';
-import { FORMATS, ouTeam, rules, testFixture, TRAIN_TEAMS, validateOU } from '../src/formats';
+import { FORMATS, localFixture, OU_SELECTION, ouTeam, rules, testFixture, TRAIN_TEAMS, validateOU } from '../src/formats';
 import { legalChoices, targets } from '../src/players';
 import { tactical } from '../src/tactics/rank';
 import { observe, probableMoves } from '../src/tactics/view';
@@ -150,4 +150,29 @@ test('doubles coordinates spread damage with a partner and avoids intentional fr
     '|switch|p2a: Jolteon|Jolteon|100/100', '|switch|p2b: Arcanine|Arcanine|100/100', '|turn|1'];
   const result = tactical({ ...offer, view: { request, events }, legal: legalChoices(request) }, format);
   assert.equal(result.action, 'move 1, move 2');
+});
+
+test('OU selection swaps exactly one validated lineup and keeps pool identities private', () => {
+  assert.equal(localFixture('gen9ou', 0, 'none'), undefined);
+  assert.equal(localFixture('gen9randombattle', 0, undefined), undefined);
+  assert.throws(() => localFixture('gen1randombattle', 0, 'p2'));
+  assert.throws(() => localFixture('gen9ou', 0, 83));
+  const expected = ['Ting-Lu', 'Clodsire', 'Darkrai', 'Dragapult', 'Ogerpon-Wellspring', 'Iron Crown'];
+  assert.deepEqual(Teams.unpack(ouTeam(OU_SELECTION))!.map(x => x.species), expected);
+  for (const side of ['p1', 'p2'] as const) {
+    const i = Number(side === 'p2');
+    const fixture = localFixture('gen9ou', 73, side)!;
+    assert.equal(fixture[i], OU_SELECTION);
+    assert.equal(fixture[1 - i], testFixture(73)[1 - i]);
+    const g = match(73, players, 'gen9ou', fixture);
+    const first = g.next();
+    assert(!first.done);
+    const offer = first.value.find(x => x.side === side)!;
+    assert.deepEqual(offer.view.request.side.pokemon.map(p => p.details.split(',')[0]), expected);
+    assert.deepEqual(Object.keys(offer.view).sort(), ['events', 'request']);
+    let next = g.next(first.value.map(o => tactical(o, 'gen9ou').action));
+    while (!next.done) next = g.next(next.value.map(o => tactical(o, 'gen9ou').action));
+    assert.deepEqual(next.value.fixture, fixture);
+    replay(next.value);
+  }
 });

@@ -3,6 +3,7 @@ import { randomBytes, randomInt } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
 import { match, stream, type Offer, type Side } from '../battle';
 import type { Decision } from '../competitor';
+import { localFixture } from '../formats';
 import { REVISION } from '../data';
 import { present } from './present';
 import { formats, presets, type Factory, type Policy, type Strength } from './engine';
@@ -35,10 +36,11 @@ export class Room {
 
   constructor(readonly format: string, readonly seat: Seat, readonly opponent: Strength,
       private readonly factory: Factory, private readonly update: () => void,
-      private readonly seed = randomInt(0x1_0000_0000)) {
+      private readonly seed = randomInt(0x1_0000_0000), selectedTeam?: unknown) {
     assert(formats.some(x => x.format === format), 'Unsupported local format');
     assert(['p1', 'p2', 'watch'].includes(seat) && presets.includes(opponent), 'Invalid room settings');
-    this.game = match(seed, { p1: 'p1', p2: 'p2' }, format, undefined, events => { this.events = events; });
+    const fixture = localFixture(format, seed, selectedTeam);
+    this.game = match(seed, { p1: 'p1', p2: 'p2' }, format, fixture, events => { this.events = events; });
     this.current = this.game.next();
   }
 

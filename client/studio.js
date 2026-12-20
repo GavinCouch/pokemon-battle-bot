@@ -36,7 +36,7 @@ function board(target, side, ours, list, known) {
   }
   heading.append(dots);
   box.replaceChildren(heading);
-  for (const member of list) {
+  for (const member of current.view?.request.teamPreview ? [] : list) {
     const tile = create('article');
     const name = create('div', undefined, 'names');
     name.append(create('h2', member.name), create('span', 'Lv ' + member.level));
@@ -66,7 +66,16 @@ function board(target, side, ours, list, known) {
     }
     box.append(tile);
   }
-  if (!list.length) box.append(create('h2', current.view?.request.teamPreview ? 'Team preview' : 'Waiting…'));
+  if (current.view?.request.teamPreview) {
+    const rows = create('div', undefined, 'preview');
+    for (const member of known) {
+      const info = create('div');
+      if (ours) info.title = [member.ability, member.item, member.moves?.join(' · ')].filter(Boolean).join('\n');
+      info.append(create('strong', member.name), create('small', member.types.join(' / ')));
+      rows.append(info);
+    }
+    box.append(rows);
+  } else if (!list.length) box.append(create('h2', 'Waiting…'));
 }
 
 function description(part, slot) {
@@ -175,13 +184,29 @@ function choices() {
   }
   first.hidden = !doubles;
   actions.classList.toggle('joint', doubles);
-  if (doubles) filter(selected);
+  if (doubles) {
+    first.scrollTop = actions.scrollTop = 0;
+    const label = i => current.display.team[i]?.name || 'Slot ' + (i + 1);
+    first.dataset.label = '1  ' + label(0);
+    actions.dataset.label = '2  ' + label(1);
+    first.setAttribute('aria-label', 'First action for ' + label(0));
+    actions.setAttribute('aria-label', 'Second action for ' + label(1));
+    filter(selected);
+  } else {
+    delete actions.dataset.label;
+    actions.removeAttribute('aria-label');
+  }
 }
 
 function renderLog(events) {
   const raw = events.join('\n');
   by('raw').textContent = raw;
   const history = [];
+  if (current.view?.request.teamPreview) {
+    history.push(create('h3', 'Team preview'));
+    history.push(create('p', 'Choose one lead. Your other five teammates stay in reserve.', 'us'));
+    history.push(create('p', 'Hover over one of your teammates to see its moves, ability and held item.', 'us'));
+  }
   for (const line of events) {
     const [, type, who = '', what = '', details = ''] = line.split('|');
     const name = who.split(': ')[1] ?? '';
@@ -290,8 +315,13 @@ if (identity && location.hostname === '127.0.0.1') {
 by('extra').addEventListener('click', () => window.open('/#' + identity, '_blank', 'noopener'));
 by('new').addEventListener('click', () => by('setup').showModal());
 by('cancel').addEventListener('click', () => by('setup').close());
+by('rules').addEventListener('change', () => {
+  by('lineup').hidden = by('rules').value !== 'gen9ou';
+  if (by('lineup').hidden) by('selection').value = 'none';
+});
 by('create').addEventListener('submit', event => {
   event.preventDefault();
-  send({ op: 'new', seat: by('seat').value, format: by('rules').value, strength: by('opponent').value });
+  send({ op: 'new', seat: by('seat').value, format: by('rules').value, strength: by('opponent').value,
+    selectedTeam: by('selection').value });
   by('setup').close();
 });

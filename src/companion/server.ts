@@ -48,9 +48,9 @@ class Tab {
     send(this.socket, { op: 'state', ...this.active.snapshot(), rooms });
   };
 
-  private create(format: string, seat: any, strength: any) {
+  private create(format: string, seat: any, strength: any, selectedTeam?: unknown) {
     assert(this.rooms.size < 6, 'Close a battle before starting another');
-    const room = new Room(format, seat, strength, this.factory, this.publish);
+    const room = new Room(format, seat, strength, this.factory, this.publish, undefined, selectedTeam);
     this.rooms.set(room.id, room);
     this.select(room);
   }
@@ -67,7 +67,7 @@ class Tab {
     assert(this.active && this.socket, 'No active room');
     switch (message.op) {
     case 'new':
-      return this.create(message.format, message.seat, message.strength);
+      return this.create(message.format, message.seat, message.strength, message.selectedTeam);
     case 'select':
       return this.select(this.rooms.get(message.room)!);
     case 'close': {

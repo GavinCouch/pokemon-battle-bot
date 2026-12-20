@@ -11,6 +11,7 @@ import { parseArgs } from 'node:util';
 import { chromium } from 'playwright-core';
 
 const { values } = parseArgs({ options: {
+  format: { type: 'string', default: 'gen9randombattle' },
   app: { type: 'string' }, browser: { type: 'string' }, capture: { type: 'string' },
   'missing-helper': { type: 'boolean' }, quick: { type: 'boolean' },
 } });
@@ -228,15 +229,30 @@ async function run() {
   console.log('Second tab received no actions. Remote endpoint was refused');
   await client.locator('#new').click();
   await client.locator('#seat').selectOption('p2');
+  await client.locator('#rules').selectOption(values.format);
+  assert.equal(await client.locator('#lineup').isVisible(), values.format === 'gen9ou');
+  if (values.format === 'gen9ou') await client.locator('#selection').selectOption('p2');
   await client.locator('#create .primary').click();
   await client.locator('#battle[data-seat=p2]').waitFor();
   assert(await client.locator('#controller button').count() === 0);
   await control();
   await client.locator('#controller select').selectOption('eco');
+  if (values.format === 'gen9ou') {
+    assert((await client.locator('#left .preview').textContent()).includes('Ting-Lu'));
+    assert.equal(await client.locator('#right .preview > div').count(), 6);
+    assert.equal(await client.locator('#left .preview > div').count(), 6);
+    assert.equal(await client.locator('#actions [data-action^=team]').count(), 6);
+  }
+  if (values.format.includes('doubles')) {
+    assert(await client.locator('#first').isVisible());
+    assert(await client.locator('#actions.joint').isVisible());
+    assert((await buttons.first().getAttribute('data-action')).includes(', '));
+  }
+  if (values.capture) await client.screenshot({ path: join(values.capture, values.format + '.png'), fullPage: true });
   await press('auto');
   const over = client.locator('#battle[data-phase=ended]');
   await over.waitFor({ timeout: 200000 });
-  console.log('Finished Player 2 game', await client.locator('#result').textContent());
+  console.log('Finished Player 2 game', values.format, await client.locator('#result').textContent());
   console.log('Confirmed extension choices', { clicked, forced, tera });
   assert(clicked > 0);
   await client.getByRole('button', { name: /Battle 1 / }).click();
