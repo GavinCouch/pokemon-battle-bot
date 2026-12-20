@@ -109,7 +109,7 @@ function score(action: Action, user: PokemonSwitchRequestData, target: ReturnTyp
 
 // Showdown can go back to "maybe trapped" on the next turn. Remember the
 // private correction until the opposing active Pokémon or its ability changes.
-function knownTrap({ request, events }: PlayerView) {
+export function knownTrap({ request, events }: PlayerView) {
   if (!('active' in request) || !request.active[0].maybeTrapped) return false;
   const foe = request.side.id === 'p1' ? 'p2a:' : 'p1a:';
   for (let i = events.length - 1; i >= 0; i--) {
