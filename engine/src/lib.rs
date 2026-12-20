@@ -12,4 +12,5 @@ pub mod evaluate;
 pub mod guidance;
 pub mod sample;
 pub mod search;
+pub mod speed;
 pub mod value;
