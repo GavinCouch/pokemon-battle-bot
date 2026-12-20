@@ -30,4 +30,15 @@ node scripts/check-layouts.mjs --seed 4281 --repeats 10 \
 
 In [14 additional games](clients.json), the current client in Chrome and classic client in Edge accepted all **254 orders**, including 106 with explicit targets. These tested official client code with an in-memory battle connection and a packaged Mac helper. They include a P3 Multi seat, a P4 Free-For-All seat, triples, VGC previews, doubles and 12-member custom teams with nine moves each. The multi and free-for-all checks each used one of the clients. See the [offline client setup and 13 preset checks](../../docs/website.md#verify-without-contacting-the-website). Use `--format gen9multirandombattle --seat p3` or `--format gen9freeforallrandombattle --seat p4` for four-seat examples.
 
+### Other generated teams
+
+We ran the same 40 additional formats using each client. This covers all 52 built-in generators when combined with the 12 generated practice presets. The other preset is OU. Both rows use the official client code loaded locally, with a disposable browser profile and a separate local referee.
+
+| Client | Player seat | Games | Turns | Orders | Replacements | Tera | Explicit targets | Corrections |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| [Current, Chrome for Testing 161](current.json) | P1 | 40 | 804 | 966 | 160 | 17 | 56 | 0 |
+| [Classic, Edge 159](classic.json) | P2 | 40 | 768 | 886 | 123 | 16 | 48 | 0 |
+
+The [browser harness](../../scripts/check-showdown.mjs) now records the selected player's corrected orders separately from corrections to other players. The test requires a changed decision after a rejected order. No games in the table needed one. For a reproducible trap example, see the [separate correction test](../../test/website.test.ts).
+
 The website uses changing client code and server rules. Passing these checks cannot establish compatibility with every combination of room, mechanic and browser.

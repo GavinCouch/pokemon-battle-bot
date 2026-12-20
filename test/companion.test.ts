@@ -164,12 +164,16 @@ test('Stop invalidates a delayed decision even when another controller claims th
 });
 
 test('Suggest only shares bounded scores for legal choices and omits private analysis', async t => {
+  const replyMoves = [
+    { name: 'Dark Pulse', visits: 90, guessedItem: 'unpublished' },
+    { name: 'U-turn', visits: 30 },
+  ];
   const replyVisits = { move: 113, tera: 33, switch: 4, hidden: 'unpublished' };
   const scripted: Factory = () => ({
     async decide({ legal }) {
       return {
         action: legal[0],
-        replyVisits,
+        replyVisits, simulations: 150, replyMoves, samples: [{ item: 'unpublished' }],
         alternatives: [
           { action: legal[0], mean: .8, private: 'unpublished' },
           { action: legal[1], mean: .7 },
@@ -193,6 +197,21 @@ test('Suggest only shares bounded scores for legal choices and omits private ana
   ]);
   assert.equal(advice.permit, undefined);
   assert.deepEqual(advice.replyVisits, { move: 113, tera: 33, switch: 4 });
+  assert.deepEqual(advice.details, { simulations: 150, moves: [
+    { name: 'Dark Pulse', visits: 90 }, { name: 'U-turn', visits: 30 },
+  ] });
+  assert(!JSON.stringify(advice).includes('unpublished'));
+  for (const invalid of [
+    { name: 'Dark Pulse', visits: 1 }, { name: 'unpublished', visits: 1 },
+    { name: 'Flamethrower', visits: 57 }, { name: 'U-turn', visits: -1 },
+    { name: 'U-turn', visits: 1.2 }, { name: 'U-turn', visits: Number.MAX_SAFE_INTEGER },
+  ]) {
+    replyMoves[1] = invalid;
+    assert.equal((await room.suggest(key, request, proof, 'balanced', false)).details, undefined);
+  }
+  replyMoves[1] = { name: 'U-turn', visits: 30 };
+  replyVisits.move++;
+  assert.equal((await room.suggest(key, request, proof, 'balanced', false)).details, undefined);
   for (const bad of [-1, 2.5, NaN, Infinity, Number.MAX_SAFE_INTEGER]) {
     replyVisits.move = bad;
     assert.equal((await room.suggest(key, request, proof, 'balanced', false)).replyVisits, undefined);
@@ -202,4 +221,5 @@ test('Suggest only shares bounded scores for legal choices and omits private ana
   assert(turn.permit);
   assert.equal(turn.alternatives, undefined);
   assert.equal(turn.replyVisits, undefined);
+  assert.equal(turn.details, undefined);
 });
