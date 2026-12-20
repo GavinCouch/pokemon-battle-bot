@@ -31,3 +31,22 @@ python learning/test_continuation.py
 ```
 
 Pass `--continuation benchmarks/stage-6/ou/continuation/continuation.safetensors` to the OU hybrid worker to enable the experiment. The default mixing weight is 0.72. Use `--continuation-weight` with a value from zero to one to change it. The packaged companion leaves it disabled.
+
+## Full-game check at matched simulation counts
+
+Guidance on later choices won [1,079 and lost 921](fixed/summary.json), a score of **53.95%** with a paired 95% interval of **52.05–55.90%**. Each of 1,000 fresh extended OU matchups ran twice with the seats swapped. The players used the same OU actor at update 1,000, transferred value model, lead selector and search settings. Only the first player applied the new adjustment within the tree.
+
+Each side had 1,024 simulations across eight possible opposing teams. The learned adjustment added work on every expansion. Median decision times were **45.64 ms** with the adjustment and **19.39 ms** without it. Their 95th percentiles were 191.35 and 110.98 ms. The time field tracks overruns in this run. A separate comparison with the same time allowance is needed before changing any defaults.
+
+Neither side relied on fallbacks or order corrections. Independent replay agreed on all 830,528 public events across 72,118 turns. The native state check examined 81,973 player requests after preview.
+
+[Matchups](fixed/pairs.jsonl) · [Losses](fixed/losses.jsonl) · [Audit](fixed/audit.json) · [Public events](fixed/parity.json) · [Player requests](fixed/native.json)
+
+Use the [original worker code](https://github.com/GavinCouch/pokemon-battle-bot/tree/46f878f) with the frozen model above. From this branch place that worker in `runs/hybrid` and use a fresh output directory.
+
+```sh
+npm run benchmark -- --format gen9ou --ou-teams extended --pairs 1000 --seed 83205120 \
+  --a search --b search-reference --workers 1 --budget 100 --keep all --trace --out runs/ou-continuation \
+  --a-command '["runs/hybrid","--worlds","8","--nodes","1024","--ou-transfer","--ou-policy","models/ou/policy.safetensors","--value","models/random/value.safetensors","--stratified","--reply-weight","0.72","--continuation","benchmarks/stage-6/ou/continuation/continuation.safetensors"]' \
+  --b-command '["runs/hybrid","--worlds","8","--nodes","1024","--ou-transfer","--ou-policy","models/ou/policy.safetensors","--value","models/random/value.safetensors","--stratified","--reply-weight","0.72"]'
+```
