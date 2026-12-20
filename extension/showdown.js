@@ -8,6 +8,12 @@ function showdownPage(operation = {}) {
     if (location.origin !== 'https://play.pokemonshowdown.com' || window.top !== window) {
       return { error: 'Select a battle on play.pokemonshowdown.com.' };
     }
+    // Also cover clients that do not expose extension document IDs.
+    // This value stays in the browser and is absent from the player view.
+    const documentStart = window.performance?.timeOrigin;
+    if (operation.documentStart !== undefined && operation.documentStart !== documentStart) {
+      return { error: 'This tab was reloaded. Select the battle again.' };
+    }
     const path = location.hash.startsWith('#battle-') ? location.hash.slice(1) :
       location.pathname.replace(/^\/(?:beta\/)?/, '').replace(/\/$/, '');
     const match = /^(battle-([a-z0-9]{1,64})-\d{1,16})(?:-[a-z0-9]+)?$/.exec(path);
@@ -58,7 +64,7 @@ function showdownPage(operation = {}) {
       room.$controls?.[0]?.querySelector('input[type=checkbox]:checked'));
     const state = waiting ? 'waiting' : partial ? 'manual' :
       !choices || !battle.atQueueEnd || (!modern && !room.controlsShown) ? 'animating' : 'ready';
-    const status = { ...identity, rqid, client, turn, state };
+    const status = { ...identity, rqid, client, turn, state, documentStart };
     if (state !== 'ready' || operation.brief) return status;
 
     // Copy specific protocol fields. The client enriches its requests with
