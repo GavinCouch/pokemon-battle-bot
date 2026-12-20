@@ -35,12 +35,14 @@ function showdownPage(operation = {}) {
     const seat = modern ? room.side?.id : room.side;
     const toID = str => String(str ?? '').toLowerCase().replace(/[^a-z0-9]/g, '');
     const user = modern ? app.user?.userid : app.user?.get?.('userid');
-    if (!side || !['p1', 'p2'].includes(seat) || side.id !== seat || !user ||
+    if (!side || !['p1', 'p2', 'p3', 'p4'].includes(seat) || side.id !== seat || !user ||
         toID(side.name) !== toID(user) || !Array.isArray(side.pokemon)) {
       return { error: 'Select your own player seat. Spectators cannot control a battle.' };
     }
     const gameType = battle.gameType;
-    if (!['singles', 'doubles'].includes(gameType) || req.ally) {
+    const four = gameType === 'multi' || gameType === 'freeforall';
+    if (!['singles', 'doubles', 'triples'].includes(gameType) && !four ||
+        (!four && (seat === 'p3' || seat === 'p4')) || (req.ally && gameType !== 'multi')) {
       return { error: 'This battle has a different player or target layout.' };
     }
     const rqid = req.rqid;
@@ -96,7 +98,7 @@ function showdownPage(operation = {}) {
     const events = [];
     for (const line of log) {
       if (typeof line !== 'string' || /[\r\n\0]/.test(line)) continue;
-      if (/^\|player\|p[12]\|/.test(line)) {
+      if (/^\|player\|p[1-4]\|/.test(line)) {
         const id = line.split('|')[2];
         events.push('|player|' + id + '|' + id + '|');
       } else if (/^\|(?:gametype|gen|tier|rule|teampreview|teamsize|poke|clearpoke|start|turn|upkeep|switch|drag|replace|detailschange|swap|move|cant|faint|-(?!message)[a-z]+)(?:\||$)/.test(line)) {
@@ -114,9 +116,14 @@ function showdownPage(operation = {}) {
     }
     const action = operation.action;
     const orders = action.split(', ');
-    const valid = /^(?:pass|switch [1-6]|move [1-4](?: [+-][12])?(?: (?:terastallize|mega|megax|megay|ultra|zmove|dynamax))?)$/;
-    if (req.teamPreview ? !/^team [1-6]{1,6}$/.test(action) :
-      orders.length !== (gameType === 'doubles' ? 2 : 1) || !orders.every(v => valid.test(v))) {
+    const valid = /^(?:pass|switch (?:[1-9]|1[0-9]|2[0-4])|move (?:[1-9]|1[0-9]|2[0-4])(?: [+-][123])?(?: (?:terastallize|mega|megax|megay|ultra|zmove|dynamax))?)$/;
+    const width = gameType === 'triples' ? 3 : gameType === 'doubles' ? 2 : 1;
+    const team = side.pokemon.length;
+    const picks = req.teamPreview ? action.slice(5).split(team >= 10 ? ',' : '').map(Number) : [];
+    const previewOK = picks.length && picks.length <= team && new Set(picks).size === picks.length &&
+      picks.every(i => Number.isInteger(i) && i > 0 && i <= team) &&
+      action === 'team ' + picks.join(team >= 10 ? ',' : '');
+    if (req.teamPreview ? !previewOK : orders.length !== width || !orders.every(v => valid.test(v))) {
       return { error: 'Unexpected battle order. Nothing submitted.' };
     }
     // Use only the selected room's own decision path. The site attaches
@@ -139,7 +146,6 @@ function showdownPage(operation = {}) {
         return { error: 'The client’s decision controls changed.' };
       }
       if (req.teamPreview) {
-        const picks = [...action.slice(5)].map(Number);
         choices.teamPreview = [...picks, ...choices.teamPreview.filter(i => !picks.includes(i))];
         choices.done = choices.count;
       } else {

@@ -175,3 +175,32 @@ test('changed room, tab, request, order, account, connection and history block s
     assert.deepEqual(x.order, []);
   }
 });
+
+test('a private trap correction survives a turn but expires when the field changes', async () => {
+  const { identity, snapshot } = setup();
+  const session = new WebsiteBattle(identity, () => ({
+    decide: async ({ legal }) => ({ action: legal.find(a => a.startsWith('switch ')) ?? legal[0] }),
+    stop() {},
+  }));
+  const q = snapshot.request;
+  assert('active' in q);
+  const base = q.active[0];
+  const play = async (trapped: boolean, event: string) => {
+    const active = { ...base, trapped, maybeTrapped: !trapped };
+    snapshot.rqid++;
+    snapshot.events = [...snapshot.events, event];
+    snapshot.request = { ...q, update: trapped, active: [active] };
+    const result = await session.think(snapshot, 'eco', true);
+    assert.equal(active.trapped, trapped, 'do not mutate the actual Showdown request');
+    assert.equal((await session.think(snapshot, 'eco', false)).action, result.action);
+    return result.action;
+  };
+  try {
+    assert.match(await play(false, '|turn|2'), /^switch /);
+    assert.match(await play(true, '|upkeep'), /^move /);
+    assert.match(await play(false, '|turn|3'), /^move /);
+    assert.match(await play(false, '|-endability|p2a: Opponent|Arena Trap'), /^switch /);
+    assert.match(await play(true, '|upkeep'), /^move /);
+    assert.match(await play(false, '|switch|p2a: Other|Pikachu|100/100'), /^switch /);
+  } finally { session.close(); }
+});

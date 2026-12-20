@@ -3,7 +3,7 @@
 > [!WARNING]
 > **Unauthorized online automation can get your account banned.** Follow [Showdown’s bot policy](https://www.smogon.com/forums/threads/initial-policy-on-bots.3789528/), register your bot as required and respect opponent consent. Never use AI help in tournaments or other prohibited matches. The extension does not check your registration. You are responsible for permission before using suggestions or automated play.
 
-**Battle Studio** brings a local battle AI to your selected [Pokémon Showdown](https://play.pokemonshowdown.com/) tab. [Install the Mac companion](docs/mac.md), open the extension in your battle and choose **Connect to battle**. The browser starts the AI on your Mac. There is no separate Showdown server to run. Training is focused on **Gen 9 OU**. The engine also supports Random Battles and [other singles and doubles formats](docs/formats.md).
+**Battle Studio** brings a local battle AI to your selected [Pokémon Showdown](https://play.pokemonshowdown.com/) tab. [Install the Mac companion](docs/mac.md), open the extension in your battle and choose **Connect to battle**. The browser starts the AI on your Mac. There is no separate Showdown server to run. Training is focused on **Gen 9 OU**. The engine also supports Random Battles and [other battle formats](docs/formats.md), including doubles, triples and four-player matches.
 
 <img src="docs/showdown-panel.png" alt="The Battle Studio extension in a Gen 9 OU match shows a recommended move, alternatives, simulated replies and manual controls" width="338">
 
@@ -34,7 +34,7 @@ In [Gen 9 OU](benchmarks/stage-6/#search-after-ou-preview), search won **1,773 o
 
 ### Limitations
 
-The extension works with an existing player seat. It cannot sign you in, queue for battles or play console games. Changes to Showdown’s client or rules may break the integration. Search covers Gen 9 OU and Random Battle. Most other formats use tactical scoring. The first shipped neural weights are specific to Gen 9 Random Battle. The sampled teams can be wrong. Unknown abilities, item swaps, Illusion and pending effects can change an evaluation. The search has finite depth, uses approximate values for unfinished lines and can overestimate a predictable opponent. Prediction scores are imperfectly calibrated. Random teams, misses, critical hits and opposing decisions can all turn a game. The project has no verified global ranking or guarantee of a particular win rate.
+The extension works with an existing player seat. It cannot sign you in, queue for battles or play console games. Changes to Showdown’s client or rules may break the integration. Search covers Gen 9 OU and Random Battle. Most other formats use tactical scoring. [Experimental layouts](benchmarks/website/) have less testing, and custom rules may require manual play. The first shipped neural weights are specific to Gen 9 Random Battle. The sampled teams can be wrong. Unknown abilities, item swaps, Illusion and pending effects can change an evaluation. The search has finite depth, uses approximate values for unfinished lines and can overestimate a predictable opponent. Prediction scores are imperfectly calibrated. Random teams, misses, critical hits and opposing decisions can all turn a game. The project has no verified global ranking or guarantee of a particular win rate.
 
 
 ## Run a pair of battles

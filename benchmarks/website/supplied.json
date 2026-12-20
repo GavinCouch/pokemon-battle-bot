@@ -1,0 +1,25 @@
+{
+  "revision": "fffbaec21d70695badea6bdf6b6c2d2747c56954",
+  "start": 4281,
+  "repeats": 10,
+  "passed": [
+    "gen9ou",
+    "gen9ubers",
+    "gen9doublesou",
+    "gen9vgc2024regg",
+    "gen9freeforall",
+    "gen9triples",
+    "gen6battlespottriples",
+    "gen9customgame",
+    "gen9doublescustomgame",
+    "gen6triplescustomgame",
+    "gen5triplescustomgame"
+  ],
+  "failures": [],
+  "battles": 110,
+  "turns": 1668,
+  "requests": 4961,
+  "preview": 240,
+  "forced": 1101,
+  "unavailable": 0
+}

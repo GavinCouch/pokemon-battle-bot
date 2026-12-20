@@ -18,7 +18,7 @@
 | **Pause** | Cancel pending analysis and turn off automatic decisions. Escape, changing tabs or clicking outside the panel while it is playing also pause it. |
 | **Stop** | Remove the panel, release the seat and stop its engine. **Release control** in the toolbar has the same effect. |
 
-After a manual or partial choice, finish or cancel the decision in Showdown. Reconnect after a reload, disconnect or room change. If an order is uncertain, check Showdown before doing anything else. The extension does not automatically repeat an order on the same request. It cannot undo a decision already submitted.
+After a manual or partial choice, finish or cancel the decision in Showdown. Reconnect after a reload, disconnect or room change. If an order is uncertain, check Showdown before doing anything else. The extension does not automatically repeat an order on the same request. It cannot undo a decision already submitted. If Showdown reveals a hidden trap, it can issue a new numbered request on the same turn. Autoplay can handle that fresh request. **Play one turn** stays paused until you ask again.
 
 ![An example recommendation and simulated replies in a local test using the official client](showdown-panel.png)
 
@@ -66,7 +66,7 @@ Across 28 full matches on December 20, 2026, **775 of 775 submitted decisions** 
 | Firefox 162.0.1 | Current | Gen 9 OU, P1 | 1 | 18 | 21 | 2 |
 | Firefox 162.0.1 | Classic | Gen 9 Random Doubles, P2 | 1 | 8 | 12 | 4 |
 
-The tests also exercised spectator rejection, Escape, switching tabs, manual takeover, Stop and reconnect. In both clients each interruption during Maximum search prevented submission. After reconnecting, automatic actions stayed off until re-enabled.
+The tests also exercised spectator rejection, Escape, switching tabs, manual takeover, Stop and reconnect. In both clients each interruption during Maximum search prevented submission. [Additional local tests](../benchmarks/website/) cover more formats, including four-player seats, triples and large custom teams. After reconnecting, automatic actions stayed off until re-enabled.
 
 For Firefox, use the [driver setup](mac.md#verification-for-local-practice). The [Firefox harness](../scripts/check-firefox-showdown.mjs) uses WebDriver BiDi with local responses and the same in-memory socket. An unavailable loopback proxy blocks unhandled network requests. The temporary add-on uses the same packaged files as the app.
 
