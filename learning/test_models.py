@@ -1,5 +1,6 @@
 """Fixed-seed tests for training, view boundaries and model export."""
 
+import json
 import unittest
 
 import numpy as np
@@ -7,7 +8,7 @@ import torch
 
 from calibration import fit, transform
 from network import Policy, expand, GLOBAL, ROW
-from train import Rollouts, unpack, aux_labels, aux_loss, advantages, terminal_scores
+from train import Rollouts, unpack, aux_labels, aux_loss, advantages, terminal_scores, legal_divergence, evaluation
 from train_value import Value
 
 
@@ -23,10 +24,26 @@ class Tests(unittest.TestCase):
         self.assertAlmostEqual(fit(x, scores), 1.4, places=7)
         self.assertEqual(fit(x * 0, scores), 1.)
 
+    def test_development_batch_records_each_game_and_serializes(self):
+        result = evaluation(Policy(32), "cpu", "simple", 80312400, 1, 7, 4)
+        parsed = json.loads(json.dumps(result, allow_nan=False))
+        self.assertEqual(sum(parsed[k] for k in ("wins", "losses", "ties", "cuts")), 7)
+        self.assertEqual(parsed["score"], round((7 + parsed["wins"] - parsed["losses"]) / 14, 5))
+
     def test_winner_codes_include_native_draw_and_turn_cut(self):
         np.testing.assert_equal(terminal_scores(np.array([0, 1, 2, -1])), [1., 0., 0.5, 0.5])
         with self.assertRaises(ValueError):
             terminal_scores(np.array([3]))
+
+    def test_exploration_penalty_ignores_disabled_actions_and_forced_rows(self):
+        valid = torch.tensor([[True, False, True], [False, True, False]])
+        logits = torch.tensor([[3., 500., -40.], [-2., 0., 30.]], requires_grad=True)
+        loss = legal_divergence(logits.masked_fill(~valid, -1e4).log_softmax(1), valid)
+        self.assertTrue(torch.isfinite(loss))
+        loss.backward()
+        torch.testing.assert_close(logits.grad, torch.tensor([[.25, 0., -.25], [0., 0., 0.]]))
+        flat = torch.zeros_like(logits).masked_fill(~valid, -1e4).log_softmax(1)
+        self.assertAlmostEqual(legal_divergence(flat, valid).item(), 0.)
 
     def test_widen_preserves_each_prediction(self):
         small, large = Policy(32), Policy(48)

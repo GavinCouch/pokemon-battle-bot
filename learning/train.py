@@ -71,7 +71,7 @@ def evaluation(policy, device, bots, seed, threads, count, n, rival=None):
             obs, mask, _, done, _, winner = unpack(env.step(moves))
             finished = playing & (done != 0)
             scores = terminal_scores(winner[finished])
-            cuts += np.count_nonzero(finished & (done == 4))
+            cuts += int(np.count_nonzero(finished & (done == 4)))
             total += np.bincount((2 * scores).astype(np.int64), minlength=3)
             playing &= done == 0
             if not playing.any():
@@ -128,11 +128,21 @@ def aux_loss(output, labels):
     return ((types + 2 * items) * weight).sum() / weight.sum().clamp_min(1)
 
 
+def legal_divergence(logp, valid):
+    """KL(uniform legal actions || policy), including forced rows as zeros."""
+    # Unlike the entropy bonus this keeps a gradient on very unlikely actions.
+    counts = valid.sum(1).float().clamp_min(1)
+    nll = -(logp * valid).sum(1) / counts
+    return (nll - counts.log()).mean()
+
+
 def run(args):
     if WIDTH != GLOBAL + 14 * ROW:
         raise RuntimeError('Rebuild local-rollouts after changing the feature layout')
     if not 0 <= args.old_fraction <= 1:
         raise ValueError('old-fraction must lie between zero and one')
+    if not 0 <= args.legal_kl <= 1:
+        raise ValueError('legal-kl must lie between zero and one')
     device = args.device
     torch.manual_seed(args.seed)
     torch.set_num_threads(args.torch_threads)
@@ -255,6 +265,8 @@ def run(args):
                 vf = F.mse_loss(value, targets[idx])
                 opp = F.cross_entropy(pred, opposing_t[idx], ignore_index=-1, reduction="sum") / len(indices)
                 loss = pg + 0.65 * vf + 0.06 * opp - args.entropy * entropy.mean()
+                if args.legal_kl:
+                    loss = loss + args.legal_kl * legal_divergence(logp, valid)
                 aux = torch.zeros((), device=device)
                 if extra is not None:
                     aux = aux_loss(extra(ctx), aux_t[idx])
@@ -317,6 +329,6 @@ if __name__ == "__main__":
                            save=50, evaluate=100).items():
         p.add_argument("--" + key.replace("_", "-"), type=int, default=value)
     for key, value in dict(lr=0.00055, clip=0.18, entropy=0.008, gamma=0.998, gae=0.93,
-                           prior=3.5, old_fraction=0.125, aux=0.0).items():
+                           prior=3.5, old_fraction=0.125, aux=0.0, legal_kl=0.0).items():
         p.add_argument("--" + key.replace("_", "-"), type=float, default=value)
     run(p.parse_args())
