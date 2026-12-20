@@ -74,3 +74,57 @@ npm run benchmark -- --a search --b laplace11 --pairs 1 --budget 100 --keep all 
   --b-command '["runs/opponents/laplace-env/bin/python","bench/laplace.py","runs/opponents/laplace"]' \
   --out runs/check-laplace
 ```
+
+## More offline opponents
+
+The three adapters below use poke-env to read one player's messages with networking disabled. Give each bot a fresh Python 3.12 environment in its own directory. Start with `D=runs/opponents` and create the parent directory as above. All commands run from this project's root.
+
+### ShowdownRL
+
+[ShowdownRL](https://github.com/AnanmayS/ShowdownRL/tree/2f3553e3c6eb85e80f10766801b871c24d06b02e) uses its `search_policy` with the default four sampled teams, visit-share aggregation and zero prior mixing. Search gets a quarter of the remaining time per sample after reserving 26 ms. The adapter checks the packaged `best.zip` digest and loads only the PyTorch policy tensors for the behavior-cloning fallback. Trace output counts failed samples, fallbacks, unmapped choices and engine iterations.
+
+```sh
+git clone https://github.com/AnanmayS/ShowdownRL.git "$D/showdownrl"
+git -C "$D/showdownrl" checkout --detach 2f3553e3c6eb85e80f10766801b871c24d06b02e
+python3.12 -m venv "$D/rl-env"
+"$D/rl-env/bin/python" -m pip install 'numpy==2.5.5' 'poke-env==0.17.0' 'torch==2.16.0'
+"$D/rl-env/bin/python" -m pip install --no-binary=poke-engine 'poke-engine==0.0.48' \
+  '--config-settings=build-args=--features poke-engine/terastallization --no-default-features'
+npm run benchmark -- --a search --b showdownrl --budget 1000 --pairs 1 --keep all --trace \
+  --b-command '["runs/opponents/rl-env/bin/python","bench/showdown_rl.py","runs/opponents/showdownrl"]' \
+  --out runs/check-showdownrl
+```
+
+### Showdown Brain
+
+[Showdown Brain](https://github.com/Blueshadow0107/showdown-brain/tree/a8b4e1a6828391150b1655b7f40da1ee98e93d46) uses its singles self-play settings, the v2 LightGBM win model and v2 features. The public checkout omits the optional `data/pi2_*` files. Its upstream agent uses uniform weights over the opposing moves in this case. Trace rows include `pi2`, the number of candidate evaluations and any exceptions caught by the original player. An entire failed decision aborts the run. LightGBM on macOS needs an OpenMP runtime such as libomp.
+
+```sh
+git clone https://github.com/Blueshadow0107/showdown-brain.git "$D/brain"
+git -C "$D/brain" checkout --detach a8b4e1a6828391150b1655b7f40da1ee98e93d46
+python3.12 -m venv "$D/brain-env"
+"$D/brain-env/bin/python" -m pip install 'lightgbm==4.7.0' 'scikit-learn==1.10.0' \
+  'numpy==2.5.5' 'poke-env==0.17.0'
+OMP_NUM_THREADS=1 npm run benchmark -- --a search --b brain --budget 1000 --pairs 1 --keep all --trace \
+  --b-command '["runs/opponents/brain-env/bin/python","bench/brain.py","runs/opponents/brain"]' \
+  --out runs/check-brain
+```
+
+### Chronoquazicalar
+
+[Chronoquazicalar](https://github.com/TurboRx/Chronoquazicalar/tree/c6c636a9abbe8448bddb30ec4e2c66da03627026) runs its ChronosPlayer, [PPO checkpoint](https://huggingface.co/TurboRx/Chronoquazicalar/tree/5eccfc4c936f90df888f0791b218b150a3d6f3a7), built-in knockout checks, early-game bypass, heuristics and belief-world search on JAX CPU. The adapter supplies an independent random seed to the sampler and caps the player's time request at the remaining budget. Its minimum time per sampled world, dispatch and compilation overhead can cause overruns. A decision with zero search iterations can be a normal heuristic or policy decision. JAX compilation is warmed up at startup. The CPU setting disables multithreaded Eigen, though JAX may use additional runtime threads.
+
+```sh
+git clone https://github.com/TurboRx/Chronoquazicalar.git "$D/chrono"
+git -C "$D/chrono" checkout --detach c6c636a9abbe8448bddb30ec4e2c66da03627026
+python3.12 -m venv "$D/chrono-env"
+"$D/chrono-env/bin/python" -m pip install 'flax==0.12.12' 'jax==0.12.1' 'jaxlib==0.12.1' \
+  'numpy==2.5.5' 'optax==0.2.9' 'scipy==1.18.1' 'poke-env==0.17.0' 'requests==2.34.2'
+curl -fsSL https://huggingface.co/TurboRx/Chronoquazicalar/resolve/5eccfc4c936f90df888f0791b218b150a3d6f3a7/checkpoint_latest.pkl \
+  -o "$D/chrono.pkl"
+npm run benchmark -- --a search --b chrono --budget 1000 --pairs 1 --keep all --trace \
+  --b-command '["runs/opponents/chrono-env/bin/python","bench/chrono.py","runs/opponents/chrono","runs/opponents/chrono.pkl"]' \
+  --out runs/check-chrono
+```
+
+The adapter verifies the file's SHA-256 digest before reading the 137 raw float32 arrays in sorted JAX order. It never executes the serialized commands. A changed digest, wrong tensor count, shape mismatch or nonfinite weight stops startup. Use the exact revision above.
