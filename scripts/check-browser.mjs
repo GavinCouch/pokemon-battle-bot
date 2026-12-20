@@ -11,7 +11,7 @@ import { parseArgs } from 'node:util';
 import { chromium } from 'playwright-core';
 
 const { values } = parseArgs({ options: {
-  showdown: { type: 'string' }, 'dev-extension': { type: 'boolean' }, client: { type: 'string' }, seat: { type: 'string' }, seed: { type: 'string' },
+  guards: { type: 'boolean' }, showdown: { type: 'string' }, 'dev-extension': { type: 'boolean' }, client: { type: 'string' }, seat: { type: 'string' }, seed: { type: 'string' },
   format: { type: 'string', default: 'gen9randombattle' },
   app: { type: 'string' }, browser: { type: 'string' }, capture: { type: 'string' },
   'missing-helper': { type: 'boolean' }, quick: { type: 'boolean' }, 'expected-engine': { type: 'string' },

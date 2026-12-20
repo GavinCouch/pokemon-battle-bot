@@ -265,6 +265,10 @@
       try {
         const seen = await ask('status');
         if (closed || version !== current) return;
+        if (seen.inactive) {
+          if (!paused) halt('Paused after switching tabs.');
+          return;
+        }
         const changed = seen.rqid !== rqid;
         if (changed && rqid && !paused) clear('New decision available.');
         rqid = seen.rqid;

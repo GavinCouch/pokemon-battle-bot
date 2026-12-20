@@ -79,14 +79,24 @@ async function siteMessage(message, sender) {
     c.epoch++;
     return rpc({ op: 'site-pause', key: c.key });
   }
-  if (!['status', 'suggest', 'play'].includes(message.op) || !sender.tab.active) throw Error('Inactive battle tab.');
+  if (!['status', 'suggest', 'play'].includes(message.op)) throw Error('Unknown panel control.');
+  if (!sender.tab.active) {
+    if (message.op === 'status') return { inactive: true };
+    throw Error('Inactive battle tab.');
+  }
   const epoch = message.op === 'status' ? c.epoch : ++c.epoch;
   const present = async () => {
     const tab = await api.tabs.get(c.id);
     if (selected !== c || c.epoch !== epoch || !tab.active || tab.url !== c.url) throw Error('Selection changed.');
     return tab;
   };
-  const first = await inspectSite(await present(), { brief: message.op === 'status' });
+  const initial = await api.tabs.get(c.id);
+  if (selected !== c || initial.url !== c.url) throw Error('Selection changed.');
+  if (!initial.active || c.epoch !== epoch) {
+    if (message.op === 'status') return { inactive: true };
+    throw Error('Inactive battle tab.');
+  }
+  const first = await inspectSite(initial, { brief: message.op === 'status' });
   if (first.error || !sameSeat(c, first)) {
     const reason = first.ended ? 'Battle finished.' : 'Room, seat or connection changed.';
     if (selected === c) await release(reason);

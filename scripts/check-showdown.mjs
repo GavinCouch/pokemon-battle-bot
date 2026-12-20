@@ -117,6 +117,13 @@ export async function checkShowdown({ ctx, page, values, popup, until, faults })
     assert(first);
     await send('>' + room + '\n|init|battle\n|title|p1 vs. p2\n' + first.view.events.join('\n'));
     await delay(200);
+    if (values.guards) {
+      await page.evaluate(({ room, modern }) => {
+        (modern ? window.PS : window.app).focusRoom(room);
+      }, { room, modern });
+      await popup(page, '#connect', 'Spectators cannot control');
+      assert.equal(await panel.count(), 0);
+    }
     await send('>' + room + '\n|request|' + JSON.stringify({ ...first.view.request, rqid: ++step }));
     await page.evaluate(({ room, modern }) => {
       const app = modern ? window.PS : window.app;
@@ -199,11 +206,51 @@ export async function checkShowdown({ ctx, page, values, popup, until, faults })
       await click('pause');
       await delay(3200);
       assert.equal((await moves()).length, 1, 'Paused order reached the client');
+      if (values.guards) {
+        const pending = async () => {
+          await click('auto');
+          await until(async () => (await status.innerText()) === 'Thinking…', 'Autoplay did not start');
+        };
+        const paused = async () => {
+          await until(async () => (await status.innerText()) === 'Paused', 'Takeover did not pause');
+          await delay(1000);
+          assert.equal((await moves()).length, 1, 'Cancelled search reached Showdown');
+        };
+        await pending();
+        await page.keyboard.press('Escape');
+        await paused();
+        await pending();
+        const other = await ctx.newPage();
+        await other.bringToFront();
+        await delay(250);
+        assert.equal(await other.locator('#battle-studio-assistant').count(), 0);
+        await page.bringToFront();
+        await other.close();
+        await paused();
+        await pending();
+        await page.mouse.click(2, 2);
+        await paused();
+        await pending();
+        await click('stop');
+        await panel.waitFor({ state: 'detached' });
+        await delay(3300);
+        assert.equal((await moves()).length, 1);
+        await popup(page, '#connect');
+        await page.bringToFront();
+        await waitReady();
+        assert.equal(await btn('auto').getAttribute('aria-pressed'), 'false');
+        assert.equal(await panel.locator('input').isChecked(), false);
+        await delay(700);
+        assert.equal((await moves()).length, 1);
+        console.log('Spectator rejected. Escape, losing the tab, a manual click and Stop all cancelled Autoplay.');
+      }
       await picker.selectOption('eco');
       console.log('Cancelled a pending maximum search');
     }
-    await click('suggest');
+    if (values.guards) await panel.locator('input').check();
+    else await click('suggest');
     await until(async () => (await panel.locator('h3').innerText()).length > 0, 'Missing turn analysis', 15000);
+    assert.equal((await moves()).length, 1, 'Suggestion submitted a choice');
     if (capture) await panel.screenshot({ path: join(capture, 'turn.png') });
     await click('auto');
     while (!offers.done) {

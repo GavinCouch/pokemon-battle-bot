@@ -1,9 +1,17 @@
-# Supported local battles
+# Battle formats
 
 > [!WARNING]
-> Use the bot only in local matches. Using a bot in online matches could get your account banned.
+> **Unauthorized online automation can get your account banned.** Follow [Showdown’s bot policy](https://www.smogon.com/forums/threads/initial-policy-on-bots.3789528/), register your bot as required and respect opponent consent. Never use AI help in tournaments or other prohibited matches. The extension does not check your registration. You are responsible for permission before using suggestions or automated play.
 
-Pick a format in the [Mac app](mac.md) or pass its ID to `--format`. The runner, the computer opponent and selected-tab control share a player interface. [Mode tests](../test/modes.test.ts) replay the same player observations through all three paths in every supported format. They compare tactical choices with fixed randomness. A clock-based search can choose different moves on repeated runs.
+## Website battles
+
+Choose **Connect to battle**. The extension detects the format from your active [Showdown room](website.md). Its coverage goes beyond the 13 local presets below. It accepts standard two-player singles and doubles requests recognized by the installed Showdown rules, with one to six team members and up to four moves per slot. It can order a smaller team at preview when the format specifies a pick count. Friendly and opposing targets are handled separately in doubles.
+
+Gen 9 OU is the main training target. OU and Gen 9 Random Battle support search. Other recognized formats use the tactical player. The panel marks formats outside the benchmark list as experimental. Special rules can change move effects or legality. Multibattles, free-for-alls, triples, spectator seats, replays, oversized rosters and unrecognized rules are outside this support. A stale or unrecognized decision calls for manual play.
+
+## Local practice and benchmarks
+
+Pick a format in [Local practice](mac.md) or pass its ID to `--format`. The runner, the computer opponent and selected-tab control share a player interface. [Mode tests](../test/modes.test.ts) replay the same player observations through all three paths in every supported format. They compare tactical choices with fixed randomness. A clock-based search can choose different moves on repeated runs.
 
 | Format ID | Available strategy |
 | --- | --- |

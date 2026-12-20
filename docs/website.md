@@ -1,0 +1,71 @@
+# Connect Battle Studio to Pokémon Showdown
+
+> [!WARNING]
+> **Unauthorized online automation can get your account banned.** Follow [Showdown’s bot policy](https://www.smogon.com/forums/threads/initial-policy-on-bots.3789528/), register your bot as required and respect opponent consent. Never use AI help in tournaments or other prohibited matches. The extension does not check your registration. You are responsible for permission before using suggestions or automated play.
+
+## From a battle to a recommendation
+
+1. [Set up your browser and Mac helper once](mac.md). You can quit the setup app.
+2. On [play.pokemonshowdown.com](https://play.pokemonshowdown.com/), select your own battle room. Open the extension and choose **Connect to battle**. The browser launches the helper on demand. Analysis needs neither a local Showdown server nor a hosted AI account.
+3. Confirm the format and side in the panel. Drag it by its title or minimize it. The first connection leaves all play controls off. Opening a different tab does not transfer control.
+
+| Control | Effect |
+| --- | --- |
+| **Suggest** | Show a decision without submitting it. In search formats you may see up to three choices and simulated replies. |
+| **Suggest each turn** | Update the recommendation when a new request becomes playable. You submit the moves. |
+| **Play one turn** | Send one decision through the selected room, then pause. A forced replacement may be its own decision on the same turn. An unchanged position and budget reuse the displayed recommendation. |
+| **Autoplay** | Keep deciding for this seat while this room stays selected and focused. This is opt-in for each connection. |
+| **Pause** | Cancel pending analysis and turn off automatic decisions. Escape, changing tabs or clicking outside the panel while it is playing also pause it. |
+| **Stop** | Remove the panel, release the seat and stop its engine. **Release control** in the toolbar has the same effect. |
+
+After a manual or partial choice, finish or cancel the decision in Showdown. Reconnect after a reload, disconnect or room change. If an order is uncertain, check Showdown before doing anything else. The extension does not automatically repeat an order on the same request. It cannot undo a decision already submitted.
+
+![An example recommendation and simulated replies in a local test using the official client](showdown-panel.png)
+
+**Reading the estimates.** Search samples possible hidden teams and explores simultaneous actions. The percentages next to choices estimate outcomes in those simulations. The engine accounts for the number of visits when ranking options, so estimates can appear out of order. The reply bar counts opponents’ actions explored, including deliberate tests of risky lines. Neither display is a calibrated forecast of this opponent. Choose a [time budget](mac.md) that leaves time on your clock. Other [formats](formats.md) use tactical scoring and omit the search budget.
+
+## What runs where
+
+- The Manifest V3 extension asks for `activeTab`, `scripting` and `nativeMessaging`. It has no persistent website host grant. A toolbar action selects one top-level tab. An isolated script displays the panel. The [page adapter](../extension/showdown.js) reads the focused room of the current or classic official client and checks the official server, player identity and request. It does not log in, enter chat, choose an opponent or start a match.
+- For a decision it copies the player’s own request and filtered battle events. These include the team, nicknames and revealed moves, items, effects, health and status. The adapter omits chat, credentials, private room suffixes and account fields. It has no access to the opponent’s hidden roster through the battle protocol. Treat your player view as private.
+- The [extension worker](../extension/site-worker.js) forwards that snapshot by native messaging. The Mac helper starts the bundled Node runtime and the appropriate player. A private Unix socket shares the process across browser profiles. Each profile has its own selection. Simultaneous claims on the same room and seat are rejected.
+- The [Mac player](../src/companion/website.ts) rebuilds the available actions using the pinned Showdown rules, checks the player’s history and validates the result. When an unsupported position prevents search, the panel can show a tactical fallback. The engine never learns from an online opponent in the background or sends this data to a training service.
+- Before submission the adapter checks the active tab, focus, room, seat, exact request, history and choice state again. It invokes the client’s own decision path. Showdown has final authority over legality. If the checks fail, play manually. Changes to either client may require a new adapter.
+- **Local practice** is separate. Its loopback HTTP and WebSocket service starts only if requested. Programmatic training, loss analysis and benchmarks run directly against local simulation.
+
+## Verify without contacting the website
+
+The integration tests use the [official client at 68f2552](https://github.com/smogon/pokemon-showdown-client/tree/68f2552964a316ce16430ac6c39ab2f594211016). The client is a test dependency only. Prepare it once alongside a [built checkout](mac.md) with the pinned simulator archive. Dependency installation uses the network. The tests do not need a network connection.
+
+```sh
+git clone https://github.com/smogon/pokemon-showdown-client.git ../showdown-client
+CLIENT="$(cd ../showdown-client && pwd)"
+git -C "$CLIENT" checkout --detach 68f2552964a316ce16430ac6c39ab2f594211016
+SIM="$CLIENT/caches/pokemon-showdown"
+mkdir -p "$SIM"
+tar -xzf .showdown/fffbaec21d70695badea6bdf6b6c2d2747c56954.tar.gz -C "$SIM" --strip-components=1
+(cd "$CLIENT" && npm ci --ignore-scripts)
+(cd "$SIM" && npm ci --ignore-scripts)
+(cd "$CLIENT" && node build full --no-update)
+```
+
+Set `APP` to the extracted app path and `BROWSER` to a Chromium-based browser executable. Close other sessions of this build for the native check. Tests use disposable profiles. The [offline harness](../scripts/check-showdown.mjs) disables DNS and normal networking in the browser context, supplies local documents and dependencies and replaces the site socket with a memory queue. A local simulator supplies player-specific events, validates each order and determines the result. No public match, opponent or account is involved.
+
+```sh
+node scripts/check-site-host.mjs "$APP"
+node scripts/check-browser.mjs --app "$APP" --browser "$BROWSER" --client "$CLIENT" --showdown new --format gen9ou --guards
+node scripts/check-browser.mjs --app "$APP" --browser "$BROWSER" --client "$CLIENT" --showdown old --seat p2 --format gen9randombattle
+```
+
+In the December 20, 2026 checks, **92 of 92 submitted decisions** matched the current request. These are integration checks, separate from [strength benchmarks](../benchmarks/stage-6/). They cannot establish compatibility with later website changes.
+
+| Browser | Client | Format | Seat | Turns | Orders | Replacements |
+| --- | --- | --- | --- | ---: | ---: | ---: |
+| Chrome for Testing 161 | Current | Gen 9 OU | P1 | 28 | 34 | 5 |
+| Microsoft Edge 159 | Classic | Gen 9 Random Battle | P2 | 15 | 19 | 4 |
+| Brave 1.101.67 | Current | Gen 9 Random Doubles | P2 | 8 | 12 | 4 |
+| Chrome for Testing 161 | Classic | Gen 9 OU | P2 | 26 | 27 | 0 |
+
+Two additional runs exercised spectator rejection, Escape, a second tab, manual takeover, Stop and reconnect. In both clients each interruption during Maximum search prevented submission. After reconnecting with autoplay off, Chrome completed 29 OU orders and Edge completed 28 Random Battle orders with zero unavailable choices.
+
+The [native test](../scripts/check-site-host.mjs) launched the packaged helper cold, opened a seat in each of the three formats and checked that the companion process had no listening TCP socket during analysis.

@@ -93,4 +93,4 @@ These commands reproduce the experiment design with the current code. The origin
 - The [fixed-work tests](../scripts/check-models.mjs) compare the same decisions with one and three threads and perturb information hidden from the acting player. Other tests cover malformed checkpoints, side swapping, legal masks, delayed effects and unavailable moves.
 - To test new files, pass the worker explicitly, for example `--a trial --a-command '["engine/target/release/hybrid","--policy","runs/ppo-b/step-8000.safetensors","--value","runs/value.safetensors","--worlds","8"]'`. Keep separate seeds for development and final comparisons. Recheck against the latest Showdown revision before changing the packaged hashes. A better training metric alone does not establish stronger play.
 
-Keep this software local. Using bots in online matches can get your account banned.
+Keep all training and tests local. See the [website guide](website.md) for the rules on AI assistance and the risk of a ban.

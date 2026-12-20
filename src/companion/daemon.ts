@@ -69,7 +69,7 @@ export function serve(path: string) {
           if (socket.destroyed) return;
           profile ??= local.open(() => socket.end());
         }
-        assert(profile, 'Click Start Bot first');
+        assert(profile, 'Start local practice first');
         const result = await profile.handle(call);
         if (!socket.destroyed) socket.write(frame({ id, ...result }));
       } catch (error) {

@@ -1,9 +1,9 @@
 # Battle Studio for Mac
 
 > [!WARNING]
-> **Do not use this bot in online matches.** Your account could be banned. Battle Studio only controls its own local rooms.
+> **Unauthorized online automation can get your account banned.** Follow [Showdown’s bot policy](https://www.smogon.com/forums/threads/initial-policy-on-bots.3789528/), register your bot as required and respect opponent consent. Never use AI help in tournaments or other prohibited matches. The extension does not check your registration. You are responsible for permission before using suggestions or automated play.
 
-![A local Random Battle with three ranked actions and simulated opponent replies in the control panel](local-control.png)
+Connect the extension to your existing [Pokémon Showdown](https://play.pokemonshowdown.com/) battle. The browser launches the local AI when needed. The [website guide](website.md) explains the controls, privacy and offline testing.
 
 ## Build and install once
 
@@ -28,7 +28,7 @@ On macOS, [Brave looks for native helpers in Chrome's folder](https://github.com
 
 Firefox uses [Mozilla's native messaging protocol](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/Native_messaging) and a [separate registration directory](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/Native_manifests#macos). Its add-on ID is `battle-studio@gavincouch.local`. Use the Firefox manifest for Firefox and the Extension folder for the other browsers. Both builds request only active tab access, script injection and native messaging.
 
-The `--current` flag verifies the simulator and OU tables and dates the app's [data status](formats.md#keeping-rules-and-estimates-current). If you need an offline build after installing the dependencies, omit `--current`. The game then labels the data as an offline pin. Gameplay runs locally in either case.
+The `--current` flag verifies the simulator and OU tables and dates the app's [data status](formats.md#keeping-rules-and-estimates-current). If you need an offline build after installing the dependencies, omit `--current`. The practice room then labels the data as an offline pin. AI calculations run on the Mac in both modes. Website battles still use Showdown’s own connection.
 
 These commands include [guided search](learning.md) and a separate search binary for use if the model check fails. Install Rust with Cargo and a C linker before building and adjust the binary paths if you set `CARGO_TARGET_DIR`. No Python installation or cloud AI service is needed to play. To build just the tactical player, omit the two engine steps and both binary flags. The tactical player makes the same calculation at each strength. The [format list](formats.md) shows which strategies are available in each ruleset.
 
@@ -40,9 +40,17 @@ These commands include [guided search](learning.md) and a separate search binary
 
 On a high-core-count Mac Studio, use Maximum to explore more opponent teams in parallel. A single forced choice returns immediately. Different clocks and scheduling can change which action wins the search. Maximum is the largest compute budget. Its win rate depends on the opponent.
 
-## Play a battle
+## Connect to a website battle
 
-- Click **Start Bot** in the extension. Wait for **AI engine** and **Showdown** to say **Ready**. The new tab opens with control off. Starting again reuses a healthy session.
+1. On [play.pokemonshowdown.com](https://play.pokemonshowdown.com/), select your player room where AI use is permitted. Wait for a battle request.
+2. Choose **Connect to battle** in the toolbar. Check the displayed format, player side and engine. The browser starts the Mac helper. You can leave the setup app closed.
+3. Start with **Suggest**. The panel is movable and can be minimized. **Suggest each turn** updates it without playing. The two play controls submit orders. Use **Pause**, Escape or a manual click to take over, and **Stop** to disconnect. [Full controls and limits](website.md).
+
+## Optional local practice
+
+![A local Random Battle with three ranked actions and simulated opponent replies in the control panel](local-control.png)
+
+- Click **Local practice** in the extension. Wait for **AI engine** and **Practice server** to say **Ready**. The practice tab opens with control off. Opening practice again reuses a healthy session.
 - Select **New battle**, a [format](formats.md), a side and a computer opponent. Click moves and switches to play manually, or choose **Watch two bots** to spectate. For OU, you can optionally assign the team tournament winner to one side.
 - For assistance on a playable turn, click the extension in that tab, then **Control this tab**. **Suggest** explains a move without clicking it. Search also shows up to three ranked choices. The percentages are estimates from simulated positions and can be poorly calibrated. The rank accounts for how often search revisited each option, so two rounded scores can tie. **Play one turn** submits one choice and pauses. A forced switch can be a separate choice on the same turn. **Autoplay** continues after each accepted choice.
 - **Simulated replies** summarizes the first choice made for the opposing side in each search trial. It groups ordinary moves, moves with Tera and switches. The engine explores uncertain actions on purpose. These percentages describe the simulations and cannot predict a particular opponent’s choices with certainty.
@@ -54,11 +62,13 @@ If the helper is missing, open the app and repeat step 3, then click **Retry**. 
 
 ## What runs locally
 
-The Manifest V3 extension requests `activeTab`, `scripting` and `nativeMessaging`. A Swift launcher starts the bundled Node runtime. A private Unix socket lets concurrent launches reuse one service. The service checks a real opening decision and starts an HTTP and WebSocket server bound to `127.0.0.1` on an available port. Each profile receives a distinct ticket.
+The Manifest V3 extension requests `activeTab`, `scripting` and `nativeMessaging`. A Swift launcher starts the bundled Node runtime. A private Unix socket lets concurrent launches reuse one service. Website analysis uses this channel without opening a TCP port. **Local practice** separately checks a real opening decision and starts an HTTP and WebSocket server bound to `127.0.0.1` on an available port. Each profile receives a distinct ticket.
 
-Battle Studio runs Showdown's battle simulator with a small text client. It omits the public lobby, authentication, chat, matchmaking, sprites and audio. It cannot control arbitrary Showdown pages. The client receives its seat's choices and visible battle events. Spectators receive the public log. The controller checks the local origin, active tab, room, connection, seat, request, events and buttons before clicking. The server checks the matching permission and the current request again. Do not share session links.
+For practice, Battle Studio runs Showdown's simulator with a small text interface. It omits the public lobby, authentication, chat, matchmaking, sprites and audio. The client receives its seat's choices and visible battle events. Spectators receive the public log. The controller checks the local origin, active tab, room, connection, seat, request, events and buttons before clicking. The server checks the matching permission and the current request again. Do not share session links.
 
-## Verification
+## Verification for local practice
+
+For the website integration, see [offline tests with the official client](website.md#verify-without-contacting-the-website).
 
 From a built checkout, set `APP` to the extracted app path and `BROWSER` to a Chrome for Testing, Edge or Brave **executable**. Tests use disposable profiles and the packaged extension. Run the native test with other sessions for this build closed so it can check shutdown.
 

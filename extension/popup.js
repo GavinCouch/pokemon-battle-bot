@@ -36,6 +36,7 @@ function show(state) {
 async function run(op) {
   if (busy) return;
   busy = true;
+  if (op !== 'status') by('error').hidden = true;
   if (op === 'start' || op === 'connect') {
     by(op).textContent = 'Starting…';
     by('engine').textContent = 'Checking';
