@@ -6,6 +6,7 @@ pub fn attack_samples(history: &[String], foe: SideId, worlds: usize) -> usize {
     habits::count(history, foe, worlds)
 }
 mod matrix;
+mod regret;
 use crate::{
     evaluate::{self, Evaluation},
     protocol::{self, Position},
@@ -26,6 +27,7 @@ pub struct Options {
     pub threads: usize,
     pub depth: usize,
     pub exploration: f32,
+    pub regret: bool,
     pub focus_replies: bool,
     pub inspect: bool,
     pub hints: bool,
@@ -44,6 +46,7 @@ impl Default for Options {
             threads: 1,
             depth: 18,
             exploration: 0.48,
+            regret: false,
             focus_replies: false,
             inspect: false,
             hints: false,
@@ -91,6 +94,10 @@ impl Options {
             }
             if flag == "--hints" {
                 o.hints = true;
+                continue;
+            }
+            if flag == "--regret" {
+                o.regret = true;
                 continue;
             }
             if flag == "--focus-replies" {
@@ -323,6 +330,7 @@ struct Summary {
     edges: usize,
     terminals: usize,
     depth: usize,
+    mixture: Option<[f32; N]>,
     analysis: Option<Value>,
 }
 
@@ -383,6 +391,7 @@ fn simulate(
     nodes.push(Node::new(legal, scorer.evaluate(b, observation)));
     let mut solver = (opt.matrix && legal.iter().all(|actions| !actions.is_power_of_two()))
         .then(|| matrix::Matrix::new(&nodes[0]));
+    let mut regrets = (opt.regret && solver.is_none()).then(HashMap::<usize, regret::Regrets>::new);
     let mut children: HashMap<Edge, usize> = HashMap::with_capacity(limit.min(2048));
     let mut faints = [[0; 2]; N];
     let mut edges = 0;
@@ -402,6 +411,11 @@ fn simulate(
             let exploration = opt.exploration * ((node.visits + 1) as f32).sqrt();
             let pair = if let Some(game) = solver.as_ref().filter(|_| n == 0) {
                 game.select(node, rng)
+            } else if let Some(table) = regrets.as_mut()
+                && node.mask.iter().all(|m| !m.is_power_of_two())
+            {
+                let rm = table.entry(n).or_default();
+                [0, 1].map(|k| rm.select(node, k, n == 0, rng))
             } else {
                 [
                     node.select(0, exploration, n == 0),
@@ -457,6 +471,9 @@ fn simulate(
         depth = depth.max(path.len());
         for &(idx, pair) in path.iter().rev() {
             nodes[idx].record(pair, result);
+            if let Some(rm) = regrets.as_mut().and_then(|t| t.get_mut(&idx)) {
+                rm.update(&nodes[idx]);
+            }
         }
         if let Some(game) = &mut solver {
             game.update(&nodes[0], path[0].1, result);
@@ -467,6 +484,10 @@ fn simulate(
         game.finish(&mut nodes[0]);
     }
     Some(Summary {
+        mixture: regrets
+            .as_ref()
+            .and_then(|t| t.get(&0))
+            .map(regret::Regrets::mean),
         analysis: opt.inspect.then(|| inspect(b, &nodes[0])),
         reply_names: reply_names(b, legal[1]),
         root: nodes.swap_remove(0),
@@ -538,7 +559,12 @@ fn explored_moves(samples: &[Summary]) -> Vec<Value> {
         .collect()
 }
 
+#[cfg(test)]
 fn pick(samples: &[Summary], legal: Legal, inspect: bool) -> Option<Value> {
+    pick_seeded(samples, legal, inspect, 0)
+}
+
+fn pick_seeded(samples: &[Summary], legal: Legal, inspect: bool, seed: u64) -> Option<Value> {
     let mut results = vec![];
     let mut high = f32::NEG_INFINITY;
     let mut choice = 0;
@@ -590,6 +616,30 @@ fn pick(samples: &[Summary], legal: Legal, inspect: bool) -> Option<Value> {
         return None;
     }
     results.sort_by(|a, b| b.0.total_cmp(&a.0));
+    // Sample the time-averaged policy only among near-equal choices.
+    // Use a fresh substream so neither move depends on a referee seed.
+    if samples.iter().any(|s| s.mixture.is_some()) {
+        let mut rng = BattleRng::new(Seed::fast(seed ^ 0x89ba24e00da7d8ec));
+        let mut total = 0.;
+        let mut selected = 0;
+        for (i, (rank, row)) in results.iter().enumerate() {
+            if *rank < high - 0.045 {
+                break;
+            }
+            let a = indices(legal).find(|&k| row["action"] == protocol::command(k))?;
+            let w = samples
+                .iter()
+                .filter_map(|s| s.mixture.map(|m| m[a]))
+                .sum::<f32>();
+            total += w;
+            if (rng.next_u32() >> 8) as f32 * total < 16777216. * w {
+                choice = a;
+                prob = row["mean"].as_f64()? as f32;
+                selected = i;
+            }
+        }
+        results.swap(0, selected);
+    }
     let worlds = samples.len();
     let edges = samples.iter().map(|w| w.edges).sum::<usize>();
     let depth = samples.iter().map(|w| w.depth).max().unwrap_or(0);
@@ -768,7 +818,7 @@ pub fn consider(pos: &Information<'_, '_>, opt: &Options, scorer: &dyn Scorer) -
     };
     items.sort_by_key(|(i, _)| *i);
     let samples: Vec<_> = items.into_iter().map(|(_, s)| s).collect();
-    let mut result = pick(&samples, mask, opt.inspect)?;
+    let mut result = pick_seeded(&samples, mask, opt.inspect, pos.seed)?;
     if opt.habits {
         result["habitWorlds"] = json!(habitual);
     }
