@@ -1,0 +1,55 @@
+{
+  "format": "gen9randombattle",
+  "revision": "fffbaec21d70695badea6bdf6b6c2d2747c56954",
+  "checkedAt": "2026-12-20T12:26:31.486Z",
+  "seed": 420191000,
+  "pairs": 1000,
+  "workers": 5,
+  "budgetMs": 100,
+  "playerA": {
+    "name": "s4",
+    "decisions": 64860,
+    "medianMs": 98.574,
+    "p95Ms": 102.938,
+    "maxMs": 236.282,
+    "overBudget": 10133,
+    "fallbacks": 0,
+    "nodes": 2381417652
+  },
+  "playerB": {
+    "name": "laplace11",
+    "decisions": 67731,
+    "medianMs": 104.797,
+    "p95Ms": 169.519,
+    "maxMs": 713.379,
+    "overBudget": 39377,
+    "fallbacks": 1,
+    "nodes": 0
+  },
+  "games": 2000,
+  "wins": 1521,
+  "ties": 0,
+  "losses": 479,
+  "score": 0.7605,
+  "margin": 0.521,
+  "score95": [
+    0.7425,
+    0.7785
+  ],
+  "margin95": [
+    0.485,
+    0.557
+  ],
+  "replicates": 10000,
+  "degenerate": false,
+  "aheadPairs": 567,
+  "evenPairs": 387,
+  "behindPairs": 46,
+  "verifiedReplays": 2000,
+  "turns": 57839,
+  "unavailable": 48,
+  "cpu": "Apple M5 Pro",
+  "node": "v26.10.0",
+  "nodePeakKiB": 623376,
+  "wallSeconds": 2853.937
+}

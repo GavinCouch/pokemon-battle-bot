@@ -50,3 +50,14 @@ def choice(command, request):
     if kind == "team" and content.isdigit():
         return "team " + content
     return command
+
+def project(command, request, legal):
+    """Keep the chosen move if a copied forme cannot use the proposed Tera."""
+    action = choice(command, request)
+    if action in legal:
+        return {"action": action}
+    plain = action.removesuffix(" terastallize")
+    if plain in legal:
+        return {"action": plain, "fallback": True,
+                "reason": "Kept the move without unavailable Terastallization"}
+    raise ValueError((command, legal, request))

@@ -1,10 +1,13 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
+import { findPackageJSON } from 'node:module';
+import { dirname, join } from 'node:path';
 import { createInterface } from 'node:readline';
 import { PRNG } from '#showdown';
 import type { Offer, Side } from './battle';
 import { REVISION } from './data';
 import { chooseAction } from './players';
+import { inference } from './tactics/inference';
 import { tactical } from './tactics/rank';
 
 export interface Settings {
@@ -104,6 +107,14 @@ export function pipePlayer(command: string[], budgetMs: number): Competitor {
 
 export function competitor({ name, command, budgetMs }: Settings): Competitor {
   if (command) return pipePlayer(command, budgetMs);
+  if (name === 'search') {
+    const root = dirname(findPackageJSON('./', __filename)!);
+    const target = process.env.CARGO_TARGET_DIR || join(root, 'engine', 'target');
+    return pipePlayer([join(target, 'release', 'search')], budgetMs);
+  }
+  if (name === 'inference') {
+    return { start() {}, decide: inference, stop() {} };
+  }
   if (name === 'tactical') {
     let format: string;
     return {

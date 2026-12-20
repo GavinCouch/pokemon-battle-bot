@@ -1,0 +1,654 @@
+//! Translate a player's information into fresh hypotheses. None of these
+//! functions can access the match simulator, its seed, or the rival's JSON.
+use crate::damage::{Field, Unit, estimate};
+use crate::priors::{Evidence, priors};
+use pikapro::data::{
+    SpeciesId, Stats,
+    gen9::{DEX, abilities as a, items as i, moves as m},
+};
+use pikapro::state::{
+    Boosts, FutureMove, PseudoWeather, SideCondition, SlotCondition, SwitchFlag, Volatiles as V,
+    Wish,
+};
+use pikapro::{
+    Battle, BattleRng, BattleState, Format, Gimmick, Investment, PokemonSet, PokemonState,
+    Position, Request, Seed, SideId, Status, Team, TeamError,
+};
+use pikapro_rl::encode::{MonRef, ViewCtx};
+use pikapro_view::{ItemState, OwnMoves, OwnRequest, PublicVolatiles as P, StatusKind};
+
+fn unit(rng: &mut BattleRng) -> f32 {
+    (rng.next_u32() >> 8) as f32 / 16777216.
+}
+
+fn choose(proof: &Evidence, rng: &mut BattleRng) -> PokemonSet {
+    let mut mass = 0;
+    let mut current = None;
+    for (set, count) in proof.candidates() {
+        mass += count;
+        if rng.random(mass) < *count {
+            current = Some(set);
+        }
+    }
+    let id = proof.species;
+    current.cloned().unwrap_or_else(|| {
+        PokemonSet::new(id)
+            .with_ability(DEX.species(id).abilities.primary)
+            .with_investment(Investment::Evs {
+                evs: Stats([85; 6]),
+                ivs: Stats([31; 6]),
+            })
+    })
+}
+
+// Use observed speed order only when both original actors stayed in, used
+// equal-priority moves and have no obvious speed-changing effects. Damage
+// is a soft likelihood too. A roll outside our estimate is not a proof.
+fn likelihood(ctx: &ViewCtx<'_>, other: &MonRef<'_>, set: &PokemonSet) -> f32 {
+    let Some(us) = ctx.active_in(0, 0) else {
+        return 1.;
+    };
+    let [our, their] = ctx.sides.map(|s| s.last_turn[0]);
+    if !other.is_active()
+        || other.is_fainted()
+        || us.is_fainted()
+        || [other, us]
+            .iter()
+            .any(|m| m.active.is_none_or(|a| a.turns_active < 2))
+        || [our, their]
+            .iter()
+            .any(|t| t.forced || t.called_by.is_some() || !t.acted())
+    {
+        return 1.;
+    }
+    let (Some(first), Some(second)) = (our.move_id, their.move_id) else {
+        return 1.;
+    };
+    let field = Field::from_view(ctx);
+    let own = Unit::read(us, ctx.tables);
+    let mut foe = Unit::read(other, ctx.tables);
+    if other.item() == ItemState::Unknown {
+        foe.item = set.item;
+    }
+    if other.ability().known().is_none() {
+        foe.ability = set.ability;
+    }
+    let incoming = estimate(&field, &foe, &own, second);
+    let outgoing = estimate(&field, &own, &foe, first);
+    let mut w = 1.;
+    if incoming.priority == outgoing.priority
+        && own.boosts[4] == 0
+        && foe.boosts[4] == 0
+        && ![first, second]
+            .iter()
+            .any(|&id| matches!(id, m::TRICK_ROOM | m::TAILWIND | m::SUCKER_PUNCH))
+        && ![own.ability, foe.ability]
+            .iter()
+            .any(|&id| matches!(id, a::PRANKSTER | a::GALE_WINGS | a::TRIAGE))
+        && our.order > 0
+        && their.order > 0
+    {
+        let p = own.before(&foe, &field);
+        w *= 0.12 + 0.88 * if our.order < their.order { p } else { 1. - p };
+    }
+    for (t, dmg) in [(our, outgoing.damage), (their, incoming.damage)] {
+        if t.hits != 1 || t.crit || t.dealt[0] < 10 || dmg <= 0. {
+            continue;
+        }
+        let distance = (dmg - t.dealt[0] as f32 * 0.01).abs() / (0.03 + 0.14 * dmg);
+        w *= 0.18 + 0.82 * (1. / (1. + distance * distance));
+    }
+    w
+}
+
+fn observed(ctx: &ViewCtx<'_>, mon: &MonRef<'_>, rng: &mut BattleRng) -> PokemonSet {
+    let proof = Evidence::from_mon(mon);
+    let mut set = if mon.own {
+        PokemonSet::new(proof.species).with_investment(Investment::Evs {
+            evs: Stats([85; 6]),
+            ivs: Stats([31; 6]),
+        })
+    } else {
+        let mut sample = choose(&proof, rng);
+        if mon.is_active() && proof.bucket().is_some_and(|entry| entry.sets.len() > 1) {
+            for _ in 0..6 {
+                if unit(rng) < likelihood(ctx, mon, &sample) {
+                    break;
+                }
+                sample = choose(&proof, rng);
+            }
+        }
+        sample
+    };
+    set.species = proof.species;
+    set.level = mon.level().clamp(1, 100);
+    set.gender = Some(mon.gender());
+    set.ability = mon.ability().known().unwrap_or(set.ability);
+    set.item = match mon.item() {
+        ItemState::Unknown => set.item,
+        ItemState::Known(id) => Some(id),
+        _ => None,
+    };
+    set.tera_type = DEX
+        .species(set.species)
+        .required_tera_type
+        .map(|ty| ty.ty())
+        .or(mon.tera_type(ctx.tables))
+        .or(set.tera_type);
+    let guesses = set.moves;
+    set.moves.clear();
+    for id in proof
+        .moves
+        .into_iter()
+        .flatten()
+        .chain(guesses.iter().copied())
+    {
+        if set.moves.len() < 4 && !set.moves.contains(&id) {
+            set.moves.push(id);
+        }
+    }
+    if set.moves.is_empty() {
+        set.moves.push(m::STRUGGLE);
+    }
+    set
+}
+
+// A smoothed pairwise co-occurrence approximation. Shrink sparse pair
+// counts toward the unconditional marginal to avoid overfitting the sample.
+fn partner(team: &[PokemonSet], rng: &mut BattleRng) -> SpeciesId {
+    let db = priors();
+    let mut pick = None;
+    let mut total = 0.;
+    for (k, &id) in db.ids.iter().enumerate() {
+        if team
+            .iter()
+            .any(|p| DEX.species(p.species).num == DEX.species(id).num)
+        {
+            continue;
+        }
+        let marginal = db.entries[id.index()].as_ref().unwrap().frequency;
+        let mut weight = marginal;
+        for p in team {
+            if let Some(entry) = &db.entries[p.species.index()] {
+                let relative = entry.partners[k] / marginal;
+                weight *= (0.2 + 0.96 * relative).min(3.);
+            }
+        }
+        total += weight;
+        if unit(rng) * total < weight {
+            pick = Some(id);
+        }
+    }
+    pick.expect("There are more than six species in the set pool")
+}
+
+fn remaining(elapsed: u8, duration: u8) -> u8 {
+    duration.saturating_sub(elapsed).max(1)
+}
+
+fn restore_mon(mon: &MonRef<'_>, p: &mut PokemonState, side: SideId, rng: &mut BattleRng) {
+    if let Some(stats) = mon.exact_stats() {
+        p.stats = Stats(stats.map(|v| v.max(1)));
+        p.set_stats = p.stats;
+    }
+    if let Some(id) = mon.base_ability().known() {
+        p.base_ability = id;
+    }
+    p.terastallized = mon.terastallized();
+    p.volatile_counters.tera_apparent = p.terastallized;
+    let (hp, max) = mon.hp();
+    p.hp = if mon.is_fainted() || hp == 0 {
+        0
+    } else if mon.own {
+        hp.min(p.max_hp())
+    } else if hp >= max {
+        p.max_hp()
+    } else {
+        // A displayed percentage is rounded up by Showdown. Keep a
+        // distribution over the integer HP values in that interval.
+        let lo = (hp as u32 - 1) * p.max_hp() as u32 / max as u32 + 1;
+        let hi = hp as u32 * p.max_hp() as u32 / max as u32;
+        (lo + rng.random(hi.saturating_sub(lo) + 1)) as u16
+    };
+    p.status = match mon.status() {
+        StatusKind::None => Status::None,
+        StatusKind::Burn => Status::Burn,
+        StatusKind::Poison => Status::Poison,
+        StatusKind::Paralysis => Status::Paralysis,
+        StatusKind::Freeze => Status::Freeze { turns: 0 },
+        StatusKind::Toxic => Status::Toxic {
+            counter: mon.status_turns().min(15),
+        },
+        StatusKind::Sleep => Status::Sleep {
+            turns: 1 + rng.random(3u32.saturating_sub(mon.status_turns() as u32).max(1)) as u8,
+        },
+    };
+    let [atk, def, spa, spd, spe, accuracy, evasion] = mon.boosts();
+    p.boosts = Boosts {
+        atk,
+        def,
+        spa,
+        spd,
+        spe,
+        accuracy,
+        evasion,
+    };
+    let moves = mon.moves();
+    for slot in p.moves.iter_mut() {
+        if let Some(info) = moves.iter().find(|s| s.slot.id() == Some(slot.id)) {
+            slot.pp = info
+                .pp
+                .unwrap_or_else(|| slot.max_pp.saturating_sub(info.pp_spent));
+            slot.disabled = info.disabled;
+        }
+    }
+    let Some(active) = mon.active else {
+        return;
+    };
+    let seen = active.volatiles;
+    let d = active.counters;
+    let max_hp = p.max_hp();
+    let v = &mut p.volatiles;
+    let c = &mut p.volatile_counters;
+    p.trapped = mon.request.is_some_and(|r| r.trapped);
+    p.last_move = active.last_move;
+    p.active_turns = active.turns_active as u16;
+    p.active_move_actions = active.turns_active.saturating_sub(1);
+    p.protect_counter = d.protect_chain;
+    if d.protect_chain > 0 {
+        v.set(V::STALL);
+        p.stall_turns = 1;
+    }
+    c.settled = p.active_move_actions > 0;
+    c.types = active.types;
+    c.added_type = active.added_type;
+    if let Some(last) = active.last_move {
+        p.last_move_target = Some(DEX.move_(last).target);
+        c.last_move_used = Some((last, DEX.move_(last).ty));
+    }
+    if let Some(id) = active.choice_move.or(active.last_move)
+        && p.moves.iter().any(|x| x.id == id)
+        && !active.item_received
+    {
+        if matches!(
+            p.item,
+            Some(i::CHOICE_SCARF | i::CHOICE_BAND | i::CHOICE_SPECS)
+        ) {
+            v.set(V::CHOICE_LOCK);
+            c.choice_lock = id;
+        }
+        if p.ability == a::GORILLA_TACTICS {
+            c.ability_state.choice_lock = Some(id);
+        }
+    }
+    if p.ability == a::SUPREME_OVERLORD {
+        c.ability_state.fallen = d.fallen;
+    }
+    if p.ability == a::SLOW_START {
+        c.ability_state.slow_start = remaining(d.slow_start_turns, 5);
+    }
+    if matches!(mon.item(), ItemState::Gone { .. }) && p.ability == a::UNBURDEN {
+        v.set(V::UNBURDEN);
+    }
+    if let Some(stat) = active.boosted_stat {
+        c.paradox_stat = stat as u8 + 1;
+        c.paradox_booster = matches!(mon.item(), ItemState::Gone { .. });
+        v.set(if p.ability == a::QUARK_DRIVE {
+            V::QUARK_DRIVE
+        } else {
+            V::PROTOSYNTHESIS
+        });
+    }
+    for (flag, bit) in [
+        (P::SUBSTITUTE, V::SUBSTITUTE),
+        (P::LEECH_SEED, V::LEECH_SEED),
+        (P::CURSE, V::CURSE),
+        (P::YAWN, V::YAWN),
+        (P::TAUNT, V::TAUNT),
+        (P::CONFUSION, V::CONFUSION),
+        (P::PERISH_SONG, V::PERISH_SONG),
+        (P::SALT_CURE, V::SALT_CURE),
+        (P::INGRAIN, V::INGRAIN),
+        (P::AQUA_RING, V::AQUA_RING),
+        (P::FOCUS_ENERGY, V::FOCUS_ENERGY),
+        // A pivot can request a replacement before these one-turn
+        // effects expire. Roost can change a Ground immunity mid-turn.
+        (P::ROOST, V::ROOST),
+        (P::PROTECT, V::PROTECT),
+        (P::ENDURE, V::ENDURE),
+        (P::ELECTRIFY, V::ELECTRIFY),
+        (P::TAR_SHOT, V::TAR_SHOT),
+        (P::MINIMIZE, V::MINIMIZE),
+        (P::DEFENSE_CURL, V::DEFENSE_CURL),
+        (P::IMPRISON, V::IMPRISON),
+        (P::CHARGE, V::CHARGE),
+        (P::GLAIVE_RUSH, V::GLAIVE_RUSH),
+        (P::ATTRACT, V::ATTRACT),
+        (P::UPROAR, V::UPROAR),
+        (P::THROAT_CHOP, V::THROAT_CHOP),
+        (P::SYRUP_BOMB, V::SYRUP_BOMB),
+        (P::STOCKPILE, V::STOCKPILE),
+        (P::MAGNET_RISE, V::MAGNET_RISE),
+        (P::DESTINY_BOND, V::DESTINY_BOND),
+        (P::MUST_RECHARGE, V::MUST_RECHARGE),
+        (P::FLASH_FIRE, V::FLASH_FIRE),
+        (P::HEAL_BLOCK, V::HEAL_BLOCK),
+        (P::TRAPPED, V::TRAPPED),
+        (P::SMACK_DOWN, V::SMACK_DOWN),
+        (P::PARTIALLY_TRAPPED, V::PARTIALLY_TRAPPED),
+        (P::TORMENT, V::TORMENT),
+        (P::NO_RETREAT, V::NO_RETREAT),
+        (P::ABILITY_SUPPRESSED, V::GASTRO_ACID),
+    ] {
+        if seen.has(flag) {
+            v.set(bit);
+        }
+    }
+    c.attract_by = (side.foe(), 0);
+    c.uproar = remaining(d.uproar_turns, 3);
+    c.throat_chop = remaining(d.throat_chop_turns, 2);
+    c.syrup_bomb = remaining(d.syrup_bomb_turns, 4);
+    c.syrup_bomb_by = (side.foe(), 0);
+    c.stockpile_layers = d.stockpile;
+    c.confusion = remaining(d.confusion_checks, (rng.random(4) + 2) as u8);
+    c.must_recharge = 1;
+    c.yawn = remaining(d.yawn_turns, 2);
+    c.yawn_source = Position::new(side.foe(), 0);
+    c.leech_seed_slot = Position::new(side.foe(), 0);
+    c.substitute_hp_halves = max_hp / 4 * 2;
+    c.trapped_by = (side.foe(), 0);
+    if let Some((_, _, id)) = active.partial_trap {
+        c.partially_trapped_move = id;
+        c.partially_trapped_by = (side.foe(), 0);
+        c.partially_trapped = remaining(d.partial_trap_turns, 5);
+        c.bound_divisor = 8;
+    }
+    c.perish_song = d.perish.saturating_add(1);
+    c.taunt = remaining(d.taunt_turns, if d.taunt_long { 4 } else { 3 });
+    c.magnet_rise = remaining(d.magnet_rise_turns, 5);
+    c.heal_block = remaining(d.heal_block_turns, 5);
+    if let Some(id) = active.encore_move {
+        v.set(V::ENCORE);
+        c.encore_move = id;
+        c.encore = remaining(d.encore_turns, if d.encore_long { 4 } else { 3 });
+    }
+    if let Some(id) = active.disabled_move {
+        v.set(V::DISABLE);
+        c.disable_move = id;
+        c.disable = remaining(d.disable_turns, if d.disable_short { 4 } else { 5 });
+    }
+    // Only our private request reports which slots are disabled. For
+    // the opponent reconstruct observable locks and the sampled held item.
+    if !mon.own {
+        for slot in p.moves.iter_mut() {
+            slot.disabled = (v.has(V::CHOICE_LOCK) && c.choice_lock != slot.id)
+                || c.ability_state.choice_lock.is_some_and(|id| slot.id != id)
+                || active.disabled_move == Some(slot.id)
+                || active.encore_move.is_some_and(|id| slot.id != id)
+                || (seen.has(P::TAUNT) || p.item == Some(i::ASSAULT_VEST))
+                    && DEX.move_(slot.id).category == pikapro::data::MoveCategory::Status;
+        }
+    }
+    if let Some(r) = mon.request {
+        match r.moves {
+            OwnMoves::Struggle => {
+                p.effect_disabled = 0x0f;
+                for slot in p.moves.iter_mut() {
+                    slot.disabled = true;
+                }
+            }
+            OwnMoves::Recharge => v.set(V::MUST_RECHARGE),
+            OwnMoves::Locked(id) if !seen.has(P::CHARGING) => {
+                v.set(V::LOCKED_MOVE);
+                c.locked_move_id = id;
+                c.locked_move = 1;
+                c.locked_true_duration = 1;
+            }
+            _ => {}
+        }
+    }
+    if mon.request.is_none()
+        && seen.has(P::LOCKED_MOVE)
+        && let Some(id) = active.locked_move.or(active.last_move)
+    {
+        v.set(V::LOCKED_MOVE);
+        c.locked_move_id = id;
+        c.locked_move = remaining(d.locked_turns, 3);
+        c.locked_true_duration = c.locked_move;
+    }
+    if !mon
+        .request
+        .is_some_and(|r| matches!(r.moves, OwnMoves::Moves(_)))
+        && seen.has(P::CHARGING)
+        && let Some(id) = active.last_move
+    {
+        v.set(V::TWO_TURN_MOVE);
+        c.two_turn = 1;
+        c.charge_move = id;
+        c.charge_target_loc = 1;
+    }
+}
+
+/// Prefer a known user of a delayed move over an unrevealed teammate
+/// that happened to draw it. A called move may leave no known source.
+fn source(team: &[&MonRef<'_>], id: pikapro::data::MoveId) -> usize {
+    team.iter()
+        .position(|m| m.active.is_some_and(|a| a.last_move == Some(id)))
+        .or_else(|| {
+            team.iter().position(|m| {
+                m.moves()
+                    .iter()
+                    .any(|mv| mv.slot.id() == Some(id) && mv.uses > 0)
+            })
+        })
+        .or_else(|| {
+            team.iter()
+                .position(|m| m.moves().iter().any(|mv| mv.slot.id() == Some(id)))
+        })
+        .unwrap_or(0)
+}
+
+fn pending(
+    ctx: &ViewCtx<'_>,
+    state: &mut BattleState,
+    teams: [&[&MonRef<'_>]; 2],
+    after_upkeep: bool,
+) {
+    // Elapsed public durations already include the last upkeep, even
+    // during a faint replacement before the next turn number is sent.
+    let turn = state.turn + u16::from(after_upkeep);
+    for k in 0..2 {
+        let view = ctx.sides[k];
+        let target = view.slot_conditions[0];
+        if let Some(n) = target.wish {
+            let p = &state.sides[k].team[source(teams[k], m::WISH)];
+            let wish = Wish {
+                starting_turn: turn.saturating_sub(1 + u16::from(n)) % 256,
+                hp: (p.max_hp() / 2).max(1),
+                wisher: p.species,
+                wisher_id: p.id,
+            };
+            let slot = &mut state.sides[k].conditions.slots[0];
+            slot.wish = wish;
+            slot.order.push(SlotCondition::Wish);
+        }
+        let slot = &mut state.sides[k].conditions.slots[0];
+        if target.healing_wish {
+            slot.order.push(SlotCondition::HealingWish);
+        }
+        if target.lunar_dance {
+            slot.order.push(SlotCondition::LunarDance);
+        }
+        let future = view.future[0];
+        if let Some(move_id) = future.move_id {
+            let caster = &state.sides[1 - k].team[source(teams[1 - k], move_id)];
+            let waiting = FutureMove {
+                move_id,
+                source_side: SideId::BOTH[1 - k],
+                source_id: caster.id,
+                ending_turn: (turn + 1).saturating_sub(future.turns.into()),
+            };
+            let side = &mut state.sides[k];
+            side.future_moves[0] = Some(waiting);
+            side.conditions.slots[0]
+                .order
+                .push(SlotCondition::FutureMove);
+        }
+    }
+}
+
+pub fn before_upkeep(history: &[String]) -> bool {
+    !history
+        .iter()
+        .rev()
+        .take_while(|s| !s.starts_with("|turn|"))
+        .any(|s| s == "|upkeep")
+}
+
+/// Construct an independent sample with our own side consistently at P1.
+pub fn draw(ctx: &ViewCtx<'_>, rng: &mut BattleRng, mid_turn: bool) -> Result<Battle, TeamError> {
+    let mut own: Vec<_> = ctx.mons[0]
+        .iter()
+        .filter(|m| m.team_pos.is_some())
+        .collect();
+    own.sort_by_key(|p| p.team_pos);
+    let mut foes: Vec<_> = ctx.mons[1].iter().filter(|p| p.present()).collect();
+    foes.sort_by_key(|p| (!p.is_active(), !p.is_fainted()));
+    let ours = own.iter().map(|m| observed(ctx, m, rng)).collect();
+    let mut theirs: Vec<_> = foes.iter().map(|m| observed(ctx, m, rng)).collect();
+    while theirs.len() < ctx.sides[1].team_size.clamp(1, 6) as usize {
+        let species = partner(&theirs, rng);
+        theirs.push(choose(
+            &Evidence {
+                species,
+                ..Default::default()
+            },
+            rng,
+        ));
+    }
+    let seed = Seed::fast(rng.next_u32() as u64);
+    let format = Format::gen9_random_battle();
+    Battle::from_sample(
+        format,
+        [Team::new(ours), Team::new(theirs)],
+        seed,
+        |state| {
+            let forced = matches!(ctx.view.own.request, OwnRequest::ForceSwitch { .. });
+            let mut req = if forced {
+                [Request::Wait; 2]
+            } else {
+                [Request::Move; 2]
+            };
+            state.turn = ctx.view.turn().max(1);
+            let field = &mut state.field;
+            let f = ctx.view.field();
+            field.weather = f.weather;
+            field.terrain = f.terrain;
+            if f.weather.is_some() {
+                field.weather_turns =
+                    remaining(f.weather_turns, if f.weather_turns >= 5 { 8 } else { 5 });
+            }
+            if f.terrain.is_some() {
+                field.terrain_turns =
+                    remaining(f.terrain_turns, if f.terrain_turns >= 5 { 8 } else { 5 });
+            }
+            for (turns, kind, counter) in [
+                (
+                    f.trick_room,
+                    PseudoWeather::TrickRoom,
+                    &mut field.trick_room_turns,
+                ),
+                (
+                    f.magic_room,
+                    PseudoWeather::MagicRoom,
+                    &mut field.magic_room_turns,
+                ),
+                (
+                    f.wonder_room,
+                    PseudoWeather::WonderRoom,
+                    &mut field.wonder_room_turns,
+                ),
+                (f.gravity, PseudoWeather::Gravity, &mut field.gravity_turns),
+            ] {
+                if let Some(t) = turns {
+                    field.pseudo_order.push(kind);
+                    *counter = remaining(t, 5);
+                }
+            }
+            for (k, team) in [&own, &foes].into_iter().enumerate() {
+                let side = SideId::BOTH[k];
+                let known = ctx.sides[k];
+                let s = &mut state.sides[k];
+                for (j, mon) in team.iter().enumerate() {
+                    restore_mon(mon, &mut s.team[j], side, rng);
+                }
+                s.total_fainted = known.fainted;
+                if known.tera_used {
+                    s.gimmicks_used.insert(Gimmick::Terastallize);
+                }
+                for cond in SideCondition::ALL {
+                    let data = known.condition(cond);
+                    if data.layers == 0 {
+                        continue;
+                    }
+                    s.conditions.order.push(cond);
+                    *s.conditions.turns_mut(cond) = if cond.is_hazard() {
+                        data.layers
+                    } else if cond == SideCondition::Tailwind {
+                        remaining(data.turns, 4)
+                    } else {
+                        remaining(data.turns, if data.turns >= 5 { 8 } else { 5 })
+                    };
+                }
+                let alive = !s.team[0].is_fainted();
+                s.active[0] = alive.then_some(0);
+                if forced && (k == 0 || !alive) {
+                    req[k] = Request::ForceSwitch {
+                        slots: [true, false],
+                    };
+                    s.team[0].switch_flag = if alive {
+                        SwitchFlag::True
+                    } else {
+                        SwitchFlag::Fainted
+                    };
+                    if team
+                        .first()
+                        .is_some_and(|m| m.own_mon.is_some_and(|o| o.reviving))
+                    {
+                        s.conditions.slots[0]
+                            .order
+                            .push(SlotCondition::RevivalBlessing);
+                    }
+                }
+            }
+            pending(ctx, state, [&own, &foes], forced && !mid_turn);
+            req
+        },
+    )
+}
+
+/// A request for a replacement before upkeep may have a pending attack.
+/// Sample it against the outgoing Pokémon, once per hypothesis, before
+/// choosing the replacement. Never let a simulated rival see our switch.
+pub fn pivot(b: &mut Battle, ctx: &ViewCtx<'_>, rng: &mut BattleRng) {
+    b.pivot_candidates();
+    let mut reply = None;
+    if b.request(SideId::P2) == Request::Move
+        && !ctx.sides[1].this_turn[0].acted()
+        && !ctx.sides[1].slots[0].moved_this_turn
+    {
+        let logits = crate::evaluate::evaluate(b).logits[1];
+        let mut total = 0.;
+        for &move_ in b.legal_actions(SideId::P2).slot(0) {
+            if !matches!(move_, pikapro::SlotAction::Move { gimmick: None, .. }) {
+                continue;
+            }
+            let weight = logits[crate::protocol::index(move_)].exp();
+            total += weight;
+            if weight > unit(rng) * total {
+                reply = Some(move_);
+            }
+        }
+    }
+    b.resume_pivot(reply);
+}
