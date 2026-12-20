@@ -27,6 +27,7 @@ pub struct Options {
     pub depth: usize,
     pub exploration: f32,
     pub focus_replies: bool,
+    pub duels: bool,
     pub inspect: bool,
     pub hints: bool,
     pub speed: bool,
@@ -45,6 +46,7 @@ impl Default for Options {
             depth: 18,
             exploration: 0.48,
             focus_replies: false,
+            duels: false,
             inspect: false,
             hints: false,
             speed: false,
@@ -91,6 +93,10 @@ impl Options {
             }
             if flag == "--hints" {
                 o.hints = true;
+                continue;
+            }
+            if flag == "--duels" {
+                o.duels = true;
                 continue;
             }
             if flag == "--focus-replies" {
@@ -378,8 +384,15 @@ fn simulate(
     }
     let mut nodes = Vec::with_capacity(limit.clamp(16, 2048));
     nodes.push(Node::new(legal, scorer.evaluate(b, observation)));
-    let mut solver = (opt.matrix && legal.iter().all(|actions| !actions.is_power_of_two()))
-        .then(|| matrix::Matrix::new(&nodes[0]));
+    // On the last matchup there are no reserves to pivot to. Compare
+    // both sides using the same distribution of replies. Against a single
+    // possible reply we can allocate equal trials to every legal move.
+    let final_pair = opt.duels
+        && b.state().sides.iter().all(|s| s.pokemon_left() == 1)
+        && SideId::BOTH.iter().all(|&s| b.request(s) == Request::Move);
+    let mut solver = ((opt.matrix || final_pair)
+        && legal.iter().all(|actions| !actions.is_power_of_two()))
+    .then(|| matrix::Matrix::new(&nodes[0]));
     let mut children: HashMap<Edge, usize> = HashMap::with_capacity(limit.min(2048));
     let mut edges = 0;
     let mut terminals = 0;
@@ -396,7 +409,13 @@ fn simulate(
         let result = loop {
             let node = &nodes[n];
             let exploration = opt.exploration * ((node.visits + 1) as f32).sqrt();
-            let pair = if let Some(game) = solver.as_ref().filter(|_| n == 0) {
+            let pair = if final_pair && n == 0 && legal[1].is_power_of_two() {
+                let k = node.visits % legal[0].count_ones();
+                [
+                    indices(legal[0]).nth(k as usize).unwrap(),
+                    legal[1].trailing_zeros() as usize,
+                ]
+            } else if let Some(game) = solver.as_ref().filter(|_| n == 0) {
                 game.select(node, rng)
             } else {
                 [
@@ -840,6 +859,56 @@ mod tests {
             let decision = pick(&runs, 5, true).unwrap();
             assert_eq!(decision["action"], desired, "{decision}");
             assert!(decision["terminal"].as_u64().unwrap() > 6_000);
+        }
+    }
+
+    // Test the change over several independent budgets and random seeds.
+    // Each seed uses the same worlds and time-independent simulation count.
+    #[test]
+    #[ignore = "offline comparison of last-Pokémon decisions"]
+    fn compare_last_matchup_decisions() {
+        for (test, id, spa, right) in [
+            ("survive", m::DARK_PULSE, 120, "move 2"),
+            ("race", m::HURRICANE, 280, "move 1"),
+        ] {
+            let b = duel(id, spa);
+            for (worlds, nodes) in [(8, 128), (4, 1024), (8, 800)] {
+                for duels in [false, true] {
+                    let opt = Options {
+                        duels,
+                        ..Default::default()
+                    };
+                    let mut correct = 0;
+                    let mut total = [0.; 2];
+                    for seed in 0..128 {
+                        let mut rng = BattleRng::new(Seed::fast(982 + seed));
+                        let runs = (0..worlds)
+                            .map(|_| {
+                                simulate(
+                                    &b,
+                                    5,
+                                    &mut rng,
+                                    &Heuristic,
+                                    &opt,
+                                    (nodes, None),
+                                    (false, None),
+                                )
+                                .unwrap()
+                            })
+                            .collect::<Vec<_>>();
+                        let d = pick(&runs, 5, true).unwrap();
+                        correct += u32::from(d["action"] == right);
+                        for row in d["alternatives"].as_array().unwrap() {
+                            total[usize::from(row["action"] == "move 2")] +=
+                                row["mean"].as_f64().unwrap();
+                        }
+                    }
+                    println!(
+                        "{}",
+                        json!({"case":test,"worlds":worlds,"perWorld":nodes,"duels":duels,"correct":correct,"trials":128,"expected":right,"scores":total.map(|x|x/128.)})
+                    );
+                }
+            }
         }
     }
 
