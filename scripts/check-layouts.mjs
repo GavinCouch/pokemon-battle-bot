@@ -11,12 +11,15 @@ const { engineFactory } = require('../dist/src/companion/engine.js');
 const { WebsiteBattle } = require('../dist/src/companion/website.js');
 const { REVISION } = require('../dist/src/data.js');
 const { values, positionals } = parseArgs({ allowPositionals: true, options: {
-  seed: { type: 'string', default: '419521' }, repeats: { type: 'string', default: '1' },
+  supplied: { type: 'boolean' }, seed: { type: 'string', default: '419521' }, repeats: { type: 'string', default: '1' },
 } });
 const start = Number(values.seed), repeats = Number(values.repeats);
 assert([start, repeats].every(n => n > 0 && Number.isSafeInteger(n)));
-const formats = positionals.length ? positionals : Dex.formats.all().filter(f => f.exists && f.team).map(f => f.id);
+const formats = positionals.length ? positionals : Dex.formats.all().filter(f => f.exists && (values.supplied ? !f.team : f.team)).map(f => f.id);
 assert(formats.length && new Set(formats).size === formats.length);
+// The pinned Inheritance validator expects the same global Dex binding
+// as Showdown's server module. This is a standalone test process.
+if (formats.includes('gen9inheritance')) globalThis.Dex = Dex;
 const summary = { revision: REVISION, start, repeats, passed: [], failures: [], battles: 0, turns: 0,
   requests: 0, preview: 0, forced: 0, unavailable: 0 };
 
@@ -24,7 +27,7 @@ for (const format of formats) {
   let passed = true;
   for (let seed = start; seed < start + repeats; seed++) {
     const sessions = new Map();
-    const sim = layoutMatch(seed, format);
+    const sim = layoutMatch(seed, format, !!values.supplied);
     let requests = 0, forced = 0, preview = 0;
     try {
       let turn = sim.next();
