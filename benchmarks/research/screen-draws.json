@@ -1,0 +1,162 @@
+{
+  "revision": "fffbaec21d70695badea6bdf6b6c2d2747c56954",
+  "sourceTeams": 20762,
+  "sourceRosters": 20501,
+  "distinctAcrossManifests": 14000,
+  "results": [
+    {
+      "id": "attention",
+      "seed": 92001000,
+      "pool": "extended",
+      "pairs": 1000,
+      "teams": 2000,
+      "overlaps": 0,
+      "baseMatches": 64,
+      "duplicateRosters": 0,
+      "draws": "9501e6a065d2aa8b76302e90cdd827d0afd9365bedc560294ccc3fe5be3a72f3"
+    },
+    {
+      "id": "puct",
+      "seed": 92002000,
+      "pool": "extended",
+      "pairs": 1000,
+      "teams": 2000,
+      "overlaps": 0,
+      "baseMatches": 62,
+      "duplicateRosters": 0,
+      "draws": "b7b8e6e509d07eecb1b89771546b7a5589a791b8822422488eeca670ba0ef33d"
+    },
+    {
+      "id": "mix",
+      "seed": 92003000,
+      "pool": "extended",
+      "pairs": 1000,
+      "teams": 2000,
+      "overlaps": 0,
+      "baseMatches": 67,
+      "duplicateRosters": 0,
+      "draws": "bea9cf81e190e2beeff0f000fb3d215f70056ca3cd1435fc781b71fce2a3b4cb"
+    },
+    {
+      "id": "information",
+      "seed": 92004000,
+      "pool": "extended",
+      "pairs": 1000,
+      "teams": 2000,
+      "overlaps": 0,
+      "baseMatches": 65,
+      "duplicateRosters": 0,
+      "draws": "1830dab8cf44069fd14a7a0d1cf4214cd46abf44dbea82f36a225099860c3305"
+    },
+    {
+      "id": "behavior",
+      "seed": 92005000,
+      "pool": "extended",
+      "pairs": 1000,
+      "teams": 2000,
+      "overlaps": 0,
+      "baseMatches": 48,
+      "duplicateRosters": 0,
+      "draws": "e8274bea688eb5d1e618b7bc5f589e3a0deeaa753254d5052013bfc3ba43b9ad"
+    },
+    {
+      "id": "population",
+      "seed": 92006000,
+      "pool": "extended",
+      "pairs": 1000,
+      "teams": 2000,
+      "overlaps": 0,
+      "baseMatches": 72,
+      "duplicateRosters": 0,
+      "draws": "811a44cb17e2d5a24b9fb21c743af950e6d9d97949686e5f6152b0a5dac4e6c8"
+    },
+    {
+      "id": "cfr",
+      "seed": 92007000,
+      "pool": "extended",
+      "pairs": 1000,
+      "teams": 2000,
+      "overlaps": 0,
+      "baseMatches": 58,
+      "duplicateRosters": 0,
+      "draws": "a23adf4a7ac98554d8a33a1f9bbdeb7d95bc30c64fa74e5ef88f5cc248051d13"
+    },
+    {
+      "id": "ending",
+      "seed": 92008000,
+      "pool": "extended",
+      "pairs": 1000,
+      "teams": 2000,
+      "overlaps": 0,
+      "baseMatches": 42,
+      "duplicateRosters": 0,
+      "draws": "a857d84970960e0d18b8304d170139a277db3ff17c7c03db8f4f2790bec74cb7"
+    },
+    {
+      "id": "teams-evolved",
+      "seed": 92009000,
+      "pool": "evolved",
+      "pairs": 1000,
+      "teams": 1000,
+      "overlaps": 0,
+      "baseMatches": 27,
+      "duplicateRosters": 0,
+      "draws": "9423fbeeef50f6426507af6cf17551eda1a550302695a344a19711077abda419"
+    },
+    {
+      "id": "dynamics",
+      "seed": 92010000,
+      "pool": "extended",
+      "pairs": 1000,
+      "teams": 2000,
+      "overlaps": 0,
+      "baseMatches": 52,
+      "duplicateRosters": 0,
+      "draws": "4ed54a7d11273522d2781d05df2755977b1c68cc61fb62f12d288c998eb15a33"
+    },
+    {
+      "id": "focus",
+      "seed": 92011000,
+      "pool": "extended",
+      "pairs": 1000,
+      "teams": 2000,
+      "overlaps": 0,
+      "baseMatches": 56,
+      "duplicateRosters": 0,
+      "draws": "5e9cbac0d57a9bb89f62c6b17389207c5c92fa690d15d9811822ef4cba83de12"
+    },
+    {
+      "id": "diverse",
+      "seed": 92012000,
+      "pool": "extended",
+      "pairs": 1000,
+      "teams": 2000,
+      "overlaps": 0,
+      "baseMatches": 69,
+      "duplicateRosters": 0,
+      "draws": "36ecfbf8dc94b6233618914d8c49cd19a433095865a196b5ab92ae58a5fab7f6"
+    },
+    {
+      "id": "tera",
+      "seed": 92013000,
+      "pool": "extended",
+      "pairs": 1000,
+      "teams": 2000,
+      "overlaps": 0,
+      "baseMatches": 56,
+      "duplicateRosters": 0,
+      "draws": "1262e0c371ae60e7b46e9c66651d188294028239b84e6202628954d712ea2993"
+    },
+    {
+      "id": "spreads",
+      "seed": 92014000,
+      "pool": "extended",
+      "pairs": 1000,
+      "teams": 2000,
+      "overlaps": 0,
+      "baseMatches": 77,
+      "duplicateRosters": 0,
+      "draws": "206bf93ef87e94b8410f2d4a1795ace6358d3c7f9bb5a33f39806e6a1f3a51e6"
+    }
+  ]
+}
