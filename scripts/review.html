@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Battle Studio · Gen 9 OU loss review</title>
+<style>
+:root {
+  --paper:#f3f5f7; --surface:white; --ink:#192b3e; --dim:#586777;
+  --line:#dce2e8; --navy:#142b43; --deep:#0d1e30; --green:#09654e; --mint:#def4ea;
+  --rust:#a33624; --peach:#fde9e4; --blue:#1b6094; --sky:#e7f2fc;
+  font:15px/1.48 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  color:var(--ink); background:var(--paper); font-variant-numeric:tabular-nums;
+}
+* {box-sizing:border-box}
+body,h1,h2,h3,p,ul {margin:0}
+button,select,input {font:inherit;color:inherit;min-width:0}
+button,select,summary {cursor:pointer}
+button,input,select {border:1px solid #cbd4dd;background:white;border-radius:8px}
+button,select {min-height:38px;padding:6px 12px}
+button {font-weight:600}
+button:disabled {opacity:.44;cursor:default}
+button:hover:enabled,summary:hover {background:#f0f5fa}
+:focus-visible {outline:3px solid #298ad7;outline-offset:2px}
+button:active:enabled {transform:translateY(1px)}
+header {background:var(--deep);color:white}
+.wrap {max-width:1280px;padding:0 36px;margin:auto}
+.brand,.head,.meta,.tabs,.controls,.score,.active,.linehead,.pager,.subnav,.identity {display:flex;align-items:center;gap:12px}
+.brand {letter-spacing:-.01em;font-weight:700;font-size:16px}
+.brand svg {color:#80e2c3;width:25px;height:25px}
+.brand span {border-left:1px solid #617083;padding-left:14px;font-size:14px;font-weight:500;color:#b5c7d7;margin-left:4px}
+.head,.meta,.pager,.subnav {justify-content:space-between}
+.head {height:62px}
+.local {font-size:12px;color:#c2d5e5;letter-spacing:.03em}
+.local:before {content:"";display:inline-block;height:7px;width:7px;border-radius:100%;background:#80e2c3;margin-right:7px}
+.intro {display:flex;align-items:end;gap:25px;justify-content:space-between;margin:28px 0 21px}
+h1 {font-size:32px;font-weight:730;line-height:1.15;letter-spacing:-.045em;margin-bottom:8px}
+p,small {color:var(--dim)}
+.sub {font-size:14px}
+.tabs {gap:4px;background:#e5eaf0;border:1px solid var(--line);border-radius:12px;padding:4px;flex-shrink:0}
+.tabs button {background:transparent;border:0;border-radius:8px;font-size:13px;color:var(--dim)}
+.tabs button span {padding-left:5px;font-weight:720;color:var(--ink)}
+.tabs button[aria-pressed=true] {background:white;box-shadow:0 1px 4px #192b3e22;color:var(--ink)}
+.tabs button[data-type=better] span {color:var(--green)}
+.tabs button[data-type=worse] span {color:var(--rust)}
+main {display:grid;grid-template-columns:minmax(242px,304px) minmax(0,1fr);gap:20px;align-items:start}
+aside,article,details {border:1px solid var(--line);border-radius:14px;background:var(--surface);overflow:hidden}
+.filters {padding:16px;display:grid;gap:11px}
+.filters input {width:100%;padding:10px 11px;outline-offset:0}
+.filters select {padding-left:8px;width:100%;font-size:14px}
+.subnav {border-block:1px solid var(--line);background:#f8fafc;padding:9px 16px;font-size:13px}
+.reset {border:0;color:var(--blue);background:none;padding:0;min-height:22px}
+#list {max-height:536px;overflow:auto;overscroll-behavior:contain;padding:3px 0}
+#list button {width:100%;display:block;text-align:left;padding:12px 16px;border:0;border-bottom:1px solid #edf0f3;border-radius:0}
+#list button[aria-current=true] {background:#edf6fc;box-shadow:inset 4px 0 var(--blue)}
+#list button:last-child {border-bottom:0}
+#list .meta {margin-bottom:3px;font-size:12px;color:var(--dim)}
+#list strong {display:block;font-size:14px;line-height:1.38;font-weight:640;overflow-wrap:anywhere}
+#list small {display:block;font-size:12px;font-weight:450;margin-top:3px}
+#list .better {color:var(--green)}
+#list .worse {color:var(--rust)}
+#list .same {font-weight:450}
+.empty {padding:30px 18px;color:var(--dim)}
+article {min-width:0}
+.top {padding:20px 23px;background:var(--navy);color:white;display:flex;align-items:center;gap:15px;justify-content:space-between}
+.top h2 {font-size:22px;line-height:1.25;letter-spacing:-.025em;margin-top:5px}
+.top p {color:#bfd0df;font-size:13px}
+.top .id {display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.flag {border-radius:20px;display:inline-block;font-size:12px;font-weight:640;padding:4px 10px}
+.better.flag,.win {color:var(--green);background:var(--mint)}
+.worse.flag,.loss {color:var(--rust);background:var(--peach)}
+.same.flag,.tie {background:#f0f3f6;color:var(--dim)}
+.pager {gap:6px}
+.pager button {padding:0 9px;background:#223f5b;color:white;min-width:35px;min-height:36px;border-color:#55728d;font-size:19px}
+.pager button:hover:enabled {background:#365976}
+.pager span {color:#d9e8f6;margin-right:6px;font-size:12px;white-space:nowrap}
+.context {padding:18px 23px 16px;display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:14px;border-bottom:1px solid var(--line)}
+.context>div+div {border-left:1px solid var(--line);padding-left:18px}
+.context h3,.linehead .kicker {font-size:11px;letter-spacing:.085em;text-transform:uppercase;color:var(--dim);font-weight:650}
+.active {align-items:baseline;gap:8px;margin:3px 0 1px;flex-wrap:wrap}
+.active strong {font-size:17px;letter-spacing:-.025em;overflow-wrap:anywhere}
+.active span,.tiny {font-size:12px;color:var(--dim)}
+.estimate {font-size:17px;font-weight:650;margin:3px 0 1px}
+.estimate span {color:#ac4735}
+.controls {padding:14px 23px;justify-content:space-between;gap:14px}
+.controls strong {font-size:15px;white-space:nowrap}
+.controls input {width:0;flex:1 1 0;accent-color:#1b7395}
+.controls button {flex:none;padding:4px 9px;min-height:32px;font-size:13px;white-space:nowrap}
+.lines {display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:0 22px 16px}
+.line {border:1px solid var(--line);border-radius:11px;overflow:hidden;min-width:0}
+.linehead {padding:14px;justify-content:space-between;align-items:start;background:#f5f7fa;border-bottom:1px solid var(--line)}
+.linehead h3 {font-size:16px;letter-spacing:-.02em;line-height:1.32;margin-top:5px;overflow-wrap:anywhere}
+.linehead .end {font-size:12px;color:var(--dim);margin-top:5px}
+.linehead .flag {flex-shrink:0}
+.line+ .line .linehead {background:#eef7f8}
+.line+ .line .kicker {color:#19626d}
+ul {list-style:none;padding:8px 14px 10px}
+li {display:flex;gap:9px;align-items:baseline;font-size:13px;line-height:1.4;padding:5px 0;overflow-wrap:anywhere}
+li:before {content:"";width:7px;height:7px;border-radius:7px;flex:none;background:#a5afb7}
+li.self:before,.key.self:before {background:#2183ab}
+li.foe:before,.key.foe:before {background:#c17b3c}
+li.strong {font-weight:630}
+.key:before {content:"";display:inline-block;width:8px;height:8px;border-radius:8px;margin-right:6px}
+.caption {padding:0 22px 19px;font-size:13px;line-height:1.48}
+details {margin-top:16px}
+summary {padding:15px 19px;font-size:14px;font-weight:620}
+details p {padding:0 19px 14px;font-size:14px}
+footer {font-size:12px;color:var(--dim);padding:18px 0 28px}
+[hidden] {display:none!important}
+@media(max-width:1040px) {
+  .wrap {padding:0 22px}
+  .intro {align-items:start;flex-direction:column;gap:14px}
+  main {grid-template-columns:240px minmax(0,1fr);gap:14px}
+  .lines {gap:10px;padding:0 14px 14px}
+  .top,.context,.controls {padding:14px}
+  .context {gap:8px}
+  .context>div+div {padding-left:10px}
+  .active {gap:3px 8px}
+  .linehead {padding:11px;flex-wrap:wrap;gap:6px}
+}
+@media(max-width:790px) {
+  main {display:flex;flex-direction:column}
+  aside,main>section {width:100%}
+  #list {max-height:138px}
+  #list button {padding:9px 14px}
+  .filters {grid-template-columns:1fr 1fr;padding:11px}
+  .subnav {padding:6px 12px}
+  .intro {margin:20px 0 13px}
+  .wrap {padding:0 14px}
+  .top {gap:12px;flex-wrap:wrap}
+  .top h2 {font-size:20px}
+  .brand span {display:none}
+  .head {height:54px}
+  .tabs {width:100%;display:grid;grid-template-columns:repeat(4,1fr)}
+  .tabs button {padding:4px;font-size:12px;line-height:1.25}
+  .tabs button span {display:block;padding:2px 0 0}
+  .controls {flex-wrap:wrap;gap:7px}
+  .controls input {order:4;flex-basis:100%}
+  .controls strong {flex-basis:100%}
+  h1 {font-size:27px}
+}
+@media(max-width:540px) {
+  .context {grid-template-columns:1fr 1fr}
+  .context>div:last-child {border:0;grid-column:1/-1;padding:9px 0 0;border-top:1px solid var(--line)}
+  .lines {grid-template-columns:1fr}
+  .filters {grid-template-columns:1fr}
+  .controls {gap:6px}
+  .controls button {padding:4px 7px;font-size:12px}
+  .active strong {font-size:15px}
+  .linehead {align-items:center}
+  .top h2 {font-size:19px}
+  .pager span {margin-right:2px}
+  .caption {padding:0 14px 14px}
+}
+</style>
+</head>
+<body>
+<header>
+ <div class="head wrap">
+  <div class="brand">
+   <svg viewBox="0 0 30 30" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 22h4c7 0 7-14 14-14h4m-5-5 5 5-5 5M4 8h4c2 0 3 1 4 2m6 10c1 1 2 2 4 2h4m-5-5 5 5-5 5"/>
+   </svg>
+   Battle Studio <span>Gen 9 OU</span>
+  </div><div class="local">Local replay review</div>
+ </div>
+</header>
+<div class="wrap">
+ <div class="intro">
+  <div><h1>What if we chose differently?</h1>
+   <p class="sub" id="summary"></p>
+  </div>
+  <div class="tabs" role="group" aria-label="Runner-up result">
+   <button data-type="all">All<span></span></button>
+   <button data-type="better">Better<span></span></button>
+   <button data-type="worse">Worse<span></span></button>
+   <button data-type="same">Same<span></span></button>
+  </div>
+ </div>
+ <main>
+  <aside>
+   <div class="filters">
+    <input type="search" aria-label="Search by seed, Pokémon or move" id="search" placeholder="Seed, Pokémon or move">
+    <select aria-label="Filter by decision" id="decision"><option value="">All decisions</option></select>
+   </div>
+   <div class="subnav"><span id="count" role="status"></span><button class="reset" id="reset">Reset filters</button></div>
+   <div id="list" aria-label="Comparison list"></div>
+  </aside>
+  <section aria-label="Decision review">
+   <article id="detail">
+    <div class="top">
+     <div aria-live="polite"><div class="id"><p id="seed"></p><span class="flag" id="result"></span></div>
+      <h2 id="matchup"></h2>
+     </div>
+     <div class="pager">
+      <span id="position"></span>
+      <button aria-label="Previous comparison" id="prev">←</button>
+      <button aria-label="Next comparison" id="next">→</button>
+     </div>
+    </div>
+    <div class="context">
+     <div><h3 class="key self">Our side</h3><div class="active"><strong id="own"></strong><span id="hp"></span></div><div class="tiny" id="resources"></div></div>
+     <div><h3 class="key foe">Opponent</h3><div class="active"><strong id="foe"></strong><span id="enemyHp"></span></div><div class="tiny" id="atTurn"></div></div>
+     <div><h3>Original win estimate</h3><div class="estimate" id="estimate"></div><div class="tiny">At decision and next estimate</div></div>
+    </div>
+    <div class="controls">
+     <strong id="turn"></strong>
+     <input type="range" id="scrub" min="0" max="0" value="0" step="1" aria-label="Replay turn">
+     <button id="start">Decision</button><button id="back">Back</button><button id="advance">Next turn</button><button id="end">End</button>
+    </div>
+    <div class="lines" id="lines" aria-live="polite"></div>
+    <p class="caption">Both lines start on the same board. Only the first order changes. After that, the same AI plays both sides and can react to the new position.</p>
+   </article>
+   <article class="empty" id="empty" hidden>No comparisons match those filters. Try another Pokémon or reset the filters.</article>
+   <details>
+    <summary>How to read these results</summary>
+    <p id="method"></p>
+    <p>The original game ended in a loss. Its estimate comes from the engine before the decision and at its next estimate, or zero if the game ended. Each replay restarts at the selected decision, so even the original order can lead to a win with a different continuation.</p>
+    <p>Better, worse and same compare the runner-up with the replay of the original order. The filter labels describe the orders, including switches or a change in Tera use. The timeline shows selected public events, with approximate HP from the public log. A different sequence of events can use different random rolls even with a shared seed.</p>
+    <p>These examples were chosen after losses. They can suggest a new test, but they cannot show how often a different policy would win across all battles.</p>
+   </details>
+   <footer id="record"></footer>
+  </section>
+ </main>
+</div>
+<script type="application/json" id="data"><!--verified-local-comparisons--></script>
+<script>
+'use strict';
+const get=id=>document.getElementById(id);
+const make=(tag,text,cls='')=>{
+  const el=document.createElement(tag);
+  el.className=cls;
+  el.textContent=text;
+  return el;
+};
+const put=(id,text)=>{get(id).textContent=text;};
+const {losses,cards,revision,events}=JSON.parse(get('data').textContent);
+const labels={saveTera:'Save Tera',spendTera:'Use Tera',differentMove:'Change move',
+  switchInstead:'Switch instead',stayIn:'Stay in',differentSwitch:'Change switch target'};
+const outcome={better:'Better',worse:'Worse',same:'Same'};
+const perc=x=>(100*x).toFixed(1)+'%';
+const plural=n=>n===1?'comparison':'comparisons';
+const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+let type='all', filtered=[], current=null, step=0;
+for (const row of cards) {
+  const [a,b]=row.lines;
+  row.result=a.score<b.score?'better':a.score>b.score?'worse':'same';
+  row.text=norm([row.seed,row.side,...row.active.map(p=>p.name),a.action,b.action,labels[row.change]].join(' '));
+}
+for (const [value,label] of Object.entries(labels)) {
+  const n=cards.filter(x=>x.change===value).length;
+  if(n) get('decision').append(new Option(label+' ('+n+')',value));
+}
+put('summary','Compare the chosen order with the runner-up in '+cards.length.toLocaleString()+' replayed decisions.');
+put('method','The reviewer found the largest fall in the estimated chance of winning for each of '+losses.toLocaleString()+
+  ' local Gen 9 OU losses. '+(losses-cards.length)+' had no eligible alternative at that point. Each remaining case uses the runner-up recorded before the opposing order was revealed.');
+put('record',events.toLocaleString()+' public events verified · Showdown '+revision.slice(0,9)+' · Offline report');
+const filters=[...document.querySelectorAll('.tabs button')];
+function updateTurn(n) {
+  const {turn,lines}=current;
+  const last=Math.max(...lines.map(x=>x.frames.length-1));
+  step=Math.max(0,Math.min(last,n));
+  get('scrub').max=String(last);
+  get('scrub').value=String(step);
+  get('scrub').disabled=!last;
+  get('scrub').setAttribute('aria-valuetext','Turn '+(turn+step));
+  get('start').disabled=get('back').disabled=step===0;
+  get('advance').disabled=get('end').disabled=step===last;
+  put('turn','Turn '+(turn+step)+' of '+(turn+last));
+  const both=get('lines');
+  both.replaceChildren();
+  for (const [i,line] of lines.entries()) {
+    const part=make('section','','line');
+    const head=make('div','','linehead'), title=make('div','');
+    title.append(make('div',i?'Runner-up':'Original order','kicker'),make('h3',line.action),
+      make('div','Finished on turn '+line.turns,'end'));
+    const result=line.score===0?'Loss':line.score===1?'Win':'Tie';
+    head.append(title,make('span',result,'flag '+result.toLowerCase()));
+    part.append(head);
+    const frame=line.frames[step];
+    if(!frame?.length) {
+      part.append(make('p',frame?'No selected battle events on this turn.':'This line ended on turn '+line.turns+'.','empty'));
+    } else {
+      const list=make('ul','');
+      for (const [actor,text] of frame) {
+        const row=make('li',text,['field','self','foe'][actor]);
+        if (/ used | became Tera | fainted$|^Sent out /.test(text)) row.classList.add('strong');
+        row.setAttribute('aria-label',['Field. ','Our side. ','Opponent. '][actor]+text);
+        list.append(row);
+      }
+      part.append(list);
+    }
+    both.append(part);
+  }
+}
+function align(list,pos) {
+  const selected=list.children[pos];
+  if(!selected)return;
+  const area=list.getBoundingClientRect(), rect=selected.getBoundingClientRect();
+  if(rect.top<area.top||rect.bottom>area.bottom) {
+    const lead=pos>=2 && area.height>320 ? list.children[pos-2] : selected;
+    list.scrollTop+=lead.getBoundingClientRect().top-area.top;
+  }
+}
+function select(row,scroll=true) {
+  const list=get('list'), pos=filtered.indexOf(row);
+  current=row;
+  const old=list.querySelector('[aria-current=true]');
+  if (old) old.removeAttribute('aria-current');
+  const selected=list.children[pos];
+  selected.setAttribute('aria-current','true');
+  if (scroll) align(list,pos);
+  put('position',(pos+1)+' of '+filtered.length);
+  get('prev').disabled=!pos;
+  get('next').disabled=pos===filtered.length-1;
+  put('seed','Seed '+row.seed+' · '+row.side.toUpperCase()+' · Turn '+row.turn);
+  put('matchup',labels[row.change]+' with '+row.active[0].name);
+  put('result',outcome[row.result]+' outcome');
+  get('result').className='flag '+row.result;
+  put('atTurn','At decision on turn '+row.turn);
+  put('own',row.active[0].name);
+  put('hp',row.active[0].hp);
+  put('foe',row.active[1].name);
+  put('enemyHp',row.active[1].hp);
+  put('resources',row.ownAlive+' left · Tera '+(row.teraAvailable?'available':'unavailable'));
+  get('estimate').replaceChildren(document.createTextNode(perc(row.before)+' → '),make('span',perc(row.after)));
+  updateTurn(0);
+}
+function draw(preferred=null) {
+  const query=norm(get('search').value), decision=get('decision').value;
+  const matches=cards.filter(x=>(!decision||decision===x.change)&&(!query||x.text.includes(query)));
+  for(const f of filters) {
+    const id=f.dataset.type;
+    f.setAttribute('aria-pressed',String(type===id));
+    const count=matches.filter(x=>id==='all'||x.result===id).length.toLocaleString();
+    f.querySelector('span').textContent=count;
+    f.setAttribute('aria-label',(outcome[id]||'All')+' '+count);
+  }
+  filtered=matches.filter(x=>type==='all'||x.result===type);
+  put('count',filtered.length.toLocaleString()+' '+plural(filtered.length));
+  const list=get('list');
+  list.replaceChildren();
+  list.scrollTop=0;
+  get('detail').hidden=!filtered.length;
+  get('empty').hidden=!!filtered.length;
+  if (!filtered.length) {current=null;return;}
+  const frag=document.createDocumentFragment();
+  for(const row of filtered) {
+    const b=make('button',''), meta=make('span','','meta');
+    meta.append(make('span','Turn '+row.turn+' · '+row.side.toUpperCase()),make('span',outcome[row.result],row.result));
+    b.append(meta,make('strong',row.active[0].name+' vs '+row.active[1].name),
+      make('small',labels[row.change]+' · '+row.seed));
+    b.addEventListener('click',()=>select(row,false));
+    frag.append(b);
+  }
+  list.append(frag);
+  select(filtered.includes(preferred)?preferred:filtered[0]);
+}
+function reset() {
+  type='all';
+  get('search').value=get('decision').value='';
+  draw(cards.find(r=>r.seed===92011606&&r.side==='p2')||cards[0]);
+}
+filters.forEach(f=>f.addEventListener('click',()=>{type=f.dataset.type;draw();}));
+get('reset').addEventListener('click',reset);
+get('search').addEventListener('input',()=>draw());
+get('decision').addEventListener('change',()=>draw());
+get('next').addEventListener('click',()=>select(filtered[filtered.indexOf(current)+1]));
+get('prev').addEventListener('click',()=>select(filtered[filtered.indexOf(current)-1]));
+get('scrub').addEventListener('input',e=>updateTurn(+e.target.value));
+get('start').addEventListener('click',()=>updateTurn(0));
+get('back').addEventListener('click',()=>updateTurn(step-1));
+get('advance').addEventListener('click',()=>updateTurn(step+1));
+get('end').addEventListener('click',()=>updateTurn(+get('scrub').max));
+window.addEventListener('resize',()=>{if(current)align(get('list'),filtered.indexOf(current));});
+reset();
+</script>
+</body>
+</html>

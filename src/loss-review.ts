@@ -116,7 +116,13 @@ function category(control:string, treatment:string) {
   return 'differentMove';
 }
 
-export function verify(row:Diagnostic) {
+// Optional observer sees only replay-verified public event logs. The analysis
+// receives the source loss details and both timelines after their hashes match.
+type PublicBranch = { action:string; turns:number; score:number; events:readonly string[] };
+export type VerifiedComparison = { source:Loss; change:string; ownAlive:number;
+  teraAvailable:boolean; lines:[PublicBranch,PublicBranch] };
+type Observe = (item:VerifiedComparison)=>void;
+export function verify(row:Diagnostic, observe?:Observe) {
   const {source:loss,original,branch}=row;
   const {players,fixture,inputs}=original;
   const replay=(orders:Inputs)=>play(loss.seed,players,orders,'gen9ou',fixture);
@@ -165,6 +171,7 @@ export function verify(row:Diagnostic) {
   } finally {g.return(undefined as never);}
   let events=first.events.length;
   const branches:{action:string;events:string[];turns:number;winner:string}[]=[];
+  const lines:PublicBranch[]=[];
   const scores=branch.trials.map((trial,i)=>{
     const actions=Object.fromEntries(trial.orders.slice(0,2));
     assert.equal(actions[loss.side],i===0?point.control:point.treatment);
@@ -182,12 +189,17 @@ export function verify(row:Diagnostic) {
     const timeline=played.events.slice(start,end<0?undefined:end)
       .filter(s=>/^\|(?:move|switch|drag|replace|faint|cant|-miss|-terastallize|-supereffective|-resisted|-immune|-damage|-heal|-crit|-boost|-unboost|win|tie)\|/.test(s));
     branches.push({action:labels[i],events:timeline,turns:played.turns,winner:played.winner});
-    return played.winner==='tie'?.5:Number(played.winner===loss.side);
+    const score=played.winner==='tie'?.5:Number(played.winner===loss.side);
+    if (observe) lines.push({action:labels[i],turns:played.turns,score,events:played.events});
+    return score;
   });
-  return {events,scores,category:category(point.control,point.treatment),branches};
+  const change=category(point.control,point.treatment);
+  if (observe) observe({source:{...loss},change,ownAlive:resource.ownAlive,
+    teraAvailable:resource.teraAvailable,lines:[lines[0],lines[1]]});
+  return {events,scores,category:change,branches};
 }
 
-export function aggregate(rows: Diagnostic[]) {
+export function aggregate(rows: Diagnostic[], observe?:Observe) {
   const seen=new Set<string>();
   type Counts={n:number;better:number;worse:number;same:number;controlPoints:number;alternativePoints:number};
   const empty=():Counts=>({n:0,better:0,worse:0,same:0,controlPoints:0,alternativePoints:0});
@@ -199,7 +211,7 @@ export function aggregate(rows: Diagnostic[]) {
     const id=row.source.seed+'-'+row.source.side;
     assert(!seen.has(id),'Duplicate loss');
     seen.add(id);
-    const result=verify(row);
+    const result=verify(row,observe);
     events+=result.events;
     if (!result.scores) { omitted[row.skip!]++; continue; }
     const [a,b]=result.scores;
