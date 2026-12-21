@@ -10,6 +10,7 @@ import { FORMATS } from '../formats';
 import { legalChoices } from '../players';
 import { rank, tactical } from '../tactics/rank';
 import { observe } from '../tactics/view';
+import { closingPlan } from './closing';
 import { advice } from './advice';
 import { explain, WinTrend } from './explain';
 import { presets, engineMode, type Bundle, type Factory, type Policy, type Strength } from './engine';
@@ -279,10 +280,11 @@ export class WebsiteBattle {
       this.choice = { snap, strength, answer, note };
       const alternatives = result.alternatives?.map(a => ({ ...a, label: label(offer, a.action, this.seat.gameType) }));
       const explanation = explain(offer, alternatives, result.details?.moves);
+      const closing = !execute && this.seat.format === 'gen9ou' && closingPlan(offer.view);
       const change = explanation && alternatives && this.trend.update(snap.events, strength, alternatives[0].mean);
       return { ...result, rqid: snap.rqid, label: label(offer, result.action, this.seat.gameType),
         reason: note + result.reason.slice(0, 300), alternatives,
-        ...(explanation && { explanation }), ...(change && { change }) };
+        ...(closing && { closing }), ...(explanation && { explanation }), ...(change && { change }) };
     } finally {
       if (epoch === this.epoch) this.busy = false;
     }
