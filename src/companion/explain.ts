@@ -3,7 +3,7 @@
 import { Dex } from '#showdown';
 import type { Offer } from '../battle';
 import type { Strength } from './engine';
-import type { advice } from './advice';
+import { type advice, modeledExplanation } from './advice';
 
 type Choice = NonNullable<ReturnType<typeof advice>['alternatives']>[number] & {label:string};
 const tera = ' terastallize';
@@ -68,6 +68,10 @@ export function switchMatch(offer: Offer, action:string, moves:{name:string}[] =
 export function explain(offer: Offer, options?: Choice[], moves?: {name:string}[]) {
   if (!options || options.length < 2 || !options.every(o => o.immediate)) return;
   const [pick, second] = options;
+  // A modeled pick may be drawn from a mix. The ordinary ranking rationale
+  // would misdescribe this choice and hide the forecast uncertainty.
+  const modeled = pick[modeledExplanation];
+  if (modeled) return { context: undefined, detail: modeled };
   const base = pick.action.replace(/ terastallize$/, '');
   const twin = /^move [1-4]$/.test(base) && options.slice(1).find(o =>
     o.action === (pick.action === base ? base + tera : base));

@@ -120,8 +120,39 @@ if (format === 'gen9ou') {
   }
 }
 const checker = pipePlayer([engine('sample_check')], 1000);
-const search = [1, 3].map(n => pipePlayer([engine('search'), '--nodes', '144',
+const reasoning = process.argv.includes('--reasoning');
+if (reasoning) assert(format === 'gen9ou');
+const cmd = reasoning ? [...require('../dist/src/models.js').nativeCommand('hybrid', format), '--reasoning', '--inspect'] :
+  [engine('search')];
+const search = [1, 3].map(n => pipePlayer([...cmd, '--nodes', '144',
   '--worlds', '3', '--threads', String(n)], 1000));
+let estimated = 0, projected = 0, insufficient = 0;
+function verifyReasoning(one, offer) {
+  const r = one.reasoning;
+  assert(one.plan && r && typeof one.plan.pivotal === 'boolean');
+  if (r.status === 'insufficient shared action coverage') { insufficient++; return; }
+  assert.equal(r.status, 'estimated');
+  assert.equal(r.calibrated, false);
+  assert(r.support >= 0 && r.support <= 1 && r.trust >= 0 && r.trust <= r.support + 1e-6);
+  assert(r.security <= r.upper && r.policyFloor + 0.03 * r.trust >= r.security - 1e-6);
+  assert.deepEqual([...r.actions].sort(), [...offer.legal].sort());
+  assert(r.policy[r.actions.indexOf(one.action)] > 0);
+  const unit = xs => assert(xs.every(x => x >= 0 && x <= 1 + 1e-6) &&
+    Math.abs(xs.reduce((a,b) => a + b, 0) - 1) < 1e-6);
+  unit(r.policy);
+  unit(r.robust);
+  unit(r.tables.map(w => w.weight));
+  if (r.forecast) { unit(Object.values(r.forecast)); unit(Object.values(r.response)); }
+  let count = 0, cells = 0;
+  for (const w of r.tables) {
+    unit(w.conditional);
+    for (const col of w.counts) for (const v of col) { count += v; if (v) cells++; }
+  }
+  assert.equal(cells, r.observedCells);
+  assert.equal(count, one.simulations);
+  estimated++;
+  projected += r.projectedWorlds;
+}
 let requests = 0, hiddenChecks = 0, typeChecks = 0, boostChecks = 0;
 try {
   for (let n = 0; n < count; n++) {
@@ -164,6 +195,7 @@ try {
           if (offer.legal.length > 1) {
             assert(one.nodes > 0 && one.simulations === 144);
             assert.equal(one.alternatives[0].action, one.action);
+            if (reasoning) verifyReasoning(one, offer);
           }
         }
       }
@@ -171,12 +203,18 @@ try {
     }
     assert.equal(turn.value.winner, record.winner);
   }
+  if (reasoning) {
+    assert(estimated > 0 && projected > 0);
+    console.log({ estimated, projected, insufficient });
+  }
   assert(hiddenChecks > 0);
   assert(typeChecks > 0);
   console.log({ format, games: count, requests, typeChecks, boostChecks, hiddenChecks });
   if (dir && process.argv.includes('--save')) {
     const result = { format, revision: REVISION, seed: summary.seed, ...(otherSeat && { player: 'B' }), games: count, requests, typeChecks, boostChecks, hiddenChecks };
-    writeFileSync(join(dir, otherSeat ? 'native-reference.json' : 'native.json'), JSON.stringify(result, null, 2) + '\n');
+    const file = otherSeat ? 'native-reference.json' : 'native.json';
+    const report = reasoning ? {...result, estimated, projected, insufficient} : result;
+    writeFileSync(join(dir, reasoning ? 'reasoning-' + file : file), JSON.stringify(report, null, 2) + '\n');
   }
 } finally {
   for (const bot of [checker, ...search]) bot.stop();
