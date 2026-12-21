@@ -6,6 +6,7 @@ pub fn attack_samples(history: &[String], foe: SideId, worlds: usize) -> usize {
     habits::count(history, foe, worlds)
 }
 mod matrix;
+mod response;
 use crate::{
     evaluate::{self, Evaluation},
     protocol::{self, Position},
@@ -27,6 +28,7 @@ pub struct Options {
     pub depth: usize,
     pub exploration: f32,
     pub focus_replies: bool,
+    pub adjust_replies: bool,
     pub inspect: bool,
     pub hints: bool,
     pub speed: bool,
@@ -45,6 +47,7 @@ impl Default for Options {
             depth: 18,
             exploration: 0.48,
             focus_replies: false,
+            adjust_replies: false,
             inspect: false,
             hints: false,
             speed: false,
@@ -93,6 +96,10 @@ impl Options {
                 o.hints = true;
                 continue;
             }
+            if flag == "--adjust-replies" {
+                o.adjust_replies = true;
+                continue;
+            }
             if flag == "--focus-replies" {
                 o.focus_replies = true;
                 continue;
@@ -126,6 +133,12 @@ impl Options {
             || o.nodes > 10_000_000
         {
             return Err("Invalid search configuration".into());
+        }
+        if o.matrix && o.adjust_replies {
+            return Err(
+                "Matrix search replaces the marginal statistics required by --adjust-replies"
+                    .into(),
+            );
         }
         Ok(o)
     }
@@ -316,6 +329,7 @@ fn play(b: &mut Battle, pair: [usize; 2]) -> bool {
 #[derive(Clone)]
 struct Summary {
     root: Node,
+    response: Option<[f32; N]>,
     // One entry per legal root action. Each column counts trials with
     // at least one faint on our side or theirs before the next input.
     faints: [[u32; 2]; N],
@@ -383,6 +397,8 @@ fn simulate(
     nodes.push(Node::new(legal, scorer.evaluate(b, observation)));
     let mut solver = (opt.matrix && legal.iter().all(|actions| !actions.is_power_of_two()))
         .then(|| matrix::Matrix::new(&nodes[0]));
+    let mut counts = (opt.adjust_replies && legal.iter().all(|actions| !actions.is_power_of_two()))
+        .then(response::Counts::default);
     let mut children: HashMap<Edge, usize> = HashMap::with_capacity(limit.min(2048));
     let mut faints = [[0; 2]; N];
     let mut edges = 0;
@@ -458,6 +474,9 @@ fn simulate(
         for &(idx, pair) in path.iter().rev() {
             nodes[idx].record(pair, result);
         }
+        if let Some(table) = &mut counts {
+            table.push(path[0].1);
+        }
         if let Some(game) = &mut solver {
             game.update(&nodes[0], path[0].1, result);
         }
@@ -467,6 +486,7 @@ fn simulate(
         game.finish(&mut nodes[0]);
     }
     Some(Summary {
+        response: counts.map(|c| c.shift(&nodes[0])),
         analysis: opt.inspect.then(|| inspect(b, &nodes[0])),
         reply_names: reply_names(b, legal[1]),
         root: nodes.swap_remove(0),
@@ -558,7 +578,9 @@ fn pick(samples: &[Summary], legal: Legal, inspect: bool) -> Option<Value> {
             // hurts *in the same world*. A rare losing action should not
             // be judged only in the worlds in which search preferred it.
             let q = x.total / x.n as f32;
-            let diff = q - root.mean();
+            // Keep the returned mean and faint counts empirical. Only the
+            // ordering can change. The shift is computed within one draw.
+            let diff = q - root.mean() + w.response.as_ref().map_or(0., |d| d[a]);
             advantage += diff;
             visits += x.n;
             faints[0] += w.faints[a][0];
@@ -608,6 +630,9 @@ fn pick(samples: &[Summary], legal: Legal, inspect: bool) -> Option<Value> {
     }
     if inspect {
         out["samples"] = Value::Array(samples.iter().filter_map(|w| w.analysis.clone()).collect());
+        if samples.iter().any(|w| w.response.is_some()) {
+            out["responseShifts"] = json!(samples.iter().map(|w| w.response).collect::<Vec<_>>());
+        }
     }
     let n = if inspect { N } else { 3 };
     out["alternatives"] = json!(
