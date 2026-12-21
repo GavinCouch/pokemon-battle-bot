@@ -125,3 +125,11 @@ node scripts/check-firefox.mjs --app "$APP" --browser "$FIREFOX" --driver "$DRIV
 ```
 
 The guided build also completed a 25-turn Chrome game with 32 automated clicks and a 23-turn Edge game with 25 clicks. Across those two games the tests checked six forced replacements and two Tera moves. A separate Chrome run with the value weights removed confirmed that the app switched to search.
+
+### Apple Silicon package check, December 21, 2026
+
+The arm64 build from [58d10e4](https://github.com/GavinCouch/pokemon-battle-bot/tree/58d10e4) used the released player and default settings. On an M3 Ultra, an isolated installation and a second installation succeeded. The installer refused a mismatched archive and protected existing files. Native messaging tests checked origin restrictions, shared service startup and last-session shutdown. Cold website analysis returned five legal decisions each in OU, Random Battle and doubles without a listening TCP socket. Local practice stayed closed.
+
+Chrome for Testing 161.0.8219.4 ran the [pinned client fixtures](website.md) with local responses, DNS disabled and an in-memory socket. The new client accepted 32 OU orders as P1 over 25 turns, including six replacements and one Tera. The classic client accepted 22 Random Battle orders as P2 over 17 turns. Neither match needed an order correction. A separate OU check joined as P2 on turn nine and paused after one accepted order.
+
+The tests also checked spectator rejection, manual takeover, tab changes, Stop, cancellation during Maximum search, the explanation panel, opt-in history and erasure, team review, defensive Tera changes and rejection of an illegal OU import. These checks used disposable profiles. The app remains ad hoc signed without Apple notarization.
