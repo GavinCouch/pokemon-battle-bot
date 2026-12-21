@@ -92,6 +92,19 @@ impl Totals {
     }
 }
 
+// Each game produces at most two contributions. Defer reductions until
+// after fan-in so Rayon may steal individual games without changing the
+// order of any f32 addition in the original optimizer.
+struct Contribution {
+    entropy: f64,
+    values: Box<[f32; PART]>,
+}
+
+struct Game {
+    totals: Totals,
+    seats: [Option<Contribution>; 2],
+}
+
 struct Batch {
     totals: Totals,
     entropy: f64,
@@ -115,13 +128,12 @@ impl Batch {
     }
 
     fn play_one(
-        &mut self,
         config: &Config,
         league: &Rivals,
         index: usize,
         group: usize,
         entropy: f32,
-    ) {
+    ) -> Game {
         // Independently choose the opponent, its seat and its temperature.
         let mut rng = BattleRng::new(Seed::fast(
             config.seed ^ 0x67cbe288a5a7d58e ^ (index as u64).wrapping_mul(0xed734fe114d64a1b),
@@ -152,13 +164,17 @@ impl Batch {
         }
         let result = play(config, index, Some(&mut round));
         assert_eq!(result.fallback, 0);
-        let t = &mut self.totals;
+        let mut game = Game {
+            totals: Totals::default(),
+            seats: [None, None],
+        };
+        let t = &mut game.totals;
         t.games += 1;
         t.turns += result.turns as u64;
         t.rejected += result.rejected as u64;
         if result.cuts > 0 {
             t.cuts += 1;
-            return;
+            return game;
         }
         if let Some((foe, _, _)) = round.rival {
             // Two points for a win, one for a tie, always from the learner's seat.
@@ -180,7 +196,7 @@ impl Batch {
         }
         for (seat, tape) in round.learning.into_iter().enumerate() {
             if let Some(x) = tape {
-                self.entropy += x.entropy;
+                let mut values = Box::new([0.; PART]);
                 t.decisions += x.decisions;
                 x.finish(
                     if seat == 0 {
@@ -188,10 +204,29 @@ impl Batch {
                     } else {
                         -result.score
                     },
-                    &mut self.grad,
+                    &mut values,
                 );
+                game.seats[seat] = Some(Contribution {
+                    entropy: x.entropy,
+                    values,
+                });
             }
         }
+        game
+    }
+
+    fn reduce_eight(games: &[Game]) -> Self {
+        let mut batch = Self::empty();
+        for game in games {
+            batch.totals.add(&game.totals);
+            for seat in game.seats.iter().flatten() {
+                batch.entropy += seat.entropy;
+                for (sum, &v) in batch.grad.iter_mut().zip(seat.values.iter()) {
+                    *sum += v;
+                }
+            }
+        }
+        batch
     }
 }
 
@@ -407,16 +442,12 @@ pub(super) fn run(input: &Path) -> Result<()> {
         // independent of worker scheduling, including across a restart.
         let group = (learner.update * 5) % GROUPS;
         let begin = learner.update * job.batch;
-        let chunks: Vec<_> = (0..job.batch.div_ceil(8))
+        let games: Vec<_> = (0..job.batch)
             .into_par_iter()
-            .map(|k| {
-                let mut batch = Batch::empty();
-                for i in k * 8..job.batch.min(k * 8 + 8) {
-                    batch.play_one(&config, &rivals, begin + i, group, job.entropy);
-                }
-                batch
-            })
+            .with_max_len(1)
+            .map(|i| Batch::play_one(&config, &rivals, begin + i, group, job.entropy))
             .collect();
+        let chunks: Vec<_> = games.par_chunks(8).map(Batch::reduce_eight).collect();
         let mut batch = Batch::empty();
         for x in chunks {
             batch.add(x);
@@ -458,6 +489,52 @@ pub(super) fn run(input: &Path) -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn split_games_reduce_in_reference_order_even_with_a_cut() {
+        let games: Vec<_> = (0..9)
+            .map(|i| {
+                let seat = |n| Contribution {
+                    entropy: n as f64 / 7.,
+                    values: Box::new([n; PART]),
+                };
+                let cut = i == 3;
+                let mut totals = Totals::default();
+                totals.games = 1;
+                totals.cuts = u64::from(cut);
+                Game {
+                    totals,
+                    seats: [
+                        (!cut).then(|| seat(if i == 0 { 1.0e10 } else { 0.25 })),
+                        (!cut && i % 2 == 0).then(|| seat(if i == 2 { -1.0e10 } else { 0.1 })),
+                    ],
+                }
+            })
+            .collect();
+        let mut expected = Batch::empty();
+        for group in games.chunks(8) {
+            let mut batch = Batch::empty();
+            for game in group {
+                batch.totals.add(&game.totals);
+                for seat in game.seats.iter().flatten() {
+                    batch.entropy += seat.entropy;
+                    for (i, g) in batch.grad.iter_mut().enumerate() {
+                        *g += seat.values[i];
+                    }
+                }
+            }
+            expected.add(batch);
+        }
+        let parts: Vec<_> = games.par_chunks(8).map(Batch::reduce_eight).collect();
+        let mut actual = Batch::empty();
+        for part in parts {
+            actual.add(part);
+        }
+        assert_eq!(actual.grad, expected.grad);
+        assert_eq!(actual.entropy, expected.entropy);
+        assert_eq!(actual.totals, expected.totals);
+        assert_eq!((actual.totals.games, actual.totals.cuts), (9, 1));
+    }
+
     #[test]
     fn ascent_modifies_actor_and_exactly_one_projection_block() {
         let mut batch = Batch::empty();
