@@ -21,3 +21,17 @@ test('policy tests still give each player both lineups', () => {
     assert.deepEqual(testFixture(38, pool), testFixture(38, pool, true));
   }
 });
+
+test('a held-out field opponent stays opposite the candidate in both seats', () => {
+  const [selected, foe] = testFixture(96001000, 'field-selected');
+  const [newTeam, same] = testFixture(96001000, 'field-evolved');
+  assert.equal(foe, 2100002000);
+  assert.equal(selected, OU_SELECTION);
+  assert.equal(newTeam, testFixture(92009000,'evolved')[0]);
+  assert.equal(foe, same);
+  assert.deepEqual(testFixture(96001000, 'field-selected', true), [foe, selected]);
+  assert.deepEqual(testFixture(96001000, 'field-evolved', true), [foe, newTeam]);
+  assert.equal(testFixture(96001001, 'field-selected')[1], foe+2);
+  assert.throws(()=>testFixture(96008000, 'field-evolved'));
+  assert.throws(()=>testFixture(95999999, 'field-selected'));
+});

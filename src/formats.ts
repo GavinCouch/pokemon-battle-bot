@@ -4,6 +4,7 @@ import { dirname, join } from 'node:path';
 import { createHash } from 'node:crypto';
 import { Dex, Teams, TeamValidator } from '#showdown';
 import { FORMAT } from './data';
+import { FIRST_TEAM, TEAMS, fieldFixture, fieldTeam } from './field';
 
 // Adding a Showdown mod also requires a request test and a replay benchmark.
 // The search model has a much smaller support set than the simulator.
@@ -42,13 +43,13 @@ const cache = new Map<number, string>();
 const extended = 1_000_000;
 const mixed = 1_000_000_000;
 const evolved = 2_000_000_000;
-export type OUPool = 'extended' | 'mixed' | 'evolved' | 'selected';
+export type OUPool = 'extended' | 'mixed' | 'evolved' | 'selected' | 'field-evolved' | 'field-selected';
 export function testFixture(seed: number, pool?: OUPool, swap = false): Fixture {
   // In a team-quality comparison A keeps its lineup when it changes
   // seats. Its competitor uses the same engine on a fresh benchmark team.
-  if (pool === 'evolved' || pool === 'selected') {
-    const [other] = testFixture(seed, 'extended');
-    const candidate = pool === 'evolved' ? evolved : OU_SELECTION;
+  if (pool === 'evolved' || pool === 'selected' || pool === 'field-selected' || pool === 'field-evolved') {
+    const [other] = pool.startsWith('field-') ? fieldFixture(seed) : testFixture(seed, 'extended');
+    const candidate = pool.endsWith('evolved') ? evolved : OU_SELECTION;
     return swap ? [other, candidate] : [candidate, other];
   }
   if (pool !== undefined) {
@@ -89,9 +90,17 @@ export function ouTeam(index: number): string {
     return validateOU(team);
   }
   assert(Number.isInteger(index) && index >= 0 && (index < TRAIN_TEAMS + TEST_TEAMS ||
-    (index >= extended && index < 2 * mixed - extended)), 'Invalid OU pool index');
+    (index >= extended && index < 2 * mixed - extended) ||
+    (index >= FIRST_TEAM && index < FIRST_TEAM + TEAMS)), 'Invalid OU pool index');
   const existing = cache.get(index);
   if (existing) return existing;
+  if (index >= FIRST_TEAM) {
+    const imported = Teams.import(fieldTeam(index).text);
+    assert(imported && imported.length === 6);
+    const packed = validateOU(Teams.unpack(Teams.pack(imported))!);
+    cache.set(index, packed);
+    return packed;
+  }
   for (let attempt = 0; attempt < 50; attempt++) {
     const digest = createHash('sha256').update('ou-v1/' + index + '/' + attempt).digest('hex').slice(0, 16);
     const generator = Teams.getGenerator('gen9battlefactory', ('gen5,' + digest) as PRNGSeed);

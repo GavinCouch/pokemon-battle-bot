@@ -11,6 +11,7 @@ import { competitor, type Competitor, type Decision, type Settings } from './com
 import { checkData, FORMAT, REVISION } from './data';
 import { current, ouStats } from './freshness';
 import { rules, testFixture, type OUPool } from './formats';
+import { SHA256 as fieldDigest } from './field';
 import { pairedStats, timing } from './statistics';
 
 interface Config {
@@ -72,6 +73,7 @@ function prepare(config: Config, current: string | null) {
   const file = join(config.dir, 'run.json');
   const identity = createHash('sha256').update(JSON.stringify({
     format: config.format, revision: REVISION, seed: config.seed, pairs: config.pairs,
+    ...(config.pool?.startsWith('field-') ? {fieldDigest} : {}),
     pool: config.pool, a: config.a, b: config.b, trace: config.trace, keep: config.keep,
     node: process.version, cpu: cpus()[0]?.model,
   })).digest('hex');
@@ -223,10 +225,12 @@ export async function benchmark(args: string[]) {
   const teamPool = v['ou-teams'];
   if (teamPool !== undefined) {
     assert(v.format === 'gen9ou' && (teamPool === 'extended' || teamPool === 'mixed' ||
-      teamPool === 'evolved' || teamPool === 'selected'),
+      teamPool === 'evolved' || teamPool === 'selected' ||
+      teamPool === 'field-evolved' || teamPool === 'field-selected'),
       'Unknown team pool or unsupported format');
+    testFixture(seed, teamPool);
     testFixture(seed + pairs - 1, teamPool);
-    if (teamPool === 'evolved' || teamPool === 'selected') {
+    if (teamPool !== 'mixed' && teamPool !== 'extended') {
       assert(v['a-command'] && v['a-command'] === v['b-command'],
         'Team comparisons require the identical engine command for each seat');
     }
