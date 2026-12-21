@@ -1,5 +1,7 @@
 //! Simultaneous-move Monte Carlo search. Each information sample gets an
 //! independent tree. Actions are compared over the same set of samples.
+mod calibration;
+pub use calibration::ReplyCalibration;
 mod habits;
 /// Planned number of samples in which the opponent repeats attacks.
 pub fn attack_samples(history: &[String], foe: SideId, worlds: usize) -> usize {
@@ -27,6 +29,7 @@ pub struct Options {
     pub depth: usize,
     pub exploration: f32,
     pub focus_replies: bool,
+    pub calibration: Option<ReplyCalibration>,
     pub inspect: bool,
     pub hints: bool,
     pub speed: bool,
@@ -45,6 +48,7 @@ impl Default for Options {
             depth: 18,
             exploration: 0.48,
             focus_replies: false,
+            calibration: None,
             inspect: false,
             hints: false,
             speed: false,
@@ -381,6 +385,9 @@ fn simulate(
     }
     let mut nodes = Vec::with_capacity(limit.clamp(16, 2048));
     nodes.push(Node::new(legal, scorer.evaluate(b, observation)));
+    if let Some(calibration) = &opt.calibration {
+        calibration.apply(b, &mut nodes[0]);
+    }
     let mut solver = (opt.matrix && legal.iter().all(|actions| !actions.is_power_of_two()))
         .then(|| matrix::Matrix::new(&nodes[0]));
     let mut children: HashMap<Edge, usize> = HashMap::with_capacity(limit.min(2048));

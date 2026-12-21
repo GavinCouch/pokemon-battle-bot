@@ -57,6 +57,10 @@ fn main() -> Result<(), Box<dyn Error>> {
     if (policy.is_some() && ou_policy.is_some()) || (value.is_some() && ou_value.is_some()) {
         return Err("Use one policy and one evaluator".into());
     }
+    let calibration = pop(&mut args, "--ou-calibration")?;
+    if calibration.is_some() && ou_policy.is_none() {
+        return Err("OU reply calibration requires --ou-policy".into());
+    }
     let policy = match ou_policy {
         Some(p) => Some(Network::load_for(Path::new(&p), "gen9ou")?),
         None => policy,
@@ -72,7 +76,13 @@ fn main() -> Result<(), Box<dyn Error>> {
         return Err("Opponent projection needs a policy".into());
     }
     let blend = weight(&mut args, "--blend", 0.65)?;
-    let options = Options::parse(&args)?;
+    let mut options = Options::parse(&args)?;
+    if let Some(path) = calibration {
+        if reply_weight == 0. {
+            return Err("OU reply calibration requires a positive --reply-weight".into());
+        }
+        options.calibration = Some(search::ReplyCalibration::load(Path::new(&path))?);
+    }
     search::configure(&options)?;
     let decide = |pos: protocol::Position<'_>| {
         let prediction = policy
