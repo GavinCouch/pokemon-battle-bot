@@ -2,6 +2,8 @@ pub mod composition;
 pub mod evidence;
 pub mod features;
 pub mod illusion;
+pub mod ladder;
+pub mod ladder_policy;
 pub mod model;
 pub mod priors;
 pub mod protocol;

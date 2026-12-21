@@ -1,0 +1,23 @@
+{
+  "dataset": "https://huggingface.co/datasets/jakegrigsby/metamon-raw-replays",
+  "revision": "792a86b5cdbcab9696032e947483b218453a0d4f",
+  "files": {
+    "train-00000-of-00046.parquet": "8d63af71f07158e76a08d18980dc85eebe75765df6d7b4f3909d8f87aadd2448",
+    "train-00001-of-00046.parquet": "95a984b593e7bcc6847fc3a3c7aa96563c4b14a0bb8bade896e333d0572c84c5",
+    "train-00002-of-00046.parquet": "8c2e07d1800ea2b84ffd64a43f3fbe627ab27e7a860eb69cb42efe14bbcc97ea",
+    "train-00003-of-00046.parquet": "bf1ce2563ad24631524fbd78962252f398e7b649c49d06cba785fccf74e4480f",
+    "train-00004-of-00046.parquet": "1f9dba0578fd10fd96d93bb220a75ba096023784e8d710d461de5e82e01be96c",
+    "train-00005-of-00046.parquet": "f721d1ee3ee41251691f94ca5477c080a26f339bd7bfb8363b6a1cbdd62f0705",
+    "train-00006-of-00046.parquet": "2eede31d39b51341e7c8b142fc4fdd294af28b6d5e5b1921b589f00b1b37cde1",
+    "train-00007-of-00046.parquet": "b556e82e97377752688bedf59d1b3319fc7bc02ee0ab5f49146d40e193cbf4e4"
+  },
+  "pyarrow": "26.0.1",
+  "counts": {
+    "read": 466408,
+    "training": 20461,
+    "test": 1460,
+    "validation": 980
+  },
+  "minBoth": 1700,
+  "public": "c893aa902e331c2dbbf881f7cbcfdc027ca756f82964b99b4ff1fb137ee719d1"
+}

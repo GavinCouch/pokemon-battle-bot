@@ -1,7 +1,7 @@
 use battle_engine::{
     features::{Features, WIDTH},
     guidance::Guidance,
-    illusion,
+    illusion, ladder, ladder_policy,
     model::Network,
     protocol,
     search::{self, Options},
@@ -65,6 +65,12 @@ fn main() -> Result<(), Box<dyn Error>> {
         Some(p) => Some(Value::load_for(Path::new(&p), "gen9ou")?),
         None => value,
     };
+    let imitation = pop(&mut args, "--ou-imitation")?
+        .map(|f| ladder_policy::Model::load(Path::new(&f)))
+        .transpose()?;
+    if imitation.is_some() && !ou {
+        return Err("The public replay prior requires OU".into());
+    }
     let policy_weight = weight(&mut args, "--policy-weight", 0.57)?;
     let rival_weight = weight(&mut args, "--rival-weight", 0.3)?;
     let reply_weight = weight(&mut args, "--reply-weight", 0.)?;
@@ -105,7 +111,18 @@ fn main() -> Result<(), Box<dyn Error>> {
             rival_weight,
             blend,
         };
-        search::search(pos, &options, &guidance)
+        if let Some(net) = &imitation
+            && pos.legal.len() > 1
+            && let Some(x) = ladder::inputs(pos.history, pos.channel.view().me.index())
+        {
+            let scorer = ladder_policy::Guided {
+                inner: &guidance,
+                prior: net.predict(&x),
+            };
+            search::search(pos, &options, &scorer)
+        } else {
+            search::search(pos, &options, &guidance)
+        }
     };
     if ou {
         protocol::run_ou(options.illusion, decide);
