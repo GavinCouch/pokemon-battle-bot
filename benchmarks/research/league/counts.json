@@ -18,7 +18,7 @@
     "seed": 68150314,
     "updates": 200000
   },
-  "remaining": 98952273,
+  "remaining": 97904473,
   "saves": [
     {
       "completed": 261952,
@@ -47,44 +47,72 @@
       "decisions": 67390312,
       "digest": "9270fc1e7e111d48f4f09b358aca0a127b4916ed268ab6b24e0aa39ab585e0db",
       "update": 2048
+    },
+    {
+      "completed": 1309662,
+      "cuts": 1058,
+      "decisions": 84154290,
+      "digest": "48327ef55857ab1df8e3ac91abcd74a78a783e9b0747eacad9222c95cd9d2a32",
+      "update": 2560
+    },
+    {
+      "completed": 1571630,
+      "cuts": 1234,
+      "decisions": 100813884,
+      "digest": "53efb549e63fbfd04b23451cacb46816e4b7a8cf34dbb17457b4852cc4175c29",
+      "update": 3072
+    },
+    {
+      "completed": 1833562,
+      "cuts": 1446,
+      "decisions": 117465877,
+      "digest": "22ceb81c75ea2aa5474d57153928e751aa68efa789f3ecff7372237f3f159704",
+      "update": 3584
+    },
+    {
+      "completed": 2095527,
+      "cuts": 1625,
+      "decisions": 134096918,
+      "digest": "aa1cfa92b1596c55995cb085c90495b52f3be111fbfcfed121816bb4fe363c29",
+      "update": 4096
     }
   ],
   "schema": "ou-league-counts-v1",
   "segments": [
     {
-      "checkpoint": "9270fc1e7e111d48f4f09b358aca0a127b4916ed268ab6b24e0aa39ab585e0db",
+      "checkpoint": "aa1cfa92b1596c55995cb085c90495b52f3be111fbfcfed121816bb4fe363c29",
       "increment": {
-        "archive": 261598,
-        "archive_points": 265758,
-        "completed": 1047727,
-        "cuts": 849,
-        "decisions": 67390312,
-        "games": 1048576,
-        "rejected": 248,
-        "rolling": 261461,
-        "rolling_points": 253152,
-        "self_play": 524668,
-        "turns": 39802305
+        "archive": 523690,
+        "archive_points": 534346,
+        "completed": 2095527,
+        "cuts": 1625,
+        "decisions": 134096918,
+        "games": 2097152,
+        "rejected": 526,
+        "rolling": 523086,
+        "rolling_points": 506808,
+        "self_play": 1048751,
+        "turns": 79130268
       },
       "resume": null,
-      "seconds": 4517.112423375,
+      "seconds": 9332.7324045,
       "threads": 8,
-      "through": 2048
+      "through": 4096
     }
   ],
   "signature": "b00417fbaa16ce66d9021bea496b57d1ca27e3752c2ccaa3a0eeb076d1393718",
   "target": 100000000,
   "totals": {
-    "archive": 261598,
-    "archive_points": 265758,
-    "completed": 1047727,
-    "cuts": 849,
-    "decisions": 67390312,
-    "games": 1048576,
-    "rejected": 248,
-    "rolling": 261461,
-    "rolling_points": 253152,
-    "self_play": 524668,
-    "turns": 39802305
+    "archive": 523690,
+    "archive_points": 534346,
+    "completed": 2095527,
+    "cuts": 1625,
+    "decisions": 134096918,
+    "games": 2097152,
+    "rejected": 526,
+    "rolling": 523086,
+    "rolling_points": 506808,
+    "self_play": 1048751,
+    "turns": 79130268
   }
 }
