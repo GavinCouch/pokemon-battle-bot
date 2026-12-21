@@ -33,6 +33,29 @@ python learning/check_inference.py engine/target/release/policy models/research/
 
 The [first 500 updates](../../../benchmarks/research/population/training.jsonl) added **75,507 games** including 93 turn cuts and 5,376,000 learning-side samples. This count excludes the parent checkpoint's games, the archived opponents' training and all validation games. A 100 million game target is a scaling goal. These results describe the recorded run. The checkpoint comparison includes continued learning from a later parent. A matched update and team-distribution control is needed to attribute any gain specifically to the opponent mixture.
 
+### Final checkpoint and controls
+
+The [full run](../../../benchmarks/research/population/config.json) used 43,008,000 learning-side samples. Across 605,549 games the simulator finished **604,841** and stopped 708 at the turn limit. This includes the first 500 updates above. The [final actor](../../../models/research/population-4000.safetensors) agreed with native inference on the top action in all 437 validation decisions. Its [1,971 wins and 77 losses](../../../benchmarks/research/population/development.jsonl) against the Simple player say little about its strength against stronger rivals.
+
+The following [policy-only development comparisons](../../../benchmarks/research/population/parent-comparisons.jsonl) use 2,048 pairs of the same local development seeds and random leads. Cuts score half. Every row compares with the same starting policy at OU update 2,100.
+
+| Population update | Wins | Losses | Cuts | Score and paired 95% interval |
+| --- | ---: | ---: | ---: | ---: |
+| 500 | 2,061 | 2,032 | 3 | 50.35% [49.01, 51.73] |
+| 1,500 | 2,025 | 2,071 | 0 | 49.44% [48.10, 50.81] |
+| 2,500 | 2,074 | 2,022 | 0 | 50.63% [49.24, 52.08] |
+| 3,500 | 2,095 | 2,000 | 1 | 51.16% [49.78, 52.53] |
+| 4,000 | 2,127 | 1,967 | 2 | 51.95% [50.56, 53.30] |
+
+The last score improves over the parent in this comparison. The same development teams were reused to examine several checkpoints. The result needs an independent test under search and a control for the extra training.
+
+An [otherwise identical training run](../../../benchmarks/research/population/control-config.json) uses copies of the latest frozen player in all 224 opponent slots. Drop the `--population` flag and its three paths from the training command and use `--out runs/population-a-control`. Against this [matched control](../../../benchmarks/research/population/controls.jsonl) at update 500, the population player scored 49.68% [48.30, 51.06] with 2,034 wins, 2,060 losses and two cuts. This test did not establish an advantage for using older opponents.
+
+```sh
+python learning/compare.py runs/ppo-ou-a/step-2100.safetensors models/research/population-4000.safetensors --ou-dev runs/ou-dev.json.gz --pairs 2048 --threads 1 --batch 512 --seed 74565700 --device cpu
+python learning/compare.py runs/population-a-control/step-500.safetensors models/research/population.safetensors --ou-dev runs/ou-dev.json.gz --pairs 2048 --threads 1 --batch 512 --seed 74568000 --device cpu
+```
+
 ## Comparison with main
 
 This is an experiment on `stage-6-population`. It is off by default. The reference is the [a166b85](https://github.com/GavinCouch/pokemon-battle-bot/tree/a166b85) Gen 9 OU player. Both players use the same team preview, public battle protocol and legal action handling. Each has a soft target of 50 ms on one CPU thread with eight hypothesized teams. The machine also runs other local jobs. Review actual latencies, rejected choices and fallback counts alongside the scores.
