@@ -13,7 +13,7 @@ export interface Reading {
   decision: Decision;
 }
 
-type Point = { offset: number; view: string; turn: number; treatment: string; control: string; reply: string };
+export type Point = { offset: number; view: string; turn: number; treatment: string; control: string; reply: string };
 export type RecordLeg = { seed: number; side: Side; eligible: number; solved: number; point?: Point;
   outcomes?: [number, number]; suffixInputs?: [number, number]; corrections?: [number, number] };
 
@@ -115,7 +115,7 @@ async function locate(log: Replay, side: Side, mode: Mode, trace: readonly Readi
   }
 }
 
-async function continueAt(log: Replay, side: Side, point: Point, replace: string,
+export async function continueAt(log: Replay, side: Side, point: Point, replace: string,
                           players: Record<Side, Competitor>) {
   const game = match(log.seed, log.players, log.format, log.fixture);
   let batch = game.next(), offset = 0, used = false;

@@ -4,6 +4,8 @@
 
 See the [results and pending comparisons](RESULTS.md) for both seat scores, confidence intervals, checks of sensitivity to groups of matchups and worker timing. The [confirmation block](confirmation.json) uses fresh seeds for the five playing variants and one roster comparison that scored positively in their first test. Direct comparisons between candidates are separate from either test against the reference.
 
+[Inspect a loss](loss-review/) to compare a move with its recorded runner-up. A separate [endgame and Tera study](../../docs/research/decisions.md) samples both seats, including wins. These diagnostics never enter the full-game win-rate tests.
+
 ## Experiments under review
 
 Each playing change stays on its own branch until supported in local Showdown. This table links to the source, model and reproduction notes. The first block compares each candidate to [main at a166b85](https://github.com/GavinCouch/pokemon-battle-bot/tree/a166b85). A row here does not imply a release or a win.

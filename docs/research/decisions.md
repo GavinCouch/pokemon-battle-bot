@@ -2,6 +2,8 @@
 
 An endgame option can be relevant in only a handful of games. This diagnostic asks what happens if the two players disagree on such a turn and every other decision is left to the same continuation policy. A [full, paired comparison](../../benchmarks/research/) is still required to change the recommended player.
 
+The [automated loss review](../../benchmarks/research/loss-review/) follows the largest estimate decline in each recorded loss. It lets you inspect an individual turn and its two continuations.
+
 ## Selection and control
 
 - Use both seats of each source matchup. Follow the recorded reference player, P2 in the first leg and P1 in the second. Use source games from a separate block with extended OU teams. At most one intervention is allowed per leg.
