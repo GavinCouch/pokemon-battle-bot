@@ -57,6 +57,7 @@ class PlayerTrace {
   classes = [0,0,0];
   mass = [0,0,0];
   moves = 0;
+  rankedMoves = 0;
   top1 = 0;
   top3 = 0;
 
@@ -112,8 +113,13 @@ class PlayerTrace {
     }
     if (target === 2) return;
     assert(move && toID(move));
-    const names = (d.replyMoves || []).slice(0,3).map(x => toID(x.name));
     this.moves++;
+    // Historical builds recorded only response categories. Absence of a
+    // move ranking is missing data, not a prediction of the wrong move.
+    if (!d.replyMoves?.length) return;
+    const names = d.replyMoves.slice(0,3).map(x => toID(x.name));
+    assert(names.every(Boolean));
+    this.rankedMoves++;
     this.top1 += Number(names[0] === toID(move));
     this.top3 += Number(names.includes(toID(move)));
   }
@@ -130,7 +136,8 @@ class PlayerTrace {
       endgame: {decisions:this.endgame, mixed:this.endgameMixed, gap:describe(this.gaps)},
       replies: {simultaneous: this.simultaneous, covered:this.covered, actual:this.classes,
         meanSearchMass:this.mass.map(x=>divide(x,this.covered)), brier:divide(this.brier,this.covered),
-        correct:this.correct, moves:this.moves, top1:this.top1, top3:this.top3},
+        correct:this.correct, moves:this.moves, rankedMoves:this.rankedMoves,
+        top1:this.rankedMoves?this.top1:null, top3:this.rankedMoves?this.top3:null},
     };
   }
 }

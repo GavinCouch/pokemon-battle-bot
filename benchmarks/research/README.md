@@ -38,6 +38,18 @@ The [joint audit](extra-all-draws.json) regenerated all 18,000 matchups from bot
 
 The [four-block audit](extra-draws.json) found 4,000 distinct matchups and zero exact six-member team matches with the three source pools. Considering only the six base species, 225 of the 8,000 team slots have a match. These teams can therefore test novel sets on familiar rosters.
 
+### New rollout, evaluation and league tests
+
+The [rollout and evaluator trials](follow-on.json) and [league trial](league-trial.json) each change one component against the same reference. These registrations use the reference files at a166b85. The intervening merges changed verification tools, tests and documentation only. Both players have one CPU thread and a soft target of 50 ms per decision.
+
+| Question | Candidate | First seed |
+| --- | --- | ---: |
+| Does drawing a common reply and random stream help compare the first alternatives? | [Paired root rollouts](https://github.com/GavinCouch/pokemon-battle-bot/blob/872506d/docs/research/search/paired.md) | 92019000 |
+| Does an evaluator trained on 2,738,211 OU positions help search? | [OU evaluator](https://github.com/GavinCouch/pokemon-battle-bot/blob/5f03b5d/docs/research/search/evaluator.md) | 92020000 |
+| Does the actor after 523,878 completed league games improve on the packaged actor? | [League training](https://github.com/GavinCouch/pokemon-battle-bot/blob/787a42e/docs/research/league.md) | 92021000 |
+
+In the [two new player draws](follow-on-draws.json) and [league draw](league-trial-draws.json), zero out of 6,000 team slots had a complete team match with any of the three original source pools. In 191 slots the same six base species appeared together. A separate league comparison against its own parent starts at 94100000. This isolates the additional training from the initial actor selection.
+
 ### Do the matchups overlap training?
 
 An [offline audit](screen-draws.json) rebuilt 14,000 distinct draws without reading battle scores. The 13 player comparisons use 26,000 team slots. The two arms of the team comparison reuse 1,000 opponents by design. Their two fixed candidate teams are excluded from this check.
@@ -81,7 +93,7 @@ Run `node scripts/audit.mjs runs/trial --planning` on a complete archived compar
 - `tera` counts paired probes with and without Tera against the same reply. `meanSimulatedGainWhenSelected` describes only positions where the player chose the probed Tera move. This selected subset cannot establish a win-rate gain.
 - `cfr` and `endgame` count reported solver decisions. A strategy is marked mixed if no action has at least 95% probability. `observedFraction` measures how many cells in the reduced payoff tables came from search. `gap` is the solver's reported uncertainty within the sampled game.
 - `replies` compares exploration frequencies with the other player's recorded choice at the same simultaneous decision. It excludes preview, waiting, replacement and all games with corrected orders. This exclusion affects only reply diagnostics. All of those games still count in win rates. `covered` counts requests with reported reply visits. `brier` is the average sum of squared errors over ordinary moves, Tera moves and switches. These search frequencies include exploratory choices. Do not interpret them as calibrated probabilities.
-- For actual attacking or utility moves in covered decisions, `top1` and `top3` count matches to the recorded move by name regardless of Tera. An unreported move counts as a miss. Ties for the most visited category follow the order in `labels`.
+- For actual attacking or utility moves in covered decisions, `top1` and `top3` count matches to the recorded move by name regardless of Tera. Use `rankedMoves` as the denominator. A recorded list omitting the chosen move counts as a miss. Earlier binaries that did not report move names contribute to category counts only. Both ranking counts are null if no list was available. Ties for the most visited category follow the order in `labels`.
 
 ### Did the decision change?
 

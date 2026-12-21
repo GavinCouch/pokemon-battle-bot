@@ -44,3 +44,22 @@ test('skip one-player and corrected requests when labeling simultaneous decision
   assert.equal(r.playerB.decisions,3);
   assert.throws(()=>trace.decision([offer('p1')],[b],'p1',false));
 });
+
+test('an old trace without a ranked move still contributes the action category',()=>{
+  const trace=new PlanningTrace();
+  const foe={...b,decision:{...b.decision,action:'move 1'}};
+  trace.decision([offer('p1'),offer('p2')],[a,foe],'p1',false);
+  let {playerA:{replies}}=trace.report();
+  assert.equal(replies.moves,1);
+  assert.equal(replies.rankedMoves,0);
+  assert.equal(replies.top1,null);
+  assert.equal(replies.top3,null);
+  assert.equal(replies.covered,1);
+  const named={...a,decision:{...a.decision,replyMoves:[{name:'U-turn',visits:11}]}};
+  trace.decision([offer('p1'),offer('p2')],[named,foe],'p1',false);
+  replies=trace.report().playerA.replies;
+  assert.equal(replies.moves,2);
+  assert.equal(replies.rankedMoves,1);
+  assert.equal(replies.top1,0);
+  assert.equal(replies.top3,0);
+});
