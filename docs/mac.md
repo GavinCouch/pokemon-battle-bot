@@ -58,6 +58,8 @@ This tool uses a single native message. It does not read your tab, write to the 
 2. Choose **Connect to battle** in the toolbar. Check the displayed format, player side and engine. The browser starts the Mac helper. You can leave the setup app closed.
 3. Start with **Suggest**. The panel is movable and can be minimized. **Suggest each turn** updates it without playing. The two play controls submit orders. Use **Pause**, Escape or a manual click to take over, and **Stop** to disconnect. [Full controls and limits](website.md).
 
+To keep an optional local record of completed website battles, open [Battle history](website.md#battle-history) in the extension. Each browser profile has independent settings and data.
+
 ## Optional local practice
 
 ![A local Random Battle with three ranked actions and simulated opponent replies in the control panel](local-control.png)

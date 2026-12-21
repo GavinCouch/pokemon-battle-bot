@@ -1,7 +1,7 @@
 'use strict';
 
 // Firefox loads these as background scripts in the packaged manifest.
-if (typeof importScripts === 'function') importScripts('showdown.js', 'site-worker.js');
+if (typeof importScripts === 'function') importScripts('showdown.js', 'records.js', 'site-worker.js');
 
 const api = globalThis.browser ?? chrome;
 const host = 'com.gavincouch.battlestudio';
