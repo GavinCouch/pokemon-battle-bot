@@ -47,6 +47,10 @@
       h3{font-size:17px;line-height:1.23;color:#a2f6d5;letter-spacing:-.022em;overflow-wrap:anywhere}
       .analysis{padding:13px 0 4px}p{color:#c2cfda;overflow-wrap:anywhere}
       .analysis p{font-size:12px;margin:5px 0 0;line-height:1.52}
+      .analysis .comparison{color:#e1eaf2;font-size:12px;line-height:1.48}
+      .analysis .forecast{margin:10px 0 6px;display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:5px}
+      .forecast span{color:#d4dfee;font-size:11px;font-variant-numeric:tabular-nums}
+      .forecast span[data-direction=up]{color:#8ce7c2}.forecast span[data-direction=down]{color:#ffb18b}
       .row{margin-top:5px;font-size:12px;border-radius:8px;background:#1c2935;padding:7px 9px;justify-content:space-between}
       .row:first-of-type{background:#19332f;color:#adf4db} .row span{overflow-wrap:anywhere} .row b{font-variant-numeric:tabular-nums}
       .reply{font-size:11px;color:#b5c2d1;margin-top:9px;justify-content:space-between}
@@ -221,10 +225,22 @@
       if (notify) void ask('stop').catch(() => {});
     }
     function showDecision(result) {
-      clear(result.reason);
+      clear(result.explanation ? '' : result.reason);
       pick.textContent = result.label;
       const top = result.alternatives?.[0];
-      if (top) element(options, 'p', 'Estimated win chances');
+      if (result.explanation) {
+        const { context, detail } = result.explanation;
+        element(options, 'p', [context, detail].filter(Boolean).join(' '), 'comparison');
+      }
+      if (top) {
+        const line = element(options, 'p', 'Estimated win chances', 'forecast');
+        if (result.change) {
+          const { turn, change } = result.change;
+          const delta = element(line, 'span', (change > 0 ? '+' : '') + change + ' pts vs turn ' + turn);
+          delta.dataset.direction = change > 0 ? 'up' : change < 0 ? 'down' : 'same';
+          delta.title = 'Change since the previous turn you analyzed at this strength. Includes sampling variation.';
+        }
+      }
       for (const option of result.alternatives ?? []) {
         const row = element(options, 'div', '', 'row');
         element(row, 'span', option.label);
@@ -249,9 +265,10 @@
         }
         names.title = bar.title = 'Share of explored replies, including moves sampled to test the downside.';
         if (result.details) {
-          const details = element(replies, 'details');
+          const details = element(replies, 'details', '', 'search');
           const { simulations, moves } = result.details;
           element(details, 'summary', 'Search details · ' + simulations.toLocaleString() + ' simulations');
+          if (result.explanation) element(details, 'p', result.reason);
           if (result.alternatives?.every(a => a.immediate)) {
             element(details, 'h4', 'Faints before the next choice');
             const table = element(details, 'table');
@@ -285,6 +302,20 @@
           }
           element(details, 'p', 'These are possibilities, including Tera. Your opponent may have a different set.');
         }
+      }
+      if (result.closing) {
+        const { remaining, line, cover } = result.closing;
+        const plan = element(replies, 'details', '', 'closing');
+        element(plan, 'summary', 'Endgame plan · ' + remaining + (remaining === 1 ? ' foe left' : ' foes left'));
+        if (line) {
+          element(plan, 'h4', 'Finishing attack');
+          element(plan, 'p', line);
+        }
+        if (cover) {
+          element(plan, 'h4', 'Defensive cover');
+          element(plan, 'p', cover);
+        }
+        element(plan, 'p', 'Based on typing alone. Check HP, Speed, PP, abilities, items and possible Tera before committing.');
       }
     }
     async function decide(intent) {

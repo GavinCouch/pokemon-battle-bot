@@ -24,11 +24,31 @@ After a manual or partial choice, finish or cancel the decision in Showdown. Rec
 
 **Reading the estimates.** Search samples possible hidden teams and explores simultaneous actions. The percentages next to choices estimate outcomes in those simulations. The engine compares each option against the alternatives on the same sampled teams. Ranking also considers how often the search explored an option, the initial policy score and the number of teams where it could test the choice. The top pick can have a slightly lower win estimate. When that happens the panel explains why. The reply bar counts opponents’ actions explored, including deliberate tests of risky lines. Neither display is a calibrated forecast of this opponent. Choose a [time budget](mac.md) that leaves time on your clock. Other [formats](formats.md) use tactical scoring and omit the search budget.
 
+**Comparing the choices.** Suggestions include a short explanation when search has enough data. If the same move appears both with and without Tera, the panel compares those two estimates directly. Otherwise it compares the next option. It flags a small sample below 32 trials, highlights a difference of at least eight percentage points in the immediate faint rates when favorable, or explains the longer-term ranking. The cutoffs are display rules. They never affect move selection. A switch hint compares the incoming Pokémon’s typing with a move the search actually tested. The opponent may lack that move. Abilities, items, weather and special move mechanics can change what happens.
+
+**Tracking the game.** After another turn with a recommendation, the win estimate shows how many percentage points it has moved since the last analyzed turn with the same search strength. A replacement decision in the same turn updates the estimate and retains the earlier turn for comparison. A different budget starts a new comparison. This indicator uses the rounded estimate of the leading choice. It combines changes in position with sampling variation. The helper forgets it on disconnect. Local battle history is separate and optional.
+
 Open **Search details** to compare the immediate risks of up to three choices. **Our side** and **Foe** show the share of trials in which at least one Pokémon on that side fainted before the next input from either player. A double knockout counts in both columns. A pivot or forced switch can stop the count partway through a turn. Hover over a percentage for the underlying counts. A low trial count makes a percentage especially uncertain.
+
+**Endgame plan in Gen 9 OU.** Open this section under a suggestion to see an attack for later turns and which remaining opponent resists it. The panel checks your team’s moves against previewed species, removes fainted Pokémon and updates the matchups after Tera. When a surviving foe has shown an attack that hits one teammate super effectively and only one teammate resists it or is immune, the panel names that defender. It flags when the defender's Tera would sacrifice that protection.
+
+<img src="ou-endgame.png" alt="Gen 9 OU panel showing a possible closing line with Iron Valiant’s Close Combat against the six remaining opponents" width="338">
+
+These are type matchups. HP, Speed, abilities, items, PP, damage rolls and an unrevealed Tera can change the outcome. The tracker prefers attacks with at most one resistance or immunity. It skips incomplete previews, possible disguises and transformations. It may stay hidden when no line qualifies. The notes are computed after the engine chooses a move. They do not change its play or send extra orders.
 
 The top choice can win without scoring an immediate knockout. A safer attack, a switch or a setup move may leave a better position. Search allocates different numbers of trials and tests different replies for each choice, so the columns describe the explored lines. The panel also lists the opposing moves tested most often. A move keeps its name when used with Tera. The panel counts root choices across all sampled teams and our candidate actions, even when a knockout would prevent the reply. A high count means the search spent time on that possibility. Only moves actually shown in the battle log are confirmed.
 
 <img src="showdown-details.png" width="338" alt="The expanded panel compares immediate faint counts for both sides and lists the most tested opposing moves">
+
+## Battle history
+
+Open the extension and choose **Battle history**. Enable **Save results on this device** before connecting. After a two-player match ends, open the page again or choose **Refresh**. Filter by format or choose **Advice only** or **AI sent an order**. The cards and latest 30 results follow those filters. Win rate counts wins divided by all games shown, including ties.
+
+The extension keeps up to 200 summaries in this browser profile. Each one has a timestamp, format, result, turn count, number of requests with a suggestion or sent order, and first and last available estimates. Repeated advice on the same request counts once. Counts cover the connection, even for matches joined in progress. Turns cover the public battle log. A sent order can be canceled in Showdown. A recorded game can include human decisions. Use [controlled local comparisons](results.md) to assess playing strength.
+
+Recording starts off. It skips private windows, practice, multi-player seats beyond two, sessions with no advice or orders and battles that disconnect before a result. If the account, seat or final winner is ambiguous, no result is saved. The log, URL, room ID, team, individual moves, chat and player names stay out of the summary.
+
+Turn off recording to keep earlier summaries without adding new ones. **Clear history** removes all stored summaries after confirmation. Either action invalidates existing recording sessions, even if you immediately re-enable the setting. Reconnect to record a new match. No data is sent to a training service.
 
 ## What runs where
 
@@ -104,3 +124,9 @@ You can connect on a later turn. The helper reconstructs the position from the h
 Using the packaged OU build, Chrome joined an offline OU game as P2 on turn 9 with 125 earlier events. Edge joined the classic client on turn 8 of a Random Battle as P1 with 89 earlier events. Both used guided search, displayed alternatives and submitted exactly one legal order before pausing. The test deliberately started each request counter above 100.
 
 The updated Edge 159 run on the current client connected as P2 on OU turn 9 with 125 earlier events. It verified release on reload, reconnected, and completed the match on turn 15. The engine made nine legal decisions, including two forced replacements and one Tera. There were no corrected requests.
+
+### Checking the result history
+
+Use the offline browser commands above and pass `--history` for a full match. The test uses an isolated profile. It checks that recording starts off and confirms the stored result against the local referee. The Chromium test filters the table, verifies that disabling and re-enabling does not revive a pending record, and clears the data.
+
+The packaged extension recorded an OU game on the current client as P1 in Chrome and as P2 in both Edge and Firefox. Edge joined on turn seven. Brave recorded a Random Battle as P2 using the classic client. Those four offline games covered 75 accepted orders. A second Chrome run exercised the opt-in controls together with the spectator, cancellation and reload checks, with 29 accepted orders. These checks measure integration and privacy.

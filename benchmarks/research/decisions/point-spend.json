@@ -1,0 +1,59 @@
+{
+  "format": "gen9ou",
+  "revision": "fffbaec21d70695badea6bdf6b6c2d2747c56954",
+  "seed": 83202048,
+  "mode": "tera",
+  "pairs": 1000,
+  "nodes": 1024,
+  "worlds": 8,
+  "continuationNodes": 512,
+  "commands": [
+    [
+      "../tmp/bin/spend1",
+      "--ou-transfer",
+      "--ou-policy",
+      "models/ou/policy.safetensors",
+      "--value",
+      "models/random/value.safetensors",
+      "--stratified",
+      "--reply-weight",
+      "0.72",
+      "--tera-value",
+      "../ou-spending/models/research/spend.json"
+    ],
+    [
+      "../tmp/bin/main16",
+      "--ou-transfer",
+      "--ou-policy",
+      "models/ou/policy.safetensors",
+      "--value",
+      "models/random/value.safetensors",
+      "--stratified",
+      "--reply-weight",
+      "0.72"
+    ]
+  ],
+  "files": {
+    "../tmp/bin/spend1": "1810c33ad3234903902543066f5a1a47c25a121e8dbbdbdceb5f398a7c56a059",
+    "models/ou/policy.safetensors": "d62443b03038fb9d069f5a63f46f5b76aed2795594ffe1b9ac7f18f73f2c6d3a",
+    "models/random/value.safetensors": "422c81a3539be1cde65283dbaaf550e9e4cabd582f55c3be74ed18c0662a0dfd",
+    "../ou-spending/models/research/spend.json": "88a4eb42846f977260551a601f540aea79c9fb3b6320db12114f68f6072e1053",
+    "../tmp/bin/main16": "890d4cee6cd8b3592e5e7408dbabeb799469524481847f55e0eb174d3eb52f32"
+  },
+  "sourceGames": 2000,
+  "reached": 1267,
+  "eligible": 2506,
+  "solved": 0,
+  "changed": 168,
+  "continuations": 336,
+  "improved": 11,
+  "worsened": 18,
+  "sameOutcome": 139,
+  "deltaPerStart": -0.0035,
+  "delta95": [
+    -0.009,
+    0.0015
+  ],
+  "replicates": 10000,
+  "degenerate": false
+}

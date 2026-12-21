@@ -34,7 +34,40 @@ function showdownPage(operation = {}) {
     const log = battle.stepQueue;
     if (!Array.isArray(log)) return { error: 'No compatible Showdown battle log found.' };
     if (battle.ended || log.some(line => /^\|(?:win|tie)(?:\||$)/.test(line))) {
-      return { ended: true, error: 'Battle finished. Control released.' };
+      const closed = { ended: true, error: 'Battle finished. Control released.' };
+      // Never return names to the extension. Count only a terminal result
+      // attributable to the connected seat in a two-player room.
+      const track = operation.finishFor;
+      if (!track || track.room !== match[1] || track.gameType !== battle.gameType ||
+          !['singles','doubles','triples'].includes(battle.gameType) ||
+          !['p1','p2'].includes(track.seat)) return closed;
+      const id = name => String(name ?? '').toLowerCase().replace(/[^a-z0-9]/g,'');
+      const account = id(modern ? app.user?.userid : app.user?.get?.('userid'));
+      if (!account || room.request?.side?.id && room.request.side.id !== track.seat) return closed;
+      const roster = {};
+      let turns = 0;
+      let ending;
+      for (const line of log) {
+        if (typeof line !== 'string' || /[\r\n\0]/.test(line)) continue;
+        if (/^\|player\|p[12]\|/.test(line)) {
+          const bits = line.split('|');
+          const previous = roster[bits[2]], next = id(bits[3]);
+          if (previous && next && previous !== next) return closed;
+          if (next) roster[bits[2]] = next;
+        } else if (/^\|turn\|\d+$/.test(line)) turns = Math.max(turns, Number(line.slice(6)));
+        else if (/^\|(?:win\|[^|]+|tie\|?)$/.test(line)) {
+          if (ending) return closed;
+          ending = line;
+        }
+      }
+      if (roster[track.seat] !== account || !roster.p1 || !roster.p2 || roster.p1 === roster.p2 || !ending) return closed;
+      let result = 'tie';
+      if (ending.startsWith('|win|')) {
+        const winner = id(ending.slice(5));
+        if (winner !== roster.p1 && winner !== roster.p2) return closed;
+        result = winner === account ? 'win' : 'loss';
+      }
+      return { ...closed, outcome: { turns, result } };
     }
     const req = room.request;
     const side = req?.side;

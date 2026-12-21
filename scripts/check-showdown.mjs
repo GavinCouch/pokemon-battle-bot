@@ -9,6 +9,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { match } = require('../dist/src/battle.js');
 const { FORMATS } = require('../dist/src/formats.js');
+const { layout } = require('../dist/src/companion/layout.js');
 const { layoutMatch } = require('../dist/test/layout-match.js');
 const { tactical } = require('../dist/src/tactics/rank.js');
 
@@ -67,12 +68,23 @@ export async function offlineClient(ctx, client, generation) {
   await ctx.routeWebSocket('**/*', socket => socket.close());
   await ctx.route('**/*', route => {
     const req = route.request();
-    return route.fulfill(resolveFile(new URL(req.url()), req.method(), req.resourceType()));
+    const url = new URL(req.url());
+    if (url.protocol === 'chrome-extension:' && url.host === 'hnkdneieeochebeomaimnfekbmmjpcgo') {
+      return route.continue();
+    }
+    return route.fulfill(resolveFile(url, req.method(), req.resourceType()));
   });
   await ctx.addInitScript(socketFixture);
 }
 
-// A classic preview can expand a lead into the entire team order.
+// Classic can expand a preview into the entire roster. Keep every selected
+// lead for larger teams, including two in a Doubles Custom Game.
+export function previewCount(offer) {
+  const request = offer.view.request;
+  if (request.maxChosenTeamSize) return request.maxChosenTeamSize;
+  if (!offer.extended || !request.teamPreview) return 1;
+  return Math.min(layout(offer.snapshot.gameType).width, request.side.pokemon.length);
+}
 export function decodeOrder(cmd, room, step, size = 1, roster = 6) {
   const response = /^(?:\/choose |\/(?=team ))(.+)\|(\d+)$/.exec(cmd.slice(room.length + 1));
   assert(response, 'Unexpected client command ' + cmd);
@@ -80,7 +92,7 @@ export function decodeOrder(cmd, room, step, size = 1, roster = 6) {
   if (response[1].startsWith('team ')) {
     const raw = response[1].slice(5);
     const team = raw.split(raw.includes(',') || roster >= 10 ? ',' : '').map(Number);
-    assert(team.length >= size && team.every(n => n > 0 && n <= roster) &&
+    assert(team.length >= size && team.every(n => Number.isInteger(n) && n > 0 && n <= roster) &&
       new Set(team).size === team.length, 'Invalid preview order');
     return 'team ' + team.slice(0, size).join(roster >= 10 ? ',' : '');
   }
@@ -158,6 +170,14 @@ export async function checkShowdown({ ctx, page, values, popup, until, faults })
     await until(() => btn('suggest').isEnabled(), 'No ready request', 20000);
   };
   try {
+    const historyUrl = 'chrome-extension://hnkdneieeochebeomaimnfekbmmjpcgo/history.html';
+    if (values.history) {
+      await page.goto(historyUrl);
+      await page.waitForSelector('#save:enabled');
+      assert(!await page.isChecked('#save'));
+      await page.check('#save');
+      await page.waitForFunction(()=>document.getElementById('notice').innerText.includes('starts'));
+    }
     await offlineClient(ctx, client, showdown);
     await page.goto(url, { waitUntil: 'load', timeout: 45000 });
     const first = current();
@@ -234,7 +254,7 @@ export async function checkShowdown({ ctx, page, values, popup, until, faults })
       assert(our);
       const request = our.view.request;
       const roster = request.side.pokemon.length;
-      const picks = request.maxChosenTeamSize ?? (otherLayout && our.snapshot.gameType === 'triples' ? 3 : 1);
+      const picks = previewCount(our);
       const normalized = decodeOrder(cmd, room, requestID, picks, roster);
       if (request.teamPreview && request.maxChosenTeamSize && !our.extended) {
         assert([...normalized.slice(5)].every(c => our.legal.includes('team ' + c)));
@@ -333,7 +353,8 @@ export async function checkShowdown({ ctx, page, values, popup, until, faults })
     assert.equal((await moves()).length, 1, 'Suggestion submitted a choice');
     if (capture) await panel.screenshot({ path: join(capture, 'turn.png') });
     if (values['expect-details']) {
-      const details = panel.locator('details');
+      assert((await panel.locator('.comparison').innerText()).length > 15);
+      const details = panel.locator('details.search');
       const summary = details.locator('summary');
       assert.match(await summary.innerText(), /Search details · .+ simulations/);
       const first = details.locator('.trial').first();
@@ -357,6 +378,24 @@ export async function checkShowdown({ ctx, page, values, popup, until, faults })
       }
       assert(await details.evaluate(el => el.scrollWidth <= el.clientWidth));
       if (capture) await panel.screenshot({ path: join(capture, 'details.png') });
+      await summary.click();
+      const { closingPlan } = require('../dist/src/companion/closing.js');
+      const goal = format === 'gen9ou' && closingPlan(current().view);
+      const panelGoals = panel.locator('details.closing');
+      assert.equal(await panelGoals.count(), Number(!!goal));
+      if (goal) {
+        const title = panelGoals.locator('summary');
+        assert.match(await title.innerText(),new RegExp('Endgame plan · ' + goal.remaining + ' foe'));
+        await title.click();
+        const notes = await panelGoals.innerText();
+        for (const text of [goal.line,goal.cover].filter(Boolean)) assert(notes.includes(text));
+        assert(notes.includes('typing alone'));
+        assert(await panelGoals.evaluate(el => el.scrollWidth <= el.clientWidth));
+        if (capture) await panel.screenshot({ path: join(capture, 'endgame.png') });
+        console.log('Checked OU finishing attack and cover against the public view.');
+        await title.click();
+      }
+      await summary.click();
       const size = page.viewportSize();
       await page.setViewportSize({ width: 1170, height: 630 });
       // Resize may trigger history.replaceState on the selected URL.
@@ -397,6 +436,49 @@ export async function checkShowdown({ ctx, page, values, popup, until, faults })
     await panel.waitFor({ state: 'detached', timeout: 15000 });
     assert.equal((await moves()).length, step);
     assert.equal(ctx.pages().length, 1);
+    if (values.history) {
+      await page.goto(historyUrl);
+      await page.waitForSelector('#save:enabled');
+      assert(await page.isChecked('#save'));
+      await page.waitForFunction(async () => (await battleHistory.read()).games.length === 1);
+      await page.click('#reload');
+      await page.waitForSelector('#rows tr',{timeout:9000});
+      const recorded = await page.evaluate(async()=> (await battleHistory.read()).games);
+      assert.equal(recorded.length,1);
+      const [g]=recorded;
+      assert.equal(g.result,result.winner==='tie'?'tie':result.winner===side?'win':'loss');
+      assert.equal(g.format,format);
+      assert(g.turns>0 && g.played>0);
+      assert(!JSON.stringify(recorded).includes('battle-'));
+      if (capture) await page.screenshot({path:capture+'-history.png',fullPage:true});
+      await page.selectOption('#mode','advice');
+      assert.equal(await page.locator('#rows tr').count(),0);
+      await page.selectOption('#mode','sent');
+      assert.equal(await page.locator('#rows tr').count(),1);
+      await page.uncheck('#save');
+      await page.waitForFunction(()=>document.getElementById('notice').innerText.includes('off'));
+      assert.equal(await page.locator('#rows tr').count(),1);
+      const privacy = await page.evaluate(async () => {
+        await battleHistory.reset(true);
+        const {epoch} = await battleHistory.read();
+        const pending = battleHistory.create(epoch,'gen9ou');
+        battleHistory.note(pending, 1, true, 0.6);
+        await battleHistory.reset(false);
+        await battleHistory.reset(true);
+        await battleHistory.finish(pending, {turns: 17, result:'loss'});
+        await battleHistory.reset(false);
+        return (await battleHistory.read()).games.length;
+      });
+      assert.equal(privacy, 1, 'An expired opt-in saved a result after recording was re-enabled');
+      await page.click('#erase');
+      await page.click('#delete');
+      await page.waitForFunction(()=>document.getElementById('notice').innerText.includes('cleared'));
+      await page.reload();
+      await page.waitForSelector('#save:enabled');
+      assert(!await page.isChecked('#save'));
+      assert.equal(await page.locator('#rows tr').count(),0);
+      console.log('History opt-in, score, filters, disabled state and erase all verified');
+    }
     console.log('Completed local match through official client', {
       format, side, turns: result.turns, requests: step, forced, tera, switches, targets,
       correctedOrders, otherCorrections: result.unavailable - correctedOrders, unavailable: result.unavailable, result: result.winner,

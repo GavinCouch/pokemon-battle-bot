@@ -1,0 +1,91 @@
+{
+  "id": "diverse",
+  "games": 2000,
+  "wins": 1006,
+  "ties": 0,
+  "losses": 994,
+  "score": 0.503,
+  "margin": 0.006,
+  "score95": [
+    0.482,
+    0.523
+  ],
+  "margin95": [
+    -0.036,
+    0.046
+  ],
+  "replicates": 10000,
+  "degenerate": false,
+  "aheadPairs": 223,
+  "evenPairs": 560,
+  "behindPairs": 217,
+  "stability": {
+    "against": "even score",
+    "p1Delta": -0.009,
+    "p2Delta": 0.015,
+    "signFlipP": 0.8116306457867335,
+    "sections": [
+      {
+        "seed": 92012000,
+        "pairs": 100,
+        "delta": 0.03,
+        "remainingDelta": 0
+      },
+      {
+        "seed": 92012100,
+        "pairs": 100,
+        "delta": 0.02,
+        "remainingDelta": 0.001111
+      },
+      {
+        "seed": 92012200,
+        "pairs": 100,
+        "delta": -0.06,
+        "remainingDelta": 0.01
+      },
+      {
+        "seed": 92012300,
+        "pairs": 100,
+        "delta": 0.02,
+        "remainingDelta": 0.001111
+      },
+      {
+        "seed": 92012400,
+        "pairs": 100,
+        "delta": 0.045,
+        "remainingDelta": -0.001667
+      },
+      {
+        "seed": 92012500,
+        "pairs": 100,
+        "delta": -0.04,
+        "remainingDelta": 0.007778
+      },
+      {
+        "seed": 92012600,
+        "pairs": 100,
+        "delta": -0.065,
+        "remainingDelta": 0.010556
+      },
+      {
+        "seed": 92012700,
+        "pairs": 100,
+        "delta": 0.04,
+        "remainingDelta": -0.001111
+      },
+      {
+        "seed": 92012800,
+        "pairs": 100,
+        "delta": 0.01,
+        "remainingDelta": 0.002222
+      },
+      {
+        "seed": 92012900,
+        "pairs": 100,
+        "delta": 0.03,
+        "remainingDelta": 0
+      }
+    ]
+  },
+  "verdict": "inconclusive"
+}

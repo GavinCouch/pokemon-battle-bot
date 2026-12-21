@@ -1,0 +1,68 @@
+{
+  "format": "gen9ou",
+  "revision": "fffbaec21d70695badea6bdf6b6c2d2747c56954",
+  "cpu": "Apple M5 Pro",
+  "node": "v26.10.0",
+  "budgetMs": 50,
+  "pairs": 1000,
+  "workers": 2,
+  "variants": [
+    {
+      "id": "committee",
+      "seed": 92029000,
+      "pool": "extended",
+      "baseline": "db4793f3b399529d83f7853f89c1479c9d03e0ea",
+      "candidate": "373acb3f49d676543917c2673f9e104b7390368c",
+      "branch": "stage-6-ou-policy-ensemble",
+      "a": {
+        "name": "search",
+        "command": [
+          "../tmp/bin/committee1",
+          "--worlds",
+          "8",
+          "--ou-transfer",
+          "--ou-policy",
+          "models/ou/policy.safetensors",
+          "--value",
+          "models/random/value.safetensors",
+          "--stratified",
+          "--reply-weight",
+          "0.72",
+          "--ou-member-a",
+          "../ou-league/models/research/league-4096.safetensors",
+          "--ou-member-b",
+          "../ou-pop/models/research/population-4000.safetensors"
+        ],
+        "budgetMs": 50
+      },
+      "b": {
+        "name": "search-reference",
+        "command": [
+          "../tmp/bin/main16",
+          "--worlds",
+          "8",
+          "--ou-transfer",
+          "--ou-policy",
+          "models/ou/policy.safetensors",
+          "--value",
+          "models/random/value.safetensors",
+          "--stratified",
+          "--reply-weight",
+          "0.72"
+        ],
+        "budgetMs": 50
+      },
+      "files": {
+        "../tmp/bin/committee1": "b07a0c80c76476c55e20bc96b6a526c1e8992b8d1177dc83e2034b9a6ff45a5e",
+        "models/ou/policy.safetensors": "d62443b03038fb9d069f5a63f46f5b76aed2795594ffe1b9ac7f18f73f2c6d3a",
+        "models/random/value.safetensors": "422c81a3539be1cde65283dbaaf550e9e4cabd582f55c3be74ed18c0662a0dfd",
+        "../ou-league/models/research/league-4096.safetensors": "1b116ba067ee76e2544a89e203184f574f13e46c7304860a05fe8ae45ab438a6",
+        "../ou-pop/models/research/population-4000.safetensors": "4e2feccb0e983ea61fea325d111bb67a697b14751d90ca3417407979ac088704",
+        "../tmp/bin/main16": "890d4cee6cd8b3592e5e7408dbabeb799469524481847f55e0eb174d3eb52f32"
+      },
+      "start": 1797821891181,
+      "checkedAt": null,
+      "identity": "c485f1b29c77ee8c7c50a28eb3586c7d51018b7b549210e74ac154a330ad914f"
+    }
+  ]
+}

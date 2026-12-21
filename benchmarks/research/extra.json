@@ -1,0 +1,222 @@
+{
+  "format": "gen9ou",
+  "revision": "fffbaec21d70695badea6bdf6b6c2d2747c56954",
+  "cpu": "Apple M5 Pro",
+  "node": "v26.10.0",
+  "budgetMs": 50,
+  "pairs": 1000,
+  "workers": 1,
+  "variants": [
+    {
+      "id": "continuation",
+      "seed": 92016000,
+      "pool": "extended",
+      "baseline": "a166b8597001d713693e5580fe734705b673d69c",
+      "candidate": "ea0aabe162620d4c58d0a4e7245b2bc2773b3825",
+      "branch": "stage-6-search-priors",
+      "a": {
+        "name": "search",
+        "command": [
+          "../tmp/bin/prior2",
+          "--worlds",
+          "8",
+          "--ou-transfer",
+          "--ou-policy",
+          "models/ou/policy.safetensors",
+          "--value",
+          "models/random/value.safetensors",
+          "--stratified",
+          "--reply-weight",
+          "0.72",
+          "--continuation",
+          "../ou-priors/benchmarks/stage-6/ou/continuation/continuation.safetensors"
+        ],
+        "budgetMs": 50
+      },
+      "b": {
+        "name": "search-reference",
+        "command": [
+          "../tmp/bin/main16",
+          "--worlds",
+          "8",
+          "--ou-transfer",
+          "--ou-policy",
+          "models/ou/policy.safetensors",
+          "--value",
+          "models/random/value.safetensors",
+          "--stratified",
+          "--reply-weight",
+          "0.72"
+        ],
+        "budgetMs": 50
+      },
+      "files": {
+        "../tmp/bin/prior2": "f1e2daffcd72967fc14925bae0ba1ea8517916357b97e8f361d566a29b5d4af8",
+        "models/ou/policy.safetensors": "d62443b03038fb9d069f5a63f46f5b76aed2795594ffe1b9ac7f18f73f2c6d3a",
+        "models/random/value.safetensors": "422c81a3539be1cde65283dbaaf550e9e4cabd582f55c3be74ed18c0662a0dfd",
+        "../ou-priors/benchmarks/stage-6/ou/continuation/continuation.safetensors": "dc912b096e653edda42c1e07b863d97ef131172b158ed5e39a205b31b4be5f8b",
+        "../tmp/bin/main16": "890d4cee6cd8b3592e5e7408dbabeb799469524481847f55e0eb174d3eb52f32"
+      },
+      "start": 1797808535925,
+      "checkedAt": null,
+      "identity": "b3e676cff80da1e9cf2c38e4556b4336146dd69e0978c2f7de0d5f49dd86f430"
+    },
+    {
+      "id": "rosters",
+      "seed": 92017000,
+      "pool": "extended",
+      "baseline": "a166b8597001d713693e5580fe734705b673d69c",
+      "candidate": "6ea7d228ed8a3f8ded6abca73466ddc01d23fc1a",
+      "branch": "stage-6-ou-diversity",
+      "a": {
+        "name": "search",
+        "command": [
+          "../tmp/bin/main16",
+          "--worlds",
+          "8",
+          "--ou-transfer",
+          "--ou-policy",
+          "../ou-variety/models/research/variety-1500.safetensors",
+          "--value",
+          "models/random/value.safetensors",
+          "--stratified",
+          "--reply-weight",
+          "0.72"
+        ],
+        "budgetMs": 50
+      },
+      "b": {
+        "name": "search-reference",
+        "command": [
+          "../tmp/bin/main16",
+          "--worlds",
+          "8",
+          "--ou-transfer",
+          "--ou-policy",
+          "models/ou/policy.safetensors",
+          "--value",
+          "models/random/value.safetensors",
+          "--stratified",
+          "--reply-weight",
+          "0.72"
+        ],
+        "budgetMs": 50
+      },
+      "files": {
+        "../tmp/bin/main16": "890d4cee6cd8b3592e5e7408dbabeb799469524481847f55e0eb174d3eb52f32",
+        "../ou-variety/models/research/variety-1500.safetensors": "cce371f026547e135a73a90bacbe8171b4fa2e4af3e812e5ed1ce40e33e4fc2b",
+        "models/random/value.safetensors": "422c81a3539be1cde65283dbaaf550e9e4cabd582f55c3be74ed18c0662a0dfd",
+        "models/ou/policy.safetensors": "d62443b03038fb9d069f5a63f46f5b76aed2795594ffe1b9ac7f18f73f2c6d3a"
+      },
+      "start": 1797810671765,
+      "checkedAt": null,
+      "identity": "ae1b72f980db7bc2250d417b10b33031ccef4aced7818a558b05d4771e046cee"
+    },
+    {
+      "id": "spend",
+      "seed": 92015000,
+      "pool": "extended",
+      "baseline": "a166b8597001d713693e5580fe734705b673d69c",
+      "candidate": "51dd7dfef5113b50796d7bade5b09ad74146b431",
+      "branch": "stage-6-tera-value",
+      "a": {
+        "name": "search",
+        "command": [
+          "../tmp/bin/spend1",
+          "--worlds",
+          "8",
+          "--ou-transfer",
+          "--ou-policy",
+          "models/ou/policy.safetensors",
+          "--value",
+          "models/random/value.safetensors",
+          "--stratified",
+          "--reply-weight",
+          "0.72",
+          "--tera-value",
+          "../ou-spending/models/research/spend.json"
+        ],
+        "budgetMs": 50
+      },
+      "b": {
+        "name": "search-reference",
+        "command": [
+          "../tmp/bin/main16",
+          "--worlds",
+          "8",
+          "--ou-transfer",
+          "--ou-policy",
+          "models/ou/policy.safetensors",
+          "--value",
+          "models/random/value.safetensors",
+          "--stratified",
+          "--reply-weight",
+          "0.72"
+        ],
+        "budgetMs": 50
+      },
+      "files": {
+        "../tmp/bin/spend1": "1810c33ad3234903902543066f5a1a47c25a121e8dbbdbdceb5f398a7c56a059",
+        "models/ou/policy.safetensors": "d62443b03038fb9d069f5a63f46f5b76aed2795594ffe1b9ac7f18f73f2c6d3a",
+        "models/random/value.safetensors": "422c81a3539be1cde65283dbaaf550e9e4cabd582f55c3be74ed18c0662a0dfd",
+        "../ou-spending/models/research/spend.json": "88a4eb42846f977260551a601f540aea79c9fb3b6320db12114f68f6072e1053",
+        "../tmp/bin/main16": "890d4cee6cd8b3592e5e7408dbabeb799469524481847f55e0eb174d3eb52f32"
+      },
+      "start": 1797811513809,
+      "checkedAt": null,
+      "identity": "228edb5d46a6e9598253da587c795b02ddae0bd237bca9135b509fc87c136193"
+    },
+    {
+      "id": "response",
+      "seed": 92018000,
+      "pool": "extended",
+      "baseline": "a166b8597001d713693e5580fe734705b673d69c",
+      "candidate": "e316611cf93d3f34ae34c5ac15998fb89a8cdfd7",
+      "branch": "stage-4-response-adjustment",
+      "a": {
+        "name": "search",
+        "command": [
+          "../tmp/bin/response1",
+          "--worlds",
+          "8",
+          "--ou-transfer",
+          "--ou-policy",
+          "models/ou/policy.safetensors",
+          "--value",
+          "models/random/value.safetensors",
+          "--stratified",
+          "--reply-weight",
+          "0.72",
+          "--adjust-replies"
+        ],
+        "budgetMs": 50
+      },
+      "b": {
+        "name": "search-reference",
+        "command": [
+          "../tmp/bin/main16",
+          "--worlds",
+          "8",
+          "--ou-transfer",
+          "--ou-policy",
+          "models/ou/policy.safetensors",
+          "--value",
+          "models/random/value.safetensors",
+          "--stratified",
+          "--reply-weight",
+          "0.72"
+        ],
+        "budgetMs": 50
+      },
+      "files": {
+        "../tmp/bin/response1": "48c8c388483a234d4bada9172edb80d7652816c9dae66f315f37b7c08adb2e46",
+        "models/ou/policy.safetensors": "d62443b03038fb9d069f5a63f46f5b76aed2795594ffe1b9ac7f18f73f2c6d3a",
+        "models/random/value.safetensors": "422c81a3539be1cde65283dbaaf550e9e4cabd582f55c3be74ed18c0662a0dfd",
+        "../tmp/bin/main16": "890d4cee6cd8b3592e5e7408dbabeb799469524481847f55e0eb174d3eb52f32"
+      },
+      "start": 1797811731157,
+      "checkedAt": null,
+      "identity": "45aa57792edebcb210cf53a6e4b9f432542ca434ae06e8d3def3be0fdba2ca43"
+    }
+  ]
+}

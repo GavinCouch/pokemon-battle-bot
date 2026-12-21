@@ -1,0 +1,19 @@
+{
+  "revision": "fffbaec21d70695badea6bdf6b6c2d2747c56954",
+  "sourceTeams": 20762,
+  "sourceRosters": 20501,
+  "distinctAcrossManifests": 1000,
+  "results": [
+    {
+      "id": "committee",
+      "seed": 92029000,
+      "pool": "extended",
+      "pairs": 1000,
+      "teams": 2000,
+      "overlaps": 0,
+      "baseMatches": 52,
+      "duplicateRosters": 0,
+      "draws": "a1a08f8dc56d48ab47a53620df890430cad34692da2c7e9a65022bb0faff16cb"
+    }
+  ]
+}

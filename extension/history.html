@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Battle history · Battle Studio</title>
+<link rel="stylesheet" href="history.css">
+<script defer src="records.js"></script>
+<script defer src="history.js"></script>
+</head>
+<body>
+<header><div><i aria-hidden="true"></i>Battle Studio</div><span>THIS PROFILE</span></header>
+<main>
+  <h1>Battle history</h1>
+  <p>See how your connected games ended. Results include human decisions and games joined in progress.</p>
+  <section class="settings">
+    <div><label><input id="save" type="checkbox" disabled> Save results on this device</label>
+    <p>For new connections in this browser profile. Keep up to 200 summaries. Turning this off stops recording and keeps earlier results.</p></div>
+    <button id="erase" disabled>Clear history</button>
+  </section>
+  <p id="notice" role="status"></p>
+  <div class="filters"><label for="format">Format</label><select id="format"></select>
+    <label for="mode">Orders</label><select id="mode">
+      <option value="all">All games</option><option value="sent">AI sent an order</option><option value="advice">Advice only</option>
+    </select>
+    <button id="reload">Refresh</button>
+  </div>
+  <section class="metrics" aria-live="polite">
+    <div>Games<b id="games">0</b></div><div>Wins · losses · ties<b id="record">—</b></div>
+    <div>Win rate<b id="percent">—</b></div><div>Mean turns<b id="turns">—</b></div>
+  </section>
+  <section id="timeline" hidden><h2>Latest 30 games</h2><div id="marks"></div><small>Oldest to newest · W win, L loss, T tie</small></section>
+  <div id="empty"><h2>No recorded games</h2>
+    <p>Enable local history before connecting. A result appears when Battle Studio sees the end of a supported two-player match in the selected tab.</p></div>
+  <div id="list" hidden><table><thead><tr><th>Date</th><th>Format</th><th>Result</th><th>Turns</th><th>Suggested</th><th>Sent</th><th>First → last estimate</th></tr></thead><tbody id="rows"></tbody></table></div>
+  <footer><p>Win rate is wins divided by games, including ties. Estimates are the first and last available AI estimates during that connection. Sent counts orders the client confirmed sending. A player can still cancel an order. These summaries cannot establish the bot’s independent win rate.</p>
+    <p>No usernames, room IDs, teams, chat or individual moves are stored. Private windows, practice rooms, four-player battles and matches disconnected before the result are excluded.</p>
+    <p><b>Unauthorized online automation can get you banned.</b> Follow Showdown’s rules, respect consent and use assistance only where allowed.</p></footer>
+</main>
+<dialog id="confirm"><h2>Clear recorded games?</h2><p>This permanently removes the summaries in this profile.</p>
+  <form method="dialog"><button value="cancel" autofocus>Cancel</button><button id="delete" value="erase">Clear all</button></form></dialog>
+</body>
+</html>

@@ -1,0 +1,209 @@
+{
+  "revision": "fffbaec21d70695badea6bdf6b6c2d2747c56954",
+  "format": "gen9ou",
+  "seed": 92011000,
+  "pairs": 1000,
+  "player": "search",
+  "opponent": "search-reference",
+  "source": "0cc5551c557bbab3a31b73bb8fb0b08fdbf713094a15cdb7a95cd445f45195ae",
+  "offset": 0,
+  "size": 750,
+  "all": 750,
+  "nodes": 512,
+  "command": [
+    "../tmp/bin/main16",
+    "--ou-transfer",
+    "--ou-policy",
+    "models/ou/policy.safetensors",
+    "--value",
+    "models/random/value.safetensors",
+    "--stratified",
+    "--reply-weight",
+    "0.72",
+    "--focus-replies",
+    "--worlds",
+    "8",
+    "--nodes",
+    "512",
+    "--threads",
+    "1"
+  ],
+  "files": {
+    "../tmp/bin/main16": "890d4cee6cd8b3592e5e7408dbabeb799469524481847f55e0eb174d3eb52f32",
+    "models/ou/policy.safetensors": "d62443b03038fb9d069f5a63f46f5b76aed2795594ffe1b9ac7f18f73f2c6d3a",
+    "models/random/value.safetensors": "422c81a3539be1cde65283dbaaf550e9e4cabd582f55c3be74ed18c0662a0dfd"
+  },
+  "selected": "4b45358272d1f13b880263545ae4d604edee6125837fb62d4aefb3944ebbef62",
+  "losses": 750,
+  "omitted": {
+    "no-estimate": 0,
+    "no-ranking": 0,
+    "forced": 26
+  },
+  "continuations": 1448,
+  "events": 935435,
+  "total": {
+    "n": 724,
+    "better": 115,
+    "worse": 41,
+    "same": 568,
+    "controlPoints": 87,
+    "alternativePoints": 161
+  },
+  "byAction": {
+    "differentMove": {
+      "n": 459,
+      "better": 65,
+      "worse": 14,
+      "same": 380,
+      "controlPoints": 42,
+      "alternativePoints": 93
+    },
+    "stayIn": {
+      "n": 79,
+      "better": 19,
+      "worse": 5,
+      "same": 55,
+      "controlPoints": 12,
+      "alternativePoints": 26
+    },
+    "switchInstead": {
+      "n": 111,
+      "better": 17,
+      "worse": 8,
+      "same": 86,
+      "controlPoints": 16,
+      "alternativePoints": 25
+    },
+    "spendTera": {
+      "n": 21,
+      "better": 3,
+      "worse": 5,
+      "same": 13,
+      "controlPoints": 5,
+      "alternativePoints": 3
+    },
+    "differentSwitch": {
+      "n": 45,
+      "better": 9,
+      "worse": 8,
+      "same": 28,
+      "controlPoints": 11,
+      "alternativePoints": 12
+    },
+    "saveTera": {
+      "n": 9,
+      "better": 2,
+      "worse": 1,
+      "same": 6,
+      "controlPoints": 1,
+      "alternativePoints": 2
+    }
+  },
+  "byEvent": {
+    "incomingCriticalHit": {
+      "n": 77,
+      "better": 10,
+      "worse": 3,
+      "same": 64,
+      "controlPoints": 10,
+      "alternativePoints": 17
+    },
+    "other": {
+      "n": 79,
+      "better": 10,
+      "worse": 6,
+      "same": 63,
+      "controlPoints": 11,
+      "alternativePoints": 15
+    },
+    "ownMiss": {
+      "n": 41,
+      "better": 11,
+      "worse": 5,
+      "same": 25,
+      "controlPoints": 5,
+      "alternativePoints": 11
+    },
+    "opponentImmunity": {
+      "n": 17,
+      "better": 2,
+      "worse": 0,
+      "same": 15,
+      "controlPoints": 0,
+      "alternativePoints": 2
+    },
+    "ownSwitch": {
+      "n": 108,
+      "better": 26,
+      "worse": 13,
+      "same": 69,
+      "controlPoints": 21,
+      "alternativePoints": 34
+    },
+    "ownKnockout": {
+      "n": 196,
+      "better": 31,
+      "worse": 7,
+      "same": 158,
+      "controlPoints": 19,
+      "alternativePoints": 43
+    },
+    "opponentTera": {
+      "n": 35,
+      "better": 2,
+      "worse": 0,
+      "same": 33,
+      "controlPoints": 1,
+      "alternativePoints": 3
+    },
+    "opponentSwitch": {
+      "n": 67,
+      "better": 8,
+      "worse": 2,
+      "same": 57,
+      "controlPoints": 9,
+      "alternativePoints": 15
+    },
+    "ownTera": {
+      "n": 32,
+      "better": 5,
+      "worse": 3,
+      "same": 24,
+      "controlPoints": 6,
+      "alternativePoints": 8
+    },
+    "unableToMove": {
+      "n": 35,
+      "better": 1,
+      "worse": 0,
+      "same": 34,
+      "controlPoints": 2,
+      "alternativePoints": 3
+    },
+    "status": {
+      "n": 16,
+      "better": 6,
+      "worse": 0,
+      "same": 10,
+      "controlPoints": 0,
+      "alternativePoints": 6
+    },
+    "opponentSetup": {
+      "n": 13,
+      "better": 2,
+      "worse": 1,
+      "same": 10,
+      "controlPoints": 1,
+      "alternativePoints": 2
+    },
+    "failedMove": {
+      "n": 8,
+      "better": 1,
+      "worse": 1,
+      "same": 6,
+      "controlPoints": 2,
+      "alternativePoints": 2
+    }
+  }
+}

@@ -55,7 +55,7 @@ const { firefoxId } = await import('../dist/src/companion/native.js');
 const manifestPath = join(firefox, 'manifest.json');
 const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
 delete manifest.key;
-manifest.background = { scripts: ['showdown.js', 'site-worker.js', manifest.background.service_worker] };
+manifest.background = { scripts: ['showdown.js', 'records.js', 'site-worker.js', manifest.background.service_worker] };
 manifest.browser_specific_settings = {
   gecko: { id: firefoxId, strict_min_version: '140.0', data_collection_permissions: { required: ['none'] } },
 };
@@ -111,4 +111,9 @@ const zip = join(out, 'Battle-Studio-' + process.arch + '.zip');
 command('ditto', ['-c', '-k', '--keepParent', app, zip]);
 const sha = createHash('sha256').update(readFileSync(zip)).digest('hex');
 writeFileSync(zip + '.sha256', sha + '  Battle-Studio-' + process.arch + '.zip\n');
-console.log('Packaged', zip, sha);
+const installer = readFileSync('mac/install.command.in', 'utf8')
+  .replace('@ARCH@', process.arch).replace('@SHA256@', sha);
+const target = join(out, 'Install or Update.command');
+writeFileSync(target, installer, { mode: 0o755 });
+command('/bin/zsh', ['-fn', target]);
+console.log('Packaged', zip, sha, target);

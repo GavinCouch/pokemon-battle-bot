@@ -5,12 +5,22 @@
 
 Connect the extension to your existing [Pokémon Showdown](https://play.pokemonshowdown.com/) battle. The browser launches the local AI when needed. The [website guide](website.md) explains the controls, privacy and offline testing.
 
+## Install or update from a trusted local build
+
+Keep **Install or Update.command** beside the matching **Battle-Studio-arm64.zip**. On Intel the build uses **Battle-Studio-x64.zip**. Leave the archive zipped. Quit Battle Studio, stop local practice and disconnect the extension before upgrading. Double-click the command in Finder. It checks the exact archive digest, the app identifier and the local signature before installing **Battle Studio.app** in your own Applications folder and opening setup. There is no administrator prompt, network updater or background restart.
+
+The first time, choose the browsers, register the helper and load the extension as in steps 3–5 below. When an update keeps the same path, reload the extension in each profile. If switching from a manually installed copy at another path, register the helper again and load the new extension folder. Keep only one active copy per profile. The extension remains under your control.
+
+The installer keeps the previous app in a dated **Battle Studio Backup** folder beside the new app, with a `.previous` suffix. Reinstalling an identical build skips the backup. It refuses to replace a symlink, an unrecognized app or a modified signed bundle. To roll back, disconnect first, quit the setup app, move the current app aside, and restore the saved copy as `~/Applications/Battle Studio.app`. Reload each extension. If the installer was interrupted, check for a previous copy and a remaining `.battle-studio-install` lock. Remove an empty lock only after confirming no other installer is open.
+
+The signature is ad hoc. It provides local integrity checking. Anyone who can replace both files can substitute their own build. Use a source you trust. macOS may block unnotarized downloads. You can build the app locally from reviewed source below. Running `"runs/mac/Install or Update.command" --no-open` installs without opening setup.
+
 ## Build and install once
 
 The app targets macOS 13.5 or newer. The tested build runs on Apple silicon. Chrome, Edge and Brave can keep the unpacked extension installed. Firefox supports a temporary install for the current browser session. Safari is unsupported.
 
 1. In a checkout on your Mac, install Node.js 22.18 or newer, npm and the Xcode Command Line Tools. Run the commands below. This step downloads the pinned simulator and a checksum-verified Node.js 24 runtime.
-2. Unzip the archive from the new output directory and put **Battle Studio.app** in Applications. Local builds are ad hoc signed. They have no Apple Developer ID or notarization. If macOS rejects a downloaded build, build from the source you reviewed.
+2. Launch **Install or Update.command** in the new output directory. For a manual install, unzip the archive and put **Battle Studio.app** in Applications. Local builds are ad hoc signed. They have no Apple Developer ID or notarization. If macOS rejects a downloaded build, build from the source you reviewed.
 3. Open Battle Studio and choose **Chrome and Brave**, **Microsoft Edge**, **Firefox**, or a combination. Select **Install helper**. The app registers one native messaging host per selected browser for your macOS account.
 4. For Chrome, Brave or Edge, select **Copy folder path** in the Mac app. Open `chrome://extensions`, `brave://extensions` or `edge://extensions`. Enable **Developer mode** and choose **Load unpacked**. Press ⇧⌘G, paste the folder path and select **Extension**. Repeat in each browser profile where you want the bot. Pin its toolbar icon.
 5. For Firefox, use **Copy Firefox manifest path** in the Mac app. Open `about:debugging#/runtime/this-firefox` and select **Load Temporary Add-on**. Press ⇧⌘G and paste the path to `Firefox/manifest.json`. Repeat this step after each browser restart. The [temporary installation](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/Temporary_Installation_in_Firefox) lasts only for the current Firefox session. Helper registration persists.
@@ -23,6 +33,8 @@ npm run engine:build
 npm run engine:test
 npm run mac:build -- --current --out runs/mac --search engine/target/release/search --hybrid engine/target/release/hybrid
 ```
+
+To check the installer in an isolated temporary home, run `node scripts/check-install.mjs runs/mac`. Append the path to an earlier ZIP to exercise upgrade and recovery. This never opens the app or registers a browser.
 
 On macOS, [Brave looks for native helpers in Chrome's folder](https://github.com/brave/brave-core/blob/master/app/brave_main_delegate.cc). Installing or removing that helper affects both browsers. Install the extension only in profiles where you want it. Each profile still needs its own active-tab grant.
 
@@ -40,11 +52,25 @@ The build includes the [Gen 9 OU policy](ou-learning.md), the [Random Battle pol
 
 On a high-core-count Mac Studio, use Maximum to explore more opponent teams in parallel. A single forced choice returns immediately. Different clocks and scheduling can change which action wins the search. Maximum is the largest compute budget. Its win rate depends on the opponent.
 
+## Review a Gen 9 OU team
+
+Select **Analyze a Gen 9 OU team** in the extension. Paste one team in Showdown's text export format and choose **Analyze team**, or start with **Try example**. The helper validates one to six sets against the pinned OU rules. A partial team can be useful while building. Nothing is saved or submitted.
+
+- Choose an incoming type to identify exposed teammates, resistances, immunities and attacks against a single-type opponent.
+- Choose a Tera user to recalculate the team. Changed cells show the original and new multipliers. Stealth Rock assumes a future switch into an intact hazard and shows nominal damage before rounding.
+- Check Speed, hazard setting and removal, pivoting, priority and speed control. These checks use the pasted sets. Replacing a move and analyzing again lets you compare roles before using a team.
+
+The type chart assumes a neutral field, the listed items and common defensive abilities. Special moves, changed items, weather and opposing abilities can override it. A resistance by itself does not guarantee a safe switch. The [example review](team-review.png) uses an independently generated local team.
+
+This tool uses a single native message. It does not read your tab, write to the teambuilder, start a practice server, or change the battle policy.
+
 ## Connect to a website battle
 
 1. On [play.pokemonshowdown.com](https://play.pokemonshowdown.com/), select your player room where AI use is permitted. Wait for a battle request.
 2. Choose **Connect to battle** in the toolbar. Check the displayed format, player side and engine. The browser starts the Mac helper. You can leave the setup app closed.
 3. Start with **Suggest**. The panel is movable and can be minimized. **Suggest each turn** updates it without playing. The two play controls submit orders. Use **Pause**, Escape or a manual click to take over, and **Stop** to disconnect. [Full controls and limits](website.md).
+
+To keep an optional local record of completed website battles, open [Battle history](website.md#battle-history) in the extension. Each browser profile has independent settings and data.
 
 ## Optional local practice
 

@@ -3,19 +3,29 @@
 > [!WARNING]
 > **Unauthorized online automation can get your account banned.** Follow [Showdown’s bot policy](https://www.smogon.com/forums/threads/initial-policy-on-bots.3789528/), register your bot as required and respect opponent consent. Never use AI help in tournaments or other prohibited matches. The extension does not check your registration. You are responsible for permission before using suggestions or automated play.
 
-**Battle Studio** brings a local battle AI to your selected [Pokémon Showdown](https://play.pokemonshowdown.com/) tab. [Install the Mac companion](docs/mac.md), open the extension in your battle and choose **Connect to battle**. The browser starts the AI on your Mac. There is no separate Showdown server to run. Training is focused on **Gen 9 OU**. The engine also supports Random Battles and [other battle formats](docs/formats.md), including doubles, triples and four-player matches.
+**Battle Studio** brings a local battle AI to your selected [Pokémon Showdown](https://play.pokemonshowdown.com/) tab. [Install or update the Mac companion](docs/mac.md), open the extension in your battle and choose **Connect to battle**. The browser starts the AI on your Mac. There is no separate Showdown server to run. Training is focused on **Gen 9 OU**. The engine also supports Random Battles and [other battle formats](docs/formats.md), including doubles, triples and four-player matches.
 
 <img src="docs/showdown-panel.png" alt="The Battle Studio extension in a Gen 9 OU match shows a recommended move, alternatives, simulated replies and manual controls" width="338">
 
 Use **Suggest** for advice or **Suggest each turn** to keep it current without submitting anything. **Play one turn** submits the current decision and pauses. **Autoplay** is off until you enable it and stays with that seat in that tab. Press **Escape** or **Pause** to take over. **Stop** releases the connection. [See how the extension handles your battle](docs/website.md).
 
+Before a battle, [review a Gen 9 OU team](docs/mac.md#review-a-gen-9-ou-team) from the extension. Paste a Showdown export to check legality, coverage, entry damage and Speed. Change the Tera user to see how the matchup changes.
+
+To track completed games, open **[Battle history](docs/website.md#battle-history)** before connecting. Recording is off by default. You can filter summaries by format and whether the AI sent orders.
+
 All automated tests, training and benchmarks use local simulations. **Local practice** is optional.
 
 ## Measured results
 
+[Explore the local results](docs/results.md) by format, opponent and search budget. The report shows each build separately and recomputes uncertainty from the recorded pairs.
+
 **Gen 9 OU** uses a [dedicated policy](models/ou/) trained by playing both sides of local matches. The packaged checkpoint learned from 43,008,000 positions and won [1,972 of 2,048 development games](benchmarks/stage-6/ou/learning/) against Pikapro’s Simple player without search. In a separate [local Showdown experiment](benchmarks/stage-6/ou/guidance/), adding guidance from the earlier Random Battle models to OU search won 1,294 of 2,000 games against plain search (64.70%, paired 95% interval 62.70–66.60%). The two tests used different opponents and engines.
 
-**69.85% against Foul Play.** The guided player won [1,397 of 2,000 Gen 9 Random Battles](benchmarks/stage-5/foul/summary.json) with no ties or fallback choices. The paired 95% interval was **67.95–71.85%**. Each player had a soft 100 ms target on the same CPU. Median time was 98.60 ms for guided search and 92.08 ms for Foul Play. See [the comparison](benchmarks/stage-5/#guided-search-against-foul-play) for overruns, rules and limitations.
+Against [Metamon Alakazam in Gen 9 OU](benchmarks/stage-6/ou/public/), the earlier search engine won **1,177 of 2,000 games** (58.85%, paired 95% interval 56.80–60.85%) with both sides using a soft 100 ms target. This CPU configuration used a strict legal-action mask and random leads for Alakazam. Neither player needed a fallback. Pokerus remains unverified.
+
+An [experimental search setting](benchmarks/stage-6/ou/guidance/#focused-replies-with-a-100-ms-target) gives more attention to likely replies. With the same OU policy and soft 100 ms target on both sides, it won **1,200 of 2,000 games** against the earlier standard search (60.00%, paired 95% interval 58.05–61.90%). That setting remains under review.
+
+**69.85% against Foul Play.** The guided player won [1,397 of 2,000 Gen 9 Random Battles](benchmarks/stage-5/foul/summary.json) with no ties or fallback choices. The paired 95% interval was **67.95–71.85%**. Each player had a soft 100 ms target on the same CPU. Median time was 98.60 ms for guided search and 92.08 ms for Foul Play. See [the comparison](benchmarks/stage-5/#guided-search-against-foul-play) for overruns, rules and limitations. At a [one-second target](benchmarks/stage-5/timed/#foul-play), guided search won 1,290 of 2,000 games (64.50%). Counting all three opponent fallback games as losses gives 64.35%.
 
 In [6,000 seat-swapped battles](benchmarks/stage-5/README.md), the learned player with search won **1,109 of 2,000 against search alone** (55.45%, paired 95% interval 53.40–57.45%) and **1,367 of 2,000 against the neural policy alone** (68.35%, 66.40–70.25%). The neural policy by itself won 38.85% against search. The hybrid was the strongest of those three at the tested 100 ms target. A [wider policy](benchmarks/stage-5/policy-upgrade/) later won 56.10% against the original in 4,000 games without search. With search, the two policies split 2,000 games evenly. The report includes the training logs, calibration errors, prediction accuracy and every paired outcome.
 
@@ -26,6 +36,12 @@ The [disguise detector](benchmarks/stage-5/illusion/) improved win rate by 4.9 a
 In earlier local tests the search player won **1,237 of 2,000 games against Foul Play** (61.85%, paired 95% interval 59.75–63.90%), **1,521 of 2,000 against Laplace 1.1** (76.05%, 74.25–77.85%) and **1,689 of 2,000 against our one-turn player** (84.45%). Each player in the public-bot comparisons had a soft 100 ms target. All sometimes exceeded it. The [benchmark report](benchmarks/stage-4/README.md) includes matchup data, latency, adapter settings, fallbacks and examples of losses. These scores apply only to the opponents and configurations tested.
 
 In [Gen 9 OU](benchmarks/stage-6/#search-after-ou-preview), search won **1,773 of 2,000** against Tactical after team preview. The [doubles tests](benchmarks/stage-6/#gen-9-doubles-against-public-players) include a separate comparison after correcting the opposing player's empty-slot behavior. Those results measure specific matchups on local teams.
+
+### Current Gen 9 OU experiments
+
+The [experiment register](benchmarks/research/) links to each branch and its local test. It covers transformer policies, simultaneous search, opponent modeling, hidden sets, Tera timing, unusual EV spreads, population training, learned dynamics and team building. The checkpoints in the first comparison account for **1,413,731 local training games**, including 590 cut short at the turn limit. The shared starting run counts once. A candidate needs two independently positive 1,000-pair comparisons and a regression review before release.
+
+**Pokerus remains unverified.** The [author describes a private player](https://www.smogon.com/forums/threads/pokerus-selfplay-teambuilder-bot-reached-1-on-gen9-ou-ladder.3790884/). We can test published teams against available players, but we have no runnable copy for a direct local comparison.
 
 ## How it works
 
@@ -70,7 +86,7 @@ npm run benchmark -- --format gen9ou --a hybrid --b search --pairs 10 --workers 
 npm run benchmark -- --format gen9randombattle --a hybrid --b search --pairs 10 --workers 2 --budget 100 --seed 90274 --out runs/guided
 ```
 
-In Gen 9 OU both players choose a lead from team preview. The other 11 [practice presets](docs/formats.md) use generation-specific tactical estimates or joint actions for doubles. The [extension handles a wider range of formats](benchmarks/website/).
+In Gen 9 OU both players choose a lead from team preview. The other 11 [practice presets](docs/formats.md) use generation-specific tactical estimates or joint actions for doubles. The [local compatibility checks](benchmarks/website/) cover all 349 formats listed by the installed simulator. Across the 297 formats where players supply teams, the extension submitted 10,415 accepted orders in 594 offline games through the current and classic clients. These checks measure compatibility. Win rates apply only to the named matchups.
 
 ## Tactical play
 

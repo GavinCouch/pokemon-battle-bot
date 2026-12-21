@@ -1,0 +1,19 @@
+{
+  "revision": "fffbaec21d70695badea6bdf6b6c2d2747c56954",
+  "sourceTeams": 20762,
+  "sourceRosters": 20501,
+  "distinctAcrossManifests": 1000,
+  "results": [
+    {
+      "id": "focus-vs-mix",
+      "seed": 97003000,
+      "pool": "extended",
+      "pairs": 1000,
+      "teams": 2000,
+      "overlaps": 0,
+      "baseMatches": 70,
+      "duplicateRosters": 0,
+      "draws": "a3d06d902cdf5dfcd059a1dc841b93e4e09779f6c037fa1409f2b4ab729b217a"
+    }
+  ]
+}

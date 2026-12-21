@@ -48,6 +48,11 @@ async function connectSite() {
   const result = await rpc({ op: 'site-open', seat: { room, seat, format, gameType } });
   c.key = result.key;
   c.mode = result.mode;
+  if (!tab.incognito && ['singles','doubles','triples'].includes(gameType)) {
+    try {
+      c.stats = battleHistory.create((await battleHistory.read()).epoch, format);
+    } catch { /* Local history is optional. */ }
+  }
   if (selected) {
     await rpc({ op: 'site-close', key: c.key });
     throw Error('The selected tab changed.');
@@ -101,10 +106,21 @@ async function siteMessage(message, sender) {
     if (message.op === 'status') return { inactive: true };
     throw Error('Inactive battle tab.');
   }
-  const first = await inspectSite(initial, { brief: message.op === 'status' }, c);
+  const finishFor = c.stats && { room: c.room, seat: c.seat, gameType: c.gameType };
+  const first = await inspectSite(initial, { brief: message.op === 'status', finishFor }, c);
   if (first.error || !sameSeat(c, first)) {
     const reason = first.ended ? 'Battle finished.' : 'Room, seat or connection changed.';
-    if (selected === c) await release(reason);
+    if (selected === c) {
+      const stats = c.stats;
+      c.stats = null;
+      const terminal = first.ended && first.outcome;
+      const done = release(reason);
+      if (stats && terminal) {
+        try { await battleHistory.finish(stats, terminal); }
+        catch { /* A storage error never prevents release. */ }
+      }
+      await done;
+    }
     throw Error(reason);
   }
   const { rqid, state, turn } = first;
@@ -127,5 +143,6 @@ async function siteMessage(message, sender) {
     if (after.view !== first.view) throw Error('The position changed. Ask for a new suggestion.');
   }
   await present();
+  battleHistory.note(c.stats, rqid, execute, result.probability);
   return { ...result, turn, state, sent: execute };
 }

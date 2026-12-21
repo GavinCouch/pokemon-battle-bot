@@ -1,0 +1,30 @@
+{
+  "revision": "fffbaec21d70695badea6bdf6b6c2d2747c56954",
+  "sourceTeams": 20762,
+  "sourceRosters": 20501,
+  "distinctAcrossManifests": 20000,
+  "results": [
+    {
+      "id": "paired",
+      "seed": 92019000,
+      "pool": "extended",
+      "pairs": 1000,
+      "teams": 2000,
+      "overlaps": 0,
+      "baseMatches": 63,
+      "duplicateRosters": 0,
+      "draws": "7cc3bb50862ddf38261dd962ed13d5ef5187bb956a2eb5f8805489eea889d35e"
+    },
+    {
+      "id": "evaluator",
+      "seed": 92020000,
+      "pool": "extended",
+      "pairs": 1000,
+      "teams": 2000,
+      "overlaps": 0,
+      "baseMatches": 65,
+      "duplicateRosters": 0,
+      "draws": "c531d8862d800ea08b2b9add7249f37d246fbc5fc82c93c209fde7b123e75ed3"
+    }
+  ]
+}

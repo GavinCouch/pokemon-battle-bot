@@ -1,0 +1,113 @@
+{
+  "format": "gen9ou",
+  "revision": "fffbaec21d70695badea6bdf6b6c2d2747c56954",
+  "cpu": "Apple M5 Pro",
+  "node": "v26.10.0",
+  "budgetMs": 50,
+  "pairs": 1000,
+  "workers": 2,
+  "variants": [
+    {
+      "id": "binding",
+      "seed": 92026000,
+      "pool": "extended",
+      "baseline": "db4793f3b399529d83f7853f89c1479c9d03e0ea",
+      "candidate": "c5209d717d18ecc87e742851ff9120ff26162351",
+      "branch": "stage-4-simulator-legality",
+      "a": {
+        "name": "search",
+        "command": [
+          "../tmp/bin/mask1",
+          "--worlds",
+          "8",
+          "--ou-transfer",
+          "--ou-policy",
+          "models/ou/policy.safetensors",
+          "--value",
+          "models/random/value.safetensors",
+          "--stratified",
+          "--reply-weight",
+          "0.72"
+        ],
+        "budgetMs": 50
+      },
+      "b": {
+        "name": "search-reference",
+        "command": [
+          "../tmp/bin/main16",
+          "--worlds",
+          "8",
+          "--ou-transfer",
+          "--ou-policy",
+          "models/ou/policy.safetensors",
+          "--value",
+          "models/random/value.safetensors",
+          "--stratified",
+          "--reply-weight",
+          "0.72"
+        ],
+        "budgetMs": 50
+      },
+      "files": {
+        "../tmp/bin/mask1": "60d7dd6552c2c18ff95461f96250d91e65599edc3cec71eb731917480335a6d7",
+        "models/ou/policy.safetensors": "d62443b03038fb9d069f5a63f46f5b76aed2795594ffe1b9ac7f18f73f2c6d3a",
+        "models/random/value.safetensors": "422c81a3539be1cde65283dbaaf550e9e4cabd582f55c3be74ed18c0662a0dfd",
+        "../tmp/bin/main16": "890d4cee6cd8b3592e5e7408dbabeb799469524481847f55e0eb174d3eb52f32"
+      },
+      "start": 1797821107981,
+      "checkedAt": null,
+      "identity": "1e43cbc880fddc0945d7cc38f6346e0968c97d981f661c5e23ea98c56b336ba6"
+    },
+    {
+      "id": "league4096",
+      "seed": 92027000,
+      "pool": "extended",
+      "baseline": "db4793f3b399529d83f7853f89c1479c9d03e0ea",
+      "candidate": "a752285e39d85b37cdad048c74b5968ca621e987",
+      "branch": "stage-6-ou-league",
+      "a": {
+        "name": "search",
+        "command": [
+          "../tmp/bin/main16",
+          "--worlds",
+          "8",
+          "--ou-transfer",
+          "--ou-policy",
+          "../ou-league/models/research/league-4096.safetensors",
+          "--value",
+          "models/random/value.safetensors",
+          "--stratified",
+          "--reply-weight",
+          "0.72"
+        ],
+        "budgetMs": 50
+      },
+      "b": {
+        "name": "search-reference",
+        "command": [
+          "../tmp/bin/main16",
+          "--worlds",
+          "8",
+          "--ou-transfer",
+          "--ou-policy",
+          "models/ou/policy.safetensors",
+          "--value",
+          "models/random/value.safetensors",
+          "--stratified",
+          "--reply-weight",
+          "0.72"
+        ],
+        "budgetMs": 50
+      },
+      "files": {
+        "../tmp/bin/main16": "890d4cee6cd8b3592e5e7408dbabeb799469524481847f55e0eb174d3eb52f32",
+        "../ou-league/models/research/league-4096.safetensors": "1b116ba067ee76e2544a89e203184f574f13e46c7304860a05fe8ae45ab438a6",
+        "models/random/value.safetensors": "422c81a3539be1cde65283dbaaf550e9e4cabd582f55c3be74ed18c0662a0dfd",
+        "models/ou/policy.safetensors": "d62443b03038fb9d069f5a63f46f5b76aed2795594ffe1b9ac7f18f73f2c6d3a"
+      },
+      "start": 1797821108609,
+      "checkedAt": null,
+      "identity": "13f96cf36f3fa244b87b7e5b63c6dba7a867cc59ba4dff4337bf322e3a28378b"
+    }
+  ]
+}
