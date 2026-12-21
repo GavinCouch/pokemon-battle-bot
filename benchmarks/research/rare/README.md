@@ -43,3 +43,15 @@ node scripts/check-native.mjs --replays runs/rare-spreads --save
 ```
 
 This stress test is separate from the two positive, independently seeded comparisons against the current player required for promotion.
+
+## Focused replies as a separate regression check
+
+On [2,000 new teams](focus-draws.json), we changed 6,000 allocations. Of the 4,073 speed changes, 1,207 increased Speed and 2,866 reduced it. Both players used the standard OU set sampler. We changed only how search explores opposing actions, keeping the same executable, policy and evaluator.
+
+The [focused player](focus/summary.json) won 1,177 of 2,000 games, **58.85%** [56.90%, 60.80%], without ties, fallbacks or corrected orders. The [seat scores](focus/stability.json) were 58.90% and 58.80%. Removing any consecutive block of 100 pairs left the score above 58.27%. This tests robustness on unusual builds. It does not establish that search inferred the exact EVs.
+
+We used two workers on a shared M5 Pro and the companion's 120 ms Eco target. Median latencies were 129.55 and 129.57 ms, and the 95th percentiles reached 235.73 and 237.30 ms. Each side had a single search thread. [The referee](focus/parity.json) reproduced 830,494 public messages. [Native checks](focus/native.json) covered 81,829 decisions, 468,915 types, 5,914 boosts and 500 altered hidden-state comparisons.
+
+[Matched outcomes](focus/pairs.jsonl) · [Losses](focus/losses.jsonl) · [Turn audit](focus/audit.json)
+
+To reproduce, use the same `runs/main16` binary on both sides of the command above. Keep the eight samples and model arguments, replace `--spread-beliefs` on player A with `--focus-replies` and change only the seed to 94001000, the worker count to two, the time target to 120 and the output location to `runs/rare-focus`. Repeat the audits on the new directory.
