@@ -18,7 +18,7 @@
     "seed": 68150314,
     "updates": 200000
   },
-  "remaining": 99476122,
+  "remaining": 98952273,
   "saves": [
     {
       "completed": 261952,
@@ -33,44 +33,58 @@
       "decisions": 33813204,
       "digest": "a8cb8bc2965ab2702d634b6fefc8b0620bb7cfd4ab40e806f3564d56e2dcc017",
       "update": 1024
+    },
+    {
+      "completed": 785785,
+      "cuts": 647,
+      "decisions": 50659868,
+      "digest": "dff8c8ee448cd6c7e0f58faacca28c1cd7b9817f0c3514376c65f483abc13d7c",
+      "update": 1536
+    },
+    {
+      "completed": 1047727,
+      "cuts": 849,
+      "decisions": 67390312,
+      "digest": "9270fc1e7e111d48f4f09b358aca0a127b4916ed268ab6b24e0aa39ab585e0db",
+      "update": 2048
     }
   ],
   "schema": "ou-league-counts-v1",
   "segments": [
     {
-      "checkpoint": "a8cb8bc2965ab2702d634b6fefc8b0620bb7cfd4ab40e806f3564d56e2dcc017",
+      "checkpoint": "9270fc1e7e111d48f4f09b358aca0a127b4916ed268ab6b24e0aa39ab585e0db",
       "increment": {
-        "archive": 130915,
-        "archive_points": 132886,
-        "completed": 523878,
-        "cuts": 410,
-        "decisions": 33813204,
-        "games": 524288,
-        "rejected": 116,
-        "rolling": 130729,
-        "rolling_points": 126698,
-        "self_play": 262234,
-        "turns": 19982102
+        "archive": 261598,
+        "archive_points": 265758,
+        "completed": 1047727,
+        "cuts": 849,
+        "decisions": 67390312,
+        "games": 1048576,
+        "rejected": 248,
+        "rolling": 261461,
+        "rolling_points": 253152,
+        "self_play": 524668,
+        "turns": 39802305
       },
       "resume": null,
-      "seconds": 2228.640058875,
+      "seconds": 4517.112423375,
       "threads": 8,
-      "through": 1024
+      "through": 2048
     }
   ],
   "signature": "b00417fbaa16ce66d9021bea496b57d1ca27e3752c2ccaa3a0eeb076d1393718",
   "target": 100000000,
   "totals": {
-    "archive": 130915,
-    "archive_points": 132886,
-    "completed": 523878,
-    "cuts": 410,
-    "decisions": 33813204,
-    "games": 524288,
-    "rejected": 116,
-    "rolling": 130729,
-    "rolling_points": 126698,
-    "self_play": 262234,
-    "turns": 19982102
+    "archive": 261598,
+    "archive_points": 265758,
+    "completed": 1047727,
+    "cuts": 849,
+    "decisions": 67390312,
+    "games": 1048576,
+    "rejected": 248,
+    "rolling": 261461,
+    "rolling_points": 253152,
+    "self_play": 524668,
+    "turns": 39802305
   }
 }
