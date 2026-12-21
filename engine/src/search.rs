@@ -6,6 +6,7 @@ pub fn attack_samples(history: &[String], foe: SideId, worlds: usize) -> usize {
     habits::count(history, foe, worlds)
 }
 mod matrix;
+mod paired;
 use crate::{
     evaluate::{self, Evaluation},
     protocol::{self, Position},
@@ -27,6 +28,7 @@ pub struct Options {
     pub depth: usize,
     pub exploration: f32,
     pub focus_replies: bool,
+    pub paired_root: bool,
     pub inspect: bool,
     pub hints: bool,
     pub speed: bool,
@@ -45,6 +47,7 @@ impl Default for Options {
             depth: 18,
             exploration: 0.48,
             focus_replies: false,
+            paired_root: false,
             inspect: false,
             hints: false,
             speed: false,
@@ -93,6 +96,10 @@ impl Options {
                 o.hints = true;
                 continue;
             }
+            if flag == "--paired-root" {
+                o.paired_root = true;
+                continue;
+            }
             if flag == "--focus-replies" {
                 o.focus_replies = true;
                 continue;
@@ -118,6 +125,9 @@ impl Options {
                 "--depth" => o.depth = n,
                 _ => return Err(format!("Unknown argument {flag}")),
             }
+        }
+        if o.paired_root && o.matrix {
+            return Err("Choose one root strategy".into());
         }
         if !(1..=64).contains(&o.threads)
             || !(1..=512).contains(&o.worlds)
@@ -381,6 +391,10 @@ fn simulate(
     }
     let mut nodes = Vec::with_capacity(limit.clamp(16, 2048));
     nodes.push(Node::new(legal, scorer.evaluate(b, observation)));
+    // Sample from the opponent prior before considering any of our orders.
+    // Keep the same rollout bound even when the clock interrupts the sweep.
+    let sweep = (opt.paired_root && !legal[0].is_power_of_two() && !legal[1].is_power_of_two())
+        .then(|| paired::Sweep::new(&nodes[0], rng.next_u32(), rng.next_u32()));
     let mut solver = (opt.matrix && legal.iter().all(|actions| !actions.is_power_of_two()))
         .then(|| matrix::Matrix::new(&nodes[0]));
     let mut children: HashMap<Edge, usize> = HashMap::with_capacity(limit.min(2048));
@@ -395,12 +409,16 @@ fn simulate(
             break;
         }
         path.clear();
-        let mut state = b.fork(Seed::fast(rng.next_u32() as u64));
+        let common = sweep.as_ref().and_then(|s| s.trial(i));
+        let seed = common.map_or_else(|| u64::from(rng.next_u32()), |(_, seed)| seed);
+        let mut state = b.fork(Seed::fast(seed));
         let mut n = 0;
         let result = loop {
             let node = &nodes[n];
             let exploration = opt.exploration * ((node.visits + 1) as f32).sqrt();
-            let pair = if let Some(game) = solver.as_ref().filter(|_| n == 0) {
+            let pair = if let Some((reply, _)) = common.filter(|_| n == 0) {
+                [node.select(0, exploration, true), reply]
+            } else if let Some(game) = solver.as_ref().filter(|_| n == 0) {
                 game.select(node, rng)
             } else {
                 [
