@@ -1,0 +1,65 @@
+{
+  "format": "gen9ou",
+  "revision": "fffbaec21d70695badea6bdf6b6c2d2747c56954",
+  "cpu": "Apple M5 Pro",
+  "node": "v26.10.0",
+  "budgetMs": 50,
+  "pairs": 1000,
+  "workers": 2,
+  "variants": [
+    {
+      "id": "ladder",
+      "seed": 92028000,
+      "pool": "extended",
+      "baseline": "db4793f3b399529d83f7853f89c1479c9d03e0ea",
+      "candidate": "3ab27386fa716bfd051037a1713644a1438076a6",
+      "branch": "stage-6-ou-replay-imitation",
+      "a": {
+        "name": "search",
+        "command": [
+          "../tmp/bin/ladder1",
+          "--worlds",
+          "8",
+          "--ou-transfer",
+          "--ou-policy",
+          "models/ou/policy.safetensors",
+          "--value",
+          "models/random/value.safetensors",
+          "--stratified",
+          "--reply-weight",
+          "0.72",
+          "--ou-imitation",
+          "../ou-imitation/models/research/ladder-prior.json"
+        ],
+        "budgetMs": 50
+      },
+      "b": {
+        "name": "search-reference",
+        "command": [
+          "../tmp/bin/main16",
+          "--worlds",
+          "8",
+          "--ou-transfer",
+          "--ou-policy",
+          "models/ou/policy.safetensors",
+          "--value",
+          "models/random/value.safetensors",
+          "--stratified",
+          "--reply-weight",
+          "0.72"
+        ],
+        "budgetMs": 50
+      },
+      "files": {
+        "../tmp/bin/ladder1": "f20d1b3a72410b8c7f716a7c8c7b4814ad35c6bc4d990d5a7ffa696895c629a8",
+        "models/ou/policy.safetensors": "d62443b03038fb9d069f5a63f46f5b76aed2795594ffe1b9ac7f18f73f2c6d3a",
+        "models/random/value.safetensors": "422c81a3539be1cde65283dbaaf550e9e4cabd582f55c3be74ed18c0662a0dfd",
+        "../ou-imitation/models/research/ladder-prior.json": "5de1406f66fa41d4d8a48504033819688b0dc57c67a056b1b76186ab380560d8",
+        "../tmp/bin/main16": "890d4cee6cd8b3592e5e7408dbabeb799469524481847f55e0eb174d3eb52f32"
+      },
+      "start": 1797821477552,
+      "checkedAt": null,
+      "identity": "cccc61d6c80182db70b72c49c3f966943432a503d0c2cd009bff216fdf35081c"
+    }
+  ]
+}

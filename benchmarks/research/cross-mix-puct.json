@@ -1,0 +1,65 @@
+{
+  "format": "gen9ou",
+  "revision": "fffbaec21d70695badea6bdf6b6c2d2747c56954",
+  "cpu": "Apple M5 Pro",
+  "node": "v26.10.0",
+  "budgetMs": 50,
+  "pairs": 1000,
+  "workers": 1,
+  "variants": [
+    {
+      "id": "mix-vs-puct",
+      "seed": 97001000,
+      "pool": "extended",
+      "baseline": "c30472154c31cec42f924a1dcf8f0c9289f2ee27",
+      "candidate": "f510cde4bb98b44489950bda03f42b204accd9e0",
+      "branch": "stage-4-regret-matching",
+      "a": {
+        "name": "search",
+        "command": [
+          "../tmp/bin/mix1",
+          "--worlds",
+          "8",
+          "--ou-transfer",
+          "--ou-policy",
+          "models/ou/policy.safetensors",
+          "--value",
+          "models/random/value.safetensors",
+          "--stratified",
+          "--reply-weight",
+          "0.72",
+          "--regret"
+        ],
+        "budgetMs": 50
+      },
+      "b": {
+        "name": "search-reference",
+        "command": [
+          "../tmp/bin/puct1",
+          "--worlds",
+          "8",
+          "--ou-transfer",
+          "--ou-policy",
+          "models/ou/policy.safetensors",
+          "--value",
+          "models/random/value.safetensors",
+          "--stratified",
+          "--reply-weight",
+          "0.72",
+          "--neural-puct"
+        ],
+        "budgetMs": 50
+      },
+      "files": {
+        "../tmp/bin/mix1": "c8f2da20f78ee2046ba7728fecb49dddf6b5c28ce986903ef274e7b2e58ab80e",
+        "models/ou/policy.safetensors": "d62443b03038fb9d069f5a63f46f5b76aed2795594ffe1b9ac7f18f73f2c6d3a",
+        "models/random/value.safetensors": "422c81a3539be1cde65283dbaaf550e9e4cabd582f55c3be74ed18c0662a0dfd",
+        "../tmp/bin/main16": "890d4cee6cd8b3592e5e7408dbabeb799469524481847f55e0eb174d3eb52f32",
+        "../tmp/bin/puct1": "974421c3d42dca0b3fc1f74054f5310234bb2e7b798018aac10dbd2e974eadc9"
+      },
+      "start": 1797816100540,
+      "checkedAt": null,
+      "identity": "b8903c3d37cff0aed82fd68f5fb36fdd4c7eca53d8a0828d803764dd47c9cc77"
+    }
+  ]
+}

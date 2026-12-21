@@ -1,0 +1,89 @@
+{
+  "id": "teams",
+  "pairs": 1000,
+  "gamesPerVersion": 2000,
+  "before": 0.462,
+  "after": 0.6175,
+  "delta": 0.1555,
+  "delta95": [
+    0.1225,
+    0.1885
+  ],
+  "replicates": 10000,
+  "degenerate": false,
+  "improved": 656,
+  "worsened": 345,
+  "same": 999,
+  "improvedPairs": 450,
+  "worsenedPairs": 222,
+  "evenPairs": 328,
+  "stability": {
+    "against": "matched team control",
+    "p1Delta": 0.144,
+    "p2Delta": 0.167,
+    "signFlipP": 1.6932184908234666e-19,
+    "sections": [
+      {
+        "seed": 92009000,
+        "pairs": 100,
+        "delta": 0.165,
+        "remainingDelta": 0.154444
+      },
+      {
+        "seed": 92009100,
+        "pairs": 100,
+        "delta": 0.255,
+        "remainingDelta": 0.144444
+      },
+      {
+        "seed": 92009200,
+        "pairs": 100,
+        "delta": 0.155,
+        "remainingDelta": 0.155556
+      },
+      {
+        "seed": 92009300,
+        "pairs": 100,
+        "delta": 0.095,
+        "remainingDelta": 0.162222
+      },
+      {
+        "seed": 92009400,
+        "pairs": 100,
+        "delta": 0.13,
+        "remainingDelta": 0.158333
+      },
+      {
+        "seed": 92009500,
+        "pairs": 100,
+        "delta": 0.19,
+        "remainingDelta": 0.151667
+      },
+      {
+        "seed": 92009600,
+        "pairs": 100,
+        "delta": 0.195,
+        "remainingDelta": 0.151111
+      },
+      {
+        "seed": 92009700,
+        "pairs": 100,
+        "delta": 0.195,
+        "remainingDelta": 0.151111
+      },
+      {
+        "seed": 92009800,
+        "pairs": 100,
+        "delta": 0.085,
+        "remainingDelta": 0.163333
+      },
+      {
+        "seed": 92009900,
+        "pairs": 100,
+        "delta": 0.09,
+        "remainingDelta": 0.162778
+      }
+    ]
+  },
+  "verdict": "positive"
+}

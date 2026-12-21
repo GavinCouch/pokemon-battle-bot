@@ -1,0 +1,93 @@
+{
+  "format": "gen9ou",
+  "revision": "fffbaec21d70695badea6bdf6b6c2d2747c56954",
+  "seed": 83202048,
+  "pairs": 64,
+  "nodes": 1024,
+  "worlds": 8,
+  "games": 128,
+  "decisions": 5307,
+  "meaningful": 5216,
+  "changed": 668,
+  "teraOnly": 12,
+  "toTera": 13,
+  "fromTera": 15,
+  "toSwitch": 73,
+  "fromSwitch": 92,
+  "changedSwitch": 73,
+  "changedMove": 418,
+  "teraProbes": 0,
+  "cfr": 0,
+  "endgame": 0,
+  "histories": "9f6190995c4642f71d06bd7bc289d6b70a2076c4f9f0808c290410efe2db6f39",
+  "choices": [
+    "7ae0225590e4e4967ed25f303f58aa23759132e2c9ef3ddac2560dcfc17b89a7",
+    "aa5d05f6f3fb2b3bac59ac34cca86b97ee50f830db93f0f8b9d334762153ca6c"
+  ],
+  "examples": [
+    {
+      "seed": 83202048,
+      "side": "p1",
+      "input": 4,
+      "turn": "2",
+      "candidate": "move 1",
+      "baseline": "switch 3"
+    },
+    {
+      "seed": 83202048,
+      "side": "p1",
+      "input": 35,
+      "turn": "17",
+      "candidate": "move 2",
+      "baseline": "move 1"
+    },
+    {
+      "seed": 83202048,
+      "side": "p1",
+      "input": 40,
+      "turn": "18",
+      "candidate": "switch 2",
+      "baseline": "switch 5"
+    },
+    {
+      "seed": 83202048,
+      "side": "p1",
+      "input": 43,
+      "turn": "20",
+      "candidate": "move 2",
+      "baseline": "switch 5"
+    },
+    {
+      "seed": 83202048,
+      "side": "p1",
+      "input": 50,
+      "turn": "23",
+      "candidate": "move 3",
+      "baseline": "move 1 terastallize"
+    },
+    {
+      "seed": 83202048,
+      "side": "p1",
+      "input": 76,
+      "turn": "36",
+      "candidate": "move 3",
+      "baseline": "switch 3"
+    },
+    {
+      "seed": 83202048,
+      "side": "p2",
+      "input": 22,
+      "turn": "11",
+      "candidate": "move 2",
+      "baseline": "switch 3"
+    },
+    {
+      "seed": 83202048,
+      "side": "p2",
+      "input": 28,
+      "turn": "14",
+      "candidate": "switch 4",
+      "baseline": "switch 3"
+    }
+  ]
+}

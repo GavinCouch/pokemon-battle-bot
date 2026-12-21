@@ -1,0 +1,30 @@
+{
+  "revision": "fffbaec21d70695badea6bdf6b6c2d2747c56954",
+  "sourceTeams": 20762,
+  "sourceRosters": 20501,
+  "distinctAcrossManifests": 2000,
+  "results": [
+    {
+      "id": "binding",
+      "seed": 92026000,
+      "pool": "extended",
+      "pairs": 1000,
+      "teams": 2000,
+      "overlaps": 0,
+      "baseMatches": 66,
+      "duplicateRosters": 0,
+      "draws": "a69530c9690d1386e9eebe1e2aa5565d6ea426504e6a40863e0da6b3a25847f4"
+    },
+    {
+      "id": "league4096",
+      "seed": 92027000,
+      "pool": "extended",
+      "pairs": 1000,
+      "teams": 2000,
+      "overlaps": 0,
+      "baseMatches": 63,
+      "duplicateRosters": 0,
+      "draws": "e43e2bd8bafd0dbbff0c834e43afcca7496f5d276d749327333764deea3942f5"
+    }
+  ]
+}
