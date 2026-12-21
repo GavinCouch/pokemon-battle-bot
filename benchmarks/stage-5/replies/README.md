@@ -31,7 +31,7 @@ All 2,000 replays verified. Neither side needed a fallback move. The forecast st
 
 At a soft 100 ms per decision, the same forecast scored **52.925%** (paired 95% interval 50.95–54.875%) with 1,058 wins, 941 losses and one tie on 1,000 fresh pairs. No fallback actions occurred. Both sides used eight sampled teams. The median decision took 102.92 ms with the forecast and 103.06 ms without. The corresponding 95th percentiles were 156.33 and 156.89 ms. These are matched targets under CPU contention. The maximum observed time was 524.78 ms.
 
-The head-to-head tests support enabling the reply model for Gen 9 Random Battle. The build uses `--stratified --illusion --reply-weight 0.72` with the two search checkpoints. This comparison measures the added forecast with stratification and disguise handling already enabled on both sides. Verification compared 687,689 protocol messages with zero mismatches and checked 71,240 decision requests against the native tracker.
+The head-to-head tests support enabling the reply model for Gen 9 Random Battle. The build in that test used `--stratified --illusion --reply-weight 0.72` with the two search checkpoints. This comparison measures the added forecast with stratification and disguise handling already enabled on both sides. Verification compared 687,689 protocol messages with zero mismatches and checked 71,240 decision requests against the native tracker.
 
 [Summary](clock/summary.json) · [Pairs](clock/pairs.jsonl) · [Losses](clock/losses.jsonl) · [Audit](clock/audit.json) · [Calibration](clock/calibration.json)
 
@@ -42,6 +42,51 @@ The `--focus-replies` option keeps the player's first visit to every available r
 At a target of 1,024 simulations over eight sampled teams, this variant won **1,072 of 2,000** against the forecast-enabled engine with the original exploration schedule. The paired 95% interval was 51.70–55.50%. We compared 694,348 protocol messages and 71,693 native decision views in the replay checks. There were no protocol mismatches. This development run used the stored Showdown pin.
 
 [Summary](focused/summary.json) · [Pairs](focused/pairs.jsonl) · [Losses](focused/losses.jsonl) · [Audit](focused/audit.json) · [Calibration](focused/calibration.json)
+
+A separate test matched the soft time target at 100 ms per decision and used 1,000 fresh pairs, starting at seed 52148000. With focused replies the player won **1,091–909** (54.55%, paired 95% interval 52.60–56.60%). It swept 255 pairs, split 581 and lost both games in 164 pairs. Both versions used eight samples, stratification, disguise detection and the same reply weight. The only search change was `--focus-replies`. These two tests motivated an independent release check.
+
+| Player | Median | 95th percentile | Decisions over 100 ms | Fallbacks |
+| --- | ---: | ---: | ---: | ---: |
+| Focused replies | 110.90 ms | 224.04 ms | 56,080 / 68,892 | 0 |
+| Original schedule | 110.84 ms | 225.16 ms | 56,406 / 69,450 | 0 |
+
+All 2,000 replays reproduced. Showdown issued 151 corrected requests over 60,130 turns. Both players had the same target under CPU contention and both frequently exceeded it.
+
+[Summary](focused-clock/summary.json) · [Pairs](focused-clock/pairs.jsonl) · [Losses](focused-clock/losses.jsonl) · [Audit](focused-clock/audit.json) · [Calibration](focused-clock/calibration.json)
+
+### Release check on two new sets of teams
+
+We repeated the comparison with the [same native build](https://github.com/GavinCouch/pokemon-battle-bot/tree/a166b85/engine) on both sides. Each player used the verified Random Battle policy and value files, one CPU thread, eight sampled teams, a 100 ms soft target and the same exploration settings except for `--focus-replies`. The two players exchanged seats on each seed. Two games ran concurrently on a shared M5 Pro. Both tests support enabling focused replies for Random Battle.
+
+| First seed | Focused W–L | Score and paired 95% interval | Seat 1 | Seat 2 | Omitting all pairs with corrections |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [52151000](focused-fresh/) | 1,172–828 | 58.60% [56.60%, 60.60%] | 57.00% | 60.20% | 58.75% on 960 pairs |
+| [52154000](focused-confirm/) | 1,186–814 | 59.30% [57.25%, 61.25%] | 58.90% | 59.70% | 59.28% on 954 pairs |
+
+Each full interval resamples 1,000 pairs 10,000 times. No games ended in a tie or required a fallback. Dropping any one consecutive block of 100 pairs left a score of at least 57.77% on the first set and 58.77% on the second. Showdown revealed traps after a switch order [111 times](focused-fresh/corrections.json) on the first set (61 focused, 50 reference) and [136 times](focused-confirm/corrections.json) on the second (70 focused, 66 reference). Both players corrected their orders. The main scores include every game.
+
+| Trial | Median ms, focused / reference | 95th percentile ms | Orders over target |
+| --- | ---: | ---: | ---: |
+| First | 117.55 / 117.61 | 269.79 / 266.91 | 62,681 of 69,291 / 63,271 of 70,244 |
+| Repeat | 110.10 / 110.01 | 206.86 / 206.53 | 59,319 of 69,060 / 60,069 of 70,126 |
+
+The settings were matched. Frequent overruns mean the results cannot predict the gain at longer clocks or on other hardware. [The release test](../../../test/reply-release.test.ts) reconstructs each recorded command identity from the model settings, checks for overlapping seeds and verifies both paired intervals and scores without corrections. Model validation separately checks the SHA-256 of the policy and leaf networks. The hybrid executable used in both trials had SHA-256 `890d4cee6cd8b3592e5e7408dbabeb799469524481847f55e0eb174d3eb52f32`.
+
+To repeat locally, place the built engine at `runs/reference` and run the two comparisons from the repository root. Use fresh output directories. Displayed times and sampled paths vary by system.
+
+```sh
+for seed in 52151000 52154000
+do
+  npm run benchmark -- --format gen9randombattle --pairs 1000 --seed "$seed" --workers 2 \
+    --budget 100 --keep all --trace --out "runs/review-$seed" --a engineA --b engineB \
+    --a-command '["runs/reference","--worlds","8","--policy","models/random/policy.safetensors","--value","models/random/value.safetensors","--stratified","--illusion","--reply-weight","0.72","--focus-replies"]' \
+    --b-command '["runs/reference","--worlds","8","--policy","models/random/policy.safetensors","--value","models/random/value.safetensors","--stratified","--illusion","--reply-weight","0.72"]'
+  node scripts/audit.mjs "runs/review-$seed"
+  node scripts/parity.mjs --replays "runs/review-$seed" --save
+  node scripts/check-native.mjs --replays "runs/review-$seed" --save
+  node scripts/corrections.mjs "runs/review-$seed"
+done
+```
 
 ## A new comparison with Foul Play
 

@@ -1,0 +1,59 @@
+{
+  "format": "gen9randombattle",
+  "gen": 9,
+  "mod": "gen9",
+  "gameType": "singles",
+  "name": "[Gen 9] Random Battle",
+  "revision": "fffbaec21d70695badea6bdf6b6c2d2747c56954",
+  "checkedAt": null,
+  "seed": 52151000,
+  "pairs": 1000,
+  "workers": 2,
+  "budgetMs": 100,
+  "playerA": {
+    "name": "engineA",
+    "decisions": 69291,
+    "medianMs": 117.546,
+    "p95Ms": 269.788,
+    "maxMs": 664.368,
+    "overBudget": 62681,
+    "fallbacks": 0,
+    "nodes": 645783493
+  },
+  "playerB": {
+    "name": "engineB",
+    "decisions": 70244,
+    "medianMs": 117.609,
+    "p95Ms": 266.914,
+    "maxMs": 828.386,
+    "overBudget": 63271,
+    "fallbacks": 0,
+    "nodes": 634125656
+  },
+  "games": 2000,
+  "wins": 1172,
+  "ties": 0,
+  "losses": 828,
+  "score": 0.586,
+  "margin": 0.172,
+  "score95": [
+    0.566,
+    0.606
+  ],
+  "margin95": [
+    0.132,
+    0.212
+  ],
+  "replicates": 10000,
+  "degenerate": false,
+  "aheadPairs": 307,
+  "evenPairs": 558,
+  "behindPairs": 135,
+  "verifiedReplays": 2000,
+  "turns": 60816,
+  "unavailable": 111,
+  "cpu": "Apple M5 Pro",
+  "node": "v26.10.0",
+  "nodePeakKiB": 218912,
+  "wallSeconds": 10315.379
+}

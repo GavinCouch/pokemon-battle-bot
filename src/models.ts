@@ -40,7 +40,7 @@ export function checkpoint(kind: keyof typeof trained, dir = kind === 'ouPolicy'
 
 export function hybridCommand(binary: string, dir = modelDir) {
   return [binary, '--policy', checkpoint('policy', dir), '--value', checkpoint('value', dir),
-    '--stratified', '--illusion', '--reply-weight', '0.72'];
+    '--stratified', '--illusion', '--reply-weight', '0.72', '--focus-replies'];
 }
 
 // Use the dedicated OU actor. Transfer the separately evaluated leaf

@@ -86,6 +86,11 @@ export function rows(dir=root) {
   rb('policy-vs-search','engine','Policy alone','Plain search');
   rb('replies/clock','engine','Reply prediction','Original policy');
   rb('replies/focused','engine','Focused replies','Regular replies','fixed');
+  for (const [id,note] of [
+    ['focused-clock','Initial test of the opponent exploration schedule.'],
+    ['focused-fresh','First matched comparison with the release build.'],
+    ['focused-confirm','Independent confirmation with the release build.'],
+  ]) optional('stage-5/replies/'+id,'engine','Focused replies','Regular replies','clock',note);
   for (const [id,q] of [['damage','Damage'],['random','Random choices']])
     rb('fixed/'+id,'baseline','Guided search',q,'fixed');
   for (const format of ['gen9ou','gen9randomdoublesbattle','gen9championsrandomdoublesbattle','gen9championsrandombattle',
