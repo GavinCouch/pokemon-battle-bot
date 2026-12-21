@@ -34,6 +34,8 @@ The [checkpoint report](../../benchmarks/research/league/counts.json) gives the 
 
 At update 512 we verified 261,952 completed games out of 262,144 starts. Of these, 131,094 used self-play on both sides, 65,481 used the fixed archive and 65,377 used rolling opponents. The 192 cutoffs are excluded. The [export](../../benchmarks/research/league/export-512.json) agreed with PyTorch on the top action in all 437 inference checks. It scored [2,076 wins and 2,018 losses](../../benchmarks/research/league/dev-512.jsonl) against its starting policy in separate raw-policy development games, with two cuts scored as draws. The paired score was **50.71%** with a 95% interval of **49.55–51.84%**. This is inconclusive.
 
+At update 1,024, [523,878 games finished](../../benchmarks/research/league/export-1024.json) from 524,288 starts. The cumulative 410 cutoffs are excluded. The exported model again agreed on all 437 top actions. Against its starting policy on the same [development seeds](../../benchmarks/research/league/dev-1024.jsonl) it won 2,057 and lost 2,033 with six cuts. Its **50.29%** score has a paired 95% interval of **49.12–51.45%**. The two evaluations use the same draws and cannot serve as independent confirmations.
+
 To audit the actual number of training games after a resume, pass the last checkpoint of each successive segment. The [counter](../../learning/league_report.py) checks the predecessor hash, goal, inputs and all incremental counts. It stops at the requested update even when training continued in the same directory.
 
 ```sh
