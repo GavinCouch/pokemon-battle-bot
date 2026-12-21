@@ -13,7 +13,7 @@ Training uses the opponent's completed choice and private attributes only as lab
 
 ## Reproduce the training run
 
-Build the [local training environment](../../ou-learning.md) and the independent training and development pools. The [update 500 log](../../../benchmarks/research/transformer/training.jsonl) counts **95,892 games**, including 28 turn cuts and 8,064,000 training samples, in addition to the starting actor's earlier experience. The [simple opponent](../../../benchmarks/research/transformer/development.jsonl) results are development checks only. Do not add those games to the training total.
+Build the [local training environment](../../ou-learning.md) and the independent training and development pools. The [training log through update 1,000](../../../benchmarks/research/transformer/training.jsonl) counts **95,892 games** through update 500, including 28 turn cuts and 8,064,000 training samples, in addition to the starting actor's earlier experience. The [simple opponent](../../../benchmarks/research/transformer/development.jsonl) results are development checks only. Do not add those games to the training total.
 
 ```sh
 python learning/train.py --attention --ou-pool runs/ou-train.json.gz --ou-dev runs/ou-dev.json.gz \
@@ -24,7 +24,30 @@ python -m unittest discover -s learning
 python learning/check_inference.py engine/target/release/policy models/research/transformer.safetensors
 ```
 
-This test evaluates the trained transformer as a player. Further training is a potential confound when comparing architectures, so the result alone cannot establish which layer caused a gain.
+## Does the transformer help at equal training sample counts?
+
+Both training runs started at the packaged OU actor and used the same pools, seed, optimizer settings and 16,128,000 learning samples each. The [control](../../../benchmarks/research/transformer/control/) removes `--attention` and changes the output directory. Game lengths differ, so equal samples produced 192,095 games with the transformer (58 turn cuts) and 185,761 games for the control (94 cuts). This comparison matches learning samples, while the computational cost of each step can differ. The second 500 updates extend the first 500. Do not count the first half twice.
+
+Each [development comparison](../../../benchmarks/research/transformer/comparisons.jsonl) uses 2,048 pairs in the local training simulator. Each player took its highest-ranked legal order with no search. A turn-limit cut counts as half a point. The bootstrap resamples 2,048 paired scores 5,000 times. Rows sharing a seed use the same draws.
+
+| Transformer update | Opponent | Wins | Losses | Cuts | Score and paired 95% interval |
+| --- | --- | ---: | ---: | ---: | --- |
+| 500 | Packaged actor | 1,949 | 2,147 | 0 | 47.58% [46.24, 49.00] |
+| 1,000 | Packaged actor | 2,053 | 2,042 | 1 | 50.13% [48.75, 51.44] |
+| 500 | Control 500 | 2,056 | 2,034 | 6 | 50.27% [48.90, 51.57] |
+| 1,000 | Control 1,000 | 2,030 | 2,066 | 0 | 49.56% [48.24, 50.95] |
+
+These comparisons show no supported advantage over the equally trained controls. At update 500 the transformer scored below the original starting actor on these teams. The separately registered local Showdown screen still uses the frozen update 500 checkpoint. Selecting a later version would require a new comparison.
+
+To reproduce, repeat the training command without `--attention` and change `--out` to `runs/attn-ou-a-control`. Compare the [checkpoint hashes](../../../benchmarks/research/transformer/models.sha256) before evaluating. Training numerics and model serialization can differ by machine.
+
+```sh
+python learning/compare.py models/ou/policy.safetensors runs/attn-ou-a/step-500.safetensors runs/attn-ou-a/step-1000.safetensors --ou-dev runs/ou-dev.json.gz --pairs 2048 --device cpu --threads 1 --batch 512 --seed 74561304
+for step in 500 1000
+do
+  python learning/compare.py runs/attn-ou-a-control/step-$step.safetensors runs/attn-ou-a/step-$step.safetensors --ou-dev runs/ou-dev.json.gz --pairs 2048 --device cpu --threads 1 --batch 512 --seed 74562304
+done
+```
 
 ## Comparison with main
 
