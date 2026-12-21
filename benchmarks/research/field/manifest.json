@@ -1,0 +1,200 @@
+{
+  "source": {
+    "revision": "fffbaec21d70695badea6bdf6b6c2d2747c56954",
+    "format": "gen9ou",
+    "source": "jakegrigsby/metamon-teams",
+    "commit": "bff785c80a06273faee1c675d368948f5dd65d44",
+    "set": "gl_05_26",
+    "seed": "archetypes-v1",
+    "counts": {
+      "sourceTeams": 139539,
+      "invalid": 0,
+      "blocked": 45825,
+      "repeats": 47985
+    },
+    "unique": 45729,
+    "blockedRosters": 26549,
+    "sizes": {
+      "balance": 16561,
+      "offense": 15247,
+      "weather": 9745,
+      "terrain": 3528,
+      "stall": 648
+    },
+    "sha256": "41a194700c1c147dd2a13d5d5f7b4a93a29b8fa3dcbdfa9a240b93082b42ecb6"
+  },
+  "format": "gen9ou",
+  "revision": "fffbaec21d70695badea6bdf6b6c2d2747c56954",
+  "blocks": 8,
+  "pairs": 1000,
+  "quotas": {
+    "balance": 493,
+    "offense": 493,
+    "stall": 81,
+    "weather": 492,
+    "terrain": 441
+  },
+  "entries": 16000,
+  "species": 617,
+  "sha256": "9403f7f1cc1ff3293f319533b14fee8126dab539d3db1bbb7b8279cc153ae55c",
+  "draws": [
+    {
+      "start": 96000000,
+      "matchups": {
+        "balance/weather": 116,
+        "terrain/terrain": 49,
+        "balance/balance": 57,
+        "terrain/weather": 115,
+        "offense/weather": 137,
+        "weather/weather": 54,
+        "balance/offense": 124,
+        "balance/terrain": 113,
+        "offense/terrain": 98,
+        "offense/offense": 57,
+        "stall/terrain": 17,
+        "offense/stall": 20,
+        "balance/stall": 26,
+        "stall/weather": 16,
+        "stall/stall": 1
+      }
+    },
+    {
+      "start": 96001000,
+      "matchups": {
+        "stall/terrain": 23,
+        "balance/stall": 17,
+        "offense/terrain": 100,
+        "terrain/weather": 107,
+        "balance/weather": 118,
+        "balance/terrain": 101,
+        "balance/offense": 119,
+        "offense/weather": 137,
+        "weather/weather": 54,
+        "offense/offense": 60,
+        "balance/balance": 69,
+        "stall/weather": 22,
+        "terrain/terrain": 55,
+        "offense/stall": 17,
+        "stall/stall": 1
+      }
+    },
+    {
+      "start": 96002000,
+      "matchups": {
+        "terrain/weather": 104,
+        "balance/balance": 61,
+        "offense/weather": 111,
+        "offense/offense": 65,
+        "balance/stall": 21,
+        "terrain/terrain": 55,
+        "balance/offense": 114,
+        "balance/terrain": 96,
+        "weather/weather": 58,
+        "offense/terrain": 115,
+        "stall/weather": 21,
+        "balance/weather": 140,
+        "stall/terrain": 16,
+        "offense/stall": 23
+      }
+    },
+    {
+      "start": 96003000,
+      "matchups": {
+        "weather/weather": 59,
+        "balance/offense": 132,
+        "balance/terrain": 106,
+        "balance/weather": 116,
+        "balance/stall": 17,
+        "terrain/terrain": 50,
+        "terrain/weather": 111,
+        "offense/weather": 124,
+        "stall/weather": 23,
+        "offense/offense": 58,
+        "offense/terrain": 105,
+        "balance/balance": 61,
+        "offense/stall": 16,
+        "stall/terrain": 19,
+        "stall/stall": 3
+      }
+    },
+    {
+      "start": 96004000,
+      "matchups": {
+        "balance/terrain": 97,
+        "offense/weather": 120,
+        "offense/offense": 77,
+        "weather/weather": 53,
+        "offense/terrain": 94,
+        "stall/terrain": 13,
+        "terrain/terrain": 60,
+        "balance/balance": 65,
+        "balance/weather": 134,
+        "balance/offense": 103,
+        "terrain/weather": 117,
+        "balance/stall": 29,
+        "offense/stall": 22,
+        "stall/weather": 15,
+        "stall/stall": 1
+      }
+    },
+    {
+      "start": 96005000,
+      "matchups": {
+        "balance/terrain": 103,
+        "offense/weather": 130,
+        "terrain/weather": 106,
+        "balance/weather": 132,
+        "weather/weather": 52,
+        "offense/offense": 47,
+        "balance/balance": 60,
+        "offense/terrain": 123,
+        "balance/offense": 123,
+        "terrain/terrain": 43,
+        "stall/weather": 20,
+        "stall/terrain": 23,
+        "balance/stall": 15,
+        "offense/stall": 23
+      }
+    },
+    {
+      "start": 96006000,
+      "matchups": {
+        "terrain/weather": 105,
+        "balance/stall": 21,
+        "balance/balance": 68,
+        "balance/weather": 124,
+        "offense/stall": 20,
+        "balance/terrain": 109,
+        "offense/offense": 65,
+        "offense/terrain": 110,
+        "stall/weather": 15,
+        "offense/weather": 130,
+        "stall/terrain": 21,
+        "weather/weather": 59,
+        "balance/offense": 103,
+        "terrain/terrain": 48,
+        "stall/stall": 2
+      }
+    },
+    {
+      "start": 96007000,
+      "matchups": {
+        "balance/terrain": 111,
+        "balance/offense": 117,
+        "offense/terrain": 118,
+        "balance/balance": 67,
+        "offense/weather": 117,
+        "balance/weather": 119,
+        "stall/weather": 22,
+        "offense/offense": 61,
+        "stall/terrain": 18,
+        "terrain/weather": 96,
+        "weather/weather": 69,
+        "terrain/terrain": 49,
+        "offense/stall": 19,
+        "stall/stall": 5,
+        "balance/stall": 12
+      }
+    }
+  ]
+}

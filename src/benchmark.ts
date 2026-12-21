@@ -1,3 +1,4 @@
+import { SHA256 as fieldDigest } from './field';
 import assert from 'node:assert/strict';
 import { createHash, randomUUID } from 'node:crypto';
 import { existsSync, linkSync, mkdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs';
@@ -72,6 +73,7 @@ function prepare(config: Config, current: string | null) {
   const file = join(config.dir, 'run.json');
   const identity = createHash('sha256').update(JSON.stringify({
     format: config.format, revision: REVISION, seed: config.seed, pairs: config.pairs,
+    ...(config.pool === 'field' ? {fieldDigest} : {}),
     pool: config.pool, a: config.a, b: config.b, trace: config.trace, keep: config.keep,
     node: process.version, cpu: cpus()[0]?.model,
   })).digest('hex');
@@ -222,8 +224,9 @@ export async function benchmark(args: string[]) {
   assert(['all', 'losses', 'none'].includes(v.keep));
   const teamPool = v['ou-teams'];
   if (teamPool !== undefined) {
-    assert(v.format === 'gen9ou' && (teamPool === 'extended' || teamPool === 'mixed'),
-      'Choose extended or mixed teams for Gen 9 OU only');
+    assert(v.format === 'gen9ou' && (teamPool === 'extended' || teamPool === 'mixed' || teamPool === 'field'),
+      'Choose extended, mixed or field teams for Gen 9 OU only');
+    testFixture(seed, teamPool);
     testFixture(seed + pairs - 1, teamPool);
   }
   const config: Config = {
@@ -272,6 +275,7 @@ export async function benchmark(args: string[]) {
   const games = rows.flatMap(r => r.games);
   const report = {
     ...rules(config.format), revision: REVISION, checkedAt,
+    ...(config.pool === 'field' ? {fieldDigest} : {}),
     ...(config.format === 'gen9ou' ? { usage: ouStats, pool: config.pool } : {}), seed, pairs, workers: config.workers, budgetMs,
     ...(config.resume && { restoredGames: chunks.reduce((n, c) => n + c.restored, 0),
       resumeCheckedAt: latest, secondsIncludingInterruptions: (Date.now() - firstStart) / 1000 }),
