@@ -11,6 +11,7 @@ import { legalChoices } from '../players';
 import { rank, tactical } from '../tactics/rank';
 import { observe } from '../tactics/view';
 import { advice } from './advice';
+import { explain, WinTrend } from './explain';
 import { presets, engineMode, type Bundle, type Factory, type Policy, type Strength } from './engine';
 import { layout, widerChoices } from './layout';
 
@@ -183,6 +184,7 @@ export class WebsiteBattle {
   private last = 0;
   private choice?: { snap: Snapshot; strength: Strength; answer: Decision; note: string };
   private history: string[] = [];
+  private readonly trend = new WinTrend();
   private readonly trapped = new Set<number>();
   private player?: Policy;
   private strength?: Strength;
@@ -275,9 +277,12 @@ export class WebsiteBattle {
       assert(epoch === this.epoch && !this.closed, 'Analysis cancelled');
       const result = advice(offer, answer, execute);
       this.choice = { snap, strength, answer, note };
+      const alternatives = result.alternatives?.map(a => ({ ...a, label: label(offer, a.action, this.seat.gameType) }));
+      const explanation = explain(offer, alternatives, result.details?.moves);
+      const change = explanation && alternatives && this.trend.update(snap.events, strength, alternatives[0].mean);
       return { ...result, rqid: snap.rqid, label: label(offer, result.action, this.seat.gameType),
-        reason: note + result.reason.slice(0, 300),
-        alternatives: result.alternatives?.map(a => ({ ...a, label: label(offer, a.action, this.seat.gameType) })) };
+        reason: note + result.reason.slice(0, 300), alternatives,
+        ...(explanation && { explanation }), ...(change && { change }) };
     } finally {
       if (epoch === this.epoch) this.busy = false;
     }
@@ -300,6 +305,7 @@ export class WebsiteBattle {
     this.player = undefined;
     this.history = [];
     this.trapped.clear();
+    this.trend.reset();
     this.choice = undefined;
     claims.delete(this.slot);
   }
