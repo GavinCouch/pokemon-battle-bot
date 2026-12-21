@@ -1,0 +1,22 @@
+{
+  "sha256": "4c877e7660b8a3b3ba9245722f53006bb78f38c31f2bf0557a281367261a8109",
+  "text": "Kyurem @ Choice Specs  \nAbility: Pressure  \nTera Type: Ground  \nEVs: 252 SpA / 252 Spe  \nTimid Nature  \n- Blizzard  \n- Earth Power  \n- Freeze-Dry  \n- Ice Beam  \n\nKingambit (F) @ Leftovers  \nAbility: Supreme Overlord  \nTera Type: Ghost  \nEVs: 252 HP / 252 Atk / 4 SpD  \nAdamant Nature  \n- Kowtow Cleave  \n- Swords Dance  \n- Iron Head  \n- Sucker Punch  \n\nRillaboom (F) @ Assault Vest  \nAbility: Grassy Surge  \nTera Type: Grass  \nEVs: 204 HP / 252 Atk / 52 Spe  \nAdamant Nature  \n- Grassy Glide  \n- Wood Hammer  \n- U-turn  \n- Knock Off  \n\nGlimmora @ Red Card  \nAbility: Toxic Debris  \nTera Type: Ghost  \nEVs: 252 SpA / 4 SpD / 252 Spe  \nTimid Nature  \n- Earth Power  \n- Mortal Spin  \n- Sludge Bomb  \n- Stealth Rock  \n\nRaging Bolt @ Leftovers  \nAbility: Protosynthesis  \nHidden Power: Fighting  \nTera Type: Bug  \nEVs: 252 SpA / 4 SpD / 252 Spe  \nModest Nature  \nIVs: 20 Atk  \n- Thunderclap  \n- Calm Mind  \n- Dragon Pulse  \n- Thunderbolt  \n\nGholdengo @ Leftovers  \nAbility: Good as Gold  \nTera Type: Water  \nEVs: 252 HP / 196 Def / 60 Spe  \nBold Nature  \nIVs: 0 Atk  \n- Hex  \n- Thunder Wave  \n- Make It Rain  \n- Recover  \n\n",
+  "config": {
+    "revision": "fffbaec21d70695badea6bdf6b6c2d2747c56954",
+    "actorHash": "d62443b03038fb9d069f5a63f46f5b76aed2795594ffe1b9ac7f18f73f2c6d3a",
+    "count": 64,
+    "rounds": 12,
+    "pairs": 40,
+    "validationPairs": 320,
+    "threads": 3,
+    "seed": "gen5,7a21152462fa67dd",
+    "mode": "counterplay",
+    "reference": "989d0931a1060a6c51448bfc536b84b945997be5919e52523ec1792d1639ef35",
+    "binary": "4519e5f5a67cb82e49ba91c1cde3a485e00c5ab2bb4d4b3638475329fec18e79",
+    "sources": [
+      "02db580410cdf42a091bda73073c1f7e1ae13d9c6affd6c5ad13114d1551634a",
+      "1146764335c36676cb6b7e4c2ba72c0d05710e4ffba882bfbafee8227670fd37"
+    ]
+  },
+  "reference": "989d0931a1060a6c51448bfc536b84b945997be5919e52523ec1792d1639ef35"
+}

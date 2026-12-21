@@ -8,8 +8,11 @@ const [baseline, candidate] = process.argv.slice(2);
 const read = (d, file) => readFileSync(join(d, file), 'utf8').trim();
 const base = JSON.parse(read(baseline, 'summary.json'));
 const trial = JSON.parse(read(candidate, 'summary.json'));
-assert.equal(base.pool, 'selected');
-assert.equal(trial.pool, 'evolved');
+if (base.pool === 'evolved') assert.equal(trial.pool,'counterplay');
+else {
+  assert.equal(base.pool, 'selected');
+  assert.equal(trial.pool, 'evolved');
+}
 for (const key of ['format','revision','seed','pairs','budgetMs','cpu','workers','node']) {
   assert.equal(base[key], trial[key], key);
 }

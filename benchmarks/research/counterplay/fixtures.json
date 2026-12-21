@@ -1,0 +1,40 @@
+{
+  "format": "gen9ou",
+  "revision": "fffbaec21d70695badea6bdf6b6c2d2747c56954",
+  "pairs": 1000,
+  "budgetMs": 50,
+  "workers": 2,
+  "command": [
+    "../tmp/bin/main16",
+    "--worlds",
+    "8",
+    "--ou-transfer",
+    "--ou-policy",
+    "models/ou/policy.safetensors",
+    "--value",
+    "models/random/value.safetensors",
+    "--stratified",
+    "--reply-weight",
+    "0.72",
+    "--focus-replies"
+  ],
+  "files": {
+    "../tmp/bin/main16": "890d4cee6cd8b3592e5e7408dbabeb799469524481847f55e0eb174d3eb52f32",
+    "models/ou/policy.safetensors": "d62443b03038fb9d069f5a63f46f5b76aed2795594ffe1b9ac7f18f73f2c6d3a",
+    "models/random/value.safetensors": "422c81a3539be1cde65283dbaaf550e9e4cabd582f55c3be74ed18c0662a0dfd",
+    "models/evolution.json": "6cef2082a1909d4e20b731727ef98a4d3f74af0ac80e8cc1716bdf2ad2cfb590",
+    "models/counterplay.json": "dacbf36f1a4091bf9e2f6b17704c90177844002841b260949caba43ffeb70d0e"
+  },
+  "variants": [
+    {
+      "id": "defense",
+      "seed": 97600000,
+      "pool": "evolved"
+    },
+    {
+      "id": "repeat",
+      "seed": 97700000,
+      "pool": "evolved"
+    }
+  ]
+}

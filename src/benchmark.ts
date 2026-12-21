@@ -223,10 +223,10 @@ export async function benchmark(args: string[]) {
   const teamPool = v['ou-teams'];
   if (teamPool !== undefined) {
     assert(v.format === 'gen9ou' && (teamPool === 'extended' || teamPool === 'mixed' ||
-      teamPool === 'evolved' || teamPool === 'selected'),
+      teamPool === 'evolved' || teamPool === 'selected' || teamPool === 'counterplay'),
       'Unknown team pool or unsupported format');
     testFixture(seed + pairs - 1, teamPool);
-    if (teamPool === 'evolved' || teamPool === 'selected') {
+    if (teamPool === 'evolved' || teamPool === 'selected' || teamPool === 'counterplay') {
       assert(v['a-command'] && v['a-command'] === v['b-command'],
         'Team comparisons require the identical engine command for each seat');
     }

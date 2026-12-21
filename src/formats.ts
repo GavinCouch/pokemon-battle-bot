@@ -42,13 +42,14 @@ const cache = new Map<number, string>();
 const extended = 1_000_000;
 const mixed = 1_000_000_000;
 const evolved = 2_000_000_000;
-export type OUPool = 'extended' | 'mixed' | 'evolved' | 'selected';
+const counterplay = 2_000_000_001;
+export type OUPool = 'extended' | 'mixed' | 'evolved' | 'selected' | 'counterplay';
 export function testFixture(seed: number, pool?: OUPool, swap = false): Fixture {
   // In a team-quality comparison A keeps its lineup when it changes
   // seats. Its competitor uses the same engine on a fresh benchmark team.
-  if (pool === 'evolved' || pool === 'selected') {
+  if (pool === 'evolved' || pool === 'selected' || pool === 'counterplay') {
     const [other] = testFixture(seed, 'extended');
-    const candidate = pool === 'evolved' ? evolved : OU_SELECTION;
+    const candidate = pool === 'evolved' ? evolved : pool === 'counterplay' ? counterplay : OU_SELECTION;
     return swap ? [other, candidate] : [candidate, other];
   }
   if (pool !== undefined) {
@@ -80,9 +81,9 @@ export function validateOU(team: PokemonSet[]): string {
 }
 
 export function ouTeam(index: number): string {
-  if (index === evolved) {
+  if (index === evolved || index === counterplay) {
     const root = dirname(findPackageJSON('./', __filename)!);
-    const { text, sha256 } = require(join(root, 'models/evolution.json'));
+    const { text, sha256 } = require(join(root, index === evolved ? 'models/evolution.json' : 'models/counterplay.json'));
     assert.equal(createHash('sha256').update(text).digest('hex'), sha256, 'Changed selection');
     const team = Teams.import(text);
     assert(team);

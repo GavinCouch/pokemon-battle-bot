@@ -13,17 +13,28 @@ const { Teams, Dex, TeamValidator, PRNG, toID } = require('#showdown');
 const { revision } = require('../package.json').showdown;
 assert.equal(require('../.showdown/pin.json').revision, revision);
 const { ouTeam, OU_SELECTION } = require('../dist/src/formats.js');
-const [binary, train, dev, dir, count = '48', rounds = '8', games = '24', holdout = '256', threads = '2'] =
+const { resistant, pressurePool, fitness } = require('../dist/src/counterplay.js');
+const [binary, train, dev, dir, count = '48', rounds = '8', games = '24', holdout = '256', threads = '2', mode = 'classic'] =
   process.argv.slice(2);
 assert(binary && train && dev && dir, 'Expected selfplay binary, train pool, dev pool and new output directory');
 const n = Number(count), generations = Number(rounds);
 assert([n, generations, Number(games), Number(holdout), Number(threads)].every(x => Number.isSafeInteger(x) && x > 0));
 assert(n % 4 === 0 && n >= 8 && n <= 256 && generations <= 128);
 const validator = TeamValidator.get('gen9ou');
-const rng = new PRNG('gen5,5fa95019ad7786ef');
+assert(['classic','counterplay'].includes(mode),'Unknown roster selector');
+const stress = mode === 'counterplay';
+const rngSeed = stress ? 'gen5,7a21152462fa67dd' : 'gen5,5fa95019ad7786ef';
+const rng = new PRNG(rngSeed);
 const actor = 'models/ou/policy.safetensors';
 const hash = s => createHash('sha256').update(s).digest('hex');
 const actorHash = hash(readFileSync(actor));
+const frozen = require('../models/evolution.json');
+if (stress) {
+  assert.equal(hash(frozen.text),frozen.sha256);
+  assert.equal(actorHash,frozen.config.actorHash);
+  assert.equal(revision,frozen.config.revision);
+  assert.equal(Number(games)%2,0);
+}
 const random = list => list[rng.random(list.length)];
 const file = name => join(dir, name);
 const save = (name, x) => writeFileSync(file(name), JSON.stringify(x, null, 2) + '\n', {flag:'wx'});
@@ -64,7 +75,7 @@ function strain(i) {
 }
 
 function child(parents) {
-  const sets = parse(random(parents));
+  const sets = parse(stress && rng.random(4)===0 ? frozen.text : random(parents));
   const donor = rng.random(4) === 0 ? strain(rng.random(32)) : parse(random(parents));
   const count = 1 + rng.random(3);
   rng.shuffle(sets);
@@ -84,6 +95,7 @@ function spawn(elite, target) {
     if (sets.length !== 6 || validator.validateTeam(sets)) continue;
     const copy = Teams.unpack(Teams.pack(sets));
     if (!copy || validator.validateTeam(copy) || rows.has(key(copy))) continue;
+    if (stress && !resistant(copy)) continue;
     rows.set(key(copy), stringify(copy));
   }
   assert.equal(rows.size, target);
@@ -105,8 +117,9 @@ function evaluate(candidates, opponents, seed, label) {
     assert(row.cuts <= games - row.wins - row.losses);
     row.score = points / (2 * games);
     row.team = hash(candidates[i]);
+    if (stress) Object.assign(row,fitness(row.halfPoints));
   }
-  rows.sort((a, b) => b.score - a.score || a.candidate - b.candidate);
+  rows.sort((a, b) => (stress ? b.objective-a.objective : 0) || b.score-a.score || a.candidate-b.candidate);
   save(label + '-scores.json', rows);
   console.log(label, { games: games * candidates.length, leader: rows[0].score,
     participant: rows[0].team, cuts: rows.reduce((s, r) => s + r.cuts, 0) });
@@ -115,9 +128,11 @@ function evaluate(candidates, opponents, seed, label) {
 
 mkdirSync(dir, { recursive: false });
 save('config.json', { revision, actorHash, count:n, rounds:generations, pairs:Number(games),
-  validationPairs:Number(holdout), threads:Number(threads), seed: 'gen5,5fa95019ad7786ef' });
-const opponents = training.slice();
-rng.shuffle(opponents);
+  validationPairs:Number(holdout), threads:Number(threads), seed:rngSeed, ...(stress && {mode,reference:frozen.sha256,
+    binary:hash(readFileSync(binary)),sources:[train,dev].map(p=>hash(readFileSync(p)))}) });
+const shuffled=training.slice();
+rng.shuffle(shuffled);
+const opponents=stress ? pressurePool(shuffled, generations*Number(games)) : shuffled;
 assert(generations * Number(games) <= opponents.length && Number(holdout) <= development.length);
 let elites = [];
 const finalists = new Map();
@@ -125,17 +140,22 @@ for (let i = 0; i < generations; i++) {
   const candidates = spawn(elites, n);
   const offset = Number(games) * i;
   const ranked = evaluate(candidates, opponents.slice(offset, offset + Number(games)),
-    96400000 + offset, 'generation-' + i);
+    (stress ? 97200000 : 96400000) + offset, 'generation-' + i);
   elites = ranked.slice(0, n / 4).map(r => candidates[r.candidate]);
   // Keep the strongest earlier genomes without ranking by raw scores
   // obtained against different opponents.
   for (const line of elites.slice(0, 2)) finalists.set(hash(line), line);
 }
-const original = stringify(Teams.unpack(ouTeam(OU_SELECTION)));
+const original = stress ? frozen.text : stringify(Teams.unpack(ouTeam(OU_SELECTION)));
 finalists.delete(hash(original));
 const field = [...finalists.values(), original];
 rng.shuffle(development);
-const scores = evaluate(field, development.slice(0, Number(holdout)), 96500000, 'validation');
+const checks = stress ? pressurePool(development,Number(holdout)) : development.slice(0,Number(holdout));
+if (stress) {
+  const taken = new Set(opponents);
+  assert(checks.every(x=>!taken.has(x)),'Validation opponent seen in screening');
+}
+const scores = evaluate(field,checks,stress ? 97300000 : 96500000,'validation');
 const win = scores[0].candidate;
 const reference = scores.find(r => r.candidate === field.length - 1);
 save('selection.json', { winner: scores[0], reference, retained: win === field.length - 1 });

@@ -21,3 +21,14 @@ test('policy tests still give each player both lineups', () => {
     assert.deepEqual(testFixture(38, pool), testFixture(38, pool, true));
   }
 });
+
+test('the counterplay roster keeps the same opponent in both seats as its parent', () => {
+  const seed = 97600000;
+  const [first, other] = testFixture(seed, 'counterplay');
+  const [parent, same] = testFixture(seed, 'evolved');
+  assert.equal(other,same);
+  assert.deepEqual(testFixture(seed,'counterplay',true),[same,first]);
+  assert.notEqual(ouTeam(first),ouTeam(parent));
+  assert.equal(validateOU(Teams.unpack(ouTeam(first))!),ouTeam(first));
+  assert.throws(()=>testFixture(-1,'counterplay'));
+});
