@@ -34,6 +34,8 @@ These four [registered trials](extra.json) use the same reference files, eight s
 | Does the final model trained on a wider set of teams improve on the released player? | [1,500 updates](https://github.com/GavinCouch/pokemon-battle-bot/blob/6ea7d22/docs/research/search/variety.md) | 92017000 |
 | Does uneven exposure to simulated replies affect the choice? | [Adjustment for opposing actions](https://github.com/GavinCouch/pokemon-battle-bot/blob/e316611/docs/research/search/response.md) | 92018000 |
 
+The [joint audit](extra-all-draws.json) regenerated all 18,000 matchups from both manifests without reading any scores. There were no repeated draws. Across 35,000 sampled team slots, no full team appeared in the three source archives. The base species alone matched in 1,040 slots. A separate [transfer test](https://github.com/GavinCouch/pokemon-battle-bot/tree/228a3ed/benchmarks/research/field) reserves groups of six species absent from the original factory splits and all three high-ladder splits.
+
 The [four-block audit](extra-draws.json) found 4,000 distinct matchups and zero exact six-member team matches with the three source pools. Considering only the six base species, 225 of the 8,000 team slots have a match. These teams can therefore test novel sets on familiar rosters.
 
 ### Do the matchups overlap training?
