@@ -17,6 +17,11 @@ const [meta, ...pairs] = readRows(name+'.jsonl');
 assert.equal(meta.revision,data.REVISION);
 assert.equal(meta.format,'gen9ou');
 assert.equal(pairs.length,meta.pairs);
+for (const [i,pair] of pairs.entries()) {
+  assert.deepEqual(pair.map(x=>[x.seed,x.side]),[[meta.seed+i,'p2'],[meta.seed+i,'p1']]);
+}
+const report=JSON.parse(readFileSync(name+'.json','utf8'));
+assert.deepEqual(report,{...meta,...forks.summarize(pairs)},'Archived effect differs from the starts');
 const legs = pairs.flat().filter(x=>x.point);
 const archive = name+'.orders.jsonl';
 if (source) {
@@ -59,7 +64,18 @@ if (source) {
 // A clean checkout can verify every suffix from recorded orders alone.
 const rows = readRows(archive);
 assert.equal(rows.length,legs.length);
-let events = 0;
+let events = 0, laterOrders=0, corrected=0;
+const toggles = {};
+for (const leg of legs) {
+  const {treatment,control} = leg.point;
+  const used = ' terastallize';
+  const key = treatment+used===control?'save':control+used===treatment?'spend':'other';
+  const result = toggles[key] ??= {better:0,worse:0,same:0};
+  const [x,y] = leg.outcomes;
+  if (x===y) result.same++;
+  else if (x>y) result.better++;
+  else result.worse++;
+}
 for (const [i,row] of rows.entries()) {
   const {seed,side,fixture,players,prefix,branches} = row;
   const {point,outcomes,suffixInputs,corrections} = legs[i];
@@ -71,10 +87,12 @@ for (const [i,row] of rows.entries()) {
     assert.equal(orders.length-2,suffixInputs[j]);
     const log = battle.play(seed,players,[...prefix,...orders],meta.format,fixture);
     assert.equal(log.unavailable,corrections[j]);
+    laterOrders+=suffixInputs[j];
+    corrected+=log.unavailable;
     assert.equal(log.winner,winner);
     assert.equal(winner===side?1:winner==='tie'?.5:0,outcomes[j]);
     assert.equal(hash(JSON.stringify(log.events)),publicEvents);
     events += log.events.length;
   }
 }
-console.log(JSON.stringify({games:2*rows.length,events}));
+console.log(JSON.stringify({games:2*rows.length,events,laterOrders,corrected,toggles}));

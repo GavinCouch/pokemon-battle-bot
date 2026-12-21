@@ -20,13 +20,28 @@ The orders differed in 44 games. Both alternatives were then played out to the f
 
 [Summary](../../benchmarks/research/decisions/point-last4k.json) · [Every original pair and changed order](../../benchmarks/research/decisions/point-last4k.jsonl) · [Starting teams and orders](../../benchmarks/research/decisions/point-last4k.orders.jsonl)
 
+## Tera timing
+
+The [learned Tera model](https://github.com/GavinCouch/pokemon-battle-bot/tree/51dd7df/docs/research/paired-tera.md) changed an order in 168 of 2,000 source games. In 1,267 games the filter found at least one close decision. We compared 2,506 such decisions in total. All changes kept the move and toggled Tera.
+
+| Choice relative to the reference | Better | Worse | Unchanged |
+| --- | ---: | ---: | ---: |
+| Save Tera | 10 | 18 | 130 |
+| Use Tera | 1 | 0 | 9 |
+| **All changed decisions** | **11** | **18** | **139** |
+
+Both branches finished at all 168 points. The 336 continuations contained 14,416 later orders and zero corrections. The effect was **−0.35 percentage points per original start**, with a paired 95% interval of **−0.90 to +0.15 points**. Most changes held Tera back, including all 18 losses relative to the reference. There were only ten changes in the other direction. This selection cannot establish a general advantage for earlier Tera.
+
+[Summary](../../benchmarks/research/decisions/point-spend.json) · [All starts](../../benchmarks/research/decisions/point-spend.jsonl) · [Reproducible orders](../../benchmarks/research/decisions/point-spend.orders.jsonl)
+
 ## Reproduce locally
 
-To replay the 88 continuations on this branch, install the project dependencies and prepare the pinned simulator. The [verifier](../../scripts/archive-forks.mjs) restores the common prefix, checks both first orders and compares outcomes, corrections and hashes of all 43,696 public events. It needs no training checkpoints or external players.
+To replay all 424 continuations on this branch, install the project dependencies and prepare the pinned simulator. The [verifier](../../scripts/archive-forks.mjs) restores the common prefix, checks both first orders and compares outcomes, corrections and hashes of 43,696 endgame events and 145,515 Tera trial events. It rechecks seat order, paired counts and confidence intervals from the archived starts. It needs no training checkpoints or external players.
 
 ```sh
 npm run build
 node scripts/archive-forks.mjs benchmarks/research/decisions/point-last4k
+node scripts/archive-forks.mjs benchmarks/research/decisions/point-spend
 ```
 
 To repeat position selection, build the branch and the two native executables following [the learning guide](../learning.md). Place the saved source games, traces and summary in `runs/ou-focus1000`. See the [fixed-work OU experiment](https://github.com/GavinCouch/pokemon-battle-bot/tree/stage-6-ou-reply-tests/benchmarks/stage-6/ou/guidance) for details. The command below uses the [endgame candidate](https://github.com/GavinCouch/pokemon-battle-bot/tree/b86d699) and [reference](https://github.com/GavinCouch/pokemon-battle-bot/tree/a166b85) at 4,096 simulations for selection, then 512 for continuations. All commands share eight hidden-team samples and one CPU thread per worker.
@@ -38,5 +53,7 @@ node scripts/decision-forks.mjs runs/ou-focus1000 last 1000 runs/last4k \
   '["runs/reference","--ou-transfer","--ou-policy","models/ou/policy.safetensors","--value","models/random/value.safetensors","--stratified","--reply-weight","0.72"]' \
   4096 512
 ```
+
+For the Tera comparison use `tera` in place of `last`, a fresh output path and a selection budget of 1,024 simulations. Replace the candidate binary with the one at [51dd7df](https://github.com/GavinCouch/pokemon-battle-bot/tree/51dd7df), replacing `"--solve-endgame"` with `"--tera-value","models/research/spend.json"` from that checkout. The continuation budget remains 512.
 
 The [driver](../../scripts/decision-forks.mjs) reads only local game files. Supply trusted worker binaries explicitly. Experiment files record command arrays and digests for comparison and are never used as executable instructions. Counts of corrected orders in each fork include the recorded prefix. Continuations and source starts are excluded from training and tournament totals.
