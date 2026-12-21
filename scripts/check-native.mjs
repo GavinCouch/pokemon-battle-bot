@@ -87,6 +87,8 @@ function checkBoosts(side) {
 }
 
 const dir = process.argv[2] === '--replays' ? process.argv[3] : undefined;
+const otherSeat = process.argv.includes('--other-seat');
+assert(!otherSeat || dir, '--other-seat requires --replays');
 const summary = dir ? JSON.parse(readFileSync(join(dir, 'summary.json'))) : undefined;
 const format = summary?.format ?? (process.argv.includes('--ou') ? 'gen9ou' : FORMAT);
 assert([FORMAT, 'gen9ou'].includes(format));
@@ -124,7 +126,7 @@ let requests = 0, hiddenChecks = 0, typeChecks = 0, boostChecks = 0;
 try {
   for (let n = 0; n < count; n++) {
     const seed = summary ? summary.seed + Math.floor(n / 2) : 990 + n;
-    const side = dir ? (n % 2 ? 'p2' : 'p1') : seed % 2 ? 'p1' : 'p2';
+    const side = dir ? (Boolean(n % 2) !== otherSeat ? 'p2' : 'p1') : seed % 2 ? 'p1' : 'p2';
     const file = dir && join(dir, seed + (n % 2 ? '-2' : '-1') + '.json.gz');
     const verify = checkBoosts(side);
     const start = { side, format, seed: stream(seed, side + '-bot') };
@@ -173,8 +175,8 @@ try {
   assert(typeChecks > 0);
   console.log({ format, games: count, requests, typeChecks, boostChecks, hiddenChecks });
   if (dir && process.argv.includes('--save')) {
-    const result = { format, revision: REVISION, seed: summary.seed, games: count, requests, typeChecks, boostChecks, hiddenChecks };
-    writeFileSync(join(dir, 'native.json'), JSON.stringify(result, null, 2) + '\n');
+    const result = { format, revision: REVISION, seed: summary.seed, ...(otherSeat && { player: 'B' }), games: count, requests, typeChecks, boostChecks, hiddenChecks };
+    writeFileSync(join(dir, otherSeat ? 'native-reference.json' : 'native.json'), JSON.stringify(result, null, 2) + '\n');
   }
 } finally {
   for (const bot of [checker, ...search]) bot.stop();
