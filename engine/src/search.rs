@@ -1,6 +1,7 @@
 //! Simultaneous-move Monte Carlo search. Each information sample gets an
 //! independent tree. Actions are compared over the same set of samples.
 mod habits;
+mod race;
 /// Planned number of samples in which the opponent repeats attacks.
 pub fn attack_samples(history: &[String], foe: SideId, worlds: usize) -> usize {
     habits::count(history, foe, worlds)
@@ -27,6 +28,7 @@ pub struct Options {
     pub depth: usize,
     pub exploration: f32,
     pub focus_replies: bool,
+    pub race_root: bool,
     pub inspect: bool,
     pub hints: bool,
     pub speed: bool,
@@ -45,6 +47,7 @@ impl Default for Options {
             depth: 18,
             exploration: 0.48,
             focus_replies: false,
+            race_root: false,
             inspect: false,
             hints: false,
             speed: false,
@@ -93,6 +96,10 @@ impl Options {
                 o.hints = true;
                 continue;
             }
+            if flag == "--race-root" {
+                o.race_root = true;
+                continue;
+            }
             if flag == "--focus-replies" {
                 o.focus_replies = true;
                 continue;
@@ -118,6 +125,9 @@ impl Options {
                 "--depth" => o.depth = n,
                 _ => return Err(format!("Unknown argument {flag}")),
             }
+        }
+        if o.race_root && o.matrix {
+            return Err("Cannot schedule both a root race and a root payoff matrix".into());
         }
         if !(1..=64).contains(&o.threads)
             || !(1..=512).contains(&o.worlds)
@@ -383,6 +393,7 @@ fn simulate(
     nodes.push(Node::new(legal, scorer.evaluate(b, observation)));
     let mut solver = (opt.matrix && legal.iter().all(|actions| !actions.is_power_of_two()))
         .then(|| matrix::Matrix::new(&nodes[0]));
+    let mut race = opt.race_root.then(|| race::Schedule::new(legal)).flatten();
     let mut children: HashMap<Edge, usize> = HashMap::with_capacity(limit.min(2048));
     let mut faints = [[0; 2]; N];
     let mut edges = 0;
@@ -395,12 +406,19 @@ fn simulate(
             break;
         }
         path.clear();
-        let mut state = b.fork(Seed::fast(rng.next_u32() as u64));
+        // Freeze each reply and roll before testing the next group of choices.
+        let planned = race
+            .as_mut()
+            .and_then(|r| r.next(&nodes[0], rng, opt.exploration));
+        let seed = planned.map_or_else(|| rng.next_u32(), |(_, seed)| seed);
+        let mut state = b.fork(Seed::fast(u64::from(seed)));
         let mut n = 0;
         let result = loop {
             let node = &nodes[n];
             let exploration = opt.exploration * ((node.visits + 1) as f32).sqrt();
-            let pair = if let Some(game) = solver.as_ref().filter(|_| n == 0) {
+            let pair = if let Some((plan, _)) = planned.filter(|_| n == 0) {
+                plan
+            } else if let Some(game) = solver.as_ref().filter(|_| n == 0) {
                 game.select(node, rng)
             } else {
                 [
