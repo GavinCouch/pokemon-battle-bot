@@ -10,6 +10,14 @@ Use [November 2026 weighted OU statistics](https://www.smogon.com/stats/2026-11/
 
 The [roster audit](draws.json) found 2,000 distinct teams across the 1,000 held-out pairs beginning at seed 94000000. It compared the original and modified sets field by field. The 6,000 changes involved 1,070 distinct species and allocation combinations covering 54 species. Speed EVs increased 1,185 times and decreased 2,846 times. This skew favors bulkier investments. No conclusion about ladder performance follows from this artificial distribution. Usage aggregates do not establish that a particular combination of moves and EVs was played together. The exclusion check covers the three frozen prior tables, not every past training observation.
 
+## Results
+
+The [spread inference player](spreads/summary.json) won 1,009 games and lost 991 at 50 ms per side. Its 50.45% score has a paired 95% bootstrap interval of 48.45% to 52.45%. It won 50.4% in the first seat and 50.5% in the second. The two-sided [paired sign-flip probability](spreads/stability.json) was 0.694. This stress test does not establish a gain.
+
+Both players ran on the same Apple M5 Pro under load. Median times were 63.22 and 62.61 ms. The 95th percentiles were 165.27 and 160.31 ms. There were no fallbacks or corrected orders. The [referee](spreads/parity.json) matched all 790,278 public messages. The [native checks](spreads/native.json) covered 77,989 decisions, 444,699 types, 5,118 boosts and 602 comparisons after changing hidden data.
+
+[Paired outcomes](spreads/pairs.jsonl) · [Losses](spreads/losses.jsonl) · [Audit](spreads/audit.json)
+
 ## Reproduce
 
 Use a local copy of the [held-out profile generator's input table](https://github.com/GavinCouch/pokemon-battle-bot/blob/39daf8f/models/ou-spreads.json.gz) at `runs/ou-spreads.json.gz`. Save the linked Smogon statistics as `runs/usage.json`. Both input digests are checked. The checked-in fixture data can also be used directly.

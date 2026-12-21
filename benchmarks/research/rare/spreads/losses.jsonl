@@ -1,0 +1,991 @@
+{"seed":94000000,"side":"p1","turn":37,"tag":"ownTera","action":"move 3 terastallize","name":"Baneful Bunker","before":0.56792,"after":0.16398,"drop":0.40393}
+{"seed":94000000,"side":"p2","turn":4,"tag":"other","action":"move 3","name":"Curse","before":0.58808,"after":0.37569,"drop":0.21239}
+{"seed":94000001,"side":"p1","turn":10,"tag":"incomingCriticalHit","action":"move 4 terastallize","name":"Recover","before":0.4383,"after":0.18373,"drop":0.25457}
+{"seed":94000001,"side":"p2","turn":49,"tag":"ownSwitch","action":"switch 4","name":"Weavile","before":0.44306,"after":0.2775,"drop":0.16555}
+{"seed":94000002,"side":"p1","turn":40,"tag":"ownKnockout","action":"move 4","name":"Roost","before":0.55929,"after":0,"drop":0.55929}
+{"seed":94000002,"side":"p2","turn":31,"tag":"opponentSwitch","action":"move 2","name":"Scald","before":0.80885,"after":0.53986,"drop":0.26899}
+{"seed":94000003,"side":"p2","turn":23,"tag":"opponentSwitch","action":"move 1","name":"Flip Turn","before":0.3945,"after":0.20762,"drop":0.18689}
+{"seed":94000004,"side":"p1","turn":21,"tag":"ownKnockout","action":"move 3","name":"U-turn","before":0.56158,"after":0.20307,"drop":0.35851}
+{"seed":94000005,"side":"p2","turn":21,"tag":"ownKnockout","action":"move 1","name":"Earthquake","before":0.42831,"after":0.15855,"drop":0.26976}
+{"seed":94000006,"side":"p1","turn":19,"tag":"opponentSwitch","action":"move 3","name":"Moonblast","before":0.29164,"after":0.00154,"drop":0.2901}
+{"seed":94000007,"side":"p1","turn":8,"tag":"ownTera","action":"move 4 terastallize","name":"Sucker Punch","before":0.37132,"after":0.1449,"drop":0.22642}
+{"seed":94000008,"side":"p1","turn":32,"tag":"ownKnockout","action":"move 1","name":"Substitute","before":0.48098,"after":0.06385,"drop":0.41713}
+{"seed":94000009,"side":"p2","turn":20,"tag":"opponentSwitch","action":"move 4","name":"Ice Beam","before":0.66147,"after":0.34732,"drop":0.31415}
+{"seed":94000012,"side":"p1","turn":18,"tag":"ownKnockout","action":"move 2","name":"Dragon Dance","before":0.25315,"after":0.06001,"drop":0.19314}
+{"seed":94000012,"side":"p2","turn":16,"tag":"other","action":"move 2","name":"Calm Mind","before":0.57916,"after":0.26383,"drop":0.31533}
+{"seed":94000014,"side":"p2","turn":26,"tag":"status","action":"move 3","name":"Sludge Bomb","before":0.59758,"after":0.37494,"drop":0.22264}
+{"seed":94000015,"side":"p1","turn":11,"tag":"ownSwitch","action":"switch 3","name":"Iron Valiant","before":0.4855,"after":0.34481,"drop":0.14069}
+{"seed":94000016,"side":"p1","turn":24,"tag":"incomingCriticalHit","action":"move 3","name":"Mystical Fire","before":0.34747,"after":0.10742,"drop":0.24006}
+{"seed":94000017,"side":"p2","turn":5,"tag":"ownSwitch","action":"switch 3","name":"Great Tusk","before":0.53402,"after":0.33491,"drop":0.19911}
+{"seed":94000018,"side":"p1","turn":40,"tag":"ownSwitch","action":"switch 5","name":"Hatterene","before":0.75579,"after":0.39138,"drop":0.36441}
+{"seed":94000018,"side":"p2","turn":16,"tag":"opponentTera","action":"move 2 terastallize","name":"Sludge Wave","before":0.42979,"after":0.06019,"drop":0.3696}
+{"seed":94000019,"side":"p2","turn":6,"tag":"opponentImmunity","action":"move 2","name":"Body Press","before":0.73343,"after":0.58673,"drop":0.14671}
+{"seed":94000020,"side":"p2","turn":1,"tag":"other","action":"move 2","name":"Knock Off","before":0.61143,"after":0.41285,"drop":0.19857}
+{"seed":94000021,"side":"p1","turn":20,"tag":"ownMiss","action":"move 3","name":"Focus Blast","before":0.61288,"after":0.22156,"drop":0.39133}
+{"seed":94000021,"side":"p2","turn":13,"tag":"incomingCriticalHit","action":"switch 3","name":"Pecharunt","before":0.60194,"after":0.39494,"drop":0.20699}
+{"seed":94000022,"side":"p1","turn":40,"tag":"other","action":"move 1","name":"Swords Dance","before":0.45261,"after":0.01212,"drop":0.44049}
+{"seed":94000022,"side":"p2","turn":18,"tag":"failedMove","action":"move 4","name":"Sucker Punch","before":0.92613,"after":0.50211,"drop":0.42402}
+{"seed":94000023,"side":"p1","turn":19,"tag":"opponentTera","action":"move 3","name":"Thunder Wave","before":0.40204,"after":0.09701,"drop":0.30503}
+{"seed":94000023,"side":"p2","turn":29,"tag":"ownSwitch","action":"switch 2","name":"Zamazenta","before":0.37146,"after":0.13711,"drop":0.23435}
+{"seed":94000024,"side":"p1","turn":15,"tag":"ownKnockout","action":"move 3","name":"Whirlwind","before":0.51938,"after":0.37802,"drop":0.14136}
+{"seed":94000024,"side":"p2","turn":20,"tag":"ownTera","action":"move 2 terastallize","name":"Recover","before":0.53546,"after":0.32535,"drop":0.21011}
+{"seed":94000025,"side":"p2","turn":18,"tag":"ownSwitch","action":"switch 3","name":"Ogerpon","before":0.48532,"after":0.27272,"drop":0.2126}
+{"seed":94000026,"side":"p1","turn":28,"tag":"failedMove","action":"move 4","name":"Substitute","before":0.63256,"after":0.02878,"drop":0.60378}
+{"seed":94000026,"side":"p2","turn":18,"tag":"other","action":"move 4","name":"Superpower","before":0.30674,"after":0.13853,"drop":0.16821}
+{"seed":94000028,"side":"p2","turn":21,"tag":"ownKnockout","action":"move 3","name":"Luster Purge","before":0.59813,"after":0.28006,"drop":0.31808}
+{"seed":94000029,"side":"p1","turn":19,"tag":"ownKnockout","action":"move 3","name":"Giga Drain","before":0.60587,"after":0.16742,"drop":0.43845}
+{"seed":94000030,"side":"p2","turn":14,"tag":"ownKnockout","action":"move 1","name":"Tachyon Cutter","before":0.45886,"after":0.32134,"drop":0.13751}
+{"seed":94000031,"side":"p1","turn":12,"tag":"opponentSwitch","action":"move 2","name":"U-turn","before":0.44888,"after":0.28065,"drop":0.16823}
+{"seed":94000031,"side":"p2","turn":18,"tag":"ownKnockout","action":"move 4","name":"Thunderbolt","before":0.32135,"after":0.00895,"drop":0.3124}
+{"seed":94000032,"side":"p2","turn":19,"tag":"ownKnockout","action":"move 2","name":"Swords Dance","before":0.64528,"after":0.09481,"drop":0.55046}
+{"seed":94000034,"side":"p1","turn":21,"tag":"other","action":"move 1","name":"Ivy Cudgel","before":0.55551,"after":0.13734,"drop":0.41817}
+{"seed":94000035,"side":"p2","turn":3,"tag":"other","action":"move 3","name":"Play Rough","before":0.42275,"after":0.34058,"drop":0.08217}
+{"seed":94000036,"side":"p2","turn":17,"tag":"ownKnockout","action":"move 1","name":"Icicle Spear","before":0.40082,"after":0.09532,"drop":0.3055}
+{"seed":94000037,"side":"p2","turn":9,"tag":"ownKnockout","action":"move 4","name":"Thunderbolt","before":0.48795,"after":0.26952,"drop":0.21843}
+{"seed":94000038,"side":"p1","turn":32,"tag":"status","action":"move 2","name":"Volt Switch","before":0.63259,"after":0.05216,"drop":0.58043}
+{"seed":94000039,"side":"p1","turn":11,"tag":"incomingCriticalHit","action":"move 1 terastallize","name":"Kowtow Cleave","before":0.44819,"after":0.25315,"drop":0.19504}
+{"seed":94000039,"side":"p2","turn":15,"tag":"ownKnockout","action":"move 1","name":"Ceaseless Edge","before":0.20356,"after":0.02104,"drop":0.18252}
+{"seed":94000040,"side":"p1","turn":5,"tag":"ownSwitch","action":"switch 5","name":"Heatran","before":0.62446,"after":0.41367,"drop":0.21079}
+{"seed":94000041,"side":"p1","turn":17,"tag":"ownKnockout","action":"move 3","name":"Iron Head","before":0.62817,"after":0.23842,"drop":0.38976}
+{"seed":94000042,"side":"p1","turn":12,"tag":"ownKnockout","action":"move 1","name":"Tail Glow","before":0.48303,"after":0.29749,"drop":0.18554}
+{"seed":94000043,"side":"p2","turn":17,"tag":"ownKnockout","action":"move 2","name":"Matcha Gotcha","before":0.37025,"after":0.06217,"drop":0.30808}
+{"seed":94000044,"side":"p2","turn":15,"tag":"ownSwitch","action":"switch 4","name":"Deoxys-Speed","before":0.60227,"after":0.38814,"drop":0.21414}
+{"seed":94000045,"side":"p2","turn":9,"tag":"ownKnockout","action":"move 4","name":"Aqua Jet","before":0.47192,"after":0.31268,"drop":0.15924}
+{"seed":94000046,"side":"p1","turn":24,"tag":"ownKnockout","action":"move 2","name":"Hurricane","before":0.33476,"after":0,"drop":0.33476}
+{"seed":94000046,"side":"p2","turn":7,"tag":"opponentTera","action":"move 3","name":"Iron Head","before":0.66108,"after":0.41893,"drop":0.24215}
+{"seed":94000047,"side":"p1","turn":22,"tag":"ownTera","action":"move 1 terastallize","name":"Salt Cure","before":0.31886,"after":0.12924,"drop":0.18963}
+{"seed":94000048,"side":"p1","turn":37,"tag":"ownKnockout","action":"move 1","name":"Moonblast","before":0.7309,"after":0.37825,"drop":0.35265}
+{"seed":94000048,"side":"p2","turn":13,"tag":"ownTera","action":"move 1 terastallize","name":"Malignant Chain","before":0.62166,"after":0.40229,"drop":0.21937}
+{"seed":94000050,"side":"p1","turn":25,"tag":"opponentSwitch","action":"move 4","name":"Ice Beam","before":0.56295,"after":0.09961,"drop":0.46335}
+{"seed":94000051,"side":"p1","turn":35,"tag":"opponentSwitch","action":"move 2","name":"Freeze-Dry","before":0.75515,"after":0.40883,"drop":0.34632}
+{"seed":94000052,"side":"p1","turn":2,"tag":"ownSwitch","action":"switch 2","name":"Cinderace","before":0.50472,"after":0.29147,"drop":0.21324}
+{"seed":94000054,"side":"p1","turn":5,"tag":"ownKnockout","action":"move 3","name":"Substitute","before":0.45173,"after":0.33077,"drop":0.12096}
+{"seed":94000055,"side":"p2","turn":10,"tag":"ownKnockout","action":"move 1","name":"Swords Dance","before":0.44616,"after":0.16681,"drop":0.27936}
+{"seed":94000056,"side":"p1","turn":11,"tag":"ownKnockout","action":"move 2","name":"Ice Spinner","before":0.50982,"after":0.20076,"drop":0.30906}
+{"seed":94000056,"side":"p2","turn":9,"tag":"other","action":"move 4","name":"Nasty Plot","before":0.68911,"after":0.4837,"drop":0.20542}
+{"seed":94000057,"side":"p1","turn":14,"tag":"ownKnockout","action":"move 3","name":"Iron Head","before":0.59593,"after":0.32026,"drop":0.27568}
+{"seed":94000057,"side":"p2","turn":9,"tag":"ownKnockout","action":"move 1","name":"Draco Meteor","before":0.4244,"after":0.27529,"drop":0.14911}
+{"seed":94000058,"side":"p1","turn":3,"tag":"opponentTera","action":"move 2","name":"Shadow Ball","before":0.68276,"after":0.48531,"drop":0.19745}
+{"seed":94000059,"side":"p1","turn":37,"tag":"other","action":"move 4","name":"Encore","before":0.36554,"after":0.19146,"drop":0.17408}
+{"seed":94000059,"side":"p2","turn":26,"tag":"ownSwitch","action":"switch 4","name":"Moltres","before":0.31833,"after":0.16952,"drop":0.1488}
+{"seed":94000060,"side":"p2","turn":8,"tag":"other","action":"move 1","name":"Ivy Cudgel","before":0.62806,"after":0.42268,"drop":0.20538}
+{"seed":94000061,"side":"p1","turn":13,"tag":"ownSwitch","action":"switch 2","name":"Ogerpon","before":0.44661,"after":0.27067,"drop":0.17594}
+{"seed":94000061,"side":"p2","turn":34,"tag":"opponentSwitch","action":"move 2","name":"Scald","before":0.45513,"after":0.11605,"drop":0.33908}
+{"seed":94000062,"side":"p1","turn":27,"tag":"ownKnockout","action":"move 3","name":"U-turn","before":0.40599,"after":0.23654,"drop":0.16945}
+{"seed":94000063,"side":"p1","turn":22,"tag":"failedMove","action":"move 4","name":"Protect","before":0.31223,"after":0.10304,"drop":0.20919}
+{"seed":94000064,"side":"p2","turn":2,"tag":"opponentSwitch","action":"move 3","name":"Outrage","before":0.62269,"after":0.42887,"drop":0.19382}
+{"seed":94000065,"side":"p1","turn":11,"tag":"opponentImmunity","action":"move 2","name":"Body Press","before":0.78336,"after":0.59218,"drop":0.19118}
+{"seed":94000066,"side":"p1","turn":23,"tag":"ownKnockout","action":"move 1","name":"Calm Mind","before":0.3107,"after":0.04504,"drop":0.26566}
+{"seed":94000067,"side":"p2","turn":10,"tag":"other","action":"move 1","name":"Stealth Rock","before":0.35588,"after":0.20391,"drop":0.15197}
+{"seed":94000068,"side":"p1","turn":8,"tag":"other","action":"move 2","name":"Facade","before":0.56749,"after":0.2925,"drop":0.27498}
+{"seed":94000068,"side":"p2","turn":16,"tag":"incomingCriticalHit","action":"move 3","name":"Play Rough","before":0.19561,"after":0.02153,"drop":0.17409}
+{"seed":94000069,"side":"p1","turn":19,"tag":"opponentTera","action":"move 4","name":"Ice Spinner","before":0.51736,"after":0.18527,"drop":0.3321}
+{"seed":94000070,"side":"p1","turn":19,"tag":"ownKnockout","action":"move 4","name":"Mystical Fire","before":0.27594,"after":0.00226,"drop":0.27368}
+{"seed":94000070,"side":"p2","turn":10,"tag":"other","action":"move 4","name":"Thunderbolt","before":0.59357,"after":0.39832,"drop":0.19525}
+{"seed":94000072,"side":"p1","turn":21,"tag":"other","action":"move 3","name":"Crunch","before":0.40509,"after":0.06933,"drop":0.33576}
+{"seed":94000073,"side":"p1","turn":16,"tag":"status","action":"move 3","name":"Waterfall","before":0.42859,"after":0.23293,"drop":0.19566}
+{"seed":94000074,"side":"p1","turn":20,"tag":"other","action":"move 1","name":"Tachyon Cutter","before":0.38032,"after":0.2214,"drop":0.15892}
+{"seed":94000076,"side":"p1","turn":34,"tag":"unableToMove","action":"move 1","name":"Psychic Noise","before":0.68521,"after":0.33347,"drop":0.35174}
+{"seed":94000079,"side":"p1","turn":30,"tag":"ownKnockout","action":"move 3","name":"Moonblast","before":0.38146,"after":0.01867,"drop":0.36279}
+{"seed":94000079,"side":"p2","turn":10,"tag":"ownKnockout","action":"move 3","name":"Earth Power","before":0.22436,"after":0.0813,"drop":0.14306}
+{"seed":94000080,"side":"p1","turn":25,"tag":"other","action":"move 1","name":"Malignant Chain","before":0.35204,"after":0.09623,"drop":0.25581}
+{"seed":94000081,"side":"p1","turn":4,"tag":"opponentSwitch","action":"move 1","name":"Ivy Cudgel","before":0.54797,"after":0.39195,"drop":0.15602}
+{"seed":94000082,"side":"p2","turn":4,"tag":"ownSwitch","action":"switch 3","name":"Heatran","before":0.58582,"after":0.30286,"drop":0.28296}
+{"seed":94000084,"side":"p1","turn":15,"tag":"ownMiss","action":"move 2","name":"Focus Blast","before":0.25604,"after":0.10539,"drop":0.15064}
+{"seed":94000085,"side":"p2","turn":19,"tag":"ownKnockout","action":"move 4","name":"Flip Turn","before":0.19015,"after":0.01206,"drop":0.17809}
+{"seed":94000086,"side":"p1","turn":31,"tag":"ownSwitch","action":"switch 5","name":"Alomomola","before":0.42969,"after":0.09112,"drop":0.33857}
+{"seed":94000090,"side":"p1","turn":23,"tag":"other","action":"move 3","name":"Knock Off","before":0.53773,"after":0.22688,"drop":0.31085}
+{"seed":94000091,"side":"p1","turn":13,"tag":"ownSwitch","action":"switch 2","name":"Zapdos","before":0.63088,"after":0.38807,"drop":0.24281}
+{"seed":94000091,"side":"p2","turn":3,"tag":"ownSwitch","action":"switch 4","name":"Zapdos","before":0.43309,"after":0.31726,"drop":0.11583}
+{"seed":94000092,"side":"p1","turn":30,"tag":"opponentSwitch","action":"move 2","name":"Sludge Bomb","before":0.37639,"after":0.02296,"drop":0.35343}
+{"seed":94000094,"side":"p1","turn":31,"tag":"other","action":"move 4","name":"Defog","before":0.75636,"after":0.23869,"drop":0.51767}
+{"seed":94000094,"side":"p2","turn":12,"tag":"ownMiss","action":"move 4","name":"Thunder Wave","before":0.38228,"after":0.14116,"drop":0.24112}
+{"seed":94000095,"side":"p1","turn":13,"tag":"ownKnockout","action":"move 1","name":"Toxic","before":0.40167,"after":0.22627,"drop":0.1754}
+{"seed":94000095,"side":"p2","turn":36,"tag":"incomingCriticalHit","action":"move 1","name":"Flamethrower","before":0.85411,"after":0.17507,"drop":0.67904}
+{"seed":94000097,"side":"p1","turn":5,"tag":"status","action":"move 1","name":"Fiery Dance","before":0.64766,"after":0.43782,"drop":0.20984}
+{"seed":94000097,"side":"p2","turn":12,"tag":"ownSwitch","action":"switch 4","name":"Kingambit","before":0.49252,"after":0.22407,"drop":0.26844}
+{"seed":94000098,"side":"p1","turn":12,"tag":"other","action":"move 1","name":"Knock Off","before":0.42578,"after":0.27663,"drop":0.14916}
+{"seed":94000099,"side":"p2","turn":26,"tag":"other","action":"move 2","name":"Bulk Up","before":0.63184,"after":0.39281,"drop":0.23904}
+{"seed":94000100,"side":"p1","turn":25,"tag":"ownKnockout","action":"move 1","name":"Bleakwind Storm","before":0.6293,"after":0.16106,"drop":0.46824}
+{"seed":94000101,"side":"p2","turn":14,"tag":"ownSwitch","action":"switch 4","name":"Dondozo","before":0.55038,"after":0.37447,"drop":0.17591}
+{"seed":94000102,"side":"p1","turn":13,"tag":"ownMiss","action":"move 1","name":"Pyro Ball","before":0.5028,"after":0.25044,"drop":0.25236}
+{"seed":94000103,"side":"p2","turn":17,"tag":"ownSwitch","action":"switch 2","name":"Weavile","before":0.47747,"after":0.20176,"drop":0.27571}
+{"seed":94000104,"side":"p1","turn":6,"tag":"ownKnockout","action":"move 3","name":"Rapid Spin","before":0.54265,"after":0.30086,"drop":0.24178}
+{"seed":94000105,"side":"p2","turn":55,"tag":"incomingCriticalHit","action":"move 1","name":"Triple Axel","before":0.47786,"after":0.15091,"drop":0.32695}
+{"seed":94000106,"side":"p2","turn":52,"tag":"unableToMove","action":"move 1","name":"Psycho Boost","before":0.76791,"after":0,"drop":0.76791}
+{"seed":94000107,"side":"p2","turn":13,"tag":"failedMove","action":"move 3","name":"Substitute","before":0.48731,"after":0.08478,"drop":0.40253}
+{"seed":94000108,"side":"p2","turn":9,"tag":"other","action":"move 2","name":"Bullet Punch","before":0.46922,"after":0.31162,"drop":0.1576}
+{"seed":94000109,"side":"p1","turn":25,"tag":"ownSwitch","action":"switch 4","name":"Gholdengo","before":0.22678,"after":0.08388,"drop":0.1429}
+{"seed":94000109,"side":"p2","turn":14,"tag":"incomingCriticalHit","action":"move 1","name":"Pyro Ball","before":0.50688,"after":0.2579,"drop":0.24897}
+{"seed":94000112,"side":"p1","turn":17,"tag":"other","action":"move 3","name":"Crunch","before":0.61718,"after":0.16871,"drop":0.44847}
+{"seed":94000113,"side":"p2","turn":9,"tag":"ownSwitch","action":"switch 3","name":"Raging Bolt","before":0.60279,"after":0.34769,"drop":0.2551}
+{"seed":94000114,"side":"p1","turn":12,"tag":"ownKnockout","action":"move 2","name":"Shadow Ball","before":0.5607,"after":0.36922,"drop":0.19147}
+{"seed":94000114,"side":"p2","turn":14,"tag":"opponentSwitch","action":"move 2","name":"Surf","before":0.4138,"after":0.28769,"drop":0.12611}
+{"seed":94000115,"side":"p1","turn":20,"tag":"ownTera","action":"move 1 terastallize","name":"Psycho Boost","before":0.80126,"after":0.0172,"drop":0.78406}
+{"seed":94000115,"side":"p2","turn":16,"tag":"opponentTera","action":"move 2","name":"U-turn","before":0.28129,"after":0.08062,"drop":0.20067}
+{"seed":94000116,"side":"p2","turn":27,"tag":"ownSwitch","action":"switch 3","name":"Zamazenta","before":0.59437,"after":0.38585,"drop":0.20852}
+{"seed":94000117,"side":"p2","turn":15,"tag":"ownTera","action":"move 1 terastallize","name":"Ivy Cudgel","before":0.31558,"after":0.16557,"drop":0.15001}
+{"seed":94000118,"side":"p1","turn":6,"tag":"other","action":"move 1","name":"Salt Cure","before":0.47463,"after":0.35089,"drop":0.12374}
+{"seed":94000119,"side":"p1","turn":24,"tag":"ownKnockout","action":"move 3","name":"Sludge Bomb","before":0.6035,"after":0.24446,"drop":0.35903}
+{"seed":94000120,"side":"p1","turn":10,"tag":"ownKnockout","action":"move 3","name":"Iron Head","before":0.36292,"after":0.23723,"drop":0.12569}
+{"seed":94000121,"side":"p2","turn":18,"tag":"ownKnockout","action":"move 3","name":"Iron Head","before":0.50187,"after":0.28549,"drop":0.21639}
+{"seed":94000122,"side":"p1","turn":26,"tag":"failedMove","action":"move 4","name":"Spikes","before":0.50919,"after":0.16217,"drop":0.34702}
+{"seed":94000123,"side":"p2","turn":22,"tag":"ownKnockout","action":"move 3","name":"Ice Beam","before":0.22388,"after":0.11147,"drop":0.11242}
+{"seed":94000124,"side":"p2","turn":9,"tag":"incomingCriticalHit","action":"move 4","name":"Earth Power","before":0.34175,"after":0.17288,"drop":0.16887}
+{"seed":94000125,"side":"p1","turn":15,"tag":"ownKnockout","action":"move 1","name":"Ceaseless Edge","before":0.37047,"after":0.1828,"drop":0.18767}
+{"seed":94000126,"side":"p1","turn":23,"tag":"other","action":"move 4","name":"Defog","before":0.60846,"after":0.41212,"drop":0.19634}
+{"seed":94000130,"side":"p2","turn":7,"tag":"other","action":"move 1","name":"Moonblast","before":0.47126,"after":0.36379,"drop":0.10747}
+{"seed":94000131,"side":"p1","turn":16,"tag":"other","action":"move 3","name":"Shadow Ball","before":0.33777,"after":0.16382,"drop":0.17395}
+{"seed":94000132,"side":"p1","turn":8,"tag":"incomingCriticalHit","action":"move 1","name":"Nasty Plot","before":0.39977,"after":0.25772,"drop":0.14205}
+{"seed":94000133,"side":"p1","turn":3,"tag":"opponentImmunity","action":"move 2","name":"Sludge Wave","before":0.68188,"after":0.46068,"drop":0.2212}
+{"seed":94000134,"side":"p1","turn":5,"tag":"ownSwitch","action":"switch 4","name":"Dragapult","before":0.58367,"after":0.42026,"drop":0.16341}
+{"seed":94000135,"side":"p1","turn":46,"tag":"other","action":"move 1","name":"Psychic Noise","before":0.41726,"after":0.16652,"drop":0.25074}
+{"seed":94000136,"side":"p2","turn":3,"tag":"ownMiss","action":"move 1","name":"Ceaseless Edge","before":0.49143,"after":0.34406,"drop":0.14737}
+{"seed":94000137,"side":"p1","turn":2,"tag":"ownKnockout","action":"move 2","name":"Flamethrower","before":0.40899,"after":0.1755,"drop":0.23349}
+{"seed":94000140,"side":"p1","turn":8,"tag":"ownSwitch","action":"switch 4","name":"Tinkaton","before":0.57226,"after":0.30986,"drop":0.2624}
+{"seed":94000140,"side":"p2","turn":9,"tag":"opponentTera","action":"move 4","name":"Vacuum Wave","before":0.55094,"after":0.23828,"drop":0.31266}
+{"seed":94000141,"side":"p2","turn":18,"tag":"other","action":"move 4","name":"Flamethrower","before":0.58488,"after":0.16269,"drop":0.42219}
+{"seed":94000142,"side":"p2","turn":16,"tag":"opponentSwitch","action":"move 3","name":"Focus Blast","before":0.52644,"after":0.21919,"drop":0.30725}
+{"seed":94000143,"side":"p1","turn":24,"tag":"other","action":"move 3","name":"Discharge","before":0.41607,"after":0.13327,"drop":0.2828}
+{"seed":94000143,"side":"p2","turn":3,"tag":"ownTera","action":"move 2 terastallize","name":"Calm Mind","before":0.60645,"after":0.34961,"drop":0.25684}
+{"seed":94000145,"side":"p1","turn":31,"tag":"failedMove","action":"move 1","name":"First Impression","before":0.45132,"after":0.1907,"drop":0.26062}
+{"seed":94000146,"side":"p2","turn":2,"tag":"ownKnockout","action":"move 3","name":"Giga Drain","before":0.40219,"after":0.27448,"drop":0.12771}
+{"seed":94000148,"side":"p2","turn":14,"tag":"other","action":"move 4","name":"Energy Ball","before":0.6963,"after":0.34164,"drop":0.35466}
+{"seed":94000149,"side":"p1","turn":17,"tag":"ownKnockout","action":"move 2","name":"Dragon Dance","before":0.61949,"after":0.31005,"drop":0.30944}
+{"seed":94000150,"side":"p1","turn":8,"tag":"ownKnockout","action":"move 1","name":"Psychic Noise","before":0.4214,"after":0.07735,"drop":0.34404}
+{"seed":94000151,"side":"p2","turn":5,"tag":"ownMiss","action":"move 4","name":"Ruination","before":0.47758,"after":0.34626,"drop":0.13132}
+{"seed":94000152,"side":"p1","turn":16,"tag":"ownKnockout","action":"move 1","name":"Fire Punch","before":0.22857,"after":0.04169,"drop":0.18688}
+{"seed":94000154,"side":"p1","turn":12,"tag":"opponentTera","action":"move 2","name":"Swords Dance","before":0.3188,"after":0.12548,"drop":0.19332}
+{"seed":94000154,"side":"p2","turn":35,"tag":"ownSwitch","action":"switch 4","name":"Slowking-Galar","before":0.42735,"after":0.13069,"drop":0.29666}
+{"seed":94000155,"side":"p1","turn":13,"tag":"incomingCriticalHit","action":"move 2","name":"Swords Dance","before":0.65182,"after":0.22243,"drop":0.42939}
+{"seed":94000155,"side":"p2","turn":11,"tag":"ownKnockout","action":"move 4","name":"Dazzling Gleam","before":0.41728,"after":0.1729,"drop":0.24438}
+{"seed":94000156,"side":"p2","turn":24,"tag":"opponentSwitch","action":"move 1","name":"Earthquake","before":0.45909,"after":0.13221,"drop":0.32688}
+{"seed":94000157,"side":"p1","turn":16,"tag":"ownMiss","action":"move 3","name":"Focus Blast","before":0.3576,"after":0.21624,"drop":0.14136}
+{"seed":94000158,"side":"p2","turn":20,"tag":"opponentSwitch","action":"move 4","name":"Flamethrower","before":0.25537,"after":0.1169,"drop":0.13847}
+{"seed":94000159,"side":"p2","turn":8,"tag":"ownSwitch","action":"switch 5","name":"Kingambit","before":0.53094,"after":0.25247,"drop":0.27847}
+{"seed":94000160,"side":"p1","turn":15,"tag":"ownKnockout","action":"move 1","name":"Magma Storm","before":0.69419,"after":0.38184,"drop":0.31235}
+{"seed":94000161,"side":"p2","turn":19,"tag":"ownKnockout","action":"move 1","name":"Kowtow Cleave","before":0.30914,"after":0.10264,"drop":0.2065}
+{"seed":94000162,"side":"p1","turn":44,"tag":"opponentTera","action":"move 2","name":"Bullet Punch","before":0.32119,"after":0.07825,"drop":0.24294}
+{"seed":94000163,"side":"p2","turn":26,"tag":"other","action":"move 3","name":"Crunch","before":0.65155,"after":0.11462,"drop":0.53692}
+{"seed":94000164,"side":"p2","turn":21,"tag":"ownSwitch","action":"switch 4","name":"Dragonite","before":0.92743,"after":0.62909,"drop":0.29834}
+{"seed":94000165,"side":"p2","turn":14,"tag":"ownTera","action":"move 2 terastallize","name":"Facade","before":0.69106,"after":0.33365,"drop":0.35741}
+{"seed":94000167,"side":"p2","turn":18,"tag":"opponentSwitch","action":"move 1","name":"Ivy Cudgel","before":0.72071,"after":0.38888,"drop":0.33183}
+{"seed":94000169,"side":"p2","turn":46,"tag":"ownKnockout","action":"move 2","name":"Extreme Speed","before":0.53482,"after":0.16872,"drop":0.3661}
+{"seed":94000170,"side":"p2","turn":11,"tag":"opponentSwitch","action":"move 1","name":"Steam Eruption","before":0.54478,"after":0.34784,"drop":0.19694}
+{"seed":94000171,"side":"p2","turn":32,"tag":"ownSwitch","action":"switch 2","name":"Raging Bolt","before":0.27105,"after":0.10297,"drop":0.16808}
+{"seed":94000172,"side":"p1","turn":36,"tag":"ownTera","action":"move 2 terastallize","name":"Surf","before":0.73236,"after":0.11915,"drop":0.61321}
+{"seed":94000173,"side":"p1","turn":16,"tag":"other","action":"move 1","name":"Calm Mind","before":0.31516,"after":0.11519,"drop":0.19998}
+{"seed":94000173,"side":"p2","turn":19,"tag":"other","action":"move 4","name":"Ice Spinner","before":0.6169,"after":0.43726,"drop":0.17964}
+{"seed":94000174,"side":"p1","turn":17,"tag":"ownSwitch","action":"switch 4","name":"Ting-Lu","before":0.40326,"after":0.15363,"drop":0.24963}
+{"seed":94000174,"side":"p2","turn":8,"tag":"opponentImmunity","action":"move 1","name":"Headlong Rush","before":0.30951,"after":0.16251,"drop":0.147}
+{"seed":94000175,"side":"p1","turn":17,"tag":"incomingCriticalHit","action":"move 3","name":"Energy Ball","before":0.28105,"after":0.11839,"drop":0.16266}
+{"seed":94000176,"side":"p1","turn":28,"tag":"opponentSwitch","action":"move 4","name":"Substitute","before":0.22337,"after":0.03476,"drop":0.18861}
+{"seed":94000176,"side":"p2","turn":73,"tag":"opponentTera","action":"move 1","name":"Kowtow Cleave","before":0.75318,"after":0.4269,"drop":0.32627}
+{"seed":94000177,"side":"p1","turn":4,"tag":"opponentSwitch","action":"move 3","name":"Draco Meteor","before":0.71958,"after":0.46387,"drop":0.25571}
+{"seed":94000177,"side":"p2","turn":20,"tag":"unableToMove","action":"move 4","name":"Curse","before":0.21608,"after":0,"drop":0.21608}
+{"seed":94000178,"side":"p1","turn":7,"tag":"ownKnockout","action":"move 4","name":"Low Kick","before":0.65857,"after":0.2883,"drop":0.37027}
+{"seed":94000179,"side":"p2","turn":14,"tag":"ownTera","action":"move 4 terastallize","name":"Nasty Plot","before":0.49301,"after":0.05015,"drop":0.44286}
+{"seed":94000180,"side":"p1","turn":23,"tag":"ownSwitch","action":"switch 2","name":"Great Tusk","before":0.35632,"after":0.24352,"drop":0.1128}
+{"seed":94000181,"side":"p2","turn":26,"tag":"incomingCriticalHit","action":"move 1","name":"Draco Meteor","before":0.40884,"after":0.12571,"drop":0.28313}
+{"seed":94000182,"side":"p1","turn":2,"tag":"incomingCriticalHit","action":"move 1","name":"Tachyon Cutter","before":0.6168,"after":0.39509,"drop":0.22171}
+{"seed":94000182,"side":"p2","turn":28,"tag":"ownSwitch","action":"switch 2","name":"Iron Valiant","before":0.49787,"after":0.14716,"drop":0.35071}
+{"seed":94000183,"side":"p1","turn":24,"tag":"ownKnockout","action":"move 2","name":"Sludge Bomb","before":0.29937,"after":0.0125,"drop":0.28687}
+{"seed":94000184,"side":"p2","turn":11,"tag":"ownKnockout","action":"move 3","name":"Court Change","before":0.2549,"after":0.10106,"drop":0.15384}
+{"seed":94000185,"side":"p2","turn":9,"tag":"ownKnockout","action":"move 3","name":"Make It Rain","before":0.615,"after":0.41369,"drop":0.20131}
+{"seed":94000186,"side":"p1","turn":21,"tag":"opponentSetup","action":"move 1","name":"Earthquake","before":0.72144,"after":0.37572,"drop":0.34573}
+{"seed":94000186,"side":"p2","turn":11,"tag":"status","action":"move 4","name":"Recover","before":0.33703,"after":0.13642,"drop":0.2006}
+{"seed":94000187,"side":"p1","turn":25,"tag":"ownKnockout","action":"move 2","name":"Hex","before":0.27496,"after":0.09751,"drop":0.17746}
+{"seed":94000187,"side":"p2","turn":27,"tag":"other","action":"move 2","name":"Recover","before":0.33725,"after":0.0272,"drop":0.31005}
+{"seed":94000188,"side":"p1","turn":14,"tag":"other","action":"move 1","name":"Stealth Rock","before":0.35591,"after":0.176,"drop":0.17991}
+{"seed":94000189,"side":"p1","turn":22,"tag":"ownKnockout","action":"move 2","name":"Scald","before":0.49995,"after":0.00789,"drop":0.49206}
+{"seed":94000191,"side":"p2","turn":23,"tag":"other","action":"move 3","name":"Substitute","before":0.26727,"after":0.00502,"drop":0.26225}
+{"seed":94000192,"side":"p1","turn":11,"tag":"opponentTera","action":"move 3 terastallize","name":"Curse","before":0.45218,"after":0.14282,"drop":0.30936}
+{"seed":94000193,"side":"p1","turn":26,"tag":"ownSwitch","action":"switch 5","name":"Great Tusk","before":0.29484,"after":0.09999,"drop":0.19485}
+{"seed":94000195,"side":"p1","turn":7,"tag":"ownMiss","action":"move 1","name":"Hurricane","before":0.25911,"after":0.17667,"drop":0.08244}
+{"seed":94000197,"side":"p2","turn":6,"tag":"ownSwitch","action":"switch 3","name":"Pecharunt","before":0.34529,"after":0.27954,"drop":0.06576}
+{"seed":94000198,"side":"p2","turn":36,"tag":"opponentSwitch","action":"move 2","name":"Horn Leech","before":0.39403,"after":0.16596,"drop":0.22807}
+{"seed":94000199,"side":"p1","turn":29,"tag":"ownKnockout","action":"move 1","name":"Icicle Spear","before":0.34986,"after":0,"drop":0.34986}
+{"seed":94000199,"side":"p2","turn":55,"tag":"ownKnockout","action":"move 2","name":"Horn Leech","before":0.7999,"after":0.20435,"drop":0.59555}
+{"seed":94000200,"side":"p1","turn":3,"tag":"ownTera","action":"move 1 terastallize","name":"Close Combat","before":0.4889,"after":0.254,"drop":0.23489}
+{"seed":94000201,"side":"p1","turn":3,"tag":"ownKnockout","action":"move 4","name":"Stealth Rock","before":0.59574,"after":0.41498,"drop":0.18076}
+{"seed":94000201,"side":"p2","turn":24,"tag":"ownSwitch","action":"switch 6","name":"Gholdengo","before":0.26783,"after":0.13889,"drop":0.12894}
+{"seed":94000202,"side":"p2","turn":16,"tag":"ownMiss","action":"move 1","name":"Pyro Ball","before":0.33598,"after":0.16325,"drop":0.17273}
+{"seed":94000203,"side":"p1","turn":5,"tag":"incomingCriticalHit","action":"move 1","name":"Salt Cure","before":0.49707,"after":0.31993,"drop":0.17714}
+{"seed":94000204,"side":"p2","turn":19,"tag":"opponentSwitch","action":"move 4","name":"Ice Beam","before":0.54046,"after":0.38181,"drop":0.15865}
+{"seed":94000205,"side":"p2","turn":12,"tag":"ownKnockout","action":"move 1","name":"Triple Axel","before":0.3374,"after":0.18064,"drop":0.15676}
+{"seed":94000206,"side":"p1","turn":7,"tag":"other","action":"move 2","name":"Shadow Ball","before":0.42755,"after":0.31653,"drop":0.11102}
+{"seed":94000207,"side":"p1","turn":27,"tag":"ownSwitch","action":"switch 4","name":"Weavile","before":0.32135,"after":0.18611,"drop":0.13524}
+{"seed":94000208,"side":"p1","turn":14,"tag":"other","action":"move 1","name":"Calm Mind","before":0.63333,"after":0.30597,"drop":0.32737}
+{"seed":94000211,"side":"p2","turn":27,"tag":"ownKnockout","action":"move 4","name":"Knock Off","before":0.32044,"after":0.03939,"drop":0.28105}
+{"seed":94000212,"side":"p1","turn":8,"tag":"ownSwitch","action":"switch 2","name":"Primarina","before":0.52843,"after":0.36407,"drop":0.16436}
+{"seed":94000215,"side":"p2","turn":3,"tag":"incomingCriticalHit","action":"move 4","name":"Recover","before":0.42479,"after":0.30945,"drop":0.11533}
+{"seed":94000216,"side":"p1","turn":12,"tag":"ownMiss","action":"move 4","name":"Focus Blast","before":0.36405,"after":0.11681,"drop":0.24724}
+{"seed":94000216,"side":"p2","turn":4,"tag":"incomingCriticalHit","action":"move 3","name":"Dazzling Gleam","before":0.45483,"after":0.2197,"drop":0.23513}
+{"seed":94000217,"side":"p1","turn":4,"tag":"ownSwitch","action":"switch 6","name":"Gliscor","before":0.45544,"after":0.31273,"drop":0.1427}
+{"seed":94000218,"side":"p1","turn":41,"tag":"incomingCriticalHit","action":"move 4","name":"Toxic","before":0.46006,"after":0.09609,"drop":0.36397}
+{"seed":94000218,"side":"p2","turn":56,"tag":"opponentSwitch","action":"move 4","name":"Ruination","before":0.90708,"after":0.36792,"drop":0.53916}
+{"seed":94000220,"side":"p1","turn":8,"tag":"ownKnockout","action":"move 1","name":"Moonblast","before":0.58286,"after":0.34854,"drop":0.23433}
+{"seed":94000221,"side":"p1","turn":3,"tag":"ownSwitch","action":"switch 5","name":"Keldeo","before":0.45241,"after":0.23064,"drop":0.22177}
+{"seed":94000221,"side":"p2","turn":37,"tag":"failedMove","action":"move 4","name":"Protect","before":0.44421,"after":0.19165,"drop":0.25256}
+{"seed":94000222,"side":"p1","turn":9,"tag":"other","action":"move 3","name":"Dazzling Gleam","before":0.46816,"after":0.34681,"drop":0.12135}
+{"seed":94000223,"side":"p2","turn":3,"tag":"other","action":"move 2","name":"Sludge Wave","before":0.53514,"after":0.38974,"drop":0.1454}
+{"seed":94000225,"side":"p2","turn":38,"tag":"ownKnockout","action":"move 3","name":"Extreme Speed","before":0.89003,"after":0,"drop":0.89003}
+{"seed":94000227,"side":"p1","turn":28,"tag":"ownKnockout","action":"move 2","name":"Power Whip","before":0.89782,"after":0.20281,"drop":0.69502}
+{"seed":94000228,"side":"p1","turn":6,"tag":"ownTera","action":"move 1 terastallize","name":"Salt Cure","before":0.56828,"after":0.39948,"drop":0.1688}
+{"seed":94000229,"side":"p2","turn":4,"tag":"opponentTera","action":"move 4","name":"Earthquake","before":0.57229,"after":0.32509,"drop":0.24721}
+{"seed":94000230,"side":"p1","turn":22,"tag":"unableToMove","action":"move 2","name":"Recover","before":0.23389,"after":0,"drop":0.23389}
+{"seed":94000230,"side":"p2","turn":13,"tag":"other","action":"move 3","name":"U-turn","before":0.47124,"after":0.18113,"drop":0.29012}
+{"seed":94000231,"side":"p1","turn":12,"tag":"opponentTera","action":"move 1","name":"Calm Mind","before":0.41274,"after":0.16884,"drop":0.2439}
+{"seed":94000233,"side":"p2","turn":9,"tag":"opponentTera","action":"move 2","name":"Close Combat","before":0.40346,"after":0.22568,"drop":0.17778}
+{"seed":94000234,"side":"p2","turn":27,"tag":"incomingCriticalHit","action":"move 4","name":"Focus Blast","before":0.24018,"after":0.05238,"drop":0.1878}
+{"seed":94000235,"side":"p1","turn":3,"tag":"incomingCriticalHit","action":"move 2 terastallize","name":"Draining Kiss","before":0.49142,"after":0.25707,"drop":0.23434}
+{"seed":94000235,"side":"p2","turn":8,"tag":"incomingCriticalHit","action":"move 1","name":"Hurricane","before":0.24613,"after":0.09371,"drop":0.15242}
+{"seed":94000236,"side":"p1","turn":27,"tag":"failedMove","action":"move 4","name":"Sucker Punch","before":0.58685,"after":0.20641,"drop":0.38044}
+{"seed":94000236,"side":"p2","turn":12,"tag":"ownMiss","action":"move 1","name":"Draco Meteor","before":0.62663,"after":0.20394,"drop":0.42269}
+{"seed":94000237,"side":"p1","turn":34,"tag":"ownKnockout","action":"move 2","name":"Stone Edge","before":0.51908,"after":0.15481,"drop":0.36427}
+{"seed":94000238,"side":"p1","turn":46,"tag":"other","action":"move 4","name":"Knock Off","before":0.81873,"after":0.38349,"drop":0.43524}
+{"seed":94000239,"side":"p1","turn":11,"tag":"incomingCriticalHit","action":"move 3","name":"Hex","before":0.31053,"after":0.10837,"drop":0.20216}
+{"seed":94000239,"side":"p2","turn":41,"tag":"opponentSwitch","action":"move 2","name":"Extreme Speed","before":0.51115,"after":0.24365,"drop":0.26749}
+{"seed":94000240,"side":"p1","turn":23,"tag":"ownSwitch","action":"switch 6","name":"Great Tusk","before":0.75746,"after":0.50752,"drop":0.24994}
+{"seed":94000241,"side":"p1","turn":66,"tag":"failedMove","action":"move 3","name":"Stealth Rock","before":0.93186,"after":0.31374,"drop":0.61812}
+{"seed":94000244,"side":"p1","turn":27,"tag":"incomingCriticalHit","action":"move 3","name":"Knock Off","before":0.30442,"after":0,"drop":0.30442}
+{"seed":94000245,"side":"p1","turn":1,"tag":"ownKnockout","action":"move 3","name":"Stealth Rock","before":0.58863,"after":0.4434,"drop":0.14523}
+{"seed":94000245,"side":"p2","turn":25,"tag":"ownKnockout","action":"move 1","name":"Salt Cure","before":0.33487,"after":0.00296,"drop":0.33192}
+{"seed":94000246,"side":"p2","turn":27,"tag":"status","action":"move 1","name":"Dark Pulse","before":0.52826,"after":0.31783,"drop":0.21042}
+{"seed":94000247,"side":"p2","turn":6,"tag":"ownKnockout","action":"move 3","name":"Iron Head","before":0.55662,"after":0.28696,"drop":0.26966}
+{"seed":94000248,"side":"p1","turn":25,"tag":"other","action":"move 1","name":"Calm Mind","before":0.70208,"after":0.2105,"drop":0.49158}
+{"seed":94000249,"side":"p1","turn":18,"tag":"other","action":"move 2","name":"Earthquake","before":0.3805,"after":0.27693,"drop":0.10357}
+{"seed":94000249,"side":"p2","turn":20,"tag":"opponentSwitch","action":"move 4","name":"Thunderbolt","before":0.51584,"after":0.27829,"drop":0.23755}
+{"seed":94000251,"side":"p2","turn":31,"tag":"ownKnockout","action":"move 2","name":"Recover","before":0.58809,"after":0.43903,"drop":0.14906}
+{"seed":94000252,"side":"p1","turn":4,"tag":"ownKnockout","action":"move 1","name":"Fickle Beam","before":0.52105,"after":0.32298,"drop":0.19807}
+{"seed":94000252,"side":"p2","turn":35,"tag":"ownKnockout","action":"move 1","name":"Dragon Darts","before":0.4049,"after":0.02195,"drop":0.38295}
+{"seed":94000253,"side":"p2","turn":15,"tag":"ownKnockout","action":"move 3","name":"Stealth Rock","before":0.46943,"after":0.23284,"drop":0.23659}
+{"seed":94000255,"side":"p2","turn":3,"tag":"opponentImmunity","action":"move 1 terastallize","name":"Fickle Beam","before":0.41297,"after":0.27392,"drop":0.13905}
+{"seed":94000256,"side":"p2","turn":10,"tag":"opponentSwitch","action":"move 3","name":"Moonblast","before":0.49812,"after":0.30843,"drop":0.18969}
+{"seed":94000257,"side":"p1","turn":26,"tag":"ownTera","action":"move 2 terastallize","name":"Gigaton Hammer","before":0.2989,"after":0.15776,"drop":0.14114}
+{"seed":94000258,"side":"p1","turn":24,"tag":"incomingCriticalHit","action":"move 1","name":"Salt Cure","before":0.51448,"after":0.24619,"drop":0.2683}
+{"seed":94000261,"side":"p2","turn":10,"tag":"opponentSwitch","action":"move 2","name":"Ice Spinner","before":0.56874,"after":0.37822,"drop":0.19052}
+{"seed":94000262,"side":"p2","turn":5,"tag":"ownKnockout","action":"move 4","name":"Focus Blast","before":0.55082,"after":0.39821,"drop":0.15261}
+{"seed":94000263,"side":"p2","turn":29,"tag":"ownKnockout","action":"move 2","name":"Horn Leech","before":0.2819,"after":0,"drop":0.2819}
+{"seed":94000266,"side":"p1","turn":16,"tag":"ownSwitch","action":"switch 6","name":"Darkrai","before":0.63402,"after":0.24464,"drop":0.38937}
+{"seed":94000266,"side":"p2","turn":38,"tag":"unableToMove","action":"move 1","name":"Iron Defense","before":0.66045,"after":0.26683,"drop":0.39362}
+{"seed":94000267,"side":"p1","turn":54,"tag":"ownKnockout","action":"move 4","name":"Earthquake","before":0.40226,"after":0,"drop":0.40226}
+{"seed":94000267,"side":"p2","turn":34,"tag":"ownKnockout","action":"move 3","name":"Luster Purge","before":0.32779,"after":0.10806,"drop":0.21973}
+{"seed":94000268,"side":"p1","turn":21,"tag":"failedMove","action":"move 2 terastallize","name":"Recover","before":0.3917,"after":0.10232,"drop":0.28938}
+{"seed":94000268,"side":"p2","turn":3,"tag":"other","action":"move 3","name":"Focus Blast","before":0.53814,"after":0.27611,"drop":0.26203}
+{"seed":94000269,"side":"p1","turn":62,"tag":"unableToMove","action":"move 2","name":"Sleep Talk","before":0.73732,"after":0.42576,"drop":0.31155}
+{"seed":94000272,"side":"p2","turn":1,"tag":"ownKnockout","action":"move 4","name":"Stealth Rock","before":0.4102,"after":0.26105,"drop":0.14915}
+{"seed":94000273,"side":"p2","turn":6,"tag":"opponentImmunity","action":"move 1","name":"Malignant Chain","before":0.73134,"after":0.58318,"drop":0.14816}
+{"seed":94000274,"side":"p1","turn":25,"tag":"ownKnockout","action":"move 2","name":"Horn Leech","before":0.575,"after":0.33296,"drop":0.24204}
+{"seed":94000274,"side":"p2","turn":11,"tag":"ownSwitch","action":"switch 6","name":"Sinistcha","before":0.47851,"after":0.36572,"drop":0.1128}
+{"seed":94000275,"side":"p2","turn":33,"tag":"opponentImmunity","action":"move 1","name":"Earth Power","before":0.31838,"after":0.12767,"drop":0.19071}
+{"seed":94000277,"side":"p2","turn":17,"tag":"opponentSwitch","action":"move 3","name":"Outrage","before":0.48853,"after":0.2009,"drop":0.28763}
+{"seed":94000278,"side":"p2","turn":17,"tag":"opponentTera","action":"move 4","name":"Ice Beam","before":0.52593,"after":0.19454,"drop":0.33139}
+{"seed":94000279,"side":"p1","turn":5,"tag":"opponentImmunity","action":"move 3","name":"Dragon Pulse","before":0.62981,"after":0.42724,"drop":0.20257}
+{"seed":94000281,"side":"p2","turn":11,"tag":"status","action":"move 3","name":"Mystical Fire","before":0.39091,"after":0.24105,"drop":0.14986}
+{"seed":94000283,"side":"p2","turn":29,"tag":"other","action":"move 4","name":"Knock Off","before":0.78856,"after":0.40219,"drop":0.38637}
+{"seed":94000284,"side":"p1","turn":18,"tag":"other","action":"move 3","name":"Shadow Ball","before":0.50436,"after":0.26925,"drop":0.23512}
+{"seed":94000285,"side":"p1","turn":14,"tag":"opponentSwitch","action":"move 4","name":"Knock Off","before":0.75767,"after":0.47674,"drop":0.28093}
+{"seed":94000285,"side":"p2","turn":2,"tag":"ownTera","action":"move 3 terastallize","name":"Shadow Ball","before":0.43324,"after":0.24347,"drop":0.18977}
+{"seed":94000286,"side":"p1","turn":34,"tag":"other","action":"move 2","name":"Swords Dance","before":0.34407,"after":0.07223,"drop":0.27184}
+{"seed":94000287,"side":"p1","turn":21,"tag":"opponentSwitch","action":"move 1","name":"Malignant Chain","before":0.63663,"after":0.46741,"drop":0.16922}
+{"seed":94000287,"side":"p2","turn":54,"tag":"ownKnockout","action":"move 2","name":"U-turn","before":0.4666,"after":0.04679,"drop":0.41981}
+{"seed":94000288,"side":"p1","turn":5,"tag":"opponentTera","action":"move 2","name":"Roost","before":0.40627,"after":0.24531,"drop":0.16096}
+{"seed":94000289,"side":"p1","turn":41,"tag":"ownKnockout","action":"move 2","name":"Facade","before":0.37426,"after":0.21141,"drop":0.16285}
+{"seed":94000290,"side":"p1","turn":8,"tag":"ownKnockout","action":"move 1","name":"Iron Head","before":0.29598,"after":0.13331,"drop":0.16267}
+{"seed":94000291,"side":"p2","turn":48,"tag":"failedMove","action":"move 1","name":"First Impression","before":0.6403,"after":0.30108,"drop":0.33921}
+{"seed":94000294,"side":"p1","turn":7,"tag":"ownKnockout","action":"move 3","name":"Ice Shard","before":0.43465,"after":0.20358,"drop":0.23107}
+{"seed":94000294,"side":"p2","turn":34,"tag":"opponentSwitch","action":"move 2","name":"Moonlight","before":0.62747,"after":0.04713,"drop":0.58033}
+{"seed":94000297,"side":"p2","turn":10,"tag":"ownSwitch","action":"switch 6","name":"Gholdengo","before":0.55694,"after":0.30249,"drop":0.25446}
+{"seed":94000299,"side":"p1","turn":3,"tag":"other","action":"move 4","name":"Ice Fang","before":0.60086,"after":0.4531,"drop":0.14775}
+{"seed":94000299,"side":"p2","turn":27,"tag":"other","action":"move 3","name":"Knock Off","before":0.65396,"after":0.55418,"drop":0.09979}
+{"seed":94000300,"side":"p2","turn":38,"tag":"other","action":"move 4","name":"Calm Mind","before":0.34204,"after":0.12347,"drop":0.21857}
+{"seed":94000303,"side":"p1","turn":15,"tag":"incomingCriticalHit","action":"move 4","name":"Roost","before":0.25806,"after":0.09328,"drop":0.16478}
+{"seed":94000303,"side":"p2","turn":8,"tag":"ownKnockout","action":"move 3","name":"Make It Rain","before":0.43979,"after":0.26217,"drop":0.17762}
+{"seed":94000304,"side":"p1","turn":4,"tag":"ownSwitch","action":"switch 5","name":"Dragonite","before":0.5016,"after":0.38128,"drop":0.12032}
+{"seed":94000306,"side":"p1","turn":15,"tag":"opponentSwitch","action":"move 1","name":"Moonblast","before":0.43736,"after":0.23454,"drop":0.20281}
+{"seed":94000306,"side":"p2","turn":11,"tag":"ownTera","action":"move 1 terastallize","name":"Ivy Cudgel","before":0.28996,"after":0.14091,"drop":0.14905}
+{"seed":94000307,"side":"p1","turn":32,"tag":"ownKnockout","action":"move 2","name":"Roost","before":0.69441,"after":0,"drop":0.69441}
+{"seed":94000308,"side":"p1","turn":8,"tag":"other","action":"move 2","name":"Draining Kiss","before":0.42148,"after":0.25203,"drop":0.16945}
+{"seed":94000308,"side":"p2","turn":23,"tag":"opponentTera","action":"move 4","name":"Rest","before":0.46778,"after":0.17274,"drop":0.29503}
+{"seed":94000309,"side":"p1","turn":47,"tag":"ownTera","action":"move 3 terastallize","name":"Make It Rain","before":0.53459,"after":0.22429,"drop":0.3103}
+{"seed":94000310,"side":"p2","turn":24,"tag":"incomingCriticalHit","action":"move 1","name":"Ivy Cudgel","before":0.37076,"after":0.00891,"drop":0.36185}
+{"seed":94000312,"side":"p1","turn":34,"tag":"ownSwitch","action":"switch 6","name":"Iron Crown","before":0.78547,"after":0.42654,"drop":0.35893}
+{"seed":94000313,"side":"p1","turn":29,"tag":"ownMiss","action":"move 1","name":"Ceaseless Edge","before":0.27814,"after":0.03109,"drop":0.24704}
+{"seed":94000314,"side":"p2","turn":4,"tag":"ownKnockout","action":"move 2","name":"Chilly Reception","before":0.51889,"after":0.296,"drop":0.2229}
+{"seed":94000315,"side":"p2","turn":18,"tag":"ownKnockout","action":"move 1","name":"Kowtow Cleave","before":0.46235,"after":0.18215,"drop":0.28019}
+{"seed":94000316,"side":"p1","turn":18,"tag":"ownSwitch","action":"switch 4","name":"Garganacl","before":0.78753,"after":0.47542,"drop":0.3121}
+{"seed":94000316,"side":"p2","turn":24,"tag":"ownKnockout","action":"move 3","name":"Thunder Wave","before":0.19632,"after":0.07501,"drop":0.12131}
+{"seed":94000317,"side":"p2","turn":14,"tag":"opponentTera","action":"move 4","name":"Earthquake","before":0.57592,"after":0.36423,"drop":0.21169}
+{"seed":94000318,"side":"p1","turn":1,"tag":"ownTera","action":"move 2 terastallize","name":"Shadow Ball","before":0.62408,"after":0.27716,"drop":0.34692}
+{"seed":94000319,"side":"p1","turn":23,"tag":"ownKnockout","action":"move 1","name":"Iron Head","before":0.60713,"after":0.35233,"drop":0.25481}
+{"seed":94000319,"side":"p2","turn":3,"tag":"opponentTera","action":"move 3","name":"Sludge Bomb","before":0.58321,"after":0.38137,"drop":0.20183}
+{"seed":94000321,"side":"p1","turn":23,"tag":"ownKnockout","action":"move 2","name":"Knock Off","before":0.20101,"after":0,"drop":0.20101}
+{"seed":94000322,"side":"p1","turn":13,"tag":"ownKnockout","action":"move 3","name":"Shadow Ball","before":0.24036,"after":0.06189,"drop":0.17848}
+{"seed":94000323,"side":"p1","turn":15,"tag":"ownKnockout","action":"move 4","name":"Recover","before":0.3793,"after":0.23179,"drop":0.14751}
+{"seed":94000323,"side":"p2","turn":29,"tag":"ownKnockout","action":"move 3","name":"Focus Blast","before":0.60743,"after":0.1944,"drop":0.41303}
+{"seed":94000324,"side":"p1","turn":23,"tag":"ownKnockout","action":"move 3","name":"Moonblast","before":0.65293,"after":0,"drop":0.65293}
+{"seed":94000324,"side":"p2","turn":19,"tag":"ownKnockout","action":"move 2","name":"Moonblast","before":0.54387,"after":0.1742,"drop":0.36967}
+{"seed":94000325,"side":"p2","turn":30,"tag":"other","action":"move 4","name":"Ice Beam","before":0.3398,"after":0.16849,"drop":0.17131}
+{"seed":94000326,"side":"p2","turn":18,"tag":"opponentSwitch","action":"move 2","name":"Heat Wave","before":0.45131,"after":0.33186,"drop":0.11944}
+{"seed":94000327,"side":"p2","turn":10,"tag":"other","action":"move 1","name":"Grassy Glide","before":0.71528,"after":0.35303,"drop":0.36225}
+{"seed":94000328,"side":"p1","turn":13,"tag":"other","action":"move 2","name":"Earthquake","before":0.55009,"after":0.3345,"drop":0.21559}
+{"seed":94000330,"side":"p1","turn":10,"tag":"ownSwitch","action":"switch 2","name":"Zamazenta","before":0.32031,"after":0.16785,"drop":0.15246}
+{"seed":94000331,"side":"p2","turn":25,"tag":"unableToMove","action":"move 3","name":"Curse","before":0.33681,"after":0.06299,"drop":0.27382}
+{"seed":94000332,"side":"p1","turn":8,"tag":"ownMiss","action":"move 4","name":"Focus Blast","before":0.309,"after":0.12648,"drop":0.18252}
+{"seed":94000332,"side":"p2","turn":4,"tag":"incomingCriticalHit","action":"move 4","name":"Ruination","before":0.71431,"after":0.58126,"drop":0.13305}
+{"seed":94000333,"side":"p1","turn":26,"tag":"unableToMove","action":"move 3","name":"Hex","before":0.51204,"after":0.07553,"drop":0.43652}
+{"seed":94000334,"side":"p2","turn":12,"tag":"ownKnockout","action":"move 2","name":"Draining Kiss","before":0.3782,"after":0.14892,"drop":0.22928}
+{"seed":94000337,"side":"p2","turn":7,"tag":"incomingCriticalHit","action":"move 3","name":"Sludge Bomb","before":0.45488,"after":0.18392,"drop":0.27096}
+{"seed":94000338,"side":"p1","turn":8,"tag":"ownSwitch","action":"switch 5","name":"Darkrai","before":0.55545,"after":0.4058,"drop":0.14965}
+{"seed":94000339,"side":"p2","turn":5,"tag":"ownTera","action":"move 3 terastallize","name":"Alluring Voice","before":0.43732,"after":0.27328,"drop":0.16403}
+{"seed":94000340,"side":"p2","turn":4,"tag":"ownSwitch","action":"switch 6","name":"Zapdos","before":0.28481,"after":0.16273,"drop":0.12207}
+{"seed":94000341,"side":"p1","turn":8,"tag":"ownKnockout","action":"move 2","name":"Knock Off","before":0.74867,"after":0.51855,"drop":0.23012}
+{"seed":94000342,"side":"p2","turn":20,"tag":"failedMove","action":"move 1 terastallize","name":"Salt Cure","before":0.37221,"after":0.19298,"drop":0.17922}
+{"seed":94000344,"side":"p1","turn":19,"tag":"ownSwitch","action":"switch 4","name":"Slowking-Galar","before":0.67354,"after":0.344,"drop":0.32953}
+{"seed":94000345,"side":"p2","turn":5,"tag":"ownKnockout","action":"move 2","name":"Toxic","before":0.39174,"after":0.23574,"drop":0.156}
+{"seed":94000346,"side":"p1","turn":4,"tag":"ownMiss","action":"move 4","name":"Focus Blast","before":0.55161,"after":0.40205,"drop":0.14956}
+{"seed":94000346,"side":"p2","turn":2,"tag":"ownKnockout","action":"move 2","name":"Swords Dance","before":0.58273,"after":0.3014,"drop":0.28132}
+{"seed":94000347,"side":"p2","turn":8,"tag":"opponentTera","action":"move 1","name":"Moonblast","before":0.34043,"after":0.21119,"drop":0.12924}
+{"seed":94000348,"side":"p1","turn":14,"tag":"opponentTera","action":"move 3","name":"Rapid Spin","before":0.71843,"after":0.13916,"drop":0.57927}
+{"seed":94000348,"side":"p2","turn":4,"tag":"ownMiss","action":"move 4","name":"Stone Edge","before":0.49045,"after":0.25496,"drop":0.23548}
+{"seed":94000350,"side":"p1","turn":17,"tag":"ownSwitch","action":"switch 3","name":"Iron Moth","before":0.44262,"after":0.22454,"drop":0.21809}
+{"seed":94000350,"side":"p2","turn":19,"tag":"ownMiss","action":"move 4","name":"Focus Blast","before":0.87283,"after":0.43166,"drop":0.44117}
+{"seed":94000352,"side":"p1","turn":31,"tag":"incomingCriticalHit","action":"move 3","name":"Thunder Wave","before":0.35873,"after":0.13003,"drop":0.2287}
+{"seed":94000352,"side":"p2","turn":18,"tag":"unableToMove","action":"move 2","name":"Will-O-Wisp","before":0.58239,"after":0.30796,"drop":0.27443}
+{"seed":94000353,"side":"p2","turn":8,"tag":"opponentTera","action":"move 3","name":"Ice Beam","before":0.35813,"after":0.17313,"drop":0.18499}
+{"seed":94000354,"side":"p2","turn":7,"tag":"opponentTera","action":"move 1 terastallize","name":"Fiery Dance","before":0.57461,"after":0.39277,"drop":0.18183}
+{"seed":94000355,"side":"p1","turn":9,"tag":"opponentImmunity","action":"move 3","name":"Rapid Spin","before":0.54686,"after":0.31602,"drop":0.23084}
+{"seed":94000355,"side":"p2","turn":31,"tag":"ownKnockout","action":"move 3","name":"Stealth Rock","before":0.31054,"after":0.11635,"drop":0.19419}
+{"seed":94000356,"side":"p1","turn":18,"tag":"failedMove","action":"move 3","name":"Whirlwind","before":0.84476,"after":0.42586,"drop":0.41891}
+{"seed":94000356,"side":"p2","turn":19,"tag":"ownKnockout","action":"move 3","name":"Outrage","before":0.25157,"after":0.04332,"drop":0.20825}
+{"seed":94000358,"side":"p2","turn":37,"tag":"opponentSwitch","action":"move 1","name":"Ivy Cudgel","before":0.60512,"after":0.07701,"drop":0.5281}
+{"seed":94000359,"side":"p1","turn":24,"tag":"ownMiss","action":"move 4","name":"Focus Blast","before":0.48062,"after":0.28646,"drop":0.19417}
+{"seed":94000362,"side":"p1","turn":6,"tag":"ownSwitch","action":"switch 4","name":"Great Tusk","before":0.6502,"after":0.34177,"drop":0.30843}
+{"seed":94000365,"side":"p1","turn":55,"tag":"ownKnockout","action":"move 4","name":"Stealth Rock","before":0.39502,"after":0.23876,"drop":0.15626}
+{"seed":94000366,"side":"p1","turn":5,"tag":"other","action":"move 2","name":"Draining Kiss","before":0.75897,"after":0.57983,"drop":0.17914}
+{"seed":94000367,"side":"p1","turn":14,"tag":"opponentImmunity","action":"move 2","name":"Body Press","before":0.55965,"after":0.36247,"drop":0.19718}
+{"seed":94000368,"side":"p2","turn":10,"tag":"incomingCriticalHit","action":"switch 5","name":"Lokix","before":0.35828,"after":0.19599,"drop":0.16229}
+{"seed":94000371,"side":"p1","turn":7,"tag":"opponentImmunity","action":"move 2","name":"Body Press","before":0.3828,"after":0.25152,"drop":0.13129}
+{"seed":94000371,"side":"p2","turn":11,"tag":"ownKnockout","action":"move 3","name":"Sludge Bomb","before":0.40973,"after":0.23792,"drop":0.17181}
+{"seed":94000372,"side":"p2","turn":9,"tag":"ownKnockout","action":"move 3","name":"Earth Power","before":0.499,"after":0.33945,"drop":0.15955}
+{"seed":94000373,"side":"p1","turn":8,"tag":"ownKnockout","action":"move 1","name":"Spikes","before":0.45038,"after":0.30349,"drop":0.14689}
+{"seed":94000376,"side":"p1","turn":2,"tag":"incomingCriticalHit","action":"switch 3","name":"Ursaluna","before":0.47494,"after":0.32266,"drop":0.15228}
+{"seed":94000376,"side":"p2","turn":10,"tag":"other","action":"move 1","name":"Brave Bird","before":0.58508,"after":0.41893,"drop":0.16615}
+{"seed":94000378,"side":"p1","turn":30,"tag":"other","action":"move 1","name":"Calm Mind","before":0.64236,"after":0.29714,"drop":0.34523}
+{"seed":94000380,"side":"p1","turn":20,"tag":"incomingCriticalHit","action":"move 4","name":"Thunderbolt","before":0.28807,"after":0.07616,"drop":0.21191}
+{"seed":94000380,"side":"p2","turn":34,"tag":"incomingCriticalHit","action":"move 2","name":"Sludge Bomb","before":0.92418,"after":0.54579,"drop":0.37838}
+{"seed":94000381,"side":"p2","turn":4,"tag":"ownKnockout","action":"move 1","name":"U-turn","before":0.32982,"after":0.15962,"drop":0.17021}
+{"seed":94000382,"side":"p1","turn":23,"tag":"other","action":"move 4","name":"Thunderbolt","before":0.60807,"after":0.37305,"drop":0.23502}
+{"seed":94000383,"side":"p1","turn":8,"tag":"opponentSwitch","action":"move 3","name":"Energy Ball","before":0.61354,"after":0.22398,"drop":0.38955}
+{"seed":94000384,"side":"p1","turn":23,"tag":"ownKnockout","action":"move 3","name":"Sludge Bomb","before":0.39083,"after":0.18129,"drop":0.20953}
+{"seed":94000387,"side":"p1","turn":10,"tag":"ownKnockout","action":"move 2","name":"Shadow Ball","before":0.75985,"after":0.50047,"drop":0.25938}
+{"seed":94000388,"side":"p1","turn":9,"tag":"incomingCriticalHit","action":"move 3","name":"Shadow Ball","before":0.34441,"after":0.17679,"drop":0.16762}
+{"seed":94000388,"side":"p2","turn":10,"tag":"unableToMove","action":"move 1 terastallize","name":"Draco Meteor","before":0.72014,"after":0.42427,"drop":0.29587}
+{"seed":94000389,"side":"p1","turn":33,"tag":"incomingCriticalHit","action":"move 3","name":"Giga Drain","before":0.65499,"after":0,"drop":0.65499}
+{"seed":94000390,"side":"p1","turn":24,"tag":"ownKnockout","action":"move 4","name":"Gunk Shot","before":0.18858,"after":0.02024,"drop":0.16833}
+{"seed":94000391,"side":"p2","turn":15,"tag":"ownSwitch","action":"switch 5","name":"Weavile","before":0.67093,"after":0.41825,"drop":0.25268}
+{"seed":94000392,"side":"p2","turn":14,"tag":"other","action":"move 2","name":"Flamethrower","before":0.37133,"after":0.24824,"drop":0.1231}
+{"seed":94000393,"side":"p2","turn":29,"tag":"ownSwitch","action":"switch 4","name":"Primarina","before":0.46919,"after":0.22818,"drop":0.24101}
+{"seed":94000394,"side":"p1","turn":3,"tag":"opponentTera","action":"move 2 terastallize","name":"Facade","before":0.45421,"after":0.22557,"drop":0.22864}
+{"seed":94000396,"side":"p2","turn":18,"tag":"other","action":"move 3","name":"Calm Mind","before":0.35089,"after":0.15832,"drop":0.19258}
+{"seed":94000397,"side":"p1","turn":51,"tag":"ownMiss","action":"move 4","name":"Gunk Shot","before":0.25978,"after":0.09497,"drop":0.16481}
+{"seed":94000397,"side":"p2","turn":23,"tag":"other","action":"move 4","name":"U-turn","before":0.41312,"after":0.08449,"drop":0.32863}
+{"seed":94000398,"side":"p1","turn":14,"tag":"opponentSetup","action":"move 3","name":"U-turn","before":0.76436,"after":0.5057,"drop":0.25867}
+{"seed":94000398,"side":"p2","turn":2,"tag":"ownSwitch","action":"switch 3","name":"Ogerpon-Wellspring","before":0.60919,"after":0.42663,"drop":0.18256}
+{"seed":94000399,"side":"p1","turn":24,"tag":"ownSwitch","action":"switch 4","name":"Moltres","before":0.59521,"after":0.44214,"drop":0.15307}
+{"seed":94000400,"side":"p2","turn":22,"tag":"ownSwitch","action":"switch 3","name":"Zamazenta","before":0.51722,"after":0.34966,"drop":0.16756}
+{"seed":94000401,"side":"p1","turn":5,"tag":"opponentImmunity","action":"move 1 terastallize","name":"Headlong Rush","before":0.5316,"after":0.38912,"drop":0.14248}
+{"seed":94000402,"side":"p2","turn":10,"tag":"ownKnockout","action":"move 3","name":"Dazzling Gleam","before":0.59597,"after":0.41402,"drop":0.18195}
+{"seed":94000403,"side":"p1","turn":19,"tag":"incomingCriticalHit","action":"move 3 terastallize","name":"Facade","before":0.43989,"after":0.14078,"drop":0.2991}
+{"seed":94000405,"side":"p1","turn":22,"tag":"ownKnockout","action":"move 1","name":"Earthquake","before":0.25609,"after":0.05792,"drop":0.19817}
+{"seed":94000406,"side":"p2","turn":4,"tag":"other","action":"move 1","name":"Mystical Fire","before":0.67414,"after":0.43746,"drop":0.23668}
+{"seed":94000407,"side":"p1","turn":3,"tag":"ownSwitch","action":"switch 2","name":"Landorus-Therian","before":0.497,"after":0.29192,"drop":0.20508}
+{"seed":94000407,"side":"p2","turn":125,"tag":"other","action":"move 2","name":"Heat Wave","before":0.44277,"after":0.17473,"drop":0.26804}
+{"seed":94000408,"side":"p1","turn":29,"tag":"ownKnockout","action":"move 4","name":"Avalanche","before":0.36198,"after":0.02998,"drop":0.332}
+{"seed":94000409,"side":"p1","turn":12,"tag":"ownKnockout","action":"move 1","name":"Thunderclap","before":0.42485,"after":0.18141,"drop":0.24345}
+{"seed":94000409,"side":"p2","turn":26,"tag":"ownTera","action":"move 1 terastallize","name":"Iron Head","before":0.58611,"after":0.2561,"drop":0.33001}
+{"seed":94000410,"side":"p1","turn":24,"tag":"opponentSwitch","action":"move 2","name":"Sludge Bomb","before":0.49517,"after":0.23341,"drop":0.26176}
+{"seed":94000411,"side":"p1","turn":33,"tag":"opponentSwitch","action":"move 1","name":"Headlong Rush","before":0.53854,"after":0.10227,"drop":0.43627}
+{"seed":94000412,"side":"p1","turn":3,"tag":"opponentSwitch","action":"move 3","name":"Rapid Spin","before":0.55999,"after":0.43283,"drop":0.12716}
+{"seed":94000413,"side":"p1","turn":31,"tag":"incomingCriticalHit","action":"move 4","name":"Trailblaze","before":0.73312,"after":0,"drop":0.73312}
+{"seed":94000413,"side":"p2","turn":3,"tag":"other","action":"move 2","name":"Flamethrower","before":0.66872,"after":0.48752,"drop":0.1812}
+{"seed":94000414,"side":"p1","turn":19,"tag":"incomingCriticalHit","action":"move 1","name":"Ivy Cudgel","before":0.70177,"after":0.34869,"drop":0.35308}
+{"seed":94000414,"side":"p2","turn":22,"tag":"opponentSwitch","action":"move 1","name":"Hurricane","before":0.49152,"after":0.23324,"drop":0.25828}
+{"seed":94000415,"side":"p1","turn":11,"tag":"other","action":"move 2","name":"Hex","before":0.59109,"after":0.37602,"drop":0.21507}
+{"seed":94000417,"side":"p2","turn":44,"tag":"incomingCriticalHit","action":"move 2","name":"Roost","before":0.42509,"after":0.13567,"drop":0.28942}
+{"seed":94000418,"side":"p2","turn":26,"tag":"opponentTera","action":"move 3 terastallize","name":"Psyshock","before":0.22437,"after":0.00305,"drop":0.22133}
+{"seed":94000419,"side":"p1","turn":11,"tag":"ownTera","action":"move 4 terastallize","name":"Dazzling Gleam","before":0.53145,"after":0.31008,"drop":0.22137}
+{"seed":94000419,"side":"p2","turn":37,"tag":"ownKnockout","action":"move 2","name":"Gigaton Hammer","before":0.25696,"after":0,"drop":0.25696}
+{"seed":94000420,"side":"p1","turn":28,"tag":"ownKnockout","action":"move 2","name":"Recover","before":0.35143,"after":0.17454,"drop":0.17688}
+{"seed":94000421,"side":"p2","turn":18,"tag":"ownKnockout","action":"move 3","name":"Sludge Bomb","before":0.71131,"after":0.53571,"drop":0.1756}
+{"seed":94000422,"side":"p1","turn":26,"tag":"opponentSetup","action":"move 4","name":"Earthquake","before":0.51297,"after":0.3152,"drop":0.19777}
+{"seed":94000423,"side":"p2","turn":10,"tag":"ownSwitch","action":"switch 4","name":"Deoxys-Speed","before":0.67056,"after":0.476,"drop":0.19456}
+{"seed":94000424,"side":"p1","turn":21,"tag":"ownKnockout","action":"move 1","name":"Thunderclap","before":0.27324,"after":0.03294,"drop":0.2403}
+{"seed":94000424,"side":"p2","turn":11,"tag":"ownTera","action":"move 2 terastallize","name":"Surf","before":0.37065,"after":0.07522,"drop":0.29543}
+{"seed":94000425,"side":"p1","turn":25,"tag":"other","action":"move 3","name":"Crunch","before":0.55219,"after":0.17121,"drop":0.38097}
+{"seed":94000425,"side":"p2","turn":36,"tag":"ownMiss","action":"move 1","name":"Triple Axel","before":0.65048,"after":0.52065,"drop":0.12983}
+{"seed":94000426,"side":"p2","turn":16,"tag":"opponentSwitch","action":"move 2","name":"Scald","before":0.54065,"after":0.20584,"drop":0.33481}
+{"seed":94000427,"side":"p1","turn":14,"tag":"ownKnockout","action":"move 2","name":"Stone Edge","before":0.17163,"after":0.036,"drop":0.13563}
+{"seed":94000428,"side":"p2","turn":15,"tag":"ownSwitch","action":"switch 2","name":"Corviknight","before":0.5445,"after":0.39547,"drop":0.14903}
+{"seed":94000430,"side":"p2","turn":16,"tag":"ownKnockout","action":"move 3","name":"Court Change","before":0.61386,"after":0.4083,"drop":0.20556}
+{"seed":94000431,"side":"p1","turn":26,"tag":"ownKnockout","action":"move 2","name":"Knock Off","before":0.83016,"after":0.29559,"drop":0.53458}
+{"seed":94000432,"side":"p1","turn":20,"tag":"ownMiss","action":"move 1","name":"Hurricane","before":0.5898,"after":0.19382,"drop":0.39598}
+{"seed":94000432,"side":"p2","turn":2,"tag":"opponentImmunity","action":"move 4","name":"Thunderbolt","before":0.54759,"after":0.38323,"drop":0.16437}
+{"seed":94000433,"side":"p2","turn":13,"tag":"other","action":"move 2","name":"Gigaton Hammer","before":0.36198,"after":0.17364,"drop":0.18834}
+{"seed":94000435,"side":"p1","turn":6,"tag":"ownKnockout","action":"move 2","name":"Shadow Ball","before":0.43161,"after":0.22917,"drop":0.20244}
+{"seed":94000436,"side":"p1","turn":10,"tag":"opponentImmunity","action":"move 3 terastallize","name":"Headlong Rush","before":0.5315,"after":0.22539,"drop":0.30611}
+{"seed":94000436,"side":"p2","turn":16,"tag":"ownKnockout","action":"move 3","name":"Dragon Pulse","before":0.38767,"after":0.15191,"drop":0.23575}
+{"seed":94000437,"side":"p2","turn":5,"tag":"ownKnockout","action":"move 4","name":"Ice Punch","before":0.43173,"after":0.28562,"drop":0.14611}
+{"seed":94000439,"side":"p1","turn":17,"tag":"status","action":"move 2","name":"Dragon Dance","before":0.48195,"after":0.31879,"drop":0.16316}
+{"seed":94000440,"side":"p2","turn":7,"tag":"opponentTera","action":"move 3","name":"Crunch","before":0.44963,"after":0.30458,"drop":0.14506}
+{"seed":94000442,"side":"p1","turn":28,"tag":"opponentSwitch","action":"move 2","name":"Sludge Wave","before":0.4676,"after":0.17697,"drop":0.29063}
+{"seed":94000442,"side":"p2","turn":12,"tag":"ownKnockout","action":"move 4","name":"Spikes","before":0.35518,"after":0.07889,"drop":0.27629}
+{"seed":94000444,"side":"p1","turn":30,"tag":"other","action":"move 3","name":"Calm Mind","before":0.36004,"after":0.20394,"drop":0.1561}
+{"seed":94000444,"side":"p2","turn":23,"tag":"ownSwitch","action":"switch 2","name":"Samurott-Hisui","before":0.56836,"after":0.22082,"drop":0.34754}
+{"seed":94000445,"side":"p1","turn":39,"tag":"ownKnockout","action":"move 1","name":"Nasty Plot","before":0.71131,"after":0.01431,"drop":0.69701}
+{"seed":94000445,"side":"p2","turn":25,"tag":"incomingCriticalHit","action":"move 4","name":"Ice Punch","before":0.24657,"after":0.04351,"drop":0.20305}
+{"seed":94000446,"side":"p2","turn":25,"tag":"ownKnockout","action":"move 2","name":"Hex","before":0.8737,"after":0.4847,"drop":0.389}
+{"seed":94000447,"side":"p2","turn":44,"tag":"unableToMove","action":"move 1","name":"Tachyon Cutter","before":0.33886,"after":0.20318,"drop":0.13567}
+{"seed":94000448,"side":"p2","turn":4,"tag":"incomingCriticalHit","action":"move 2","name":"Recover","before":0.46392,"after":0.32881,"drop":0.13511}
+{"seed":94000449,"side":"p1","turn":18,"tag":"incomingCriticalHit","action":"move 2 terastallize","name":"Earthquake","before":0.4908,"after":0.2345,"drop":0.25629}
+{"seed":94000450,"side":"p1","turn":26,"tag":"ownKnockout","action":"move 1","name":"Salt Cure","before":0.71876,"after":0.48232,"drop":0.23645}
+{"seed":94000453,"side":"p2","turn":12,"tag":"ownKnockout","action":"move 3","name":"Dragon Pulse","before":0.51374,"after":0.16186,"drop":0.35188}
+{"seed":94000454,"side":"p2","turn":40,"tag":"ownSwitch","action":"switch 4","name":"Gliscor","before":0.63364,"after":0.43658,"drop":0.19706}
+{"seed":94000456,"side":"p2","turn":12,"tag":"ownSwitch","action":"switch 5","name":"Pecharunt","before":0.539,"after":0.3848,"drop":0.1542}
+{"seed":94000457,"side":"p2","turn":8,"tag":"ownKnockout","action":"move 1","name":"Low Kick","before":0.29254,"after":0.06066,"drop":0.23188}
+{"seed":94000458,"side":"p1","turn":22,"tag":"opponentTera","action":"move 3","name":"Moonblast","before":0.48442,"after":0.23653,"drop":0.24789}
+{"seed":94000460,"side":"p2","turn":8,"tag":"ownKnockout","action":"move 3","name":"Outrage","before":0.53621,"after":0.34018,"drop":0.19604}
+{"seed":94000461,"side":"p1","turn":13,"tag":"unableToMove","action":"move 2","name":"U-turn","before":0.58202,"after":0.39505,"drop":0.18697}
+{"seed":94000461,"side":"p2","turn":38,"tag":"opponentSwitch","action":"move 1","name":"Earthquake","before":0.6755,"after":0.32309,"drop":0.3524}
+{"seed":94000462,"side":"p1","turn":8,"tag":"ownKnockout","action":"move 3","name":"Dazzling Gleam","before":0.5376,"after":0.27691,"drop":0.2607}
+{"seed":94000463,"side":"p1","turn":23,"tag":"ownKnockout","action":"move 3","name":"Ice Beam","before":0.48485,"after":0.154,"drop":0.33085}
+{"seed":94000465,"side":"p1","turn":65,"tag":"other","action":"move 3","name":"Discharge","before":0.92828,"after":0.00302,"drop":0.92526}
+{"seed":94000466,"side":"p1","turn":22,"tag":"failedMove","action":"move 4","name":"Mirror Coat","before":0.51338,"after":0.07908,"drop":0.4343}
+{"seed":94000466,"side":"p2","turn":22,"tag":"ownSwitch","action":"switch 3","name":"Pecharunt","before":0.7594,"after":0.50307,"drop":0.25633}
+{"seed":94000469,"side":"p1","turn":13,"tag":"ownKnockout","action":"move 1","name":"Icicle Spear","before":0.54178,"after":0.31375,"drop":0.22803}
+{"seed":94000470,"side":"p1","turn":43,"tag":"unableToMove","action":"move 3","name":"Psychic Noise","before":0.28939,"after":0.16778,"drop":0.12162}
+{"seed":94000471,"side":"p1","turn":31,"tag":"ownKnockout","action":"move 3","name":"Iron Head","before":0.42525,"after":0.08735,"drop":0.33791}
+{"seed":94000471,"side":"p2","turn":9,"tag":"ownTera","action":"move 2 terastallize","name":"Recover","before":0.3949,"after":0.10462,"drop":0.29027}
+{"seed":94000472,"side":"p2","turn":15,"tag":"ownKnockout","action":"move 4","name":"Thunderbolt","before":0.59252,"after":0.24479,"drop":0.34773}
+{"seed":94000475,"side":"p1","turn":7,"tag":"opponentImmunity","action":"move 3","name":"Earth Power","before":0.49704,"after":0.36768,"drop":0.12937}
+{"seed":94000475,"side":"p2","turn":3,"tag":"opponentTera","action":"move 2 terastallize","name":"Aqua Cutter","before":0.70435,"after":0.50504,"drop":0.19931}
+{"seed":94000478,"side":"p1","turn":4,"tag":"ownKnockout","action":"move 4","name":"Roost","before":0.42071,"after":0.22904,"drop":0.19166}
+{"seed":94000480,"side":"p2","turn":32,"tag":"ownSwitch","action":"switch 2","name":"Primarina","before":0.84386,"after":0.5519,"drop":0.29196}
+{"seed":94000481,"side":"p1","turn":20,"tag":"ownTera","action":"move 1 terastallize","name":"Ivy Cudgel","before":0.83888,"after":0.32058,"drop":0.51829}
+{"seed":94000481,"side":"p2","turn":7,"tag":"ownMiss","action":"move 3","name":"Draco Meteor","before":0.41973,"after":0.29821,"drop":0.12151}
+{"seed":94000482,"side":"p1","turn":36,"tag":"ownKnockout","action":"move 3","name":"Giga Drain","before":0.6396,"after":0.44519,"drop":0.1944}
+{"seed":94000482,"side":"p2","turn":30,"tag":"incomingCriticalHit","action":"move 1","name":"Aura Sphere","before":0.97596,"after":0.59129,"drop":0.38467}
+{"seed":94000483,"side":"p2","turn":3,"tag":"ownSwitch","action":"switch 2","name":"Raging Bolt","before":0.44028,"after":0.24596,"drop":0.19433}
+{"seed":94000487,"side":"p1","turn":8,"tag":"ownMiss","action":"move 2","name":"Stone Edge","before":0.46069,"after":0.1181,"drop":0.34259}
+{"seed":94000487,"side":"p2","turn":53,"tag":"ownKnockout","action":"move 1","name":"Salt Cure","before":0.49233,"after":0.18887,"drop":0.30346}
+{"seed":94000488,"side":"p2","turn":24,"tag":"ownKnockout","action":"move 2","name":"Swords Dance","before":0.19221,"after":0.03619,"drop":0.15603}
+{"seed":94000489,"side":"p1","turn":15,"tag":"ownKnockout","action":"move 3","name":"Calm Mind","before":0.41469,"after":0.127,"drop":0.28769}
+{"seed":94000490,"side":"p1","turn":5,"tag":"incomingCriticalHit","action":"switch 2","name":"Moltres","before":0.42861,"after":0.17433,"drop":0.25428}
+{"seed":94000491,"side":"p1","turn":31,"tag":"ownKnockout","action":"move 1","name":"Moonblast","before":0.60847,"after":0.09134,"drop":0.51713}
+{"seed":94000491,"side":"p2","turn":63,"tag":"opponentSwitch","action":"move 4","name":"Avalanche","before":0.60906,"after":0.36991,"drop":0.23915}
+{"seed":94000492,"side":"p2","turn":53,"tag":"failedMove","action":"move 3","name":"Roost","before":0.65989,"after":0.12828,"drop":0.53161}
+{"seed":94000494,"side":"p2","turn":9,"tag":"ownKnockout","action":"move 2","name":"Body Press","before":0.34637,"after":0.16383,"drop":0.18254}
+{"seed":94000496,"side":"p1","turn":4,"tag":"opponentImmunity","action":"move 1","name":"Body Press","before":0.62209,"after":0.39399,"drop":0.2281}
+{"seed":94000496,"side":"p2","turn":86,"tag":"ownSwitch","action":"switch 4","name":"Kingambit","before":0.5851,"after":0.20308,"drop":0.38203}
+{"seed":94000497,"side":"p1","turn":17,"tag":"ownTera","action":"move 3 terastallize","name":"Triple Axel","before":0.44548,"after":0.28836,"drop":0.15712}
+{"seed":94000499,"side":"p1","turn":18,"tag":"opponentImmunity","action":"move 2","name":"Sludge Wave","before":0.66034,"after":0.37403,"drop":0.28631}
+{"seed":94000502,"side":"p2","turn":37,"tag":"opponentSwitch","action":"move 2","name":"U-turn","before":0.59707,"after":0.25452,"drop":0.34255}
+{"seed":94000503,"side":"p2","turn":16,"tag":"ownKnockout","action":"move 1","name":"Strange Steam","before":0.38222,"after":0.21341,"drop":0.16881}
+{"seed":94000504,"side":"p1","turn":54,"tag":"failedMove","action":"move 1","name":"Fickle Beam","before":0.71601,"after":0.36095,"drop":0.35506}
+{"seed":94000505,"side":"p1","turn":25,"tag":"opponentSwitch","action":"move 3","name":"Sludge Bomb","before":0.35758,"after":0.10623,"drop":0.25135}
+{"seed":94000506,"side":"p2","turn":8,"tag":"ownMiss","action":"move 2 terastallize","name":"Razor Shell","before":0.59271,"after":0.28815,"drop":0.30456}
+{"seed":94000507,"side":"p2","turn":2,"tag":"other","action":"move 2","name":"Earthquake","before":0.54263,"after":0.45341,"drop":0.08922}
+{"seed":94000508,"side":"p1","turn":9,"tag":"ownKnockout","action":"move 2","name":"Calm Mind","before":0.28314,"after":0.12379,"drop":0.15934}
+{"seed":94000509,"side":"p1","turn":24,"tag":"other","action":"move 3","name":"Whirlwind","before":0.54234,"after":0.1796,"drop":0.36274}
+{"seed":94000509,"side":"p2","turn":39,"tag":"incomingCriticalHit","action":"move 1","name":"Moonblast","before":0.41894,"after":0.12914,"drop":0.28981}
+{"seed":94000511,"side":"p1","turn":23,"tag":"ownKnockout","action":"move 2","name":"Freeze-Dry","before":0.22181,"after":0.03487,"drop":0.18695}
+{"seed":94000512,"side":"p1","turn":10,"tag":"opponentImmunity","action":"move 4 terastallize","name":"Thunderbolt","before":0.39798,"after":0.2224,"drop":0.17558}
+{"seed":94000512,"side":"p2","turn":24,"tag":"other","action":"move 2","name":"Bulk Up","before":0.83275,"after":0.46809,"drop":0.36466}
+{"seed":94000514,"side":"p2","turn":24,"tag":"opponentTera","action":"move 1","name":"Salt Cure","before":0.61992,"after":0.40309,"drop":0.21684}
+{"seed":94000516,"side":"p1","turn":25,"tag":"other","action":"move 2","name":"Draining Kiss","before":0.68868,"after":0.5078,"drop":0.18089}
+{"seed":94000516,"side":"p2","turn":17,"tag":"incomingCriticalHit","action":"move 3","name":"Curse","before":0.51593,"after":0.15867,"drop":0.35726}
+{"seed":94000517,"side":"p2","turn":42,"tag":"incomingCriticalHit","action":"move 4","name":"Curse","before":0.49621,"after":0.18068,"drop":0.31552}
+{"seed":94000518,"side":"p1","turn":10,"tag":"ownSwitch","action":"switch 3","name":"Dragapult","before":0.57283,"after":0.38134,"drop":0.19149}
+{"seed":94000518,"side":"p2","turn":27,"tag":"ownMiss","action":"move 1","name":"Hurricane","before":0.63838,"after":0.36838,"drop":0.27001}
+{"seed":94000519,"side":"p1","turn":42,"tag":"ownKnockout","action":"move 1","name":"Stealth Rock","before":0.35383,"after":0.13362,"drop":0.22021}
+{"seed":94000519,"side":"p2","turn":11,"tag":"ownKnockout","action":"move 1","name":"Dark Pulse","before":0.40516,"after":0.26726,"drop":0.13791}
+{"seed":94000520,"side":"p1","turn":22,"tag":"opponentSwitch","action":"move 3","name":"Moonblast","before":0.46444,"after":0.30319,"drop":0.16125}
+{"seed":94000521,"side":"p1","turn":24,"tag":"ownMiss","action":"move 4","name":"Will-O-Wisp","before":0.59962,"after":0.31525,"drop":0.28437}
+{"seed":94000524,"side":"p1","turn":7,"tag":"other","action":"move 2","name":"Freeze-Dry","before":0.54533,"after":0.34923,"drop":0.1961}
+{"seed":94000525,"side":"p1","turn":8,"tag":"ownTera","action":"move 1 terastallize","name":"Tachyon Cutter","before":0.38301,"after":0.29489,"drop":0.08812}
+{"seed":94000527,"side":"p2","turn":58,"tag":"ownKnockout","action":"move 2","name":"Knock Off","before":0.34027,"after":0,"drop":0.34027}
+{"seed":94000528,"side":"p2","turn":11,"tag":"ownMiss","action":"move 2","name":"Stone Edge","before":0.78344,"after":0.53832,"drop":0.24512}
+{"seed":94000529,"side":"p1","turn":28,"tag":"ownKnockout","action":"move 4","name":"Swords Dance","before":0.29204,"after":0.09231,"drop":0.19973}
+{"seed":94000529,"side":"p2","turn":69,"tag":"opponentSwitch","action":"move 4","name":"Earthquake","before":0.43976,"after":0.20972,"drop":0.23004}
+{"seed":94000530,"side":"p1","turn":34,"tag":"ownKnockout","action":"move 3","name":"Iron Head","before":0.75232,"after":0,"drop":0.75232}
+{"seed":94000530,"side":"p2","turn":20,"tag":"ownKnockout","action":"move 2","name":"Close Combat","before":0.49813,"after":0.19243,"drop":0.3057}
+{"seed":94000531,"side":"p1","turn":35,"tag":"ownKnockout","action":"move 2","name":"U-turn","before":1,"after":0,"drop":1}
+{"seed":94000531,"side":"p2","turn":48,"tag":"other","action":"move 2","name":"Body Press","before":0.57207,"after":0.28923,"drop":0.28285}
+{"seed":94000532,"side":"p2","turn":9,"tag":"unableToMove","action":"move 4","name":"Roost","before":0.56025,"after":0.43109,"drop":0.12915}
+{"seed":94000533,"side":"p2","turn":33,"tag":"ownSwitch","action":"switch 3","name":"Slowking-Galar","before":0.35864,"after":0.20898,"drop":0.14966}
+{"seed":94000534,"side":"p1","turn":11,"tag":"incomingCriticalHit","action":"move 2","name":"Flamethrower","before":0.6246,"after":0.46975,"drop":0.15485}
+{"seed":94000534,"side":"p2","turn":5,"tag":"ownTera","action":"move 3 terastallize","name":"Iron Head","before":0.52155,"after":0.42346,"drop":0.09809}
+{"seed":94000535,"side":"p1","turn":17,"tag":"opponentSwitch","action":"move 4","name":"Knock Off","before":0.67151,"after":0.41154,"drop":0.25997}
+{"seed":94000535,"side":"p2","turn":28,"tag":"opponentImmunity","action":"move 4","name":"Focus Blast","before":0.23202,"after":0,"drop":0.23202}
+{"seed":94000536,"side":"p1","turn":28,"tag":"opponentTera","action":"move 2","name":"Shadow Ball","before":0.75744,"after":0.49828,"drop":0.25915}
+{"seed":94000537,"side":"p1","turn":9,"tag":"opponentImmunity","action":"move 1 terastallize","name":"Earthquake","before":0.66871,"after":0.23252,"drop":0.43619}
+{"seed":94000538,"side":"p1","turn":24,"tag":"ownMiss","action":"move 4 terastallize","name":"Gunk Shot","before":0.5793,"after":0.22435,"drop":0.35495}
+{"seed":94000539,"side":"p2","turn":16,"tag":"opponentSwitch","action":"move 4","name":"Knock Off","before":0.5383,"after":0.18953,"drop":0.34877}
+{"seed":94000540,"side":"p1","turn":6,"tag":"opponentImmunity","action":"move 2","name":"Body Press","before":0.65475,"after":0.45893,"drop":0.19582}
+{"seed":94000541,"side":"p1","turn":14,"tag":"other","action":"move 1","name":"Malignant Chain","before":0.34418,"after":0.25675,"drop":0.08743}
+{"seed":94000543,"side":"p1","turn":14,"tag":"ownKnockout","action":"move 4","name":"Strength Sap","before":0.18108,"after":0.02808,"drop":0.15301}
+{"seed":94000543,"side":"p2","turn":7,"tag":"ownTera","action":"move 2 terastallize","name":"Thunder Wave","before":0.66415,"after":0.34314,"drop":0.32101}
+{"seed":94000544,"side":"p1","turn":54,"tag":"ownKnockout","action":"move 3","name":"Psyshock","before":0.72211,"after":0.42806,"drop":0.29405}
+{"seed":94000545,"side":"p2","turn":22,"tag":"failedMove","action":"move 2","name":"Draining Kiss","before":0.6676,"after":0.29754,"drop":0.37006}
+{"seed":94000551,"side":"p1","turn":3,"tag":"ownKnockout","action":"move 2","name":"Hex","before":0.57127,"after":0.37486,"drop":0.19641}
+{"seed":94000552,"side":"p1","turn":3,"tag":"ownSwitch","action":"switch 6","name":"Kingambit","before":0.49566,"after":0.31138,"drop":0.18428}
+{"seed":94000553,"side":"p2","turn":39,"tag":"other","action":"move 4","name":"Knock Off","before":0.54328,"after":0.25696,"drop":0.28632}
+{"seed":94000554,"side":"p1","turn":24,"tag":"ownSwitch","action":"switch 2","name":"Iron Crown","before":0.45045,"after":0.12148,"drop":0.32897}
+{"seed":94000554,"side":"p2","turn":28,"tag":"ownSwitch","action":"switch 6","name":"Great Tusk","before":0.525,"after":0.29856,"drop":0.22645}
+{"seed":94000555,"side":"p2","turn":31,"tag":"opponentSwitch","action":"move 2","name":"Knock Off","before":0.48763,"after":0.17918,"drop":0.30845}
+{"seed":94000556,"side":"p1","turn":42,"tag":"ownKnockout","action":"move 2","name":"Body Press","before":0.55387,"after":0.24361,"drop":0.31026}
+{"seed":94000556,"side":"p2","turn":37,"tag":"incomingCriticalHit","action":"move 3","name":"Dazzling Gleam","before":0.57628,"after":0.25399,"drop":0.3223}
+{"seed":94000557,"side":"p1","turn":13,"tag":"other","action":"move 4","name":"Ice Beam","before":0.51962,"after":0.32139,"drop":0.19823}
+{"seed":94000558,"side":"p1","turn":5,"tag":"ownSwitch","action":"switch 4","name":"Dragonite","before":0.32657,"after":0.19981,"drop":0.12676}
+{"seed":94000562,"side":"p1","turn":24,"tag":"ownKnockout","action":"move 3","name":"Roost","before":0.25579,"after":0.10474,"drop":0.15106}
+{"seed":94000563,"side":"p1","turn":20,"tag":"ownKnockout","action":"move 1","name":"Close Combat","before":0.49294,"after":0.32577,"drop":0.16717}
+{"seed":94000565,"side":"p1","turn":18,"tag":"ownTera","action":"move 1 terastallize","name":"Ivy Cudgel","before":0.6739,"after":0.2253,"drop":0.4486}
+{"seed":94000566,"side":"p1","turn":3,"tag":"incomingCriticalHit","action":"move 1","name":"Pyro Ball","before":0.56333,"after":0.38629,"drop":0.17704}
+{"seed":94000567,"side":"p1","turn":16,"tag":"ownKnockout","action":"move 4","name":"Roost","before":0.47025,"after":0.24141,"drop":0.22884}
+{"seed":94000567,"side":"p2","turn":23,"tag":"ownKnockout","action":"move 3","name":"Make It Rain","before":0.927,"after":0.48119,"drop":0.4458}
+{"seed":94000568,"side":"p1","turn":3,"tag":"status","action":"move 1","name":"Body Press","before":0.51916,"after":0.30467,"drop":0.21449}
+{"seed":94000569,"side":"p1","turn":7,"tag":"ownKnockout","action":"move 2","name":"Body Press","before":0.52961,"after":0.3366,"drop":0.19301}
+{"seed":94000571,"side":"p2","turn":30,"tag":"ownKnockout","action":"move 3","name":"Dazzling Gleam","before":0.44537,"after":0.08087,"drop":0.3645}
+{"seed":94000572,"side":"p2","turn":36,"tag":"other","action":"move 2","name":"U-turn","before":0.5714,"after":0.20992,"drop":0.36147}
+{"seed":94000573,"side":"p1","turn":4,"tag":"opponentImmunity","action":"move 3","name":"Headlong Rush","before":0.47919,"after":0.37138,"drop":0.10782}
+{"seed":94000573,"side":"p2","turn":24,"tag":"opponentSwitch","action":"move 2","name":"Psychic Noise","before":0.22333,"after":0.00317,"drop":0.22016}
+{"seed":94000574,"side":"p1","turn":14,"tag":"ownKnockout","action":"move 1","name":"Tachyon Cutter","before":0.76174,"after":0.57005,"drop":0.19169}
+{"seed":94000575,"side":"p2","turn":15,"tag":"ownKnockout","action":"move 1","name":"Low Kick","before":0.6359,"after":0.20292,"drop":0.43298}
+{"seed":94000576,"side":"p1","turn":14,"tag":"ownSwitch","action":"switch 3","name":"Landorus-Therian","before":0.39393,"after":0.23776,"drop":0.15617}
+{"seed":94000577,"side":"p2","turn":7,"tag":"opponentSwitch","action":"move 2","name":"Facade","before":0.73958,"after":0.60181,"drop":0.13778}
+{"seed":94000578,"side":"p2","turn":26,"tag":"ownKnockout","action":"move 3","name":"Crunch","before":0.72366,"after":0.03327,"drop":0.69039}
+{"seed":94000579,"side":"p1","turn":15,"tag":"ownTera","action":"move 2 terastallize","name":"Earthquake","before":0.53795,"after":0.3669,"drop":0.17105}
+{"seed":94000580,"side":"p2","turn":22,"tag":"ownKnockout","action":"move 3","name":"Thunder Wave","before":0.71999,"after":0.41192,"drop":0.30807}
+{"seed":94000581,"side":"p1","turn":12,"tag":"ownSwitch","action":"switch 6","name":"Alomomola","before":0.41924,"after":0.33522,"drop":0.08402}
+{"seed":94000581,"side":"p2","turn":40,"tag":"ownKnockout","action":"move 3","name":"Dual Wingbeat","before":0.2055,"after":0.02438,"drop":0.18112}
+{"seed":94000582,"side":"p2","turn":42,"tag":"opponentSetup","action":"move 4","name":"Strength Sap","before":0.54902,"after":0.38312,"drop":0.1659}
+{"seed":94000583,"side":"p2","turn":37,"tag":"ownKnockout","action":"move 1","name":"Ivy Cudgel","before":0.42362,"after":0.13892,"drop":0.28469}
+{"seed":94000584,"side":"p2","turn":12,"tag":"ownSwitch","action":"switch 6","name":"Darkrai","before":0.57877,"after":0.33566,"drop":0.24311}
+{"seed":94000585,"side":"p2","turn":10,"tag":"ownSwitch","action":"switch 6","name":"Tinkaton","before":0.59365,"after":0.36703,"drop":0.22662}
+{"seed":94000586,"side":"p2","turn":2,"tag":"ownKnockout","action":"move 3","name":"Stealth Rock","before":0.48321,"after":0.26951,"drop":0.2137}
+{"seed":94000587,"side":"p2","turn":34,"tag":"other","action":"move 1","name":"Malignant Chain","before":0.22025,"after":0.09759,"drop":0.12266}
+{"seed":94000588,"side":"p2","turn":15,"tag":"ownSwitch","action":"switch 5","name":"Corviknight","before":0.39431,"after":0.27597,"drop":0.11834}
+{"seed":94000589,"side":"p1","turn":19,"tag":"failedMove","action":"move 1 terastallize","name":"Thunderclap","before":0.68399,"after":0.35439,"drop":0.3296}
+{"seed":94000591,"side":"p1","turn":19,"tag":"ownKnockout","action":"move 2","name":"Knock Off","before":0.70417,"after":0.20052,"drop":0.50365}
+{"seed":94000591,"side":"p2","turn":6,"tag":"incomingCriticalHit","action":"move 3","name":"Stealth Rock","before":0.53589,"after":0.29441,"drop":0.24148}
+{"seed":94000592,"side":"p2","turn":17,"tag":"ownKnockout","action":"move 4","name":"U-turn","before":0.39493,"after":0.20339,"drop":0.19154}
+{"seed":94000593,"side":"p2","turn":13,"tag":"ownKnockout","action":"move 3","name":"Iron Head","before":0.22247,"after":0.06386,"drop":0.15861}
+{"seed":94000594,"side":"p1","turn":26,"tag":"ownKnockout","action":"move 1","name":"Kowtow Cleave","before":0.36376,"after":0.12041,"drop":0.24336}
+{"seed":94000594,"side":"p2","turn":5,"tag":"ownSwitch","action":"switch 3","name":"Landorus-Therian","before":0.53113,"after":0.42125,"drop":0.10988}
+{"seed":94000595,"side":"p2","turn":38,"tag":"opponentSwitch","action":"move 1","name":"Draco Meteor","before":0.29294,"after":0.00375,"drop":0.2892}
+{"seed":94000596,"side":"p2","turn":51,"tag":"ownKnockout","action":"move 1","name":"Triple Axel","before":0.43015,"after":0,"drop":0.43015}
+{"seed":94000597,"side":"p1","turn":30,"tag":"ownSwitch","action":"switch 4","name":"Gholdengo","before":0.7283,"after":0.0309,"drop":0.69741}
+{"seed":94000598,"side":"p2","turn":8,"tag":"ownKnockout","action":"move 4","name":"Leech Life","before":0.42073,"after":0.14494,"drop":0.27579}
+{"seed":94000601,"side":"p1","turn":9,"tag":"opponentImmunity","action":"move 4","name":"Superpower","before":0.44335,"after":0.24215,"drop":0.2012}
+{"seed":94000602,"side":"p2","turn":4,"tag":"ownSwitch","action":"switch 6","name":"Alomomola","before":0.64782,"after":0.49217,"drop":0.15565}
+{"seed":94000603,"side":"p1","turn":12,"tag":"ownKnockout","action":"move 3","name":"Draco Meteor","before":0.53547,"after":0.27023,"drop":0.26524}
+{"seed":94000603,"side":"p2","turn":22,"tag":"opponentSwitch","action":"move 1","name":"Dark Pulse","before":0.49588,"after":0.23417,"drop":0.26171}
+{"seed":94000604,"side":"p2","turn":50,"tag":"other","action":"move 1","name":"Body Press","before":0.75459,"after":0.46595,"drop":0.28864}
+{"seed":94000605,"side":"p1","turn":13,"tag":"ownKnockout","action":"move 1","name":"Moonblast","before":0.66558,"after":0.14356,"drop":0.52202}
+{"seed":94000605,"side":"p2","turn":41,"tag":"opponentSwitch","action":"move 2","name":"Earthquake","before":0.56055,"after":0.04135,"drop":0.5192}
+{"seed":94000606,"side":"p2","turn":14,"tag":"opponentSwitch","action":"move 2","name":"Hex","before":0.59893,"after":0.37438,"drop":0.22455}
+{"seed":94000607,"side":"p1","turn":16,"tag":"other","action":"move 4","name":"Ruination","before":0.43086,"after":0.15642,"drop":0.27444}
+{"seed":94000610,"side":"p1","turn":50,"tag":"opponentTera","action":"move 1","name":"Ivy Cudgel","before":0.14721,"after":0.00859,"drop":0.13863}
+{"seed":94000611,"side":"p2","turn":21,"tag":"ownKnockout","action":"move 4","name":"Toxic","before":0.78598,"after":0.26372,"drop":0.52226}
+{"seed":94000612,"side":"p1","turn":19,"tag":"other","action":"move 3","name":"Taunt","before":0.48838,"after":0.28,"drop":0.20837}
+{"seed":94000613,"side":"p1","turn":23,"tag":"opponentSwitch","action":"move 4","name":"Play Rough","before":0.46225,"after":0.00712,"drop":0.45513}
+{"seed":94000613,"side":"p2","turn":19,"tag":"ownSwitch","action":"switch 5","name":"Clodsire","before":0.48659,"after":0.17771,"drop":0.30889}
+{"seed":94000614,"side":"p1","turn":45,"tag":"opponentSetup","action":"move 4","name":"Flamethrower","before":0.39527,"after":0.24088,"drop":0.15439}
+{"seed":94000614,"side":"p2","turn":21,"tag":"ownTera","action":"move 3 terastallize","name":"Extreme Speed","before":0.60552,"after":0.39865,"drop":0.20688}
+{"seed":94000615,"side":"p1","turn":26,"tag":"ownSwitch","action":"switch 5","name":"Iron Crown","before":0.58978,"after":0.25505,"drop":0.33473}
+{"seed":94000615,"side":"p2","turn":50,"tag":"opponentSwitch","action":"move 2","name":"Matcha Gotcha","before":0.4045,"after":0.11621,"drop":0.2883}
+{"seed":94000616,"side":"p1","turn":24,"tag":"other","action":"move 3","name":"Stored Power","before":0.59708,"after":0.42677,"drop":0.17031}
+{"seed":94000616,"side":"p2","turn":12,"tag":"other","action":"move 2","name":"U-turn","before":0.56653,"after":0.44065,"drop":0.12588}
+{"seed":94000617,"side":"p2","turn":20,"tag":"ownSwitch","action":"switch 6","name":"Kyurem","before":0.65052,"after":0.3509,"drop":0.29962}
+{"seed":94000619,"side":"p1","turn":2,"tag":"ownMiss","action":"move 2","name":"Stone Edge","before":0.49116,"after":0.34455,"drop":0.14661}
+{"seed":94000620,"side":"p1","turn":17,"tag":"ownSwitch","action":"switch 3","name":"Garganacl","before":0.32125,"after":0.19083,"drop":0.13042}
+{"seed":94000620,"side":"p2","turn":4,"tag":"ownSwitch","action":"switch 2","name":"Zapdos","before":0.44665,"after":0.31228,"drop":0.13437}
+{"seed":94000621,"side":"p1","turn":26,"tag":"ownKnockout","action":"move 2","name":"Draining Kiss","before":0.74191,"after":0.27106,"drop":0.47086}
+{"seed":94000621,"side":"p2","turn":20,"tag":"other","action":"move 2","name":"Matcha Gotcha","before":0.54904,"after":0.3833,"drop":0.16574}
+{"seed":94000622,"side":"p2","turn":17,"tag":"ownKnockout","action":"move 3","name":"Sludge Bomb","before":0.57235,"after":0.32852,"drop":0.24382}
+{"seed":94000623,"side":"p1","turn":21,"tag":"ownKnockout","action":"move 3","name":"Dazzling Gleam","before":0.43126,"after":0.23393,"drop":0.19733}
+{"seed":94000623,"side":"p2","turn":29,"tag":"ownKnockout","action":"move 3","name":"Sludge Bomb","before":0.64619,"after":0.34367,"drop":0.30252}
+{"seed":94000624,"side":"p1","turn":16,"tag":"ownMiss","action":"move 1","name":"Hurricane","before":0.48117,"after":0.26444,"drop":0.21672}
+{"seed":94000624,"side":"p2","turn":22,"tag":"ownKnockout","action":"move 3","name":"U-turn","before":0.56072,"after":0.23458,"drop":0.32614}
+{"seed":94000625,"side":"p1","turn":21,"tag":"ownKnockout","action":"move 3","name":"Make It Rain","before":0.51602,"after":0.31888,"drop":0.19714}
+{"seed":94000626,"side":"p2","turn":4,"tag":"other","action":"move 2","name":"Draining Kiss","before":0.57134,"after":0.28868,"drop":0.28266}
+{"seed":94000627,"side":"p1","turn":15,"tag":"ownKnockout","action":"move 2","name":"Bullet Punch","before":0.45546,"after":0.3102,"drop":0.14526}
+{"seed":94000630,"side":"p1","turn":25,"tag":"ownKnockout","action":"move 2","name":"Knock Off","before":0.18322,"after":0.01995,"drop":0.16327}
+{"seed":94000630,"side":"p2","turn":12,"tag":"ownMiss","action":"move 1","name":"Ceaseless Edge","before":0.37846,"after":0.1513,"drop":0.22716}
+{"seed":94000631,"side":"p1","turn":1,"tag":"incomingCriticalHit","action":"move 4 terastallize","name":"Ice Beam","before":0.53798,"after":0.28127,"drop":0.25672}
+{"seed":94000631,"side":"p2","turn":3,"tag":"incomingCriticalHit","action":"move 3","name":"Stealth Rock","before":0.5528,"after":0.2759,"drop":0.2769}
+{"seed":94000632,"side":"p2","turn":22,"tag":"ownSwitch","action":"switch 4","name":"Gholdengo","before":0.59956,"after":0.12952,"drop":0.47004}
+{"seed":94000633,"side":"p1","turn":4,"tag":"other","action":"move 4","name":"Parting Shot","before":0.56567,"after":0.42507,"drop":0.14059}
+{"seed":94000634,"side":"p1","turn":45,"tag":"other","action":"move 2","name":"Moonlight","before":0.60409,"after":0.40426,"drop":0.19983}
+{"seed":94000636,"side":"p2","turn":6,"tag":"ownKnockout","action":"move 2","name":"Roost","before":0.50351,"after":0.31025,"drop":0.19326}
+{"seed":94000637,"side":"p1","turn":62,"tag":"opponentTera","action":"move 2","name":"Swords Dance","before":0.31751,"after":0.06888,"drop":0.24863}
+{"seed":94000638,"side":"p2","turn":26,"tag":"ownSwitch","action":"switch 4","name":"Dondozo","before":0.43568,"after":0.21232,"drop":0.22337}
+{"seed":94000639,"side":"p2","turn":9,"tag":"ownKnockout","action":"move 1","name":"Dark Pulse","before":0.45332,"after":0.291,"drop":0.16232}
+{"seed":94000640,"side":"p1","turn":2,"tag":"ownSwitch","action":"switch 4","name":"Raging Bolt","before":0.56433,"after":0.30895,"drop":0.25538}
+{"seed":94000644,"side":"p2","turn":5,"tag":"ownKnockout","action":"move 3","name":"Sludge Bomb","before":0.55962,"after":0.3316,"drop":0.22802}
+{"seed":94000645,"side":"p2","turn":28,"tag":"opponentSwitch","action":"move 2","name":"Aqua Cutter","before":0.34938,"after":0.14379,"drop":0.20559}
+{"seed":94000647,"side":"p1","turn":45,"tag":"other","action":"move 1","name":"Psychic Noise","before":0.5344,"after":0.28764,"drop":0.24677}
+{"seed":94000649,"side":"p2","turn":40,"tag":"incomingCriticalHit","action":"move 3","name":"Sludge Bomb","before":1,"after":0.34601,"drop":0.65399}
+{"seed":94000651,"side":"p2","turn":23,"tag":"ownSwitch","action":"switch 3","name":"Gholdengo","before":0.41402,"after":0.19058,"drop":0.22344}
+{"seed":94000653,"side":"p1","turn":3,"tag":"opponentTera","action":"move 1","name":"Fiery Dance","before":0.36661,"after":0.19162,"drop":0.17499}
+{"seed":94000653,"side":"p2","turn":16,"tag":"ownKnockout","action":"move 3","name":"Iron Head","before":0.37562,"after":0.06967,"drop":0.30596}
+{"seed":94000654,"side":"p1","turn":61,"tag":"ownSwitch","action":"switch 5","name":"Ting-Lu","before":0.66477,"after":0.03375,"drop":0.63102}
+{"seed":94000655,"side":"p1","turn":18,"tag":"other","action":"move 4","name":"Calm Mind","before":0.45207,"after":0.33138,"drop":0.12069}
+{"seed":94000655,"side":"p2","turn":27,"tag":"ownMiss","action":"move 2","name":"Matcha Gotcha","before":0.60808,"after":0.30008,"drop":0.308}
+{"seed":94000656,"side":"p2","turn":3,"tag":"ownTera","action":"move 4 terastallize","name":"Focus Blast","before":0.58433,"after":0.47267,"drop":0.11166}
+{"seed":94000657,"side":"p1","turn":61,"tag":"ownKnockout","action":"move 4","name":"Knock Off","before":0.17933,"after":0,"drop":0.17933}
+{"seed":94000657,"side":"p2","turn":19,"tag":"ownKnockout","action":"move 3","name":"Giga Drain","before":0.25229,"after":0.10047,"drop":0.15182}
+{"seed":94000658,"side":"p2","turn":20,"tag":"other","action":"move 1","name":"Brave Bird","before":0.66971,"after":0.35226,"drop":0.31745}
+{"seed":94000659,"side":"p2","turn":31,"tag":"incomingCriticalHit","action":"move 4","name":"Recover","before":0.3263,"after":0.17209,"drop":0.15421}
+{"seed":94000661,"side":"p1","turn":12,"tag":"opponentSetup","action":"move 3","name":"Crunch","before":0.41942,"after":0.18093,"drop":0.23849}
+{"seed":94000662,"side":"p1","turn":15,"tag":"incomingCriticalHit","action":"move 4","name":"Earthquake","before":0.48352,"after":0.10712,"drop":0.37641}
+{"seed":94000662,"side":"p2","turn":18,"tag":"ownSwitch","action":"switch 6","name":"Kyurem","before":0.61529,"after":0.5019,"drop":0.11339}
+{"seed":94000663,"side":"p1","turn":14,"tag":"ownKnockout","action":"move 3","name":"Make It Rain","before":0.35684,"after":0.17068,"drop":0.18616}
+{"seed":94000663,"side":"p2","turn":10,"tag":"ownMiss","action":"move 4","name":"Stone Edge","before":0.42345,"after":0.25832,"drop":0.16513}
+{"seed":94000664,"side":"p1","turn":21,"tag":"ownKnockout","action":"move 1","name":"Tachyon Cutter","before":0.20585,"after":0.07209,"drop":0.13377}
+{"seed":94000667,"side":"p1","turn":4,"tag":"other","action":"move 3","name":"Crunch","before":0.59595,"after":0.41808,"drop":0.17787}
+{"seed":94000668,"side":"p2","turn":9,"tag":"status","action":"move 4","name":"Ice Punch","before":0.67713,"after":0.46069,"drop":0.21643}
+{"seed":94000669,"side":"p1","turn":56,"tag":"ownSwitch","action":"switch 4","name":"Darkrai","before":0.49672,"after":0.2976,"drop":0.19912}
+{"seed":94000671,"side":"p2","turn":24,"tag":"incomingCriticalHit","action":"move 2","name":"Shadow Ball","before":0.64299,"after":0.25068,"drop":0.39231}
+{"seed":94000672,"side":"p2","turn":3,"tag":"ownSwitch","action":"switch 5","name":"Kyurem","before":0.55719,"after":0.41358,"drop":0.14361}
+{"seed":94000673,"side":"p2","turn":19,"tag":"unableToMove","action":"move 2","name":"Thunder Wave","before":0.22796,"after":0.12028,"drop":0.10768}
+{"seed":94000674,"side":"p2","turn":39,"tag":"other","action":"move 3","name":"U-turn","before":0.58811,"after":0.10046,"drop":0.48765}
+{"seed":94000675,"side":"p1","turn":21,"tag":"other","action":"move 2","name":"Swords Dance","before":0.46033,"after":0.06414,"drop":0.39619}
+{"seed":94000676,"side":"p1","turn":8,"tag":"ownKnockout","action":"move 1","name":"Moonblast","before":0.40367,"after":0.2175,"drop":0.18616}
+{"seed":94000677,"side":"p1","turn":14,"tag":"ownSwitch","action":"switch 3","name":"Raging Bolt","before":0.37276,"after":0.19996,"drop":0.17281}
+{"seed":94000677,"side":"p2","turn":8,"tag":"ownSwitch","action":"switch 2","name":"Gholdengo","before":0.43991,"after":0.25718,"drop":0.18272}
+{"seed":94000678,"side":"p1","turn":30,"tag":"ownKnockout","action":"move 3","name":"Discharge","before":0.52252,"after":0.22757,"drop":0.29496}
+{"seed":94000678,"side":"p2","turn":67,"tag":"incomingCriticalHit","action":"move 1","name":"Flamethrower","before":0.32211,"after":0.12991,"drop":0.1922}
+{"seed":94000680,"side":"p1","turn":4,"tag":"other","action":"move 4","name":"Ice Beam","before":0.52492,"after":0.33905,"drop":0.18588}
+{"seed":94000680,"side":"p2","turn":26,"tag":"ownKnockout","action":"move 3","name":"Stealth Rock","before":0.80949,"after":0.19681,"drop":0.61268}
+{"seed":94000681,"side":"p1","turn":7,"tag":"opponentSwitch","action":"move 4","name":"Flip Turn","before":0.49568,"after":0.35203,"drop":0.14364}
+{"seed":94000683,"side":"p1","turn":9,"tag":"incomingCriticalHit","action":"move 3","name":"Dragon Pulse","before":0.62492,"after":0.32565,"drop":0.29927}
+{"seed":94000683,"side":"p2","turn":7,"tag":"ownSwitch","action":"switch 2","name":"Raging Bolt","before":0.39082,"after":0.24589,"drop":0.14493}
+{"seed":94000685,"side":"p2","turn":5,"tag":"opponentSwitch","action":"move 3","name":"Close Combat","before":0.60025,"after":0.45628,"drop":0.14397}
+{"seed":94000686,"side":"p2","turn":38,"tag":"ownKnockout","action":"move 2","name":"U-turn","before":0.67302,"after":0.19424,"drop":0.47878}
+{"seed":94000687,"side":"p1","turn":35,"tag":"ownKnockout","action":"move 1","name":"Earth Power","before":0.29418,"after":0.05504,"drop":0.23914}
+{"seed":94000687,"side":"p2","turn":30,"tag":"ownTera","action":"move 1 terastallize","name":"Ivy Cudgel","before":0.6978,"after":0.37039,"drop":0.32741}
+{"seed":94000688,"side":"p1","turn":16,"tag":"ownKnockout","action":"move 1","name":"Earthquake","before":0.32766,"after":0.17203,"drop":0.15563}
+{"seed":94000688,"side":"p2","turn":23,"tag":"ownSwitch","action":"switch 6","name":"Tinkaton","before":0.47626,"after":0.14364,"drop":0.33262}
+{"seed":94000689,"side":"p2","turn":13,"tag":"ownKnockout","action":"move 4","name":"Swords Dance","before":0.57315,"after":0.27808,"drop":0.29507}
+{"seed":94000690,"side":"p1","turn":7,"tag":"opponentTera","action":"move 2","name":"Shadow Ball","before":0.50097,"after":0.2564,"drop":0.24457}
+{"seed":94000691,"side":"p1","turn":9,"tag":"opponentImmunity","action":"move 2","name":"Body Press","before":0.35618,"after":0.16777,"drop":0.18842}
+{"seed":94000692,"side":"p2","turn":16,"tag":"incomingCriticalHit","action":"move 2","name":"Moonlight","before":0.55328,"after":0.2151,"drop":0.33818}
+{"seed":94000693,"side":"p1","turn":6,"tag":"other","action":"move 4","name":"Dazzling Gleam","before":0.41293,"after":0.19158,"drop":0.22135}
+{"seed":94000694,"side":"p1","turn":27,"tag":"ownKnockout","action":"move 2","name":"Recover","before":0.46581,"after":0.2326,"drop":0.23322}
+{"seed":94000695,"side":"p2","turn":26,"tag":"other","action":"move 1","name":"Fiery Dance","before":0.32508,"after":0.12012,"drop":0.20496}
+{"seed":94000696,"side":"p1","turn":33,"tag":"opponentTera","action":"move 2","name":"Flamethrower","before":0.29072,"after":0.08155,"drop":0.20917}
+{"seed":94000697,"side":"p1","turn":31,"tag":"ownKnockout","action":"move 1","name":"Surf","before":0.76596,"after":0.16322,"drop":0.60274}
+{"seed":94000697,"side":"p2","turn":12,"tag":"ownMiss","action":"move 4","name":"Focus Blast","before":0.4769,"after":0.28561,"drop":0.1913}
+{"seed":94000698,"side":"p2","turn":4,"tag":"ownSwitch","action":"switch 2","name":"Dragapult","before":0.61802,"after":0.29268,"drop":0.32534}
+{"seed":94000702,"side":"p1","turn":14,"tag":"ownKnockout","action":"move 1","name":"Salt Cure","before":0.47183,"after":0.24406,"drop":0.22776}
+{"seed":94000703,"side":"p1","turn":5,"tag":"ownSwitch","action":"switch 5","name":"Raging Bolt","before":0.64796,"after":0.39762,"drop":0.25034}
+{"seed":94000704,"side":"p1","turn":14,"tag":"ownSwitch","action":"switch 5","name":"Enamorus","before":0.3213,"after":0.13393,"drop":0.18737}
+{"seed":94000705,"side":"p1","turn":24,"tag":"opponentSwitch","action":"move 1","name":"Knock Off","before":0.3379,"after":0.14489,"drop":0.19301}
+{"seed":94000705,"side":"p2","turn":11,"tag":"other","action":"move 3","name":"Stealth Rock","before":0.38552,"after":0.15041,"drop":0.23512}
+{"seed":94000706,"side":"p1","turn":28,"tag":"opponentSwitch","action":"move 2","name":"Stone Edge","before":0.52629,"after":0.29508,"drop":0.23122}
+{"seed":94000706,"side":"p2","turn":72,"tag":"ownSwitch","action":"switch 4","name":"Zamazenta","before":0.7637,"after":0.55146,"drop":0.21223}
+{"seed":94000708,"side":"p1","turn":8,"tag":"ownKnockout","action":"move 3","name":"Stealth Rock","before":0.54036,"after":0.40343,"drop":0.13694}
+{"seed":94000709,"side":"p2","turn":22,"tag":"status","action":"move 2","name":"Dragon Dance","before":0.4748,"after":0.25956,"drop":0.21524}
+{"seed":94000710,"side":"p1","turn":25,"tag":"ownKnockout","action":"move 2","name":"Chilly Reception","before":0.36891,"after":0.20848,"drop":0.16043}
+{"seed":94000711,"side":"p1","turn":17,"tag":"ownSwitch","action":"switch 6","name":"Gholdengo","before":0.49881,"after":0.37268,"drop":0.12612}
+{"seed":94000713,"side":"p2","turn":3,"tag":"other","action":"move 2","name":"Ice Spinner","before":0.60729,"after":0.38166,"drop":0.22563}
+{"seed":94000714,"side":"p1","turn":25,"tag":"opponentTera","action":"move 2","name":"Roost","before":0.64152,"after":0.1028,"drop":0.53872}
+{"seed":94000714,"side":"p2","turn":12,"tag":"ownKnockout","action":"move 1","name":"Surf","before":0.45263,"after":0.27785,"drop":0.17478}
+{"seed":94000715,"side":"p1","turn":3,"tag":"opponentImmunity","action":"move 2","name":"Volt Switch","before":0.40714,"after":0.29177,"drop":0.11537}
+{"seed":94000715,"side":"p2","turn":33,"tag":"ownKnockout","action":"move 2","name":"Horn Leech","before":0.22067,"after":0.12969,"drop":0.09098}
+{"seed":94000717,"side":"p2","turn":4,"tag":"ownMiss","action":"move 1","name":"Draco Meteor","before":0.53021,"after":0.29855,"drop":0.23166}
+{"seed":94000719,"side":"p1","turn":18,"tag":"incomingCriticalHit","action":"move 3","name":"Giga Drain","before":0.26086,"after":0.08148,"drop":0.17937}
+{"seed":94000721,"side":"p1","turn":10,"tag":"opponentTera","action":"move 4","name":"Thunderbolt","before":0.5154,"after":0.31587,"drop":0.19953}
+{"seed":94000722,"side":"p1","turn":12,"tag":"ownKnockout","action":"move 2","name":"Draining Kiss","before":0.34058,"after":0.10078,"drop":0.23979}
+{"seed":94000723,"side":"p1","turn":8,"tag":"ownKnockout","action":"move 1","name":"Iron Head","before":0.65858,"after":0.37178,"drop":0.2868}
+{"seed":94000723,"side":"p2","turn":11,"tag":"ownKnockout","action":"move 4","name":"Nasty Plot","before":0.48388,"after":0.09786,"drop":0.38601}
+{"seed":94000724,"side":"p1","turn":1,"tag":"ownKnockout","action":"move 3","name":"Outrage","before":0.5018,"after":0.27574,"drop":0.22607}
+{"seed":94000725,"side":"p1","turn":9,"tag":"opponentSwitch","action":"move 3","name":"Facade","before":0.20319,"after":0.11465,"drop":0.08854}
+{"seed":94000726,"side":"p1","turn":14,"tag":"ownTera","action":"move 3 terastallize","name":"Ice Shard","before":0.66234,"after":0.39368,"drop":0.26866}
+{"seed":94000728,"side":"p1","turn":6,"tag":"ownKnockout","action":"move 3","name":"Make It Rain","before":0.51755,"after":0.31827,"drop":0.19928}
+{"seed":94000729,"side":"p2","turn":29,"tag":"ownSwitch","action":"switch 3","name":"Samurott-Hisui","before":0.37488,"after":0.17036,"drop":0.20452}
+{"seed":94000730,"side":"p1","turn":88,"tag":"ownKnockout","action":"move 3","name":"Curse","before":0.51433,"after":0.09325,"drop":0.42108}
+{"seed":94000731,"side":"p2","turn":4,"tag":"ownKnockout","action":"move 2","name":"Moonblast","before":0.4341,"after":0.24321,"drop":0.19088}
+{"seed":94000732,"side":"p1","turn":15,"tag":"opponentTera","action":"move 2","name":"Swords Dance","before":0.65337,"after":0.28152,"drop":0.37185}
+{"seed":94000734,"side":"p2","turn":17,"tag":"ownKnockout","action":"move 4","name":"Calm Mind","before":0.30986,"after":0.17315,"drop":0.1367}
+{"seed":94000735,"side":"p1","turn":33,"tag":"ownSwitch","action":"switch 3","name":"Dragonite","before":0.30754,"after":0.1239,"drop":0.18364}
+{"seed":94000736,"side":"p1","turn":13,"tag":"ownKnockout","action":"move 1","name":"Flamethrower","before":0.65578,"after":0.32688,"drop":0.32891}
+{"seed":94000737,"side":"p1","turn":3,"tag":"failedMove","action":"move 4","name":"Sucker Punch","before":0.59631,"after":0.4362,"drop":0.16011}
+{"seed":94000737,"side":"p2","turn":57,"tag":"other","action":"move 4","name":"Mystical Fire","before":0.59928,"after":0.20433,"drop":0.39495}
+{"seed":94000739,"side":"p1","turn":6,"tag":"other","action":"move 2","name":"Knock Off","before":0.63906,"after":0.42708,"drop":0.21198}
+{"seed":94000740,"side":"p1","turn":16,"tag":"ownSwitch","action":"switch 4","name":"Kyurem","before":0.54826,"after":0.23758,"drop":0.31067}
+{"seed":94000740,"side":"p2","turn":6,"tag":"other","action":"move 1","name":"Ceaseless Edge","before":0.81632,"after":0.47232,"drop":0.344}
+{"seed":94000741,"side":"p1","turn":14,"tag":"ownKnockout","action":"move 1","name":"Hurricane","before":0.81386,"after":0.48714,"drop":0.32672}
+{"seed":94000741,"side":"p2","turn":20,"tag":"ownKnockout","action":"move 2","name":"Moonblast","before":0.3654,"after":0.04068,"drop":0.32472}
+{"seed":94000742,"side":"p2","turn":25,"tag":"other","action":"move 3","name":"U-turn","before":0.47442,"after":0.20849,"drop":0.26593}
+{"seed":94000743,"side":"p2","turn":17,"tag":"incomingCriticalHit","action":"move 2 terastallize","name":"Knock Off","before":0.51481,"after":0.21254,"drop":0.30227}
+{"seed":94000744,"side":"p1","turn":14,"tag":"opponentImmunity","action":"move 3","name":"Rapid Spin","before":0.32915,"after":0.16014,"drop":0.16901}
+{"seed":94000744,"side":"p2","turn":25,"tag":"ownSwitch","action":"switch 6","name":"Dragapult","before":0.79635,"after":0.59101,"drop":0.20534}
+{"seed":94000746,"side":"p2","turn":35,"tag":"ownSwitch","action":"switch 4","name":"Ursaluna","before":0.28219,"after":0.0721,"drop":0.21008}
+{"seed":94000748,"side":"p2","turn":12,"tag":"ownKnockout","action":"move 1","name":"Ivy Cudgel","before":0.53625,"after":0.3078,"drop":0.22845}
+{"seed":94000751,"side":"p2","turn":31,"tag":"ownKnockout","action":"move 1","name":"Ivy Cudgel","before":0.4613,"after":0.18495,"drop":0.27635}
+{"seed":94000752,"side":"p1","turn":7,"tag":"other","action":"move 3","name":"Whirlwind","before":0.4668,"after":0.23466,"drop":0.23215}
+{"seed":94000753,"side":"p1","turn":15,"tag":"ownSwitch","action":"switch 5","name":"Deoxys-Speed","before":0.31724,"after":0.11586,"drop":0.20138}
+{"seed":94000754,"side":"p1","turn":17,"tag":"ownSwitch","action":"switch 6","name":"Zamazenta","before":0.42337,"after":0.15276,"drop":0.27061}
+{"seed":94000755,"side":"p1","turn":4,"tag":"ownTera","action":"move 2 terastallize","name":"Dragon Dance","before":0.52258,"after":0.37909,"drop":0.14349}
+{"seed":94000756,"side":"p1","turn":8,"tag":"ownKnockout","action":"move 4","name":"Thunderbolt","before":0.80861,"after":0.39636,"drop":0.41225}
+{"seed":94000756,"side":"p2","turn":32,"tag":"opponentSwitch","action":"move 3","name":"Giga Drain","before":0.71711,"after":0.19853,"drop":0.51858}
+{"seed":94000757,"side":"p2","turn":37,"tag":"ownKnockout","action":"move 4","name":"Stealth Rock","before":0.25312,"after":0.0018,"drop":0.25133}
+{"seed":94000758,"side":"p1","turn":19,"tag":"opponentSetup","action":"move 2","name":"Swords Dance","before":0.60881,"after":0.3472,"drop":0.26161}
+{"seed":94000758,"side":"p2","turn":31,"tag":"ownKnockout","action":"move 1","name":"Kowtow Cleave","before":0.74984,"after":0.4594,"drop":0.29044}
+{"seed":94000760,"side":"p2","turn":18,"tag":"opponentImmunity","action":"move 1","name":"Fiery Dance","before":0.54695,"after":0.30548,"drop":0.24147}
+{"seed":94000761,"side":"p2","turn":10,"tag":"ownKnockout","action":"move 3","name":"Psyshock","before":0.44718,"after":0.26498,"drop":0.1822}
+{"seed":94000762,"side":"p1","turn":19,"tag":"other","action":"move 2","name":"Sludge Wave","before":0.37323,"after":0.10054,"drop":0.27269}
+{"seed":94000762,"side":"p2","turn":3,"tag":"ownTera","action":"move 1 terastallize","name":"Tachyon Cutter","before":0.60021,"after":0.13038,"drop":0.46983}
+{"seed":94000763,"side":"p1","turn":13,"tag":"ownKnockout","action":"move 3","name":"Iron Head","before":0.76235,"after":0.47479,"drop":0.28756}
+{"seed":94000763,"side":"p2","turn":2,"tag":"ownSwitch","action":"switch 2","name":"Pecharunt","before":0.5426,"after":0.4098,"drop":0.13281}
+{"seed":94000765,"side":"p1","turn":29,"tag":"ownSwitch","action":"switch 2","name":"Pecharunt","before":0.87625,"after":0.64143,"drop":0.23482}
+{"seed":94000766,"side":"p2","turn":14,"tag":"ownKnockout","action":"move 1","name":"Iron Defense","before":0.31169,"after":0.13567,"drop":0.17602}
+{"seed":94000767,"side":"p2","turn":21,"tag":"ownKnockout","action":"move 4","name":"Superpower","before":0.45309,"after":0.26052,"drop":0.19258}
+{"seed":94000768,"side":"p2","turn":21,"tag":"ownKnockout","action":"move 1","name":"Salt Cure","before":0.15436,"after":0.01183,"drop":0.14253}
+{"seed":94000770,"side":"p1","turn":16,"tag":"unableToMove","action":"move 1","name":"Rest","before":0.58619,"after":0.41537,"drop":0.17082}
+{"seed":94000771,"side":"p2","turn":31,"tag":"other","action":"move 2","name":"Freeze-Dry","before":0.27187,"after":0.0024,"drop":0.26948}
+{"seed":94000772,"side":"p2","turn":12,"tag":"other","action":"move 3","name":"Waterfall","before":0.64665,"after":0.4846,"drop":0.16205}
+{"seed":94000773,"side":"p2","turn":38,"tag":"ownSwitch","action":"switch 5","name":"Zamazenta","before":0.48146,"after":0.21465,"drop":0.2668}
+{"seed":94000775,"side":"p2","turn":1,"tag":"incomingCriticalHit","action":"switch 6","name":"Gholdengo","before":0.48777,"after":0.39463,"drop":0.09315}
+{"seed":94000776,"side":"p1","turn":7,"tag":"ownKnockout","action":"move 1","name":"Salt Cure","before":0.50523,"after":0.35895,"drop":0.14628}
+{"seed":94000777,"side":"p2","turn":5,"tag":"ownSwitch","action":"switch 5","name":"Zamazenta","before":0.60178,"after":0.45766,"drop":0.14412}
+{"seed":94000778,"side":"p2","turn":4,"tag":"ownSwitch","action":"switch 4","name":"Gholdengo","before":0.44898,"after":0.32149,"drop":0.12749}
+{"seed":94000779,"side":"p2","turn":48,"tag":"other","action":"move 2","name":"Calm Mind","before":0.48963,"after":0.2677,"drop":0.22193}
+{"seed":94000780,"side":"p1","turn":24,"tag":"ownKnockout","action":"move 1","name":"Grassy Glide","before":0.50534,"after":0.30376,"drop":0.20157}
+{"seed":94000781,"side":"p1","turn":21,"tag":"other","action":"move 4","name":"Avalanche","before":0.16306,"after":0.06439,"drop":0.09866}
+{"seed":94000783,"side":"p1","turn":15,"tag":"ownKnockout","action":"move 3","name":"Make It Rain","before":0.37075,"after":0.03288,"drop":0.33787}
+{"seed":94000784,"side":"p2","turn":15,"tag":"other","action":"move 3","name":"Dragon Pulse","before":0.49393,"after":0.29837,"drop":0.19556}
+{"seed":94000785,"side":"p2","turn":2,"tag":"ownKnockout","action":"move 2","name":"Swords Dance","before":0.54342,"after":0.28128,"drop":0.26213}
+{"seed":94000786,"side":"p2","turn":23,"tag":"other","action":"move 2","name":"Knock Off","before":0.48216,"after":0.08351,"drop":0.39866}
+{"seed":94000788,"side":"p1","turn":3,"tag":"other","action":"move 4","name":"Thunderbolt","before":0.49472,"after":0.34326,"drop":0.15146}
+{"seed":94000788,"side":"p2","turn":15,"tag":"status","action":"move 2","name":"Ice Spinner","before":0.49368,"after":0.21926,"drop":0.27442}
+{"seed":94000789,"side":"p2","turn":26,"tag":"ownKnockout","action":"move 4","name":"Taunt","before":0.72301,"after":0.28272,"drop":0.44029}
+{"seed":94000790,"side":"p2","turn":34,"tag":"other","action":"move 2","name":"Pain Split","before":0.29982,"after":0.10198,"drop":0.19784}
+{"seed":94000791,"side":"p2","turn":8,"tag":"ownKnockout","action":"move 1","name":"Fiery Dance","before":0.38225,"after":0.2249,"drop":0.15735}
+{"seed":94000793,"side":"p1","turn":5,"tag":"ownKnockout","action":"move 1","name":"Thunderclap","before":0.73449,"after":0.53334,"drop":0.20115}
+{"seed":94000794,"side":"p1","turn":6,"tag":"ownKnockout","action":"move 2","name":"Earthquake","before":0.53977,"after":0.26996,"drop":0.26981}
+{"seed":94000795,"side":"p1","turn":3,"tag":"incomingCriticalHit","action":"move 3","name":"Knock Off","before":0.71785,"after":0.54728,"drop":0.17058}
+{"seed":94000795,"side":"p2","turn":12,"tag":"ownKnockout","action":"move 4","name":"Toxic","before":0.59857,"after":0.30246,"drop":0.29611}
+{"seed":94000796,"side":"p2","turn":17,"tag":"ownTera","action":"move 4 terastallize","name":"Protect","before":0.59622,"after":0.206,"drop":0.39022}
+{"seed":94000797,"side":"p1","turn":10,"tag":"ownKnockout","action":"move 3","name":"Dragon Pulse","before":0.39891,"after":0.17101,"drop":0.22791}
+{"seed":94000797,"side":"p2","turn":20,"tag":"ownSwitch","action":"switch 3","name":"Slither Wing","before":0.7854,"after":0.57148,"drop":0.21392}
+{"seed":94000798,"side":"p1","turn":5,"tag":"ownSwitch","action":"switch 4","name":"Weavile","before":0.47844,"after":0.17694,"drop":0.30149}
+{"seed":94000799,"side":"p1","turn":4,"tag":"opponentSwitch","action":"move 1","name":"Ivy Cudgel","before":0.58863,"after":0.43224,"drop":0.15639}
+{"seed":94000800,"side":"p2","turn":10,"tag":"other","action":"move 1","name":"Moonblast","before":0.61507,"after":0.33165,"drop":0.28342}
+{"seed":94000801,"side":"p2","turn":6,"tag":"opponentTera","action":"move 4","name":"Roost","before":0.54049,"after":0.35284,"drop":0.18764}
+{"seed":94000802,"side":"p2","turn":1,"tag":"ownKnockout","action":"move 3","name":"Make It Rain","before":0.51205,"after":0.22759,"drop":0.28446}
+{"seed":94000803,"side":"p1","turn":43,"tag":"opponentSwitch","action":"move 2","name":"Scald","before":0.78645,"after":0.0645,"drop":0.72194}
+{"seed":94000803,"side":"p2","turn":22,"tag":"failedMove","action":"move 1","name":"Thunderclap","before":0.33791,"after":0.18405,"drop":0.15386}
+{"seed":94000804,"side":"p1","turn":9,"tag":"opponentSetup","action":"move 2","name":"Body Press","before":0.4509,"after":0.23657,"drop":0.21433}
+{"seed":94000805,"side":"p2","turn":11,"tag":"ownSwitch","action":"switch 2","name":"Clefable","before":0.34554,"after":0.23232,"drop":0.11322}
+{"seed":94000806,"side":"p1","turn":4,"tag":"ownSwitch","action":"switch 4","name":"Dondozo","before":0.39012,"after":0.24144,"drop":0.14868}
+{"seed":94000806,"side":"p2","turn":13,"tag":"opponentSwitch","action":"move 3","name":"Psychic Noise","before":0.48688,"after":0.32569,"drop":0.16119}
+{"seed":94000807,"side":"p2","turn":2,"tag":"ownTera","action":"move 4 terastallize","name":"Ice Beam","before":0.57221,"after":0.22248,"drop":0.34973}
+{"seed":94000808,"side":"p1","turn":15,"tag":"opponentSwitch","action":"move 1","name":"Calm Mind","before":0.65365,"after":0.4582,"drop":0.19545}
+{"seed":94000808,"side":"p2","turn":2,"tag":"opponentTera","action":"move 1 terastallize","name":"Ivy Cudgel","before":0.62865,"after":0.41262,"drop":0.21603}
+{"seed":94000809,"side":"p1","turn":16,"tag":"ownKnockout","action":"move 3","name":"Ice Shard","before":0.3737,"after":0.16626,"drop":0.20743}
+{"seed":94000810,"side":"p2","turn":25,"tag":"other","action":"move 1","name":"Salt Cure","before":0.3959,"after":0.21802,"drop":0.17788}
+{"seed":94000811,"side":"p2","turn":1,"tag":"incomingCriticalHit","action":"switch 5","name":"Hoopa-Unbound","before":0.56428,"after":0.42874,"drop":0.13554}
+{"seed":94000812,"side":"p1","turn":14,"tag":"ownKnockout","action":"move 4","name":"Ruination","before":0.51918,"after":0.38502,"drop":0.13416}
+{"seed":94000813,"side":"p1","turn":57,"tag":"ownSwitch","action":"switch 2","name":"Zapdos","before":0.58473,"after":0.28405,"drop":0.30068}
+{"seed":94000814,"side":"p1","turn":51,"tag":"ownKnockout","action":"move 4","name":"Encore","before":0.35465,"after":0.03034,"drop":0.32431}
+{"seed":94000815,"side":"p1","turn":11,"tag":"ownSwitch","action":"switch 4","name":"Rillaboom","before":0.38296,"after":0.19307,"drop":0.18989}
+{"seed":94000815,"side":"p2","turn":23,"tag":"ownKnockout","action":"move 3","name":"Luster Purge","before":0.55891,"after":0.02726,"drop":0.53164}
+{"seed":94000816,"side":"p1","turn":31,"tag":"other","action":"move 1","name":"Close Combat","before":0.57735,"after":0.38398,"drop":0.19337}
+{"seed":94000817,"side":"p2","turn":19,"tag":"opponentImmunity","action":"move 1","name":"Psycho Boost","before":0.35938,"after":0.19795,"drop":0.16143}
+{"seed":94000818,"side":"p1","turn":21,"tag":"other","action":"move 1","name":"Calm Mind","before":0.70151,"after":0.19082,"drop":0.51069}
+{"seed":94000819,"side":"p2","turn":22,"tag":"ownKnockout","action":"move 1","name":"Pyro Ball","before":0.43402,"after":0.2612,"drop":0.17282}
+{"seed":94000820,"side":"p2","turn":19,"tag":"ownKnockout","action":"move 2","name":"Horn Leech","before":0.51869,"after":0.11374,"drop":0.40494}
+{"seed":94000821,"side":"p1","turn":29,"tag":"ownSwitch","action":"switch 6","name":"Zamazenta","before":0.55112,"after":0.06631,"drop":0.48481}
+{"seed":94000822,"side":"p2","turn":31,"tag":"opponentSwitch","action":"move 2","name":"Matcha Gotcha","before":0.37329,"after":0.11979,"drop":0.25349}
+{"seed":94000823,"side":"p2","turn":34,"tag":"ownSwitch","action":"switch 5","name":"Zamazenta","before":0.44073,"after":0.17722,"drop":0.26351}
+{"seed":94000824,"side":"p2","turn":21,"tag":"opponentSwitch","action":"move 3","name":"U-turn","before":0.68057,"after":0.46327,"drop":0.2173}
+{"seed":94000825,"side":"p1","turn":16,"tag":"ownSwitch","action":"switch 4","name":"Moltres","before":0.48298,"after":0.26513,"drop":0.21785}
+{"seed":94000825,"side":"p2","turn":28,"tag":"ownKnockout","action":"move 2","name":"Facade","before":0.52197,"after":0.16426,"drop":0.35771}
+{"seed":94000828,"side":"p1","turn":8,"tag":"ownSwitch","action":"switch 4","name":"Gholdengo","before":0.30184,"after":0.1154,"drop":0.18644}
+{"seed":94000829,"side":"p2","turn":55,"tag":"opponentSwitch","action":"move 1","name":"Rest","before":0.43484,"after":0.24086,"drop":0.19398}
+{"seed":94000830,"side":"p1","turn":38,"tag":"incomingCriticalHit","action":"move 3","name":"Roost","before":0.6545,"after":0.37057,"drop":0.28393}
+{"seed":94000831,"side":"p1","turn":25,"tag":"ownSwitch","action":"switch 2","name":"Dragonite","before":0.41341,"after":0.1296,"drop":0.28381}
+{"seed":94000832,"side":"p2","turn":16,"tag":"ownMiss","action":"move 4","name":"Stone Edge","before":0.47358,"after":0.23608,"drop":0.2375}
+{"seed":94000833,"side":"p2","turn":25,"tag":"ownKnockout","action":"move 2","name":"Sludge Bomb","before":0.53066,"after":0.24508,"drop":0.28558}
+{"seed":94000837,"side":"p1","turn":11,"tag":"opponentTera","action":"move 1","name":"Salt Cure","before":0.29315,"after":0.068,"drop":0.22515}
+{"seed":94000837,"side":"p2","turn":16,"tag":"opponentTera","action":"move 3","name":"Make It Rain","before":0.60473,"after":0.38449,"drop":0.22024}
+{"seed":94000838,"side":"p1","turn":22,"tag":"opponentSwitch","action":"move 2","name":"Freeze-Dry","before":0.43008,"after":0.20843,"drop":0.22165}
+{"seed":94000839,"side":"p2","turn":2,"tag":"other","action":"move 1","name":"Ivy Cudgel","before":0.62469,"after":0.39941,"drop":0.22528}
+{"seed":94000840,"side":"p1","turn":32,"tag":"opponentSwitch","action":"move 2","name":"Aura Sphere","before":0.78356,"after":0.23616,"drop":0.5474}
+{"seed":94000840,"side":"p2","turn":25,"tag":"other","action":"move 2","name":"Ice Spinner","before":0.29256,"after":0.13438,"drop":0.15818}
+{"seed":94000841,"side":"p1","turn":10,"tag":"ownSwitch","action":"switch 3","name":"Dragonite","before":0.51337,"after":0.37663,"drop":0.13675}
+{"seed":94000841,"side":"p2","turn":57,"tag":"incomingCriticalHit","action":"move 3","name":"Stealth Rock","before":0.49732,"after":0,"drop":0.49732}
+{"seed":94000842,"side":"p1","turn":27,"tag":"ownKnockout","action":"move 2","name":"Knock Off","before":0.4806,"after":0.08635,"drop":0.39426}
+{"seed":94000842,"side":"p2","turn":12,"tag":"ownKnockout","action":"move 2","name":"Calm Mind","before":0.72875,"after":0.44523,"drop":0.28352}
+{"seed":94000843,"side":"p1","turn":88,"tag":"ownKnockout","action":"move 4","name":"Roost","before":0.55506,"after":0.13867,"drop":0.4164}
+{"seed":94000843,"side":"p2","turn":9,"tag":"ownSwitch","action":"switch 4","name":"Ogerpon-Wellspring","before":0.67642,"after":0.33083,"drop":0.34559}
+{"seed":94000844,"side":"p2","turn":16,"tag":"ownKnockout","action":"move 4","name":"Leech Life","before":0.45392,"after":0.15373,"drop":0.30019}
+{"seed":94000845,"side":"p1","turn":39,"tag":"other","action":"move 3","name":"Low Kick","before":0.4673,"after":0.06271,"drop":0.40459}
+{"seed":94000845,"side":"p2","turn":41,"tag":"opponentSwitch","action":"move 1","name":"Body Press","before":0.60467,"after":0.20699,"drop":0.39767}
+{"seed":94000847,"side":"p1","turn":48,"tag":"ownKnockout","action":"move 2","name":"Pain Split","before":0.41706,"after":0.04699,"drop":0.37008}
+{"seed":94000847,"side":"p2","turn":19,"tag":"unableToMove","action":"move 4","name":"Rest","before":0.41244,"after":0.26854,"drop":0.1439}
+{"seed":94000848,"side":"p2","turn":15,"tag":"other","action":"move 1","name":"Ceaseless Edge","before":0.42209,"after":0.20082,"drop":0.22126}
+{"seed":94000849,"side":"p1","turn":34,"tag":"ownKnockout","action":"move 3","name":"Stealth Rock","before":0.57441,"after":0.23981,"drop":0.3346}
+{"seed":94000850,"side":"p1","turn":37,"tag":"ownKnockout","action":"move 1","name":"Earthquake","before":0.67435,"after":0.44661,"drop":0.22774}
+{"seed":94000852,"side":"p2","turn":18,"tag":"opponentTera","action":"move 1 terastallize","name":"Ceaseless Edge","before":0.84369,"after":0.1401,"drop":0.70358}
+{"seed":94000853,"side":"p1","turn":24,"tag":"opponentSwitch","action":"move 1","name":"U-turn","before":0.79119,"after":0.35915,"drop":0.43204}
+{"seed":94000853,"side":"p2","turn":5,"tag":"ownTera","action":"move 2 terastallize","name":"Wood Hammer","before":0.59757,"after":0.38232,"drop":0.21525}
+{"seed":94000854,"side":"p1","turn":6,"tag":"ownKnockout","action":"move 2","name":"Power Whip","before":0.37124,"after":0.21918,"drop":0.15206}
+{"seed":94000854,"side":"p2","turn":14,"tag":"incomingCriticalHit","action":"move 4","name":"Trailblaze","before":0.54861,"after":0.20348,"drop":0.34513}
+{"seed":94000855,"side":"p2","turn":20,"tag":"ownKnockout","action":"move 3","name":"Crunch","before":0.27877,"after":0,"drop":0.27877}
+{"seed":94000856,"side":"p2","turn":20,"tag":"status","action":"move 4","name":"Roost","before":0.47878,"after":0.24186,"drop":0.23692}
+{"seed":94000858,"side":"p1","turn":18,"tag":"ownMiss","action":"move 1","name":"Pyro Ball","before":0.43801,"after":0.13095,"drop":0.30706}
+{"seed":94000858,"side":"p2","turn":14,"tag":"other","action":"move 3","name":"Iron Head","before":0.48622,"after":0.29155,"drop":0.19467}
+{"seed":94000859,"side":"p1","turn":25,"tag":"ownMiss","action":"move 1","name":"Hurricane","before":0.16961,"after":0.06772,"drop":0.10189}
+{"seed":94000859,"side":"p2","turn":37,"tag":"ownKnockout","action":"move 4","name":"Knock Off","before":0.36188,"after":0.15848,"drop":0.2034}
+{"seed":94000861,"side":"p1","turn":31,"tag":"ownKnockout","action":"move 2","name":"U-turn","before":0.62582,"after":0.13293,"drop":0.49289}
+{"seed":94000863,"side":"p1","turn":33,"tag":"ownSwitch","action":"switch 4","name":"Primarina","before":0.25545,"after":0.09709,"drop":0.15837}
+{"seed":94000863,"side":"p2","turn":12,"tag":"other","action":"move 1","name":"Surf","before":0.52795,"after":0.21972,"drop":0.30823}
+{"seed":94000864,"side":"p2","turn":16,"tag":"ownKnockout","action":"move 4","name":"Ruination","before":0.45429,"after":0.11303,"drop":0.34125}
+{"seed":94000865,"side":"p2","turn":7,"tag":"ownSwitch","action":"switch 5","name":"Hoopa-Unbound","before":0.3518,"after":0.25999,"drop":0.09181}
+{"seed":94000866,"side":"p2","turn":15,"tag":"ownKnockout","action":"move 1","name":"Nasty Plot","before":0.4351,"after":0.07382,"drop":0.36128}
+{"seed":94000867,"side":"p1","turn":18,"tag":"ownKnockout","action":"move 2","name":"Hurricane","before":0.32048,"after":0.07347,"drop":0.247}
+{"seed":94000868,"side":"p1","turn":9,"tag":"ownTera","action":"move 4 terastallize","name":"Thunderbolt","before":0.67476,"after":0.54022,"drop":0.13454}
+{"seed":94000868,"side":"p2","turn":29,"tag":"ownKnockout","action":"move 1","name":"Tachyon Cutter","before":0.43307,"after":0.15835,"drop":0.27473}
+{"seed":94000869,"side":"p2","turn":4,"tag":"ownKnockout","action":"move 1","name":"Kowtow Cleave","before":0.50922,"after":0.28935,"drop":0.21987}
+{"seed":94000870,"side":"p1","turn":9,"tag":"opponentImmunity","action":"move 3","name":"Will-O-Wisp","before":0.34243,"after":0.23946,"drop":0.10297}
+{"seed":94000871,"side":"p1","turn":33,"tag":"other","action":"move 1","name":"Fiery Dance","before":0.26561,"after":0.05684,"drop":0.20877}
+{"seed":94000872,"side":"p1","turn":15,"tag":"ownKnockout","action":"move 3","name":"Iron Head","before":0.27382,"after":0.02418,"drop":0.24964}
+{"seed":94000872,"side":"p2","turn":10,"tag":"ownMiss","action":"move 4","name":"Ruination","before":0.39929,"after":0.2663,"drop":0.13299}
+{"seed":94000873,"side":"p1","turn":18,"tag":"ownKnockout","action":"move 4","name":"Stealth Rock","before":0.21625,"after":0.06741,"drop":0.14884}
+{"seed":94000873,"side":"p2","turn":25,"tag":"ownSwitch","action":"switch 4","name":"Raging Bolt","before":0.64408,"after":0.13749,"drop":0.50659}
+{"seed":94000875,"side":"p1","turn":38,"tag":"ownTera","action":"move 3 terastallize","name":"Waterfall","before":0.25407,"after":0.07043,"drop":0.18364}
+{"seed":94000875,"side":"p2","turn":92,"tag":"ownKnockout","action":"move 4","name":"Roost","before":0.48023,"after":0,"drop":0.48023}
+{"seed":94000876,"side":"p2","turn":23,"tag":"ownSwitch","action":"switch 2","name":"Dragonite","before":0.59712,"after":0.18307,"drop":0.41405}
+{"seed":94000877,"side":"p2","turn":9,"tag":"ownSwitch","action":"switch 2","name":"Garganacl","before":0.45765,"after":0.2583,"drop":0.19935}
+{"seed":94000878,"side":"p1","turn":12,"tag":"opponentTera","action":"move 3","name":"Psychic Noise","before":0.33848,"after":0.1417,"drop":0.19677}
+{"seed":94000878,"side":"p2","turn":26,"tag":"other","action":"move 2","name":"Swords Dance","before":0.274,"after":0.03652,"drop":0.23748}
+{"seed":94000880,"side":"p2","turn":25,"tag":"ownKnockout","action":"move 4","name":"Nasty Plot","before":0.71977,"after":0.02616,"drop":0.69361}
+{"seed":94000881,"side":"p1","turn":19,"tag":"other","action":"move 4","name":"U-turn","before":0.29242,"after":0.15926,"drop":0.13316}
+{"seed":94000881,"side":"p2","turn":32,"tag":"ownKnockout","action":"move 3","name":"Power Whip","before":0.70715,"after":0.04716,"drop":0.65999}
+{"seed":94000882,"side":"p2","turn":22,"tag":"opponentSwitch","action":"move 3","name":"Flamethrower","before":0.19506,"after":0.0766,"drop":0.11846}
+{"seed":94000883,"side":"p1","turn":27,"tag":"ownSwitch","action":"switch 6","name":"Iron Valiant","before":0.91963,"after":0.25972,"drop":0.65991}
+{"seed":94000883,"side":"p2","turn":13,"tag":"other","action":"move 4","name":"Ruination","before":0.60805,"after":0.27949,"drop":0.32856}
+{"seed":94000884,"side":"p1","turn":33,"tag":"opponentSetup","action":"move 3","name":"U-turn","before":0.47253,"after":0.1867,"drop":0.28584}
+{"seed":94000886,"side":"p1","turn":22,"tag":"ownTera","action":"move 3 terastallize","name":"U-turn","before":0.33727,"after":0.13492,"drop":0.20235}
+{"seed":94000887,"side":"p2","turn":33,"tag":"ownTera","action":"move 1 terastallize","name":"Hurricane","before":0.6507,"after":0.20964,"drop":0.44106}
+{"seed":94000888,"side":"p1","turn":25,"tag":"opponentTera","action":"move 1","name":"Body Press","before":0.55189,"after":0.10498,"drop":0.44691}
+{"seed":94000889,"side":"p1","turn":10,"tag":"ownSwitch","action":"switch 5","name":"Cinderace","before":0.56203,"after":0.40359,"drop":0.15844}
+{"seed":94000890,"side":"p1","turn":22,"tag":"ownTera","action":"move 2 terastallize","name":"Knock Off","before":0.27062,"after":0.11733,"drop":0.15329}
+{"seed":94000891,"side":"p1","turn":21,"tag":"ownMiss","action":"move 1","name":"Pyro Ball","before":0.79421,"after":0.38337,"drop":0.41084}
+{"seed":94000891,"side":"p2","turn":8,"tag":"unableToMove","action":"move 4 terastallize","name":"Recover","before":0.63607,"after":0.31477,"drop":0.32131}
+{"seed":94000894,"side":"p2","turn":36,"tag":"opponentTera","action":"move 3","name":"Giga Drain","before":0.56656,"after":0.22991,"drop":0.33665}
+{"seed":94000895,"side":"p1","turn":10,"tag":"ownMiss","action":"move 4 terastallize","name":"Focus Blast","before":0.40151,"after":0.16068,"drop":0.24083}
+{"seed":94000896,"side":"p1","turn":13,"tag":"ownKnockout","action":"move 3","name":"Stealth Rock","before":0.39733,"after":0.27022,"drop":0.12711}
+{"seed":94000897,"side":"p2","turn":14,"tag":"ownTera","action":"move 3 terastallize","name":"Drain Punch","before":0.75098,"after":0.33482,"drop":0.41615}
+{"seed":94000898,"side":"p1","turn":37,"tag":"ownSwitch","action":"switch 4","name":"Alomomola","before":0.74109,"after":0.29109,"drop":0.45}
+{"seed":94000898,"side":"p2","turn":15,"tag":"ownSwitch","action":"switch 3","name":"Deoxys-Speed","before":0.39306,"after":0.19727,"drop":0.19579}
+{"seed":94000901,"side":"p2","turn":8,"tag":"ownSwitch","action":"switch 6","name":"Weavile","before":0.47984,"after":0.15195,"drop":0.32788}
+{"seed":94000902,"side":"p1","turn":14,"tag":"opponentImmunity","action":"move 2","name":"Sludge Wave","before":0.27613,"after":0.08836,"drop":0.18777}
+{"seed":94000902,"side":"p2","turn":53,"tag":"failedMove","action":"move 3","name":"Stealth Rock","before":0.82889,"after":0.50318,"drop":0.32571}
+{"seed":94000903,"side":"p2","turn":11,"tag":"ownSwitch","action":"switch 4","name":"Scizor","before":0.48642,"after":0.38094,"drop":0.10548}
+{"seed":94000904,"side":"p1","turn":20,"tag":"ownKnockout","action":"move 4","name":"Thunderbolt","before":0.39599,"after":0.19,"drop":0.20599}
+{"seed":94000904,"side":"p2","turn":5,"tag":"ownKnockout","action":"move 4","name":"Knock Off","before":0.57713,"after":0.35652,"drop":0.22061}
+{"seed":94000906,"side":"p2","turn":12,"tag":"ownKnockout","action":"move 4","name":"Ruination","before":0.40433,"after":0.09664,"drop":0.30769}
+{"seed":94000908,"side":"p1","turn":21,"tag":"ownKnockout","action":"move 3","name":"Moonblast","before":0.28338,"after":0.03751,"drop":0.24587}
+{"seed":94000908,"side":"p2","turn":15,"tag":"ownMiss","action":"move 1","name":"Hydro Pump","before":0.23473,"after":0.10417,"drop":0.13056}
+{"seed":94000909,"side":"p2","turn":22,"tag":"ownKnockout","action":"move 3","name":"Dragon Pulse","before":0.58806,"after":0.19399,"drop":0.39406}
+{"seed":94000910,"side":"p2","turn":11,"tag":"opponentSetup","action":"move 4","name":"Knock Off","before":0.32066,"after":0.16765,"drop":0.15301}
+{"seed":94000911,"side":"p2","turn":18,"tag":"ownSwitch","action":"switch 2","name":"Weavile","before":0.26497,"after":0.09447,"drop":0.1705}
+{"seed":94000912,"side":"p2","turn":2,"tag":"unableToMove","action":"move 1","name":"Mystical Fire","before":0.53496,"after":0.34457,"drop":0.19039}
+{"seed":94000914,"side":"p1","turn":12,"tag":"other","action":"move 2","name":"Calm Mind","before":0.56439,"after":0.32095,"drop":0.24344}
+{"seed":94000915,"side":"p2","turn":18,"tag":"ownSwitch","action":"switch 4","name":"Pecharunt","before":0.42262,"after":0.15809,"drop":0.26453}
+{"seed":94000916,"side":"p1","turn":1,"tag":"ownMiss","action":"move 1 terastallize","name":"Ceaseless Edge","before":0.61852,"after":0.41278,"drop":0.20574}
+{"seed":94000917,"side":"p1","turn":6,"tag":"failedMove","action":"move 4","name":"Sucker Punch","before":0.34633,"after":0.11939,"drop":0.22694}
+{"seed":94000917,"side":"p2","turn":16,"tag":"failedMove","action":"move 3","name":"Stealth Rock","before":0.51623,"after":0.15096,"drop":0.36526}
+{"seed":94000918,"side":"p2","turn":4,"tag":"ownTera","action":"move 4 terastallize","name":"Recover","before":0.52071,"after":0.25234,"drop":0.26837}
+{"seed":94000919,"side":"p2","turn":17,"tag":"opponentTera","action":"move 1","name":"Kowtow Cleave","before":0.57238,"after":0.23073,"drop":0.34165}
+{"seed":94000920,"side":"p2","turn":3,"tag":"ownSwitch","action":"switch 3","name":"Ting-Lu","before":0.55154,"after":0.42414,"drop":0.1274}
+{"seed":94000921,"side":"p1","turn":25,"tag":"other","action":"move 2","name":"Bulk Up","before":0.60081,"after":0.27408,"drop":0.32672}
+{"seed":94000922,"side":"p1","turn":14,"tag":"opponentSetup","action":"move 3","name":"Psychic","before":0.36315,"after":0.22569,"drop":0.13746}
+{"seed":94000923,"side":"p1","turn":20,"tag":"opponentSwitch","action":"move 2","name":"Scald","before":0.64173,"after":0.38561,"drop":0.25612}
+{"seed":94000923,"side":"p2","turn":22,"tag":"unableToMove","action":"move 3","name":"Sludge Bomb","before":0.32926,"after":0.08169,"drop":0.24758}
+{"seed":94000924,"side":"p2","turn":3,"tag":"ownSwitch","action":"switch 5","name":"Dragonite","before":0.59936,"after":0.43859,"drop":0.16077}
+{"seed":94000925,"side":"p1","turn":2,"tag":"opponentSwitch","action":"move 2","name":"U-turn","before":0.46873,"after":0.37211,"drop":0.09663}
+{"seed":94000926,"side":"p1","turn":23,"tag":"other","action":"move 4","name":"Knock Off","before":0.61517,"after":0.23554,"drop":0.37964}
+{"seed":94000927,"side":"p1","turn":7,"tag":"ownMiss","action":"move 3","name":"Draco Meteor","before":0.47869,"after":0.36808,"drop":0.11061}
+{"seed":94000928,"side":"p1","turn":6,"tag":"incomingCriticalHit","action":"switch 5","name":"Hydrapple","before":0.48157,"after":0.23677,"drop":0.2448}
+{"seed":94000929,"side":"p1","turn":14,"tag":"opponentImmunity","action":"move 3","name":"Shadow Ball","before":0.75099,"after":0.47225,"drop":0.27874}
+{"seed":94000932,"side":"p1","turn":32,"tag":"opponentSwitch","action":"move 4","name":"Parting Shot","before":0.30068,"after":0.1361,"drop":0.16459}
+{"seed":94000933,"side":"p1","turn":46,"tag":"opponentSwitch","action":"move 2","name":"Volt Switch","before":0.20481,"after":0.00439,"drop":0.20042}
+{"seed":94000934,"side":"p1","turn":30,"tag":"ownTera","action":"move 1 terastallize","name":"Psyshock","before":0.69193,"after":0.49255,"drop":0.19937}
+{"seed":94000936,"side":"p1","turn":1,"tag":"ownKnockout","action":"move 1","name":"Moonblast","before":0.52578,"after":0.27771,"drop":0.24807}
+{"seed":94000938,"side":"p1","turn":22,"tag":"ownSwitch","action":"switch 3","name":"Pecharunt","before":0.38327,"after":0.12671,"drop":0.25657}
+{"seed":94000938,"side":"p2","turn":34,"tag":"ownKnockout","action":"move 1","name":"Grassy Glide","before":0.59754,"after":0,"drop":0.59754}
+{"seed":94000939,"side":"p2","turn":15,"tag":"other","action":"move 4","name":"Protect","before":0.53836,"after":0.31919,"drop":0.21917}
+{"seed":94000940,"side":"p2","turn":24,"tag":"ownSwitch","action":"switch 3","name":"Cinderace","before":0.49002,"after":0.18212,"drop":0.30791}
+{"seed":94000942,"side":"p2","turn":14,"tag":"incomingCriticalHit","action":"move 4 terastallize","name":"Nasty Plot","before":0.8051,"after":0.33866,"drop":0.46643}
+{"seed":94000943,"side":"p1","turn":7,"tag":"ownTera","action":"move 1 terastallize","name":"Salt Cure","before":0.51818,"after":0.10085,"drop":0.41733}
+{"seed":94000944,"side":"p1","turn":29,"tag":"incomingCriticalHit","action":"move 1","name":"Ivy Cudgel","before":0.95277,"after":0.36081,"drop":0.59195}
+{"seed":94000944,"side":"p2","turn":41,"tag":"ownKnockout","action":"move 2","name":"Psychic Noise","before":0.59816,"after":0.1965,"drop":0.40166}
+{"seed":94000945,"side":"p2","turn":34,"tag":"ownMiss","action":"move 1","name":"Pyro Ball","before":0.42181,"after":0.03031,"drop":0.3915}
+{"seed":94000946,"side":"p2","turn":21,"tag":"ownSwitch","action":"switch 5","name":"Iron Moth","before":0.6288,"after":0.0124,"drop":0.6164}
+{"seed":94000947,"side":"p1","turn":71,"tag":"failedMove","action":"move 3","name":"Stealth Rock","before":0.49138,"after":0.3373,"drop":0.15408}
+{"seed":94000947,"side":"p2","turn":17,"tag":"other","action":"move 4","name":"Superpower","before":0.52149,"after":0.28485,"drop":0.23664}
+{"seed":94000949,"side":"p2","turn":20,"tag":"ownKnockout","action":"move 2","name":"Chilly Reception","before":0.36701,"after":0.21144,"drop":0.15557}
+{"seed":94000953,"side":"p1","turn":41,"tag":"ownSwitch","action":"switch 5","name":"Ting-Lu","before":0.40342,"after":0.06515,"drop":0.33827}
+{"seed":94000954,"side":"p1","turn":2,"tag":"ownSwitch","action":"switch 6","name":"Raging Bolt","before":0.54032,"after":0.36457,"drop":0.17575}
+{"seed":94000956,"side":"p1","turn":25,"tag":"ownKnockout","action":"move 4","name":"Recover","before":0.1971,"after":0.08412,"drop":0.11299}
+{"seed":94000959,"side":"p2","turn":27,"tag":"opponentSwitch","action":"move 2","name":"Scald","before":0.70811,"after":0.33149,"drop":0.37662}
+{"seed":94000960,"side":"p1","turn":16,"tag":"ownMiss","action":"move 2","name":"Thunder Wave","before":0.54335,"after":0.39112,"drop":0.15222}
+{"seed":94000960,"side":"p2","turn":17,"tag":"status","action":"move 1","name":"Ivy Cudgel","before":0.40835,"after":0.18383,"drop":0.22452}
+{"seed":94000961,"side":"p1","turn":4,"tag":"ownKnockout","action":"move 4","name":"Knock Off","before":0.47079,"after":0.18711,"drop":0.28368}
+{"seed":94000963,"side":"p1","turn":18,"tag":"opponentSwitch","action":"move 3","name":"Power Whip","before":0.59788,"after":0.36511,"drop":0.23278}
+{"seed":94000964,"side":"p1","turn":18,"tag":"ownKnockout","action":"move 2","name":"Shadow Ball","before":0.47471,"after":0.21943,"drop":0.25527}
+{"seed":94000965,"side":"p1","turn":27,"tag":"ownKnockout","action":"move 4","name":"Knock Off","before":0.29849,"after":0.00308,"drop":0.29541}
+{"seed":94000966,"side":"p2","turn":13,"tag":"ownTera","action":"move 2 terastallize","name":"Knock Off","before":0.73674,"after":0.49651,"drop":0.24023}
+{"seed":94000967,"side":"p1","turn":22,"tag":"other","action":"move 1","name":"Hurricane","before":0.51978,"after":0.29728,"drop":0.2225}
+{"seed":94000968,"side":"p2","turn":26,"tag":"ownKnockout","action":"move 1","name":"Flip Turn","before":0.43528,"after":0.16542,"drop":0.26987}
+{"seed":94000969,"side":"p1","turn":54,"tag":"ownKnockout","action":"move 1","name":"Kowtow Cleave","before":0.66316,"after":0.09186,"drop":0.5713}
+{"seed":94000970,"side":"p1","turn":5,"tag":"ownTera","action":"move 1 terastallize","name":"Fiery Dance","before":0.29047,"after":0.12745,"drop":0.16302}
+{"seed":94000971,"side":"p1","turn":1,"tag":"ownMiss","action":"move 4","name":"Stone Edge","before":0.48621,"after":0.38618,"drop":0.10003}
+{"seed":94000973,"side":"p1","turn":20,"tag":"ownKnockout","action":"move 3","name":"Alluring Voice","before":0.30523,"after":0.18719,"drop":0.11804}
+{"seed":94000975,"side":"p1","turn":28,"tag":"other","action":"move 2","name":"Freeze-Dry","before":0.85855,"after":0.57897,"drop":0.27958}
+{"seed":94000975,"side":"p2","turn":28,"tag":"other","action":"move 2","name":"Scald","before":0.31521,"after":0.1368,"drop":0.17841}
+{"seed":94000976,"side":"p1","turn":18,"tag":"ownSwitch","action":"switch 3","name":"Gliscor","before":0.59686,"after":0.37104,"drop":0.22582}
+{"seed":94000976,"side":"p2","turn":42,"tag":"ownKnockout","action":"move 2","name":"Moonblast","before":0.33777,"after":0.12001,"drop":0.21776}
+{"seed":94000977,"side":"p1","turn":24,"tag":"ownKnockout","action":"move 3","name":"Iron Head","before":0.44793,"after":0.00159,"drop":0.44634}
+{"seed":94000978,"side":"p1","turn":2,"tag":"ownTera","action":"move 3 terastallize","name":"Crunch","before":0.5057,"after":0.41042,"drop":0.09529}
+{"seed":94000978,"side":"p2","turn":6,"tag":"ownMiss","action":"move 2 terastallize","name":"Razor Shell","before":0.6255,"after":0.38504,"drop":0.24046}
+{"seed":94000979,"side":"p1","turn":66,"tag":"incomingCriticalHit","action":"move 2","name":"Body Press","before":0.36708,"after":0.11723,"drop":0.24985}
+{"seed":94000979,"side":"p2","turn":37,"tag":"other","action":"move 4","name":"Parting Shot","before":0.6564,"after":0.41642,"drop":0.23998}
+{"seed":94000980,"side":"p1","turn":28,"tag":"ownKnockout","action":"move 2","name":"Recover","before":0.52827,"after":0.07197,"drop":0.4563}
+{"seed":94000981,"side":"p1","turn":22,"tag":"ownKnockout","action":"move 4","name":"Mystical Fire","before":0.85737,"after":0.48974,"drop":0.36763}
+{"seed":94000981,"side":"p2","turn":35,"tag":"ownMiss","action":"move 1","name":"Psycho Boost","before":0.83357,"after":0.11466,"drop":0.71891}
+{"seed":94000982,"side":"p1","turn":3,"tag":"ownKnockout","action":"move 2","name":"Calm Mind","before":0.5096,"after":0.24534,"drop":0.26426}
+{"seed":94000984,"side":"p1","turn":13,"tag":"ownKnockout","action":"move 1","name":"Kowtow Cleave","before":0.41993,"after":0.10972,"drop":0.31022}
+{"seed":94000984,"side":"p2","turn":11,"tag":"ownKnockout","action":"move 1","name":"Triple Axel","before":0.43995,"after":0.06513,"drop":0.37481}
+{"seed":94000985,"side":"p1","turn":45,"tag":"ownKnockout","action":"move 1","name":"Pyro Ball","before":0.67577,"after":0.42487,"drop":0.2509}
+{"seed":94000985,"side":"p2","turn":7,"tag":"unableToMove","action":"move 4","name":"Avalanche","before":0.48849,"after":0.32597,"drop":0.16252}
+{"seed":94000986,"side":"p2","turn":51,"tag":"ownKnockout","action":"move 1","name":"Flip Turn","before":0.40523,"after":0.06391,"drop":0.34131}
+{"seed":94000987,"side":"p2","turn":39,"tag":"ownKnockout","action":"move 2","name":"Freeze-Dry","before":0.56179,"after":0.09635,"drop":0.46544}
+{"seed":94000989,"side":"p2","turn":22,"tag":"ownKnockout","action":"move 2","name":"Ice Spinner","before":0.57608,"after":0.22812,"drop":0.34796}
+{"seed":94000990,"side":"p1","turn":5,"tag":"incomingCriticalHit","action":"move 2","name":"Roost","before":0.52291,"after":0.40805,"drop":0.11487}
+{"seed":94000991,"side":"p1","turn":12,"tag":"status","action":"move 3","name":"Extreme Speed","before":0.34044,"after":0.23071,"drop":0.10973}
+{"seed":94000992,"side":"p1","turn":22,"tag":"ownKnockout","action":"move 2","name":"Recover","before":0.22042,"after":0.07369,"drop":0.14673}
+{"seed":94000992,"side":"p2","turn":36,"tag":"ownMiss","action":"move 1","name":"Hurricane","before":0.85481,"after":0.39735,"drop":0.45746}
+{"seed":94000993,"side":"p1","turn":15,"tag":"ownMiss","action":"move 2","name":"Will-O-Wisp","before":0.5031,"after":0.33865,"drop":0.16444}
+{"seed":94000993,"side":"p2","turn":3,"tag":"ownSwitch","action":"switch 2","name":"Iron Crown","before":0.55375,"after":0.21397,"drop":0.33978}
+{"seed":94000996,"side":"p1","turn":21,"tag":"ownKnockout","action":"move 1","name":"Earthquake","before":0.77493,"after":0,"drop":0.77493}
+{"seed":94000997,"side":"p2","turn":9,"tag":"ownKnockout","action":"move 1","name":"Salt Cure","before":0.60838,"after":0.3997,"drop":0.20868}
+{"seed":94000998,"side":"p1","turn":26,"tag":"ownKnockout","action":"move 4","name":"Ice Punch","before":0.4704,"after":0.1476,"drop":0.32281}
+{"seed":94000999,"side":"p2","turn":30,"tag":"ownSwitch","action":"switch 2","name":"Iron Valiant","before":0.37369,"after":0.18551,"drop":0.18818}
