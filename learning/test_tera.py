@@ -11,6 +11,7 @@ import numpy as np
 import torch
 
 import train_tera as timing
+import report_tera
 
 
 class TeraTest(unittest.TestCase):
@@ -94,6 +95,25 @@ class TeraTest(unittest.TestCase):
         self.assertEqual(report["train_pairs"] + report["validation"]["n"] +
                          report["test"]["n"], 121)
         self.assertEqual(len(report["checks"]["output"]), 8)
+        summary = report_tera.report(self.path, args.out)["split"]
+        self.assertEqual(summary["all"]["pairs"], report["test"]["n"])
+        self.assertAlmostEqual(summary["all"]["gain"], report["test"]["held_to_spent_gain"])
+        self.assertIsNone(summary["turns1to5"])
+        tampered = dict(report, data_sha256="0"*64)
+        args.out.write_text(json.dumps(tampered))
+        with self.assertRaisesRegex(ValueError, "Training data"):
+            report_tera.report(self.path, args.out)
+
+    def test_paired_effect_credits_only_eligible_interventions(self):
+        rng = np.random.default_rng(4)
+        score = np.array([.039, .04, .31, -.2, .16])
+        table = report_tera.describe(np.array([0., 0., 1., 1., 0.]),
+                                     np.array([1., 1., .5, 0., 1.]), score, rng)
+        self.assertEqual((table["spend"], table["helped"], table["hurt"]), (3, 2, 1))
+        self.assertAlmostEqual(table["gain"], .3)
+        self.assertLess(table["gain95"][0], .3)
+        self.assertGreater(table["gain95"][1], .3)
+        self.assertEqual(report_tera.interval(np.zeros(5), rng), [0., 0.])
 
 
 if __name__ == "__main__":

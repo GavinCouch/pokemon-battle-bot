@@ -12,6 +12,24 @@ Search sometimes agrees on a move but ranks the regular and Terastallized versio
 
 The optional worker evaluates this model only after search. It can only flip Tera for the same legal move. Search must have shortlisted both versions and visited the alternative at least four times. The predicted advantage must reach four percentage points, and the search gap must be at most 3.5 percentage points and at most 40% of the predicted advantage. The thresholds are fixed in advance. Switches and unambiguous choices stay with search. Only the OU worker accepts `--tera-value`. The app has no dependency on this experiment.
 
+## What the matched games showed
+
+The [collection](../../benchmarks/research/spend/collection.jsonl) started 229,101 games across 131,072 attempts. Of these, **229,043 games completed** and 58 reached the limit. Only 97,977 attempts contained both outcomes and met the selection rule. Immediate Tera produced a better outcome in 13,571, a worse outcome in 22,122 and no difference in 62,284. These include training positions. Most decision points occur early, when the alternative is saving Tera for a later turn.
+
+[Training](../../benchmarks/research/spend/training.jsonl) used 78,381 paired examples. On 9,798 validation examples, epoch two had the lowest mean squared error. On a separate [test partition](../../benchmarks/research/spend/test.json) of 9,798 positions, error was 0.35037 against 0.35181 for predicting the training mean. This small improvement did not translate to a clear benefit from the spending rule.
+
+| Turn of the decision | Test pairs | Model chose Tera | Better than saving | Worse than saving |
+| --- | ---: | ---: | ---: | ---: |
+| 1–5 | 5,245 | 17 | 1 | 2 |
+| 6–12 | 3,066 | 22 | 4 | 1 |
+| 13–20 | 1,155 | 13 | 2 | 1 |
+| 21 or later | 332 | 6 | 0 | 1 |
+| All turns | 9,798 | 58 | 7 | 5 |
+
+Always holding on the selected turn scored 49.87%. Always spending scored 42.22%. Spending only when the [exported model](../../models/research/spend.json) predicted at least four percentage points of advantage scored 49.89%. Its gain over holding was **+0.020 percentage points**, paired 95% interval **−0.051 to +0.092**. We resampled the 9,798 whole interventions 10,000 times. Repeated team sets across records may limit generalization.
+
+The [report](../../learning/report_tera.py) recomputes this result from the model and original paired data. The decision rule here acts in place of a forced hold. The full Showdown comparison uses search, which can already select Tera without this model. It compares the model at close decisions against search without this change, with 1,000 seat-swapped pairs beginning at seed 92015000. Both workers get one CPU thread, the same models, eight sampled teams and a soft 50 ms target. Only the treatment receives `--tera-value models/research/spend.json`.
+
 ## Reproduce
 
 Build the workers and OU training split using [the setup guide](../ou-learning.md). The pilot with 512 attempts and seed 94500000 produced byte-identical data with one and two threads. There were 899 games and 387 matched positions. Tera improved the recorded result in 53 pairs and hurt it in 79. The larger collection uses a new seed.
@@ -22,6 +40,7 @@ engine/target/release/selfplay models/ou/policy.safetensors runs/paired-ou.bin \
   131072 94600000 2 8 0 8 --ou-pool runs/ou-train.json.gz --paired-tera > runs/pairs.jsonl
 count=$(node -e "console.log(JSON.parse(require('fs').readFileSync('runs/pairs.jsonl','utf8').trim().split('\\n').pop()).paired)")
 python learning/train_tera.py runs/paired-ou.bin runs/spend.json --expected-pairs "$count"
+python learning/report_tera.py runs/paired-ou.bin runs/spend.json
 python -m unittest discover -s learning -p test_tera.py
 cargo test --manifest-path engine/Cargo.toml --locked --release --lib --bin selfplay --bin hybrid
 ```
