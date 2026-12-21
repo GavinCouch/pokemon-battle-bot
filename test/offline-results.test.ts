@@ -7,7 +7,7 @@ import { Script } from 'node:vm';
 import { pairedStats } from '../src/statistics';
 
 const root=join(__dirname,'../..');
-const {checkedRun,compareTeams,render,rows}=require(join(root,'scripts/results.mjs'));
+const {checkedSeats,fallbackSensitivity,checkedRun,compareTeams,render,rows}=require(join(root,'scripts/results.mjs'));
 const template = readFileSync(join(root,'scripts/templates/results.html'),'utf8');
 
 test('the offline report rebuilds scores from the archived pairs and does not request remote scripts',()=>{
@@ -63,4 +63,29 @@ test('a lineup comparison requires matched seeds and uses both seat pairs per op
   } finally {
     rmSync(dir,{recursive:true,force:true});
   }
+});
+
+test('opponent fallback sensitivity counts games, preserves pairs and checks coverage',()=>{
+  const rows=Array.from({length:1000},(_,i)=>({seed:20+i,games:[{score:1},{score:.5}]}));
+  const s={seed:20,playerA:{fallbacks:1},playerB:{fallbacks:4}};
+  const log=[{seed:20,side:'p2',player:0,opponent:3},{seed:21,side:'p1',player:0,opponent:1},
+    {seed:22,side:'p1',player:1,opponent:0}];
+  const expected=pairedStats([[1,0],[0,.5],...Array.from({length:998},()=>[1,.5])]);
+  assert.deepEqual(fallbackSensitivity(s,rows,log),{affected:2,score:expected.score,score95:expected.score95});
+  assert.equal(rows[0].games[1].score,.5);
+  assert.throws(()=>fallbackSensitivity(s,rows,[...log,log[0]]),/Duplicate/);
+  assert.throws(()=>fallbackSensitivity(s,rows,log.slice(1)),/Opponent fallback/);
+  assert.throws(()=>fallbackSensitivity(s,rows,[{...log[0],seed:1020}]),/seed/);
+  assert.throws(()=>fallbackSensitivity(s,rows,[{...log[0],side:'p3'}]),/seat/);
+  assert.throws(()=>fallbackSensitivity(s,rows,[{...log[0],opponent:-1}]),/count/);
+});
+
+test('fixed OU seat results reject edited counts, missing pairs and failed checks',()=>{
+  const data=JSON.parse(readFileSync(join(root,'benchmarks/research/retest-20261221/main-a.json'),'utf8'));
+  assert.equal(checkedSeats(data).games,2000);
+  assert.throws(()=>checkedSeats({...data,scores:data.scores.slice(1)}));
+  assert.throws(()=>checkedSeats({...data,summary:{...data.summary,score:.99}}),/score/);
+  assert.throws(()=>checkedSeats({...data,checks:{...data.checks,mismatches:1}}));
+  data.scores[0]='L?'+data.scores[0].slice(2);
+  assert.throws(()=>checkedSeats(data),/Invalid seat scores/);
 });

@@ -111,7 +111,7 @@ footer strong{color:var(--ink)}
 <summary>Reading the results</summary>
 <p>Each row is one local Showdown experiment. Both players took each seat on the same seed and teams. Score gives half credit for a tie. The interval resamples whole pairs 10,000 times. The dashed line marks 50%. Team-building comparisons show changes in percentage points (pp) with a neutral value of zero. An interval that crosses 50% leaves the advantage uncertain. A sweep of all observed pairs cannot establish a guaranteed win.</p>
 <p>Time targets are soft. The two players can exceed them, especially on a shared CPU. Fixed-work search targets a number of simulations per choice and can take different amounts of time. Direct players use heuristics. Compare like configurations and opponents. The scores describe historical builds and the tested team pools.</p>
-<p>Internal experiments compare versions of the player. A single favorable interval cannot qualify a change for release. A fresh test and a regression review are required. A public opponent means we ran its code locally. No online games contributed to these results.</p>
+<p>Internal experiments compare versions of the player. A single favorable interval cannot qualify a change for release. Require two independent 1,000-pair results above even, replay and state checks, and a regression review. A public opponent means we ran its code locally. No online games contributed to these results.</p>
 </details>
 <footer><strong>Unauthorized online automation can get your account banned.</strong> Follow the platform’s rules and obtain permission before using AI assistance.</footer>
 </main>
@@ -143,7 +143,7 @@ const fmt=r=>formats[r.format]||r.format;
 let current;
 function evidence(row){
   const link=node('a',row.diff?'Inspect both sets of games on GitHub ↗':'View the recorded pairs on GitHub ↗');
-  link.href='https://github.com/GavinCouch/pokemon-battle-bot/tree/main/benchmarks/'+row.path;
+  link.href='https://github.com/GavinCouch/pokemon-battle-bot/'+(row.path.endsWith('.json')?'blob':'tree')+'/main/benchmarks/'+row.path;
   link.target='_blank';link.rel='noopener noreferrer';return link;
 }
 function showTeam(r,d){
@@ -194,6 +194,12 @@ function show(r){
   }
   const note=node('section',undefined,'note');
   note.append(node('h3',num(r.pairs)+' paired matchups'),node('p',num(r.aheadPairs)+' ahead · '+num(r.evenPairs)+' even · '+num(r.behindPairs)+' behind'),node('p','Wins by seat · '+r.winsBySeat.map(num).join(' / '),'small'));
+  if(r.sensitivity) {
+    const {affected,score,score95}=r.sensitivity;
+    note.append(node('h3','Opponent fallback sensitivity'),
+      node('p','Counting all '+num(affected)+' affected '+(affected===1?'game':'games')+
+        ' as losses gives '+pct(score)+' with a paired 95% interval of '+score95.map(pct).join('–')+'.','small'));
+  }
   if(r.note)note.append(node('p',r.note,'small'));
   note.append(node('p',r.cpu+' · '+r.workers+' worker'+(r.workers===1?'':'s')+' · First seed '+r.seed,'small'),node('p',num(r.verifiedReplays)+' verified replays · Showdown '+r.revision.slice(0,8),'small'));
   d.append(table,note,evidence(r));

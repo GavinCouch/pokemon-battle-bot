@@ -13,6 +13,8 @@ Start with **Gen 9 OU**. Choose **Public bots** to see locally runnable opponent
 
 The [generator](../scripts/results.mjs) validates complete seat pairs, consecutive seeds, counts and recorded replay totals. It recomputes the score and 95% interval from the raw pair outcomes. Building this page does not rerun the games. Use the linked source directories to examine replay checks and experiment settings. This view covers selected archived comparisons with at least 1,000 pairs. Policy-training diagnostics, repeated practice positions and small pilots are separate.
 
+The [OU and public opponent audit](ou-evidence.md) covers separate local runs, including unfinished trials. The chart uses only complete pair archives present in this checkout. Where a fallback log is available, the generator checks both players’ totals and identifies each affected game by seed and seat. The detail view also shows the score and paired interval if every game with an opponent fallback counts as a loss. Several fallback orders in one game count once.
+
 ### What the numbers mean
 
 - Score is the win fraction plus half the tie fraction. The interval resamples pairs with replacement 10,000 times. A 100% score against random choices describes a particular sample with no bootstrap variation.

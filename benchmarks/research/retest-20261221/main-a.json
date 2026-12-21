@@ -1,0 +1,118 @@
+{
+  "baseline": "58d10e4df1c7742ffba2408a24ca012309c6eb87",
+  "drawDigest": "06cf639d900448a9565aa62b1923062d8701539e55d2cbd6168d4a7b24ee69cf",
+  "summary": {
+    "format": "gen9ou",
+    "seed": 110010000,
+    "pool": "extended",
+    "pairs": 1000,
+    "budgetMs": 50,
+    "cpu": "Apple M3 Ultra",
+    "workers": 5,
+    "node": "v26.10.0",
+    "revision": "fffbaec21d70695badea6bdf6b6c2d2747c56954",
+    "verifiedReplays": 2000,
+    "turns": 79709,
+    "unavailable": 0,
+    "games": 2000,
+    "wins": 1113,
+    "ties": 1,
+    "losses": 886,
+    "score": 0.55675,
+    "margin": 0.1135,
+    "score95": [
+      0.5365,
+      0.577
+    ],
+    "margin95": [
+      0.073,
+      0.154
+    ],
+    "replicates": 10000,
+    "degenerate": false,
+    "aheadPairs": 274,
+    "evenPairs": 566,
+    "behindPairs": 160,
+    "playerA": {
+      "decisions": 92112,
+      "medianMs": 48.508,
+      "p95Ms": 54.831,
+      "maxMs": 147.039,
+      "overBudget": 17754,
+      "fallbacks": 0,
+      "nodes": 1385054445
+    },
+    "playerB": {
+      "decisions": 92555,
+      "medianMs": 48.506,
+      "p95Ms": 54.787,
+      "maxMs": 151.362,
+      "overBudget": 17897,
+      "fallbacks": 0,
+      "nodes": 1351406692
+    }
+  },
+  "checks": {
+    "publicEvents": 902153,
+    "mismatches": 0,
+    "requests": [
+      90112,
+      90555
+    ],
+    "duplicateInputSequences": [
+      110010096,
+      110010134,
+      110010599,
+      110010980
+    ],
+    "brier": 0.16706,
+    "predictionCount": 88754,
+    "seatDeltas": [
+      0.0675,
+      0.046
+    ],
+    "minLeaveOut": 0.0525
+  },
+  "scores": [
+    "WL LW WL WL LL LW LW LW LW LW WL LW WW LW WW WW WL LW WW WW WW WL WW WL LL",
+    "LW LL LL WL LW WW WL WW WL WW WL LW LW WW LW WW LW WW WW WW LW LW WL LW LL",
+    "WW WL WL WL WL WL LW WL LW LL LL LL LW WW LL LW LW WW WL WW WL LL LW LW LW",
+    "WW LW WL WL WL WW WW WW LW WW WL WW WW LW LL WW WW WL LW WL WL WL WW WL WW",
+    "LW WW LW LW LL WW WL WW LW LL LL WW LW LL LW WL WL LW WW LL LW WW DW WL LW",
+    "WL WW LW WW LW WW WW LL LL WL WL LW WW WW WL LL WW LW LL LW WW LW WW WW LW",
+    "WL WW WL WL LW WL WW WW WW WL LL LW WL LW LW LL LW LW LW WW WL LL WL LL LW",
+    "WW WL WL WL WL WW WL LW LW WW LW LW LL LW WW WL WL WL WL WL LW LL LW WL LW",
+    "LW LW WL WW LL WL WL LL WL WL LW WL WL WL LL LW LL WL WW LW LL LW WW WL LW",
+    "WL WW WW LL WW WL LW WW WL WW LW LW LL WW WL LW LW WW WL WL WW WW LW LW LL",
+    "LL LW WW WW LW LW WL WL WW WL LW LL LL LW LW LW WL WW WW LW LL LW WW LW WL",
+    "LW WL WL LW WW LW WW LL WL LL WW WW LW WL LL WL WL WL WW LW LW WL WL WL WW",
+    "WW WW WW LW WW WW LW WW WW LL LL WW WL LW WW WW LW LW WW LW LL WW LL WL WL",
+    "LW WL WW WW WL LW WW LL LW WL LL LW WW LW LL WW WW WL WL LW LL LW WW LW WW",
+    "WW LL WW LW WL WW WL LW WL WL WW WW WL WL WW WL WL LW WW WL LL LW WL WW LL",
+    "WL WL WW WL WL LW LL WW LW WW WW WL LL LL LW LL LL LL WW WL LW WW LW LL WL",
+    "WW LL WW WW WL LL LW LW LW WL WW WL WL LW LW LW WL LL WL WW LW LW WW LW LL",
+    "LW WL LW LL WW WL LW WL WL WW LW WL LW LW WL WW WW LW LL LL WL WL WL WW LW",
+    "LL LW LL LL WL LW LL WL WL LW WW WL LL WW WW LW LW WW WW WW WW LW WW WL LW",
+    "WW LL WW LW LW WL LW LL LL WW LW LL WW WL LW WL WL WL WL WL WW LL LL LW WL",
+    "WL WW WL LW WW WL WW WW LW WW LW WL LL LW LL LW WL WW LL WW LW LL LW LL LL",
+    "WL LW LL LW LL WW WW WW LL LW LW WL WL LW LW WW WW WW LW LL LL WW WW WW LW",
+    "WW LW WL LW WW LW LW WL WW WL WL WL WL WL LW WW LL WL WL WW LW LW LW WW WL",
+    "WL WW LW WL WL WL LW LW LW WW LW LW LW WW WL WW LL WL LL LW LL LW WL LL WL",
+    "LW WW WW LL WL WW WL WL WL WW LL WW LL LW LW LW WW LL WL LL WL WL LL WW WW",
+    "LW LL LL WL WW LL WL WL WW WL LL WW LW WW LW WL LL LL WL LW WL LW WW WL WL",
+    "LL WL WL LW LL LW WL LW WL LL LW LW LL LL LW WW WW WW LW WW WL WW WW WL LL",
+    "LW WW LL WW WL LL WW WW WW LW WL LW LW LW WL WW WL LW WL LW WL WW WL WW LL",
+    "LL WL WL LW WW LW WL LW WL LW LL WW WL WW WL WW WW LW LW LW LW LW WL WW LW",
+    "WW LW LW LL LL WL LW WW WL WL WW LW LW WL WW WL WL WL WL LW LL LL WW WW LW",
+    "WL LW LL WL LW LW WL WW WL WL WL LL WL LL WW WW LW WL WW WW LW LW LW WL LL",
+    "WW WL WL WW WW WL WW LL LL LW WW WL LW WW LL LW LL WL WW WL WL WW WW WL WL",
+    "WL WW LW WW WW WW WL WL LW LL LL LW WL LL LW LW LL WW WL WW WL LW LL WL WL",
+    "LW LW WW LW WW WL LL LW LW WL WW LW WL LW LW WW WW WW WW LW LL WL LL LW LW",
+    "WL LW LW WW LW LW WL WW WW WL LL LL LL WL WW WW LW LW LW LW WW LW WL LW LW",
+    "LW LL WL WL LW WW WW LL LL LW WL WW WL WL LL LL WL WW WW WW WW WL WW WW LL",
+    "WL WW WW LL WW WW WL WL LW WW WW WL WW WL LL WW WW WL WW WL LL WL WL WL WL",
+    "LW LW WW WL WW WL WW LL WL WL WW WL WL WL WL WL WL LW WW LL WW WW WL LL WL",
+    "WL WL WL LL WW WW WW WW LW LL WL LL LW WW LL LW WW WL LL WL LL WW WL WL WW",
+    "LW WL WL WW LW WL WL WW LL LW WL WL LL WL WW LL WL LW LW WL LW LW WL WL WW"
+  ]
+}

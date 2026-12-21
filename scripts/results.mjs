@@ -5,12 +5,40 @@ import { readFileSync,writeFileSync,existsSync,mkdirSync,readdirSync } from 'nod
 import { dirname,join,resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import statistics from '../dist/src/statistics.js';
+import stability from '../dist/src/stability.js';
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const stats = (key,dir) => {
   assert(/^[a-z0-9-]+(?:\/[a-z0-9-]+)*$/.test(key),'Expected a local benchmark path');
   return resolve(dir,'benchmarks',key);
 };
+// Each log row represents a single game. Keep its teammate in the same
+// bootstrap unit even if an adapter needed several fallbacks in one leg.
+export function fallbackSensitivity(s, matchups, log) {
+  const scores = matchups.map(pair=>pair.games.map(g=>g.score));
+  const seen = new Set();
+  let playerOrders=0, opponentOrders=0, affected=0;
+  for (const {seed, side, player, opponent} of log) {
+    const i=seed-s.seed;
+    assert(Number.isSafeInteger(seed) && matchups[i]?.seed===seed, 'Unknown fallback seed');
+    assert(side==='p1' || side==='p2', 'Unknown fallback seat');
+    assert([player,opponent].every(n=>Number.isSafeInteger(n) && n>=0) && player+opponent>0, 'Invalid fallback count');
+    const key=seed+'-'+side;
+    assert(!seen.has(key), 'Duplicate fallback game');
+    seen.add(key);
+    playerOrders+=player;
+    opponentOrders+=opponent;
+    if (opponent>0) {
+      scores[i][side==='p1'?0:1]=0;
+      affected++;
+    }
+  }
+  assert.equal(playerOrders,s.playerA.fallbacks,'Player fallback count');
+  assert.equal(opponentOrders,s.playerB.fallbacks,'Opponent fallback count');
+  const {score,score95}=statistics.pairedStats(scores);
+  return {affected,score,score95};
+}
+
 export function checkedRun(dir) {
   const s = JSON.parse(readFileSync(join(dir,'summary.json'),'utf8'));
   const matchups = readFileSync(join(dir,'pairs.jsonl'),'utf8').trim().split('\n').map(row=>JSON.parse(row));
@@ -30,7 +58,14 @@ export function checkedRun(dir) {
     assert.equal(result,s[k],k);
   }
   const winsBySeat = [0,1].map(i=>matchups.filter(row=>row.games[i].score===1).length);
-  return {summary:{...s,winsBySeat},matchups};
+  const file=join(dir,'fallbacks.jsonl');
+  const checked={...s,winsBySeat};
+  if (existsSync(file)) {
+    const log=readFileSync(file,'utf8').split('\n').filter(Boolean).map(line=>JSON.parse(line));
+    const sensitivity=fallbackSensitivity(s,matchups,log);
+    if (sensitivity.affected) checked.sensitivity=sensitivity;
+  }
+  return {summary:checked,matchups};
 }
 
 export function compareTeams(parent,trial) {
@@ -43,6 +78,29 @@ export function compareTeams(parent,trial) {
   assert.equal(diff.before,a.summary.score);
   assert.equal(diff.after,b.summary.score);
   return {parent:a.summary,trial:b.summary,diff};
+}
+
+// Seat scores are sufficient to reproduce the paired interval and
+// stability checks. Native and replay checks run locally on full records.
+export function checkedSeats(data) {
+  const {summary:s,checks,scores}=data;
+  assert.equal(s.pairs,1000);
+  assert.equal(s.verifiedReplays,2*s.pairs);
+  assert.equal(s.format,'gen9ou');
+  assert.equal(checks.mismatches,0);
+  assert.equal(s.unavailable+s.playerA.fallbacks+s.playerB.fallbacks,0);
+  assert.deepEqual(checks.requests,[s.playerA.decisions-s.games,s.playerB.decisions-s.games]);
+  assert.equal(scores.length,40);
+  const points={W:1,D:.5,L:0};
+  const pairs=scores.flatMap(line=>{
+    assert(/^[WDL]{2}( [WDL]{2}){24}$/.test(line),'Invalid seat scores');
+    return line.split(' ').map(pair=>Array.from(pair,c=>points[c]));
+  });
+  for (const [k,v] of Object.entries(statistics.pairedStats(pairs))) assert.deepEqual(s[k],v,k);
+  const st=stability.stability(pairs.map((pair,i)=>({seed:s.seed+i,games:pair.map(score=>({score}))})));
+  assert.deepEqual(checks.seatDeltas,[st.p1Delta,st.p2Delta]);
+  assert.equal(checks.minLeaveOut,Math.min(...st.sections.map(row=>row.remainingDelta)));
+  return {...s,winsBySeat:[0,1].map(seat=>pairs.filter(row=>row[seat]===1).length)};
 }
 
 export function rows(dir=root) {
@@ -60,6 +118,8 @@ export function rows(dir=root) {
     optional('stage-6/ou/public/'+id,'public','OU search',title,'clock',
       id==='alakazam' ? 'Alakazam needed 226 fallback orders in 207 games. Scoring each as our loss gives 55.00%. See the same teams with a strict mask. Both runs use random Alakazam leads.' :
       id.startsWith('alakazam') ? 'Eight sampled teams with the earlier search engine. CPU adaptation with random leads. The two Alakazam settings use the same seeds.' : '');
+  optional('stage-6/ou/public/foul-1s','public','OU search · 16 samples','Foul Play','clock',
+    'Earlier search build. Both players exceeded the one-second target on most decisions.');
   for (const [id,title] of [['foul','Foul Play'],['laplace11','Laplace 1.1'],['showdownrl','ShowdownRL'],['chrono','Chronoquazicalar'],['japlace','JaPlace']])
     optional('stage-5/timed/'+id,'public','Guided search',title,'clock',id==='foul' ? 'Three opponent Revival Blessing fallbacks. Counting all three games as our losses gives 64.35%.' : '');
   rb('foul','public','Guided search','Foul Play');
@@ -106,6 +166,17 @@ export function rows(dir=root) {
     adaptive:'Adaptive budget',risk:'Position risk',binding:'Trapping source',league4096:'Policy league · 4,096 updates',
     ladder:'Public replay imitation',committee:'OU policy ensemble'
   };
+  for (const [block,seed] of [['main-a',110010000],['main-b',111010000]]) {
+    const path='research/retest-20261221/'+block+'.json';
+    const file=join(dir,'benchmarks',path);
+    const record=JSON.parse(readFileSync(file,'utf8'));
+    const summary=checkedSeats(record);
+    assert.equal(summary.seed,seed);
+    assert.equal(record.baseline,'58d10e4df1c7742ffba2408a24ca012309c6eb87');
+    const warning=block==='main-a'?' Main missed legal switches on turn 14 of seed 110010596.':'';
+    records.push({path,type:'experiment',player:'Focused replies and trap fix',opponent:'Main at 58d10e4',
+      limit:'clock',note:'Experimental. This comparison includes a state fix. Both sides passed reconstruction with the corrected checker.'+warning,...summary});
+  }
   const contests = readdirSync(stats('research',dir))
     .filter(path=>/^cross-[a-z0-9]+-[a-z0-9]+\.json$/.test(path))
     .map(path=>path.slice(0,-5)).sort();
