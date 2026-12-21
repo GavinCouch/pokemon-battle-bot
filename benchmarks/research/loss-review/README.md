@@ -2,6 +2,20 @@
 
 For each of the [750 losses by the focused player](../screen/focus/losses.jsonl) in the first 1,000 pairs, the reviewer locates the biggest fall between two successive estimates on that seat. It also considers the drop to zero at the end of a loss. Of these decisions, 26 lacked a choice between two moves on a simultaneous turn. The remaining 724 each supplied a recorded runner-up. The [full archive](loss-focus.jsonl) contains the orders for both continuations and hashes of observations and public events. The [summary](loss-focus.json) includes all counts, the original engine command and model digests.
 
+## Browse both continuations
+
+Build a standalone interactive report from the local archive. The exporter replays the source games and both continuations, checks the original summaries, then writes a single HTML file. It takes a few minutes on a busy machine. Existing reports are never overwritten.
+
+```sh
+npm run build
+mkdir -p runs
+node scripts/review-losses.mjs export benchmarks/research/loss-review/loss-focus runs/review.html
+```
+
+Open `runs/review.html` in a browser. Filter by decision or by how the runner-up changed the outcome. Search for either active Pokémon, a move in the decision, or a seed. Use **Next turn** and **Back** to move through both continuations together. **Decision** returns to the initial position.
+
+The starting panel stays fixed at the chosen turn and reports the public HP display, the player's team count and whether Tera was legal. The estimate belongs to the original game and can differ from either replay outcome. A line that ends early shows its last turn. The viewer displays a selection of public events. The underlying replay verifies the complete public log. It contains no extension history, account information, network calls or executable commands from the archive.
+
 ## Inspect a decision
 
 For example, on turn 22 at seed 92011606, Enamorus used Moonblast against Hoopa. Its team had two survivors. Trying Tera Ground with Moonblast and trying Moonblast alone both knocked out Hoopa. Dragonite entered and lost HP to Stealth Rock in both lines. The first continuation lost on turn 24. The line that saved Tera won on turn 28.

@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import { gunzipSync } from 'node:zlib';
 import data from '../dist/src/data.js';
 import reviews from '../dist/src/loss-review.js';
+import display from '../dist/src/review-timeline.js';
 import workers from '../dist/src/competitor.js';
 
 const [action,stem,dir,cmd,amount='512',start='0',count,threads='1']=process.argv.slice(2);
@@ -16,7 +17,7 @@ const raw=name=>readFileSync(join(dir,name));
 const gunzip=name=>JSON.parse(gunzipSync(raw(name)));
 const lines=txt=>txt.trim().split('\n').filter(Boolean).map(x=>JSON.parse(x));
 const file=stem+'.jsonl', report=stem+'.json';
-assert(['run','verify','continue','inspect'].includes(action) && stem,'Use run STEM RUN_DIRECTORY COMMAND_JSON [NODES] [START] [COUNT] [CONCURRENCY] or verify STEM or inspect STEM SEED SIDE');
+assert(['run','verify','continue','inspect','export'].includes(action) && stem,'Use run STEM RUN_DIRECTORY COMMAND_JSON [NODES] [START] [COUNT] [CONCURRENCY] or verify STEM or inspect STEM SEED SIDE or export STEM OUTPUT.html');
 data.checkData();
 if (action==='run' || action==='continue') {
   const s=load(join(dir,'summary.json'));
@@ -90,8 +91,17 @@ if(action==='inspect'){
     scoredFrom:cmd, scores:checked.scores, continuations:checked.branches
   },null,2));
 } else {
-  const value={...meta,...reviews.aggregate(rows)};
-  if (action==='verify') assert.deepEqual(load(report),value);
+  const cards=[];
+  const value={...meta,...reviews.aggregate(rows,action==='export'?row=>cards.push(display.card(row)):undefined)};
+  if (action==='verify'||action==='export') assert.deepEqual(load(report),value);
   else writeFileSync(report,JSON.stringify(value,null,2)+'\n',{flag:'wx'});
-  console.log(JSON.stringify(value,null,2));
+  if (action==='export') {
+    assert(dir && dir.endsWith('.html') && cards.length>0 && cards.length===value.total.n);
+    const template=readFileSync(new URL('review.html',import.meta.url),'utf8');
+    const data=display.safeData({losses:value.losses,cards,events:value.events,revision:value.revision});
+    const marker='<!--verified-local-comparisons-->';
+    assert.equal(template.split(marker).length,2);
+    writeFileSync(dir,template.replace(marker,()=>data),{flag:'wx'});
+    console.log('Wrote',cards.length,'comparisons from',value.losses,'verified losses to',dir);
+  } else console.log(JSON.stringify(value,null,2));
 }

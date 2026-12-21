@@ -2,7 +2,7 @@
 
 An endgame option can be relevant in only a handful of games. This diagnostic asks what happens if the two players disagree on such a turn and every other decision is left to the same continuation policy. A [full, paired comparison](../../benchmarks/research/) is still required to change the recommended player.
 
-The [automated loss review](../../benchmarks/research/loss-review/) follows the largest estimate decline in each recorded loss. It lets you inspect an individual turn and its two continuations.
+The [automated loss review](../../benchmarks/research/loss-review/) follows the largest estimate decline in each recorded loss. Its [offline viewer](../../benchmarks/research/loss-review/#browse-both-continuations) lets you filter decisions and compare both continuations one turn at a time.
 
 ## Selection and control
 
