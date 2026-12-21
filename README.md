@@ -3,7 +3,7 @@
 > [!WARNING]
 > **Unauthorized online automation can get your account banned.** Follow [Showdown’s bot policy](https://www.smogon.com/forums/threads/initial-policy-on-bots.3789528/), register your bot as required and respect opponent consent. Never use AI help in tournaments or other prohibited matches. The extension does not check your registration. You are responsible for permission before using suggestions or automated play.
 
-**Battle Studio** brings a local battle AI to your selected [Pokémon Showdown](https://play.pokemonshowdown.com/) tab. [Install the Mac companion](docs/mac.md), open the extension in your battle and choose **Connect to battle**. The browser starts the AI on your Mac. There is no separate Showdown server to run. Training is focused on **Gen 9 OU**. The engine also supports Random Battles and [other battle formats](docs/formats.md), including doubles, triples and four-player matches.
+**Battle Studio** brings a local battle AI to your selected [Pokémon Showdown](https://play.pokemonshowdown.com/) tab. [Install or update the Mac companion](docs/mac.md), open the extension in your battle and choose **Connect to battle**. The browser starts the AI on your Mac. There is no separate Showdown server to run. Training is focused on **Gen 9 OU**. The engine also supports Random Battles and [other battle formats](docs/formats.md), including doubles, triples and four-player matches.
 
 <img src="docs/showdown-panel.png" alt="The Battle Studio extension in a Gen 9 OU match shows a recommended move, alternatives, simulated replies and manual controls" width="338">
 
