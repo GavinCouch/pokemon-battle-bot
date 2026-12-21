@@ -1,0 +1,30 @@
+{
+  "revision": "fffbaec21d70695badea6bdf6b6c2d2747c56954",
+  "sourceTeams": 20762,
+  "sourceRosters": 20501,
+  "distinctAcrossManifests": 2000,
+  "results": [
+    {
+      "id": "adaptive",
+      "seed": 92024000,
+      "pool": "extended",
+      "pairs": 1000,
+      "teams": 2000,
+      "overlaps": 0,
+      "baseMatches": 57,
+      "duplicateRosters": 0,
+      "draws": "df2ebaac0522193c109a594fbcdd3b24c4d216cba34c3477e72686efc8a12f50"
+    },
+    {
+      "id": "risk",
+      "seed": 92025000,
+      "pool": "extended",
+      "pairs": 1000,
+      "teams": 2000,
+      "overlaps": 0,
+      "baseMatches": 58,
+      "duplicateRosters": 0,
+      "draws": "3654b5c37ddcf41c9cb332472cba3ad434165ebded0f1efad4163c8f6c3f84b4"
+    }
+  ]
+}

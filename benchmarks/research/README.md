@@ -2,6 +2,8 @@
 
 **Pokerus head-to-head result is unverified.** The [author's report](https://www.smogon.com/forums/threads/pokerus-selfplay-teambuilder-bot-reached-1-on-gen9-ou-ladder.3790884/) describes a private bot. We have no authorized executable or checkpoint to play locally. The [published-team trial](https://github.com/GavinCouch/pokemon-battle-bot/blob/a4bc3fd/docs/research/published-teams.md) puts our player and Foul Play on both sides of those lineups. Their results measure those two players and do not establish performance against Pokerus.
 
+See the [results and pending comparisons](RESULTS.md) for both seat scores, confidence intervals, checks of sensitivity to groups of matchups and worker timing. The [confirmation block](confirmation.json) uses fresh seeds for the five playing variants and one roster comparison that scored positively in their first test. Direct comparisons between candidates are separate from either test against the reference.
+
 ## Experiments under review
 
 Each playing change stays on its own branch until supported in local Showdown. This table links to the source, model and reproduction notes. The first block compares each candidate to [main at a166b85](https://github.com/GavinCouch/pokemon-battle-bot/tree/a166b85). A row here does not imply a release or a win.
@@ -48,7 +50,41 @@ The [rollout and evaluator trials](follow-on.json) and [league trial](league-tri
 | Does an evaluator trained on 2,738,211 OU positions help search? | [OU evaluator](https://github.com/GavinCouch/pokemon-battle-bot/blob/5f03b5d/docs/research/search/evaluator.md) | 92020000 |
 | Does the actor after 523,878 completed league games improve on the packaged actor? | [League training](https://github.com/GavinCouch/pokemon-battle-bot/blob/787a42e/docs/research/league.md) | 92021000 |
 
-In the [two new player draws](follow-on-draws.json) and [league draw](league-trial-draws.json), zero out of 6,000 team slots had a complete team match with any of the three original source pools. In 191 slots the same six base species appeared together. A separate league comparison against its own parent starts at 94100000. This isolates the additional training from the initial actor selection.
+The [joint audit of the first 20,000 matchups](follow-on-all-draws.json) found no repeated matchup across the initial, additional and rollout/evaluator blocks. In the [two new player draws](follow-on-draws.json) and [league draw](league-trial-draws.json), zero out of 6,000 team slots had a complete team match with any of the three original source pools. In 191 slots the same six base species appeared together. A separate league comparison against its own parent starts at 94100000. This isolates the additional training from the initial actor selection.
+
+### Forecast calibration and longer population training
+
+The [two additional comparisons](forecast-trial.json) use the same playing code at [7309009](https://github.com/GavinCouch/pokemon-battle-bot/tree/7309009) and the same 50 ms allowance. [The draw check](forecast-trial-draws.json) counted 4,000 team slots. No full team appeared in the three source pools. In 145 slots the six base species appeared together in a source team.
+
+| Question | Candidate | First seed |
+| --- | --- | ---: |
+| Do more accurate Tera and switch forecasts improve play? | [Calibrated replies](https://github.com/GavinCouch/pokemon-battle-bot/blob/f328069/docs/research/search/calibration.md) | 92022000 |
+| Does the population policy improve after 4,000 updates? | [Longer training](https://github.com/GavinCouch/pokemon-battle-bot/blob/f24e0bf/docs/research/search/population.md) | 92023000 |
+
+These are separate from the [league trainer](https://github.com/GavinCouch/pokemon-battle-bot/blob/dc40275/docs/research/league.md), which has 1,047,727 completed games at its 2,048-update save. The four-thousand-update population run contains the 500-update checkpoint from the initial screen, so it adds 530,042 games to that earlier count, including 615 more cuts.
+
+### Time allocation and risk
+
+The [next trials](budget-trial.json) compare two more search changes separately against [7309009](https://github.com/GavinCouch/pokemon-battle-bot/tree/7309009). Their [team check](budget-trial-draws.json) found 2,000 distinct matchups and no exact matches to any of the three source pools.
+
+| Question | Experimental branch | First seed |
+| --- | --- | ---: |
+| Do repeated short searches across the sampled teams help under a tight clock? | [Adaptive budget](https://github.com/GavinCouch/pokemon-battle-bot/blob/7a3938b/docs/research/search/adaptive.md) | 92024000 |
+| Should the same uncertainty count differently when ahead or behind? | [Position risk](https://github.com/GavinCouch/pokemon-battle-bot/blob/cb12817/docs/research/search/risk.md) | 92025000 |
+
+### Trapping sources and a later league player
+
+The [two comparisons](lab-trial.json) use [db4793f](https://github.com/GavinCouch/pokemon-battle-bot/tree/db4793f), which has the same engine files and default models as the first block. Each runs two independent games at once and gives each player one CPU thread and 50 ms per choice. The referee doubles each of the [2,000 new draws](lab-trial-draws.json) across seats.
+
+- [Trapping source](https://github.com/GavinCouch/pokemon-battle-bot/tree/c5209d7/benchmarks/research/traps) uses seed 92026000. A replay of the spread experiment detected a real problem on turn five of seed 92014760. Heatran had fainted after a Magma Storm attack. The reconstructed state wrongly transferred the trap to the incoming Ogerpon and hid four switches. The original battle results stand. The `native.json` in [spreads](screen/spreads/) records a recheck with the corrected checker across 78,595 requests.
+- [League update 4,096](https://github.com/GavinCouch/pokemon-battle-bot/blob/a752285/docs/research/league.md) uses seed 92027000. This actor completed 2,095,527 training games, excluding 1,625 cutoffs. The separate trial of update 1,024 still uses its original actor.
+
+### Public replay imitation and policy combinations
+
+Both experiments retain the same 50 ms limit, one search thread per side and the main player from [db4793f](https://github.com/GavinCouch/pokemon-battle-bot/tree/db4793f). Each starts from new OU games. Their extra network inferences count against their clock.
+
+- [Public replay imitation](https://github.com/GavinCouch/pokemon-battle-bot/tree/3ab2738/benchmarks/research/replays) learned move families and when to switch or use Tera from 1,165,634 decisions in 20,461 rated games with both players at 1,700 or higher. The public records cannot establish who controlled either side. Its [test](ladder-trial.json) starts at 92028000. The [overlap test](ladder-trial-draws.json) found no exact training teams from the three simulator pools. Historical uploads may still contain similar sets.
+- The [three-policy ensemble](https://github.com/GavinCouch/pokemon-battle-bot/blob/373acb3/docs/ensemble.md) gives half the initial probability mass to the packaged policy, a quarter to the league actor at update 4,096 and a quarter to the population actor at update 4,000. The [test](committee-trial.json) starts at 92029000. The [draws](committee-trial-draws.json) contain 2,000 teams with no exact matches in the three pools.
 
 ### Do the matchups overlap training?
 

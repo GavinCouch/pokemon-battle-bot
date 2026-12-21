@@ -1,0 +1,125 @@
+{
+  "format": "gen9ou",
+  "revision": "fffbaec21d70695badea6bdf6b6c2d2747c56954",
+  "seed": 92011000,
+  "labels": [
+    "ordinary move",
+    "move with Tera",
+    "switch"
+  ],
+  "excluded": 0,
+  "playerA": {
+    "decisions": 82646,
+    "searched": 79472,
+    "simulations": {
+      "p05": 4,
+      "median": 1216,
+      "p95": 5172
+    },
+    "worlds": {
+      "p05": 1,
+      "median": 6,
+      "p95": 8
+    },
+    "maximumDepth": {
+      "p05": 1,
+      "median": 5,
+      "p95": 8
+    },
+    "terminalFraction": 0.154092,
+    "informationSetDecisions": 0,
+    "tera": {
+      "positions": 0,
+      "pairs": 0,
+      "selected": 0,
+      "meanSimulatedGainWhenSelected": null
+    },
+    "cfr": {
+      "decisions": 0,
+      "mixed": 0,
+      "observedFraction": null
+    },
+    "endgame": {
+      "decisions": 0,
+      "mixed": 0,
+      "gap": null
+    },
+    "replies": {
+      "simultaneous": 71413,
+      "covered": 70350,
+      "actual": [
+        56658,
+        1809,
+        11883
+      ],
+      "meanSearchMass": [
+        0.76101,
+        0.036121,
+        0.202869
+      ],
+      "brier": 0.204061,
+      "correct": 60714,
+      "moves": 58467,
+      "rankedMoves": 58467,
+      "top1": 39455,
+      "top3": 53554
+    }
+  },
+  "playerB": {
+    "decisions": 84313,
+    "searched": 80470,
+    "simulations": {
+      "p05": 4,
+      "median": 1224,
+      "p95": 5228
+    },
+    "worlds": {
+      "p05": 1,
+      "median": 6,
+      "p95": 8
+    },
+    "maximumDepth": {
+      "p05": 1,
+      "median": 5,
+      "p95": 8
+    },
+    "terminalFraction": 0.142827,
+    "informationSetDecisions": 0,
+    "tera": {
+      "positions": 0,
+      "pairs": 0,
+      "selected": 0,
+      "meanSimulatedGainWhenSelected": null
+    },
+    "cfr": {
+      "decisions": 0,
+      "mixed": 0,
+      "observedFraction": null
+    },
+    "endgame": {
+      "decisions": 0,
+      "mixed": 0,
+      "gap": null
+    },
+    "replies": {
+      "simultaneous": 71413,
+      "covered": 71075,
+      "actual": [
+        55957,
+        1748,
+        13370
+      ],
+      "meanSearchMass": [
+        0.696676,
+        0.058932,
+        0.244392
+      ],
+      "brier": 0.228008,
+      "correct": 61302,
+      "moves": 57705,
+      "rankedMoves": 57705,
+      "top1": 40443,
+      "top3": 54496
+    }
+  }
+}

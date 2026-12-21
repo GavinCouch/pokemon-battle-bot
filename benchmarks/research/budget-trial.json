@@ -1,0 +1,115 @@
+{
+  "format": "gen9ou",
+  "revision": "fffbaec21d70695badea6bdf6b6c2d2747c56954",
+  "cpu": "Apple M5 Pro",
+  "node": "v26.10.0",
+  "budgetMs": 50,
+  "pairs": 1000,
+  "workers": 1,
+  "variants": [
+    {
+      "id": "adaptive",
+      "seed": 92024000,
+      "pool": "extended",
+      "baseline": "73090099bf4bd85af41d412d74edb8ce6da263e1",
+      "candidate": "7a3938b51e1c5e62e651f053d5ab8e6868a16323",
+      "branch": "stage-6-adaptive-budget",
+      "a": {
+        "name": "search",
+        "command": [
+          "../tmp/bin/adaptive1",
+          "--worlds",
+          "8",
+          "--ou-transfer",
+          "--ou-policy",
+          "models/ou/policy.safetensors",
+          "--value",
+          "models/random/value.safetensors",
+          "--stratified",
+          "--reply-weight",
+          "0.72",
+          "--adaptive-budget"
+        ],
+        "budgetMs": 50
+      },
+      "b": {
+        "name": "search-reference",
+        "command": [
+          "../tmp/bin/main16",
+          "--worlds",
+          "8",
+          "--ou-transfer",
+          "--ou-policy",
+          "models/ou/policy.safetensors",
+          "--value",
+          "models/random/value.safetensors",
+          "--stratified",
+          "--reply-weight",
+          "0.72"
+        ],
+        "budgetMs": 50
+      },
+      "files": {
+        "../tmp/bin/adaptive1": "ad3baa4c0fb7ed3c3f02ea4ab25f902d25993325fff6e4c724613aaa5c102491",
+        "models/ou/policy.safetensors": "d62443b03038fb9d069f5a63f46f5b76aed2795594ffe1b9ac7f18f73f2c6d3a",
+        "models/random/value.safetensors": "422c81a3539be1cde65283dbaaf550e9e4cabd582f55c3be74ed18c0662a0dfd",
+        "../tmp/bin/main16": "890d4cee6cd8b3592e5e7408dbabeb799469524481847f55e0eb174d3eb52f32"
+      },
+      "start": 1797818401741,
+      "checkedAt": null,
+      "identity": "e17d1dcffcdab611e34acc6c80ae107c1b7eb6ca02ba3bffabd87524e03b2eb8"
+    },
+    {
+      "id": "risk",
+      "seed": 92025000,
+      "pool": "extended",
+      "baseline": "73090099bf4bd85af41d412d74edb8ce6da263e1",
+      "candidate": "cb12817864867dc2829568caa5f42f60610a070b",
+      "branch": "stage-6-position-risk",
+      "a": {
+        "name": "search",
+        "command": [
+          "../tmp/bin/risk1",
+          "--worlds",
+          "8",
+          "--ou-transfer",
+          "--ou-policy",
+          "models/ou/policy.safetensors",
+          "--value",
+          "models/random/value.safetensors",
+          "--stratified",
+          "--reply-weight",
+          "0.72",
+          "--risk-aware"
+        ],
+        "budgetMs": 50
+      },
+      "b": {
+        "name": "search-reference",
+        "command": [
+          "../tmp/bin/main16",
+          "--worlds",
+          "8",
+          "--ou-transfer",
+          "--ou-policy",
+          "models/ou/policy.safetensors",
+          "--value",
+          "models/random/value.safetensors",
+          "--stratified",
+          "--reply-weight",
+          "0.72"
+        ],
+        "budgetMs": 50
+      },
+      "files": {
+        "../tmp/bin/risk1": "3abb80ce663fbb2ef06c7bdfd772ebe9ed10638ef78d753464ffa7ba531787f7",
+        "models/ou/policy.safetensors": "d62443b03038fb9d069f5a63f46f5b76aed2795594ffe1b9ac7f18f73f2c6d3a",
+        "models/random/value.safetensors": "422c81a3539be1cde65283dbaaf550e9e4cabd582f55c3be74ed18c0662a0dfd",
+        "../tmp/bin/main16": "890d4cee6cd8b3592e5e7408dbabeb799469524481847f55e0eb174d3eb52f32"
+      },
+      "start": 1797818408428,
+      "checkedAt": null,
+      "identity": "07464dc068d1ada2f6e3e7a325430cbd2f6ef8e0f789d01cdd7a4fa2b14e45fd"
+    }
+  ]
+}

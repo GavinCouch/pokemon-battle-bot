@@ -1,0 +1,116 @@
+{
+  "format": "gen9ou",
+  "revision": "fffbaec21d70695badea6bdf6b6c2d2747c56954",
+  "seed": 92005000,
+  "player": "search",
+  "opponent": "search-reference",
+  "fallbackGames": [
+    0,
+    0
+  ],
+  "fallbackReasons": [
+    {},
+    {}
+  ],
+  "countingOpponentFallbacksAsLosses": {
+    "games": 2000,
+    "wins": 1044,
+    "ties": 0,
+    "losses": 956,
+    "score": 0.522,
+    "margin": 0.044,
+    "score95": [
+      0.502,
+      0.5415
+    ],
+    "margin95": [
+      0.004,
+      0.083
+    ],
+    "replicates": 10000,
+    "degenerate": false,
+    "aheadPairs": 225,
+    "evenPairs": 594,
+    "behindPairs": 181
+  },
+  "lossesWithoutTera": 46,
+  "largestDeclineByEvent": {
+    "ownTera": 50,
+    "status": 19,
+    "opponentTera": 45,
+    "ownSwitch": 128,
+    "failedMove": 19,
+    "incomingCriticalHit": 94,
+    "ownMiss": 43,
+    "ownKnockout": 314,
+    "unableToMove": 31,
+    "opponentSwitch": 71,
+    "other": 107,
+    "opponentImmunity": 24,
+    "opponentSetup": 11
+  },
+  "predictions": 76350,
+  "brier": 0.1593,
+  "bins": [
+    {
+      "from": 0,
+      "n": 5874,
+      "mean": 0.04689,
+      "achieved": 0.00783
+    },
+    {
+      "from": 0.1,
+      "n": 5171,
+      "mean": 0.15043,
+      "achieved": 0.06749
+    },
+    {
+      "from": 0.2,
+      "n": 5860,
+      "mean": 0.25058,
+      "achieved": 0.16792
+    },
+    {
+      "from": 0.3,
+      "n": 7179,
+      "mean": 0.35217,
+      "achieved": 0.27622
+    },
+    {
+      "from": 0.4,
+      "n": 10367,
+      "mean": 0.45439,
+      "achieved": 0.42192
+    },
+    {
+      "from": 0.5,
+      "n": 12516,
+      "mean": 0.54814,
+      "achieved": 0.54091
+    },
+    {
+      "from": 0.6,
+      "n": 8805,
+      "mean": 0.64725,
+      "achieved": 0.66644
+    },
+    {
+      "from": 0.7,
+      "n": 6687,
+      "mean": 0.748,
+      "achieved": 0.79243
+    },
+    {
+      "from": 0.8,
+      "n": 6092,
+      "mean": 0.85012,
+      "achieved": 0.88871
+    },
+    {
+      "from": 0.9,
+      "n": 7799,
+      "mean": 0.95791,
+      "achieved": 0.98166
+    }
+  ]
+}
