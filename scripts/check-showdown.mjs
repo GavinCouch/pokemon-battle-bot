@@ -68,7 +68,11 @@ export async function offlineClient(ctx, client, generation) {
   await ctx.routeWebSocket('**/*', socket => socket.close());
   await ctx.route('**/*', route => {
     const req = route.request();
-    return route.fulfill(resolveFile(new URL(req.url()), req.method(), req.resourceType()));
+    const url = new URL(req.url());
+    if (url.protocol === 'chrome-extension:' && url.host === 'hnkdneieeochebeomaimnfekbmmjpcgo') {
+      return route.continue();
+    }
+    return route.fulfill(resolveFile(url, req.method(), req.resourceType()));
   });
   await ctx.addInitScript(socketFixture);
 }
@@ -166,6 +170,14 @@ export async function checkShowdown({ ctx, page, values, popup, until, faults })
     await until(() => btn('suggest').isEnabled(), 'No ready request', 20000);
   };
   try {
+    const historyUrl = 'chrome-extension://hnkdneieeochebeomaimnfekbmmjpcgo/history.html';
+    if (values.history) {
+      await page.goto(historyUrl);
+      await page.waitForSelector('#save:enabled');
+      assert(!await page.isChecked('#save'));
+      await page.check('#save');
+      await page.waitForFunction(()=>document.getElementById('notice').innerText.includes('starts'));
+    }
     await offlineClient(ctx, client, showdown);
     await page.goto(url, { waitUntil: 'load', timeout: 45000 });
     const first = current();
@@ -405,6 +417,49 @@ export async function checkShowdown({ ctx, page, values, popup, until, faults })
     await panel.waitFor({ state: 'detached', timeout: 15000 });
     assert.equal((await moves()).length, step);
     assert.equal(ctx.pages().length, 1);
+    if (values.history) {
+      await page.goto(historyUrl);
+      await page.waitForSelector('#save:enabled');
+      assert(await page.isChecked('#save'));
+      await page.waitForFunction(async () => (await battleHistory.read()).games.length === 1);
+      await page.click('#reload');
+      await page.waitForSelector('#rows tr',{timeout:9000});
+      const recorded = await page.evaluate(async()=> (await battleHistory.read()).games);
+      assert.equal(recorded.length,1);
+      const [g]=recorded;
+      assert.equal(g.result,result.winner==='tie'?'tie':result.winner===side?'win':'loss');
+      assert.equal(g.format,format);
+      assert(g.turns>0 && g.played>0);
+      assert(!JSON.stringify(recorded).includes('battle-'));
+      if (capture) await page.screenshot({path:capture+'-history.png',fullPage:true});
+      await page.selectOption('#mode','advice');
+      assert.equal(await page.locator('#rows tr').count(),0);
+      await page.selectOption('#mode','sent');
+      assert.equal(await page.locator('#rows tr').count(),1);
+      await page.uncheck('#save');
+      await page.waitForFunction(()=>document.getElementById('notice').innerText.includes('off'));
+      assert.equal(await page.locator('#rows tr').count(),1);
+      const privacy = await page.evaluate(async () => {
+        await battleHistory.reset(true);
+        const {epoch} = await battleHistory.read();
+        const pending = battleHistory.create(epoch,'gen9ou');
+        battleHistory.note(pending, 1, true, 0.6);
+        await battleHistory.reset(false);
+        await battleHistory.reset(true);
+        await battleHistory.finish(pending, {turns: 17, result:'loss'});
+        await battleHistory.reset(false);
+        return (await battleHistory.read()).games.length;
+      });
+      assert.equal(privacy, 1, 'An expired opt-in saved a result after recording was re-enabled');
+      await page.click('#erase');
+      await page.click('#delete');
+      await page.waitForFunction(()=>document.getElementById('notice').innerText.includes('cleared'));
+      await page.reload();
+      await page.waitForSelector('#save:enabled');
+      assert(!await page.isChecked('#save'));
+      assert.equal(await page.locator('#rows tr').count(),0);
+      console.log('History opt-in, score, filters, disabled state and erase all verified');
+    }
     console.log('Completed local match through official client', {
       format, side, turns: result.turns, requests: step, forced, tera, switches, targets,
       correctedOrders, otherCorrections: result.unavailable - correctedOrders, unavailable: result.unavailable, result: result.winner,

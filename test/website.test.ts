@@ -215,3 +215,50 @@ test('a private trap correction survives a turn but expires when the field chang
     assert.match(await play(false, '|switch|p2a: Other|Pikachu|100/100'), /^switch /);
   } finally { session.close(); }
 });
+
+test('selected two-player results never include names, URLs or chat', () => {
+  const { client, room, app } = classic();
+  const {room:id,seat,gameType}=client({brief:true});
+  const op={finishFor:{room:id,seat,gameType}};
+  room.battle.stepQueue=['|player|p1|P1|','|player|p2|Another user|','|turn|18','|chat|other|secret','|win|Another user'];
+  assert(!client().outcome);
+  const result=client(op);
+  assert.equal(result.outcome.result,'loss');
+  assert.equal(result.outcome.turns,18);
+  assert(!/Another|secret|private|battle-gen/i.test(JSON.stringify(result)));
+  assert(!client({finishFor:{...op.finishFor,seat:'p2'}}).outcome);
+  assert(!client({finishFor:{...op.finishFor,room:id+'0'}}).outcome);
+  room.battle.stepQueue.pop();
+  for (const [line,want] of [['|tie|','tie'],['|tie','tie'],['|win|P1','win'],['|win|unrelated',undefined]]) {
+    room.battle.stepQueue.push(line!);
+    assert.equal(client(op).outcome?.result,want);
+    room.battle.stepQueue.pop();
+  }
+  room.battle.stepQueue.push('|win|P1');
+  app.user.get=()=> 'other';
+  assert(!client(op).outcome);
+});
+
+test('history counts unique requests and persists only a bounded summary', () => {
+  const records=runInNewContext(readFileSync('extension/records.js','utf8')+'\nglobalThis.battleHistory',{});
+  assert.equal(records.limit,200);
+  assert(!records.create(null,'gen9ou'));
+  assert(!records.create('yes','gen9ou?token'));
+  const rec=records.create('one','gen9ou');
+  const done={result:'win',turns:31,room:'private'};
+  assert(!records.record(rec,done,100));
+  records.note(rec,5,false,.67);
+  records.note(rec,5,false,.66);
+  records.note(rec,5,true,.66);
+  records.note(rec,5,true,.66);
+  records.note(rec,7,true,Infinity);
+  records.note(rec,9,false,.84);
+  const one=records.record(rec,done,100);
+  assert.deepEqual(JSON.parse(JSON.stringify(one)),{
+    date:100,format:'gen9ou',result:'win',turns:31,suggested:2,played:2,first:67,recent:84});
+  assert(!records.record(rec,{...done,turns:-1},100));
+  assert(!records.record(rec,{...done,result:'arbitrary'},100));
+  const counts=records.summary([one,{...one,result:'loss'},{...one,result:'tie'}]);
+  assert.deepEqual([counts.wins,counts.losses,counts.ties,counts.played,counts.score],[1,1,1,6,.5]);
+  assert.equal(records.summary([]).score,null);
+});

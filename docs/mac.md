@@ -40,11 +40,25 @@ The build includes the [Gen 9 OU policy](ou-learning.md), the [Random Battle pol
 
 On a high-core-count Mac Studio, use Maximum to explore more opponent teams in parallel. A single forced choice returns immediately. Different clocks and scheduling can change which action wins the search. Maximum is the largest compute budget. Its win rate depends on the opponent.
 
+## Review a Gen 9 OU team
+
+Select **Analyze a Gen 9 OU team** in the extension. Paste one team in Showdown's text export format and choose **Analyze team**, or start with **Try example**. The helper validates one to six sets against the pinned OU rules. A partial team can be useful while building. Nothing is saved or submitted.
+
+- Choose an incoming type to identify exposed teammates, resistances, immunities and attacks against a single-type opponent.
+- Choose a Tera user to recalculate the team. Changed cells show the original and new multipliers. Stealth Rock assumes a future switch into an intact hazard and shows nominal damage before rounding.
+- Check Speed, hazard setting and removal, pivoting, priority and speed control. These checks use the pasted sets. Replacing a move and analyzing again lets you compare roles before using a team.
+
+The type chart assumes a neutral field, the listed items and common defensive abilities. Special moves, changed items, weather and opposing abilities can override it. A resistance by itself does not guarantee a safe switch. The [example review](team-review.png) uses an independently generated local team.
+
+This tool uses a single native message. It does not read your tab, write to the teambuilder, start a practice server, or change the battle policy.
+
 ## Connect to a website battle
 
 1. On [play.pokemonshowdown.com](https://play.pokemonshowdown.com/), select your player room where AI use is permitted. Wait for a battle request.
 2. Choose **Connect to battle** in the toolbar. Check the displayed format, player side and engine. The browser starts the Mac helper. You can leave the setup app closed.
 3. Start with **Suggest**. The panel is movable and can be minimized. **Suggest each turn** updates it without playing. The two play controls submit orders. Use **Pause**, Escape or a manual click to take over, and **Stop** to disconnect. [Full controls and limits](website.md).
+
+To keep an optional local record of completed website battles, open [Battle history](website.md#battle-history) in the extension. Each browser profile has independent settings and data.
 
 ## Optional local practice
 
