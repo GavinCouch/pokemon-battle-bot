@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { createServer, type Socket } from 'node:net';
 import { bundledEngine, engineFactory } from './engine';
 import { LocalServer, type Profile } from './server';
+import { exampleTeam, teamReport } from './team';
 import { WebsiteBattle } from './website';
 import { decoder, frame } from './native';
 
@@ -32,6 +33,12 @@ export function serve(path: string) {
       if (!Number.isSafeInteger(id) || pending >= 16) return socket.destroy();
       pending++;
       try {
+        if (call.op === 'team-report') {
+          const example = call.example === true ? exampleTeam() : undefined;
+          const report = teamReport(example ?? call.text, call.slot);
+          socket.write(frame({ id, report, example }));
+          return;
+        }
         if (call.op === 'site-open') {
           assert(!battle, 'Release the previous Showdown room first');
           const pending = new WebsiteBattle(call.seat, factory, bundle);

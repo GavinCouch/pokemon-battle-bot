@@ -11,7 +11,7 @@ import { parseArgs } from 'node:util';
 import { chromium } from 'playwright-core';
 
 const { values } = parseArgs({ options: {
-  supplied: { type: 'boolean' }, 'expect-details': { type: 'boolean' }, 'join-turn': { type: 'string' }, guards: { type: 'boolean' }, showdown: { type: 'string' }, 'dev-extension': { type: 'boolean' }, client: { type: 'string' }, seat: { type: 'string' }, seed: { type: 'string' },
+  team: { type: 'boolean' }, supplied: { type: 'boolean' }, 'expect-details': { type: 'boolean' }, 'join-turn': { type: 'string' }, guards: { type: 'boolean' }, showdown: { type: 'string' }, 'dev-extension': { type: 'boolean' }, client: { type: 'string' }, seat: { type: 'string' }, seed: { type: 'string' },
   format: { type: 'string', default: 'gen9randombattle' },
   app: { type: 'string' }, browser: { type: 'string' }, capture: { type: 'string' },
   'missing-helper': { type: 'boolean' }, quick: { type: 'boolean' }, 'expected-engine': { type: 'string' },
@@ -130,7 +130,7 @@ async function run() {
     env: { ...process.env, HOME: home, CFFIXED_USER_HOME: home },
     viewport: { width: 1430, height: 1090 }, ignoreDefaultArgs: ['--disable-extensions'],
     serviceWorkers: values.showdown ? 'block' : 'allow',
-    args: [...(values.showdown ? ['--host-resolver-rules=MAP * ~NOTFOUND', '--disable-quic'] : []),
+    args: [...(values.showdown || values.team ? ['--host-resolver-rules=MAP * ~NOTFOUND', '--disable-quic'] : []),
       '--no-first-run', '--no-default-browser-check', '--disable-background-networking',
       '--disable-component-update', '--disable-sync', '--enable-unsafe-extension-debugging',
       '--load-extension=' + extension, '--disable-extensions-except=' + extension],
@@ -145,6 +145,32 @@ async function run() {
   await blank.goto('about:blank');
   await until(async () => (await browser.send('Extensions.getExtensions')).extensions
     .some(item => item.id === id && item.enabled), 'Extension was not loaded');
+  if (values.team) {
+    await blank.goto('chrome-extension://' + id + '/team.html');
+    await blank.click('#example');
+    await blank.waitForSelector('#analysis:not([hidden])', {timeout:45000});
+    assert.equal(await blank.locator('#matrix tbody tr').count(),18);
+    assert.equal(await blank.locator('#members tbody tr').count(),6);
+    assert.match(await blank.locator('#warnings').innerText(),/Fairy hits 3/);
+    await blank.selectOption('#tera','4');
+    await blank.locator('#members tbody tr[data-active=true]').waitFor({timeout:30000});
+    assert.match(await blank.locator('#members tbody tr[data-active=true]').innerText(),/Kyurem.*25% → 6.25%/s);
+    await blank.locator('#matrix button').filter({hasText:/^Water$/}).click();
+    assert.match(await blank.locator('#findings').innerText(),/Water matchups/);
+    if (values.capture) {
+      await blank.screenshot({path:values.capture+'-team.png',fullPage:true});
+      await blank.setViewportSize({width:390,height:844});
+      await blank.screenshot({path:values.capture+'-team-small.png',fullPage:true});
+      assert(await blank.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    }
+    await blank.fill('#sets','Mewtwo @ Leftovers\\nAbility: Pressure\\n- Psychic');
+    await blank.click('#check');
+    await blank.waitForSelector('#notice[data-error=true]',{timeout:30000});
+    assert.equal(await blank.locator('#analysis').isVisible(),false);
+    assert.deepEqual(faults,[]);
+    console.log('Team analysis, Tera change, type selection and illegal OU import verified');
+    return;
+  }
   if (values.showdown) {
     const { checkShowdown } = await import('./check-showdown.mjs');
     return checkShowdown({ ctx, page: blank, values, popup, until, faults });
