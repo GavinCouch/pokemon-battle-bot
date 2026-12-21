@@ -37,6 +37,18 @@ The [independent evaluation](../../../learning/evaluator_test_set.py) compares t
 python learning/evaluator_test_set.py runs/unseen.bin models/random/value.safetensors "$FIRST" "$VALUE"
 ```
 
+### Independent forecast check
+
+The [fresh run](../../../benchmarks/research/evaluator/unseen-games.jsonl) completed all 4,096 training-simulator games with no cutoff, fallback or rejected choice. It produced 62,029 positions across 146,457 turns. The [three-model comparison](../../../benchmarks/research/evaluator/unseen.json) weights games equally. Lower values indicate smaller errors.
+
+| Evaluator | Brier score | Log loss | Mixed OU minus this model, Brier change with paired 95% interval |
+| --- | ---: | ---: | ---: |
+| Transferred Random Battle | 0.155161 | 0.464306 | −0.004255 [−0.005323, −0.003154] |
+| OU policy games | 0.152252 | 0.456259 | −0.001347 [−0.002257, −0.000382] |
+| Mixed OU | 0.150905 | 0.451830 | Reference |
+
+The new evaluator improved probability estimates on this test. The games used the first OU evaluator to guide play and came from the same training team pool with fresh game seeds. This check cannot establish an improvement in decisions against new teams. The separate Showdown comparison tests that question.
+
 ## Comparison with main
 
 This is an experiment on `stage-6-ou-evaluator`. It is off by default. The reference is the [a166b85](https://github.com/GavinCouch/pokemon-battle-bot/tree/a166b85) Gen 9 OU player. Both players use the same team preview, public battle protocol and legal action handling. Each has a soft target of 50 ms on one CPU thread with eight hypothesized teams. The machine also runs other local jobs. Review actual latencies, rejected choices and fallback counts alongside the scores.

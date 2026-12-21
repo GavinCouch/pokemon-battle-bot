@@ -1,0 +1,59 @@
+{
+  "test": {
+    "columns": 386,
+    "dtype": "<f4",
+    "format": "gen9ou",
+    "games": 4096,
+    "nodes": 384,
+    "revision": "fffbaec21d70695badea6bdf6b6c2d2747c56954",
+    "schema": "matchups-v2",
+    "seed": 87601000,
+    "stride": 3,
+    "value_guide": true,
+    "worlds": 4
+  },
+  "positions": 62029,
+  "checkpoints": {
+    "transferred": {
+      "epoch": 12,
+      "parameters": 12417,
+      "sha256": "422c81a3539be1cde65283dbaaf550e9e4cabd582f55c3be74ed18c0662a0dfd",
+      "brier": 0.15516064050323708,
+      "logLoss": 0.46430603106062346
+    },
+    "ou_policy_games": {
+      "epoch": 12,
+      "parameters": 12417,
+      "sha256": "7aaa8babe224ce696a82e466628ec3da591ca9fe716489fbb1742363f215d88b",
+      "brier": 0.15225213037354798,
+      "logLoss": 0.4562589372887205
+    },
+    "ou_mixed": {
+      "epoch": 11,
+      "parameters": 12417,
+      "sha256": "ba2bd6bae42d769e83627ec7eb61c059e1162115eff3dd6639213857dbd42ed6",
+      "brier": 0.15090537578851176,
+      "logLoss": 0.45182995841664153
+    }
+  },
+  "comparisons": {
+    "transferred": {
+      "delta": -0.004255264714725317,
+      "delta95": [
+        -0.00532329934834074,
+        -0.0031543249432690527
+      ],
+      "replicates": 10000,
+      "degenerate": false
+    },
+    "ou_policy_games": {
+      "delta": -0.0013467545850362403,
+      "delta95": [
+        -0.002256891810570538,
+        -0.0003815066720752978
+      ],
+      "replicates": 10000,
+      "degenerate": false
+    }
+  }
+}
