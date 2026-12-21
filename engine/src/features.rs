@@ -566,6 +566,17 @@ fn context(ctx: &ViewCtx<'_>, f: &Field, us: Unit, them: Unit, out: &mut [f32]) 
     }
 }
 
+// All moves in the same Tera state share these five matchups. Cached
+// values live in one call to the encoder and never cross observations.
+#[derive(Clone, Copy)]
+struct Matchups {
+    reply: Attack,
+    tera_outgoing: Attack,
+    tera_incoming: Attack,
+    outgoing: Attack,
+    incoming: Attack,
+}
+
 // Evaluate plausible responses to each choice. A revealed switch-in,
 // a predicted defensive Tera, and a speed reversal change safe options.
 fn replies(
@@ -576,13 +587,14 @@ fn replies(
     move_id: Option<MoveId>,
     reserve: &[Unit],
     can_tera: bool,
+    cached: Option<Matchups>,
 ) {
     let alternate = if can_tera { foe.tera() } else { foe };
     let alt = move_id.map_or_else(
         || potential(f, &us, &alternate).best,
         |id| estimate(f, &us, &alternate, id),
     );
-    let reply = potential(f, &alternate, &us);
+    let reply = cached.map_or_else(|| potential(f, &alternate, &us), |v| v.reply);
     row[96] = alt.damage.min(2.);
     row[97] = alt.ko;
     row[98] = reply.best.damage.min(2.);
@@ -613,8 +625,8 @@ fn replies(
     row[106] = revenge;
     row[107] = reserve.len() as f32 / 5.;
     let tera = us.tera();
-    let after = potential(f, &tera, &foe).best;
-    let risk = potential(f, &foe, &tera).best;
+    let after = cached.map_or_else(|| potential(f, &tera, &foe).best, |v| v.tera_outgoing.best);
+    let risk = cached.map_or_else(|| potential(f, &foe, &tera).best, |v| v.tera_incoming.best);
     row[108] = after.damage.min(2.);
     row[109] = after.ko;
     row[110] = risk.damage.min(2.);
@@ -625,8 +637,11 @@ fn replies(
         for k in 0..5 {
             boosted.boosts[k] = (us.boosts[k] + row[72 + k].round() as i8).clamp(-6, 6);
         }
-        let attacked = potential(f, &boosted, &foe);
-        let danger = potential(f, &foe, &boosted);
+        let (attacked, danger) = if let Some(c) = cached.filter(|_| boosted.boosts == us.boosts) {
+            (c.outgoing, c.incoming)
+        } else {
+            (potential(f, &boosted, &foe), potential(f, &foe, &boosted))
+        };
         row[112] = attacked.best.damage.min(2.);
         row[113] = attacked.best.ko;
         row[114] = danger.best.damage.min(2.);
@@ -667,6 +682,14 @@ impl Encoder for Features {
     }
 
     fn encode(&self, view: &PlayerView<'_>, tables: &Tables, out: &mut [f32]) {
+        self.encode_legal(view, tables, out, u16::MAX);
+    }
+}
+
+impl Features {
+    // The policy masks unavailable rows before pooling. Only the native
+    // league skips their feature work. Other consumers keep all rows.
+    pub fn encode_legal(&self, view: &PlayerView<'_>, tables: &Tables, out: &mut [f32], mask: u16) {
         out.fill(0.);
         let ctx = ViewCtx::new(view, tables);
         let field = Field::from_view(&ctx);
@@ -695,7 +718,14 @@ impl Encoder for Features {
         let possible = &reserves[..n];
         let transformed = our.tera();
         let after = potential(&field, &foe, &transformed);
+        // Tera is idempotent. These terms are shared across moves in a
+        // single observation and never cross a request or a player.
+        let tera_attack = potential(&field, &transformed, &foe);
+        let mut cached = [None, None];
         for (idx, row) in out[GLOBAL..].chunks_exact_mut(ROW).enumerate() {
+            if mask & (1 << idx) == 0 {
+                continue;
+            }
             if idx < 8 {
                 let Some(id) = our.moves[idx / 2] else {
                     continue;
@@ -711,7 +741,32 @@ impl Encoder for Features {
                     if tera { after } else { incoming },
                     tera,
                 );
-                replies(row, &field, *u, foe, Some(id), possible, can_tera);
+                let entry = cached[usize::from(tera)].get_or_insert_with(|| {
+                    let response = if can_tera {
+                        potential(&field, &foe.tera(), u)
+                    } else if tera {
+                        after
+                    } else {
+                        incoming
+                    };
+                    Matchups {
+                        reply: response,
+                        tera_outgoing: tera_attack,
+                        tera_incoming: after,
+                        outgoing: if tera { tera_attack } else { best },
+                        incoming: if tera { after } else { incoming },
+                    }
+                });
+                replies(
+                    row,
+                    &field,
+                    *u,
+                    foe,
+                    Some(id),
+                    possible,
+                    can_tera,
+                    Some(*entry),
+                );
             } else if let Some(mon) = ctx.mons[0]
                 .iter()
                 .find(|m| m.team_pos == Some((idx - 8) as u8))
@@ -721,7 +776,7 @@ impl Encoder for Features {
                 }
                 let unit = Unit::read(mon, tables);
                 encode_switch(row, &field, unit, &foe, &our, incoming, forced);
-                replies(row, &field, unit, foe, None, possible, can_tera);
+                replies(row, &field, unit, foe, None, possible, can_tera, None);
             }
         }
     }

@@ -106,7 +106,11 @@ impl Agent<'_> {
         let valid: [bool; 14] = std::array::from_fn(|k| mask & (1 << k) != 0);
         let cfg = self.cfg;
         let mut x = [0.; WIDTH];
-        Features.encode(&view, &cfg.tables, &mut x);
+        if !self.use_search && !save {
+            Features.encode_legal(&view, &cfg.tables, &mut x, mask);
+        } else {
+            Features.encode(&view, &cfg.tables, &mut x);
+        }
         let prediction = match trace.as_deref_mut() {
             Some(t) => t.predict(self.model, &x, &valid),
             None => self.model.predict(&x, &valid),

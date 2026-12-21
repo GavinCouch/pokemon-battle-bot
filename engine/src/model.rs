@@ -52,6 +52,35 @@ impl Linear {
     }
 
     pub(crate) fn apply(&self, x: &[f32], y: &mut [f32]) {
+        if y.len() == 128
+            && self.bias.len() == 128
+            && x.len() <= 392
+            && self.matrix.len() == 128 * x.len()
+        {
+            let dst: &mut [f32; 128] = y.try_into().unwrap();
+            let rows = self.matrix.as_chunks::<128>().0;
+            // Form an ordered list of the rows that have an effect.
+            // Each register tile visits its input columns in reference order.
+            let mut active = [0u16; 392];
+            let mut count = 0;
+            for (i, &a) in x.iter().enumerate() {
+                active[count] = i as u16;
+                count += usize::from(a != 0.);
+            }
+            for start in [0, 32, 64, 96] {
+                let mut tile = [0f32; 32];
+                tile.copy_from_slice(&self.bias[start..start + 32]);
+                for &i in &active[..count] {
+                    let a = x[i as usize];
+                    let row = &rows[i as usize][start..start + 32];
+                    for j in 0..32 {
+                        tile[j] += a * row[j];
+                    }
+                }
+                dst[start..start + 32].copy_from_slice(&tile);
+            }
+            return;
+        }
         let n = y.len();
         y.copy_from_slice(&self.bias);
         for (&a, row) in x.iter().zip(self.matrix.chunks_exact(n)) {
@@ -141,11 +170,26 @@ impl Network {
         &self,
         obs: &[f32],
         mask: &[bool; 14],
-        mut trace: Option<&mut head::Trace>,
+        trace: Option<&mut head::Trace>,
     ) -> Prediction {
         assert_eq!(obs.len(), WIDTH);
+        if self.width == 128 {
+            let mut scratch = [0f32; 128 * 21];
+            return self.compute(obs, mask, trace, 128, &mut scratch);
+        }
         let n = self.width;
-        let mut tmp = vec![0.; n * 21];
+        self.compute(obs, mask, trace, n, &mut vec![0.; n * 21])
+    }
+
+    #[inline(always)]
+    fn compute(
+        &self,
+        obs: &[f32],
+        mask: &[bool; 14],
+        mut trace: Option<&mut head::Trace>,
+        n: usize,
+        tmp: &mut [f32],
+    ) -> Prediction {
         let (state, tmp) = tmp.split_at_mut(n);
         let (rows, tmp) = tmp.split_at_mut(n * 14);
         let (summary, tmp) = tmp.split_at_mut(n * 3);
@@ -212,9 +256,13 @@ impl Network {
             if let Some(t) = trace.as_deref_mut() {
                 t.activation[i].copy_from_slice(hidden);
             }
-            let mut out = [0.];
-            self.actor.apply(hidden, &mut out);
-            logits[i] = out[0] + self.prior * obs[GLOBAL + i * ROW];
+            let mut out = self.actor.bias[0];
+            for (&v, &w) in hidden.iter().zip(self.actor.matrix.iter()) {
+                if v != 0. {
+                    out += v * w;
+                }
+            }
+            logits[i] = out + self.prior * obs[GLOBAL + i * ROW];
         }
         let mut predictions = [0.; 29];
         self.outcomes.apply(context, &mut predictions);
@@ -223,6 +271,46 @@ impl Network {
             logits,
             value,
             opponent: predictions[1..].try_into().unwrap(),
+        }
+    }
+}
+
+#[cfg(test)]
+mod exact_projection {
+    use super::*;
+
+    #[test]
+    fn tiled_projections_preserve_input_order() {
+        for n in [128, 144, 384, 392] {
+            let matrix = (0..128 * n)
+                .map(|k| ((k * 17 % 97) as f32 - 42.) / 29.)
+                .collect();
+            let layer = Linear {
+                matrix,
+                bias: vec![0.024; 128],
+            };
+            for period in [1, 3, 1024] {
+                let x: Vec<f32> = (0..n)
+                    .map(|i| {
+                        if i % period == 0 {
+                            0.
+                        } else {
+                            ((i * 3 % 43) as f32 - 12.) / 33.
+                        }
+                    })
+                    .collect();
+                let mut out = [0.; 128];
+                layer.apply(&x, &mut out);
+                for (i, v) in out.into_iter().enumerate() {
+                    let mut reference = layer.bias[i];
+                    for (j, &a) in x.iter().enumerate() {
+                        if a != 0. {
+                            reference += a * layer.matrix[j * 128 + i];
+                        }
+                    }
+                    assert_eq!(v.to_bits(), reference.to_bits());
+                }
+            }
         }
     }
 }
