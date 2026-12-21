@@ -1,0 +1,98 @@
+{
+  "format": "gen9ou",
+  "revision": "fffbaec21d70695badea6bdf6b6c2d2747c56954",
+  "fieldDigest": "9403f7f1cc1ff3293f319533b14fee8126dab539d3db1bbb7b8279cc153ae55c",
+  "seed": 96000000,
+  "fallbacks": [
+    0,
+    0
+  ],
+  "total": {
+    "games": 2000,
+    "wins": 1155,
+    "ties": 1,
+    "losses": 844,
+    "score": 0.57775,
+    "margin": 0.1555,
+    "score95": [
+      0.559,
+      0.596
+    ],
+    "margin95": [
+      0.118,
+      0.192
+    ],
+    "replicates": 10000,
+    "degenerate": false,
+    "aheadPairs": 268,
+    "evenPairs": 620,
+    "behindPairs": 112
+  },
+  "groups": {
+    "balance": {
+      "teams": 493,
+      "pairs": 436,
+      "using": 0.593306,
+      "facing": 0.604462,
+      "referenceUsing": 0.395538,
+      "delta": 0.197769,
+      "delta95": [
+        0.136,
+        0.259834
+      ],
+      "degenerate": false
+    },
+    "offense": {
+      "teams": 493,
+      "pairs": 436,
+      "using": 0.588235,
+      "facing": 0.537525,
+      "referenceUsing": 0.462475,
+      "delta": 0.125761,
+      "delta95": [
+        0.068493,
+        0.182377
+      ],
+      "degenerate": false
+    },
+    "stall": {
+      "teams": 81,
+      "pairs": 80,
+      "using": 0.691358,
+      "facing": 0.549383,
+      "referenceUsing": 0.450617,
+      "delta": 0.240741,
+      "delta95": [
+        0.123457,
+        0.3625
+      ],
+      "degenerate": false
+    },
+    "weather": {
+      "teams": 492,
+      "pairs": 438,
+      "using": 0.573171,
+      "facing": 0.595528,
+      "referenceUsing": 0.404472,
+      "delta": 0.168699,
+      "delta95": [
+        0.111562,
+        0.2251
+      ],
+      "degenerate": false
+    },
+    "terrain": {
+      "teams": 441,
+      "pairs": 392,
+      "using": 0.53288,
+      "facing": 0.578231,
+      "referenceUsing": 0.421769,
+      "delta": 0.111111,
+      "delta95": [
+        0.047945,
+        0.173423
+      ],
+      "degenerate": false
+    }
+  }
+}

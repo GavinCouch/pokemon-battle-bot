@@ -27,6 +27,24 @@ The first seven blocks are fresh for player comparisons. Their starts are 960000
 
 For each subgroup, compare the candidate's score using those teams to the reference's score on those same teams. The score when **facing** the group is from the candidate's perspective, so the reference's score when using it is one minus that value. Both observations from a matchup remain together when computing the 10,000 bootstrap resamples. Uncertainty is wider for small groups, especially stall. These are exploratory breakdowns. The five estimates are correlated and cannot be counted as independent wins.
 
+### Focused replies on unfamiliar teams
+
+The candidate won **1,155**, lost **844** and drew **one** in the first block, a score of **57.775%** [55.90%, 59.60%]. The two [100 ms players](https://github.com/GavinCouch/pokemon-battle-bot/tree/a166b85/engine) used the same Gen 9 OU policy, leaf network, eight sampled teams and reply weight of 0.72. Only the candidate used `--focus-replies`. It can revisit a likely opposing action before trying all possible replies. The candidate scored 57.90% in the first seat and 57.65% in the second.
+
+| Group | Teams | Focused score using these teams | Reference score on the same teams | Difference in points, paired 95% interval |
+| --- | ---: | ---: | ---: | ---: |
+| Balance | 493 | 59.33% | 39.55% | +19.78 [13.60, 25.98] |
+| Offense | 493 | 58.82% | 46.25% | +12.58 [6.85, 18.24] |
+| Stall | 81 | 69.14% | 45.06% | +24.07 [12.35, 36.25] |
+| Weather | 492 | 57.32% | 40.45% | +16.87 [11.16, 22.51] |
+| Terrain | 441 | 53.29% | 42.18% | +11.11 [4.79, 17.34] |
+
+The [simulator](focus/parity.json) reproduced 759,865 public events, including a corrected choice. Keeping the 999 pairs without that correction gave a score of 57.78%. Neither player required a fallback. The [private-view check](focus/native.json) covered 72,795 requests after preview. Both players shared the M5 Pro with other experiments and often exceeded the target. Median times were 111.99 and 111.82 ms. The 95th percentiles were 232.47 and 230.29 ms.
+
+[Summary](focus/summary.json) · [Paired results](focus/pairs.jsonl) · [Seat labels](focus/styles.jsonl) · [Group statistics](focus/groups.json) · [Stability](focus/stability.json) · [Audit](focus/audit.json) · [Losses](focus/losses.jsonl)
+
+[The regression test](../../../test/field-results.test.ts) checks that team group counts agree with the original manifest and recomputes all group estimates and bounds. Only the two labels and seed per matchup are needed alongside the paired outcomes. Regenerating the labels from the full field requires the original archive.
+
 ### Reproduce locally
 
 Use Node and Python 3.11 or newer, the pinned Showdown build, and the original [factory files](../../../docs/ou-learning.md) and [high-ladder splits](https://github.com/GavinCouch/pokemon-battle-bot/tree/6ea7d22/benchmarks/stage-6/ou/variety). Download the pinned general Gen 9 OU archive from the dataset link. Place it in `runs/general.tar.gz`. The reader verifies the compressed archive before consuming regular team entries without extracting them to disk. The two preparation commands require a fresh output directory.
@@ -40,3 +58,14 @@ cmp runs/archetypes/manifest.json benchmarks/research/field/manifest.json
 ```
 
 Use `--format gen9ou --ou-teams field --pairs 1000` with the registered seed and both player commands from the comparison. Run `node dist/src/field-report.js runs/<run-name>` to verify the score against the archived pairs and compute the breakdown. All evaluations use the simulator locally. The team archive is unnecessary for the extension.
+
+After building the reference engine, run from the project root. Each game has one search thread per player. Two games may run concurrently.
+
+```sh
+npm run benchmark -- --format gen9ou --ou-teams field --pairs 1000 --workers 2 --budget 100 \
+  --a search --b search-reference --seed 96000000 --keep all --trace --out runs/field-focus \
+  --a-command '["engine/target/release/hybrid","--worlds","8","--ou-transfer","--ou-policy","models/ou/policy.safetensors","--value","models/random/value.safetensors","--stratified","--reply-weight","0.72","--focus-replies"]' \
+  --b-command '["engine/target/release/hybrid","--worlds","8","--ou-transfer","--ou-policy","models/ou/policy.safetensors","--value","models/random/value.safetensors","--stratified","--reply-weight","0.72"]'
+node dist/src/field-report.js runs/field-focus
+node --test dist/test/field-results.test.js
+```
