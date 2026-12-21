@@ -36,6 +36,16 @@ At update 512 we verified 261,952 completed games out of 262,144 starts. Of thes
 
 At update 1,024, [523,878 games finished](../../benchmarks/research/league/export-1024.json) from 524,288 starts. The cumulative 410 cutoffs are excluded. The exported model again agreed on all 437 top actions. Against its starting policy on the same [development seeds](../../benchmarks/research/league/dev-1024.jsonl) it won 2,057 and lost 2,033 with six cuts. Its **50.29%** score has a paired 95% interval of **49.12–51.45%**. The two evaluations use the same draws and cannot serve as independent confirmations.
 
+### Factory development pool
+
+On the original [factory development teams](../../benchmarks/research/league/factory.jsonl), update 512 scored **51.05%** against its starting policy, with 2,089 wins, 2,003 losses and four cuts [49.83, 52.23]. Update 1,024 scored **51.34%**, with 2,102 wins, 1,992 losses and two cuts [50.06, 52.58]. Both intervals resample whole pairs with cuts scored as draws. These are repeated development checks using the same 2,048 seeds. The second interval narrowly excludes 50% before any correction for checkpoint selection. Its result on the distinct archive distribution is still inconclusive.
+
+We froze [update 1,024](../../models/research/league-1024.safetensors) for local Showdown tests. Use the same pilot and one CPU thread per player, 50 ms per decision and eight samples. Start at seed 92021000 against [the registered main actor](https://github.com/GavinCouch/pokemon-battle-bot/tree/a166b85), then 94100000 against the [starting actor](https://github.com/GavinCouch/pokemon-battle-bot/blob/6ea7d22/models/research/variety-1500.safetensors). The latter trial isolates the contribution of the league training. Each uses 1,000 new team pairs played from both seats. Confirm a gain against main on a further independent block and check for regressions before changing any shipped actor.
+
+```sh
+python learning/compare.py runs/variety-1500.safetensors runs/league-a/actor-512.safetensors models/research/league-1024.safetensors --ou-dev runs/ou-dev.json.gz --pairs 2048 --threads 1 --batch 512 --seed 74571001 --device cpu
+```
+
 To audit the actual number of training games after a resume, pass the last checkpoint of each successive segment. The [counter](../../learning/league_report.py) checks the predecessor hash, goal, inputs and all incremental counts. It stops at the requested update even when training continued in the same directory.
 
 ```sh
