@@ -29,6 +29,17 @@ test('every matchup has an audit for the right opponents and no full team overla
   assert.throws(() => checkDraws(r,report));
 });
 
+test('the additional comparisons preserve clocks, baseline and held-out teams', () => {
+  const screen=registry();
+  const load=(name:string)=>JSON.parse(readFileSync(file.replace('screen.json',name),'utf8'));
+  const extra=load('extra.json');
+  assert.deepEqual(extra.variants.map((x:{id:string})=>x.id).sort(),['continuation','response','rosters','spend']);
+  checkDraws(extra,load('extra-draws.json'));
+  checkRegistry({...screen,variants:[...screen.variants,...extra.variants]});
+  extra.variants[0].seed=screen.variants[0].seed;
+  assert.throws(()=>checkRegistry({...screen,variants:[...screen.variants,...extra.variants]}), /Overlapping/);
+});
+
 test('a second block must retain all players, flags, model digests and clocks', () => {
   const a = registry(), fresh = registry();
   function update() {

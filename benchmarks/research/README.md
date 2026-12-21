@@ -23,6 +23,19 @@ Each playing change stays on its own branch until supported in local Showdown. T
 | Is it worth using Tera against the same simulated reply? | [Tera timing](https://github.com/GavinCouch/pokemon-battle-bot/blob/4b7f815/docs/research/search/tera.md) | 92013000 |
 | Can unusual EV investments explain the observed damage or speed? | [Spread inference](https://github.com/GavinCouch/pokemon-battle-bot/blob/39daf8f/docs/research/search/spreads.md) | 92014000 |
 
+### Further player comparisons
+
+These four [registered trials](extra.json) use the same reference files, eight sampled teams and soft 50 ms allowance. Each candidate starts a separate 1,000-pair block. This keeps exploratory models separate from their predecessors. Use `extra.json` and `extra-draws.json` in the review commands for these candidates.
+
+| Question | Branch and evidence | First seed |
+| --- | --- | ---: |
+| Should an outcome model decide whether to spend Tera on the same move? | [Paired interventions](https://github.com/GavinCouch/pokemon-battle-bot/blob/51dd7df/docs/research/paired-tera.md) | 92015000 |
+| Can a small learned policy improve action selection below the root? | [Continuation policy](https://github.com/GavinCouch/pokemon-battle-bot/tree/96c02d7/benchmarks/stage-6/ou/continuation) | 92016000 |
+| Does the final model trained on a wider set of teams improve on the released player? | [1,500 updates](https://github.com/GavinCouch/pokemon-battle-bot/blob/6ea7d22/docs/research/search/variety.md) | 92017000 |
+| Does uneven exposure to simulated replies affect the choice? | [Adjustment for opposing actions](https://github.com/GavinCouch/pokemon-battle-bot/blob/e316611/docs/research/search/response.md) | 92018000 |
+
+The [four-block audit](extra-draws.json) found 4,000 distinct matchups and zero exact six-member team matches with the three source pools. Considering only the six base species, 225 of the 8,000 team slots have a match. These teams can therefore test novel sets on familiar rosters.
+
 ### Do the matchups overlap training?
 
 An [offline audit](screen-draws.json) rebuilt 14,000 distinct draws without reading battle scores. The 13 player comparisons use 26,000 team slots. The two arms of the team comparison reuse 1,000 opponents by design. Their two fixed candidate teams are excluded from this check.
@@ -51,6 +64,12 @@ The published checkpoints have different training histories. For example, the po
 4. **Compare like with like.** Each seed gives a fresh team pair and two games with seats swapped. The primary metric is the average candidate score with draws worth half. For team evolution the same pilot plays both teams. The original and evolved lineups face the same 1,000 opponents in both seats, so resample groups of four games for their score difference.
 5. **Treat uncertainty explicitly.** Resample whole independent matchups 10,000 times for a paired 95% interval. A positive player result requires its lower bound to exceed 50%. The equivalent requirement for a team difference is a lower bound above zero. The intervals are per comparison. Screening many variants can produce a false positive. Keep inconclusive and negative results on their experimental branches.
 6. **Verify before release.** Require an independently positive repeat on fresh seeds with the same player files and allowances. Review all corrections, timeouts, fallback use, replay checks and the results against other team distributions and opponents. Test the candidate again against the integrated player whenever another change affects it. A status of `eligibleForReview` never publishes code or changes a default.
+
+### Are gains consistent?
+
+The [stability check](../../src/stability.ts) reports player score minus 0.5 in each seat. For the team experiment, it reports the evolved team's score minus the selected team's score on the same opponent and seed. Ten consecutive groups of seeds show the score difference in each group and the remaining difference when that group is removed. The groups are descriptive. A single group cannot establish an improvement.
+
+For an additional diagnostic, swap the sign of each matchup’s entire difference independently and compute the probability of an absolute total at least as large as observed. This preserves the two-seat grouping and allows ties. The dynamic program computes the distribution under exchangeable labels. The two-sided result is per comparison, with no adjustment for testing multiple candidates. The primary check still uses the paired interval and independent replication.
 
 ### What did each player actually search?
 
