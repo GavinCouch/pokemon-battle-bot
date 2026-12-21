@@ -1,0 +1,30 @@
+{
+  "playerA": "search",
+  "playerB": "search-reference",
+  "seed": 83206144,
+  "note": "Turn co-occurrence is descriptive. It cannot identify avoidable losses or causal effects.",
+  "teraA": {
+    "games": 2000,
+    "used": 1747,
+    "never": 253,
+    "firstFive": 325,
+    "lastMember": 57,
+    "faintedOnTurn": 100,
+    "knockedOutOther": 527,
+    "doubleKnockout": 6,
+    "faintedBeforeMove": 61,
+    "medianTurn": 14
+  },
+  "teraB": {
+    "games": 2000,
+    "used": 1813,
+    "never": 187,
+    "firstFive": 309,
+    "lastMember": 85,
+    "faintedOnTurn": 113,
+    "knockedOutOther": 434,
+    "doubleKnockout": 6,
+    "faintedBeforeMove": 68,
+    "medianTurn": 15
+  }
+}
