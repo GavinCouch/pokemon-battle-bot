@@ -27,6 +27,7 @@ pub struct Options {
     pub depth: usize,
     pub exploration: f32,
     pub focus_replies: bool,
+    pub adaptive: bool,
     pub inspect: bool,
     pub hints: bool,
     pub speed: bool,
@@ -45,6 +46,7 @@ impl Default for Options {
             depth: 18,
             exploration: 0.48,
             focus_replies: false,
+            adaptive: false,
             inspect: false,
             hints: false,
             speed: false,
@@ -91,6 +93,10 @@ impl Options {
             }
             if flag == "--hints" {
                 o.hints = true;
+                continue;
+            }
+            if flag == "--adaptive-budget" {
+                o.adaptive = true;
                 continue;
             }
             if flag == "--focus-replies" {
@@ -358,6 +364,161 @@ fn inspect(b: &Battle, root: &Node) -> Value {
     json!({"sides":sides, "visits":root.visits, "estimate":root.mean()})
 }
 
+fn tree_choices(b: &Battle, predictable: bool) -> [Legal; 2] {
+    let mut pair = choices(b);
+    if predictable {
+        pair[1] = habits::predictable(b, pair[1]);
+    }
+    pair
+}
+
+// Keep the simulator draw, random stream and all joint outcomes across time
+// slices. Re-entering a tree does not redraw a hidden team or reset PUCT.
+struct Tree {
+    nodes: Vec<Node>,
+    children: HashMap<Edge, usize>,
+    solver: Option<Box<matrix::Matrix>>,
+    path: Vec<(usize, [usize; 2])>,
+    predictable: bool,
+    capacity: usize,
+    max_depth: usize,
+    faints: [[u32; 2]; N],
+    edges: usize,
+    terminals: usize,
+    depth: usize,
+}
+impl Tree {
+    fn new(
+        b: &Battle,
+        mask: Legal,
+        scorer: &dyn Scorer,
+        opt: &Options,
+        observation: Option<&ViewCtx<'_>>,
+        predictable: bool,
+        reserve: usize,
+    ) -> Option<Self> {
+        let mut legal = tree_choices(b, predictable);
+        legal[0] &= mask;
+        if legal.contains(&0) {
+            return None;
+        }
+        let mut nodes = Vec::with_capacity(reserve.clamp(16, 2048));
+        nodes.push(Node::new(legal, scorer.evaluate(b, observation)));
+        let solver = (opt.matrix && legal.iter().all(|actions| !actions.is_power_of_two()))
+            .then(|| Box::new(matrix::Matrix::new(&nodes[0])));
+        Some(Self {
+            nodes,
+            solver,
+            children: HashMap::with_capacity(reserve.min(2048)),
+            path: Vec::with_capacity(opt.depth),
+            predictable,
+            capacity: 80_000,
+            max_depth: opt.depth,
+            faints: [[0; 2]; N],
+            edges: 0,
+            terminals: 0,
+            depth: 0,
+        })
+    }
+    fn advance(
+        &mut self,
+        b: &Battle,
+        rng: &mut BattleRng,
+        scorer: &dyn Scorer,
+        opt: &Options,
+        limit: usize,
+        deadline: Option<Instant>,
+    ) -> bool {
+        for i in 0..limit {
+            if i > 0 && i % 4 == 0 && deadline.is_some_and(|end| Instant::now() >= end) {
+                break;
+            }
+            self.path.clear();
+            let mut state = b.fork(Seed::fast(rng.next_u32() as u64));
+            let mut n = 0;
+            let result = loop {
+                let node = &self.nodes[n];
+                let exploration = opt.exploration * ((node.visits + 1) as f32).sqrt();
+                let pair = if let Some(game) = self.solver.as_ref().filter(|_| n == 0) {
+                    game.select(node, rng)
+                } else {
+                    [
+                        node.select(0, exploration, n == 0),
+                        // Cover every legal action of our own at the root. On
+                        // the other side, optionally let the prior guide early
+                        // visits just as it does deeper in the tree.
+                        node.select(1, exploration, n == 0 && !opt.focus_replies),
+                    ]
+                };
+                self.path.push((n, pair));
+                if !play(&mut state, pair) {
+                    return false;
+                }
+                if n == 0 {
+                    // Stop before exploring any continuation. A pivot can end
+                    // this interval early and a double knockout increments both.
+                    for (k, total) in self.faints[pair[0]].iter_mut().enumerate() {
+                        *total += u32::from(
+                            state.state().sides[k].total_fainted > b.state().sides[k].total_fainted,
+                        );
+                    }
+                }
+                self.edges += 1;
+                if let Some(r) = state.result() {
+                    self.terminals += 1;
+                    break match r.winner {
+                        Some(SideId::P1) => 1.,
+                        Some(SideId::P2) => -1.,
+                        None => 0.,
+                    };
+                }
+                let mask = tree_choices(&state, self.predictable);
+                if mask.contains(&0) || mask == [1 << PASS; 2] {
+                    return false;
+                }
+                let key = edge(n, pair, mask, &state);
+                if let Some(&id) = self.children.get(&key) {
+                    if self.path.len() >= self.max_depth {
+                        break self.nodes[id].value;
+                    }
+                    n = id;
+                    continue;
+                }
+                let eval = scorer.evaluate(&state, None);
+                let v = eval.value;
+                // Bound memory independently of a long clock or a fixed run.
+                if self.nodes.len() < self.capacity {
+                    self.children.insert(key, self.nodes.len());
+                    self.nodes.push(Node::new(mask, eval));
+                }
+                break v;
+            };
+            self.depth = self.depth.max(self.path.len());
+            for &(idx, pair) in self.path.iter().rev() {
+                self.nodes[idx].record(pair, result);
+            }
+            if let Some(game) = &mut self.solver {
+                game.update(&self.nodes[0], self.path[0].1, result);
+            }
+        }
+        true
+    }
+    fn finish(mut self, b: &Battle, opt: &Options) -> Summary {
+        if let Some(game) = self.solver {
+            game.finish(&mut self.nodes[0]);
+        }
+        Summary {
+            analysis: opt.inspect.then(|| inspect(b, &self.nodes[0])),
+            reply_names: reply_names(b, self.nodes[0].mask[1]),
+            root: self.nodes.swap_remove(0),
+            faints: self.faints,
+            edges: self.edges,
+            terminals: self.terminals,
+            depth: self.depth,
+        }
+    }
+}
+mod adaptive;
 fn simulate(
     b: &Battle,
     mask: Legal,
@@ -367,114 +528,11 @@ fn simulate(
     (limit, deadline): (usize, Option<Instant>),
     (predictable, observation): (bool, Option<&ViewCtx<'_>>),
 ) -> Option<Summary> {
-    let choices_for = |b: &Battle| {
-        let mut pair = choices(b);
-        if predictable {
-            pair[1] = habits::predictable(b, pair[1]);
-        }
-        pair
-    };
-    let mut legal = choices_for(b);
-    legal[0] &= mask;
-    if legal.contains(&0) {
+    let mut tree = Tree::new(b, mask, scorer, opt, observation, predictable, limit)?;
+    if !tree.advance(b, rng, scorer, opt, limit, deadline) {
         return None;
     }
-    let mut nodes = Vec::with_capacity(limit.clamp(16, 2048));
-    nodes.push(Node::new(legal, scorer.evaluate(b, observation)));
-    let mut solver = (opt.matrix && legal.iter().all(|actions| !actions.is_power_of_two()))
-        .then(|| matrix::Matrix::new(&nodes[0]));
-    let mut children: HashMap<Edge, usize> = HashMap::with_capacity(limit.min(2048));
-    let mut faints = [[0; 2]; N];
-    let mut edges = 0;
-    let mut terminals = 0;
-    let mut path = Vec::with_capacity(opt.depth);
-    let mut depth = 0;
-    let mut i = 0;
-    while i < limit {
-        if i > 0 && i % 4 == 0 && deadline.is_some_and(|end| Instant::now() >= end) {
-            break;
-        }
-        path.clear();
-        let mut state = b.fork(Seed::fast(rng.next_u32() as u64));
-        let mut n = 0;
-        let result = loop {
-            let node = &nodes[n];
-            let exploration = opt.exploration * ((node.visits + 1) as f32).sqrt();
-            let pair = if let Some(game) = solver.as_ref().filter(|_| n == 0) {
-                game.select(node, rng)
-            } else {
-                [
-                    node.select(0, exploration, n == 0),
-                    // Cover every legal action of our own at the root. On
-                    // the other side, optionally let the prior guide early
-                    // visits just as it does deeper in the tree.
-                    node.select(1, exploration, n == 0 && !opt.focus_replies),
-                ]
-            };
-            path.push((n, pair));
-            if !play(&mut state, pair) {
-                return None;
-            }
-            if n == 0 {
-                // Stop before exploring any continuation. A pivot can end
-                // this interval early and a double knockout increments both.
-                for (k, total) in faints[pair[0]].iter_mut().enumerate() {
-                    *total += u32::from(
-                        state.state().sides[k].total_fainted > b.state().sides[k].total_fainted,
-                    );
-                }
-            }
-            edges += 1;
-            if let Some(r) = state.result() {
-                terminals += 1;
-                break match r.winner {
-                    Some(SideId::P1) => 1.,
-                    Some(SideId::P2) => -1.,
-                    None => 0.,
-                };
-            }
-            let mask = choices_for(&state);
-            if mask.contains(&0) || mask == [1 << PASS; 2] {
-                return None;
-            }
-            let key = edge(n, pair, mask, &state);
-            if let Some(&id) = children.get(&key) {
-                if path.len() >= opt.depth {
-                    break nodes[id].value;
-                }
-                n = id;
-                continue;
-            }
-            let eval = scorer.evaluate(&state, None);
-            let v = eval.value;
-            // Bound memory independently of a long clock or a fixed run.
-            if nodes.len() < 80_000 {
-                children.insert(key, nodes.len());
-                nodes.push(Node::new(mask, eval));
-            }
-            break v;
-        };
-        depth = depth.max(path.len());
-        for &(idx, pair) in path.iter().rev() {
-            nodes[idx].record(pair, result);
-        }
-        if let Some(game) = &mut solver {
-            game.update(&nodes[0], path[0].1, result);
-        }
-        i += 1;
-    }
-    if let Some(game) = solver {
-        game.finish(&mut nodes[0]);
-    }
-    Some(Summary {
-        analysis: opt.inspect.then(|| inspect(b, &nodes[0])),
-        reply_names: reply_names(b, legal[1]),
-        root: nodes.swap_remove(0),
-        faints,
-        edges,
-        terminals,
-        depth,
-    })
+    Some(tree.finish(b, opt))
 }
 
 // Count actual root trials, excluding a waiting side during a replacement.
@@ -709,7 +767,47 @@ pub fn consider(pos: &Information<'_, '_>, opt: &Options, scorer: &dyn Scorer) -
         0
     };
     let threads = opt.threads.min(worlds);
+    let sample_world = |w: usize| {
+        let seed = pos
+            .seed
+            .wrapping_add((w as u64).wrapping_mul(0xa0761d6478bd642f));
+        let mut rng = BattleRng::new(Seed::fast(seed));
+        let draw = clues.as_ref().map(|posterior| crate::evidence::Draw {
+            posterior,
+            roster: roster.as_ref(),
+            strata: plan.as_ref().map(|samples| &samples[w]),
+        });
+        let mut b = sample::draw(ctx, &mut rng, pos.mid_turn, activations, draw).ok()?;
+        if pos.mid_turn {
+            sample::pivot(&mut b, ctx, &mut rng);
+        }
+        if b.request(SideId::P1) == Request::Wait {
+            return None;
+        }
+        let predictable = ((w + 1) * habitual / worlds) != (w * habitual / worlds);
+        Some((b, rng, predictable))
+    };
     let run = |lane: usize| {
+        if opt.adaptive {
+            let survivors = ctx
+                .sides
+                .iter()
+                .map(|s| s.team_size.saturating_sub(s.fainted) as usize)
+                .sum();
+            return adaptive::search(
+                (lane..worlds).step_by(threads),
+                sample_world,
+                adaptive::Plan {
+                    worlds,
+                    mask,
+                    end,
+                    ctx,
+                    survivors,
+                },
+                scorer,
+                opt,
+            );
+        }
         let mut output = vec![];
         for w in (lane..worlds).step_by(threads) {
             let left = (worlds - w).div_ceil(threads);
@@ -728,25 +826,9 @@ pub fn consider(pos: &Information<'_, '_>, opt: &Options, scorer: &dyn Scorer) -
                     None,
                 )
             };
-            let seed = pos
-                .seed
-                .wrapping_add((w as u64).wrapping_mul(0xa0761d6478bd642f));
-            let mut rng = BattleRng::new(Seed::fast(seed));
-            let draw = clues.as_ref().map(|posterior| crate::evidence::Draw {
-                posterior,
-                roster: roster.as_ref(),
-                strata: plan.as_ref().map(|samples| &samples[w]),
-            });
-            let Ok(mut b) = sample::draw(ctx, &mut rng, pos.mid_turn, activations, draw) else {
+            let Some((b, mut rng, predictable)) = sample_world(w) else {
                 continue;
             };
-            if pos.mid_turn {
-                sample::pivot(&mut b, ctx, &mut rng);
-            }
-            if b.request(SideId::P1) == Request::Wait {
-                continue;
-            }
-            let predictable = ((w + 1) * habitual / worlds) != (w * habitual / worlds);
             if let Some(summary) = simulate(
                 &b,
                 mask,
@@ -858,6 +940,39 @@ mod tests {
             let decision = pick(&runs, 5, true).unwrap();
             assert_eq!(decision["action"], desired, "{decision}");
             assert!(decision["terminal"].as_u64().unwrap() > 6_000);
+        }
+    }
+
+    #[test]
+    fn pausing_a_world_keeps_its_future_draws_and_statistics() {
+        let b = duel(m::DARK_PULSE, 120);
+        for matrix in [false, true] {
+            let opts = Options {
+                matrix,
+                inspect: true,
+                ..Options::default()
+            };
+            let mut rng = BattleRng::new(Seed::fast(701));
+            let original = simulate(
+                &b,
+                5,
+                &mut rng,
+                &Heuristic,
+                &opts,
+                (700, None),
+                (false, None),
+            )
+            .unwrap();
+            let mut rng = BattleRng::new(Seed::fast(701));
+            let mut tree = Tree::new(&b, 5, &Heuristic, &opts, None, false, 16).unwrap();
+            for n in [1, 13, 100, 586] {
+                assert!(tree.advance(&b, &mut rng, &Heuristic, &opts, n, None));
+            }
+            let repeated = tree.finish(&b, &opts);
+            assert_eq!(original.analysis, repeated.analysis);
+            assert_eq!(original.faints, repeated.faints);
+            assert_eq!(original.edges, repeated.edges);
+            assert_eq!(original.terminals, repeated.terminals);
         }
     }
 
