@@ -30,6 +30,16 @@ The top choice can win without scoring an immediate knockout. A safer attack, a 
 
 <img src="showdown-details.png" width="338" alt="The expanded panel compares immediate faint counts for both sides and lists the most tested opposing moves">
 
+## Battle history
+
+Open the extension and choose **Battle history**. Enable **Save results on this device** before connecting. After a two-player match ends, open the page again or choose **Refresh**. Filter by format or choose **Advice only** or **AI sent an order**. The cards and latest 30 results follow those filters. Win rate counts wins divided by all games shown, including ties.
+
+The extension keeps up to 200 summaries in this browser profile. Each one has a timestamp, format, result, turn count, number of requests with a suggestion or sent order, and first and last available estimates. Repeated advice on the same request counts once. Counts cover the connection, even for matches joined in progress. Turns cover the public battle log. A sent order can be canceled in Showdown. A recorded game can include human decisions. Use [controlled local comparisons](results.md) to assess playing strength.
+
+Recording starts off. It skips private windows, practice, multi-player seats beyond two, sessions with no advice or orders and battles that disconnect before a result. If the account, seat or final winner is ambiguous, no result is saved. The log, URL, room ID, team, individual moves, chat and player names stay out of the summary.
+
+Turn off recording to keep earlier summaries without adding new ones. **Clear history** removes all stored summaries after confirmation. Either action invalidates existing recording sessions, even if you immediately re-enable the setting. Reconnect to record a new match. No data is sent to a training service.
+
 ## What runs where
 
 - The Manifest V3 extension asks for `activeTab`, `scripting` and `nativeMessaging`. It has no persistent website host grant. A toolbar action selects one top-level tab. An isolated script displays the panel. The [page adapter](../extension/showdown.js) reads the focused room of the current or classic official client and checks the official server, player identity and request. It does not log in, enter chat, choose an opponent or start a match.
@@ -104,3 +114,9 @@ You can connect on a later turn. The helper reconstructs the position from the h
 Using the packaged OU build, Chrome joined an offline OU game as P2 on turn 9 with 125 earlier events. Edge joined the classic client on turn 8 of a Random Battle as P1 with 89 earlier events. Both used guided search, displayed alternatives and submitted exactly one legal order before pausing. The test deliberately started each request counter above 100.
 
 The updated Edge 159 run on the current client connected as P2 on OU turn 9 with 125 earlier events. It verified release on reload, reconnected, and completed the match on turn 15. The engine made nine legal decisions, including two forced replacements and one Tera. There were no corrected requests.
+
+### Checking the result history
+
+Use the offline browser commands above and pass `--history` for a full match. The test uses an isolated profile. It checks that recording starts off and confirms the stored result against the local referee. The Chromium test filters the table, verifies that disabling and re-enabling does not revive a pending record, and clears the data.
+
+The packaged extension recorded an OU game on the current client as P1 in Chrome and as P2 in both Edge and Firefox. Edge joined on turn seven. Brave recorded a Random Battle as P2 using the classic client. Those four offline games covered 75 accepted orders. A second Chrome run exercised the opt-in controls together with the spectator, cancellation and reload checks, with 29 accepted orders. These checks measure integration and privacy.

@@ -3,11 +3,15 @@
 > [!WARNING]
 > **Unauthorized online automation can get your account banned.** Follow [Showdown’s bot policy](https://www.smogon.com/forums/threads/initial-policy-on-bots.3789528/), register your bot as required and respect opponent consent. Never use AI help in tournaments or other prohibited matches. The extension does not check your registration. You are responsible for permission before using suggestions or automated play.
 
-**Battle Studio** brings a local battle AI to your selected [Pokémon Showdown](https://play.pokemonshowdown.com/) tab. [Install the Mac companion](docs/mac.md), open the extension in your battle and choose **Connect to battle**. The browser starts the AI on your Mac. There is no separate Showdown server to run. Training is focused on **Gen 9 OU**. The engine also supports Random Battles and [other battle formats](docs/formats.md), including doubles, triples and four-player matches.
+**Battle Studio** brings a local battle AI to your selected [Pokémon Showdown](https://play.pokemonshowdown.com/) tab. [Install or update the Mac companion](docs/mac.md), open the extension in your battle and choose **Connect to battle**. The browser starts the AI on your Mac. There is no separate Showdown server to run. Training is focused on **Gen 9 OU**. The engine also supports Random Battles and [other battle formats](docs/formats.md), including doubles, triples and four-player matches.
 
 <img src="docs/showdown-panel.png" alt="The Battle Studio extension in a Gen 9 OU match shows a recommended move, alternatives, simulated replies and manual controls" width="338">
 
 Use **Suggest** for advice or **Suggest each turn** to keep it current without submitting anything. **Play one turn** submits the current decision and pauses. **Autoplay** is off until you enable it and stays with that seat in that tab. Press **Escape** or **Pause** to take over. **Stop** releases the connection. [See how the extension handles your battle](docs/website.md).
+
+Before a battle, [review a Gen 9 OU team](docs/mac.md#review-a-gen-9-ou-team) from the extension. Paste a Showdown export to check legality, coverage, entry damage and Speed. Change the Tera user to see how the matchup changes.
+
+To track completed games, open **[Battle history](docs/website.md#battle-history)** before connecting. Recording is off by default. You can filter summaries by format and whether the AI sent orders.
 
 All automated tests, training and benchmarks use local simulations. **Local practice** is optional.
 
@@ -17,9 +21,11 @@ All automated tests, training and benchmarks use local simulations. **Local prac
 
 **Gen 9 OU** uses a [dedicated policy](models/ou/) trained by playing both sides of local matches. The packaged checkpoint learned from 43,008,000 positions and won [1,972 of 2,048 development games](benchmarks/stage-6/ou/learning/) against Pikapro’s Simple player without search. In a separate [local Showdown experiment](benchmarks/stage-6/ou/guidance/), adding guidance from the earlier Random Battle models to OU search won 1,294 of 2,000 games against plain search (64.70%, paired 95% interval 62.70–66.60%). The two tests used different opponents and engines.
 
+Against [Metamon Alakazam in Gen 9 OU](benchmarks/stage-6/ou/public/), the earlier search engine won **1,177 of 2,000 games** (58.85%, paired 95% interval 56.80–60.85%) with both sides using a soft 100 ms target. This CPU configuration used a strict legal-action mask and random leads for Alakazam. Neither player needed a fallback. Pokerus remains unverified.
+
 An [experimental search setting](benchmarks/stage-6/ou/guidance/#focused-replies-with-a-100-ms-target) gives more attention to likely replies. With the same OU policy and soft 100 ms target on both sides, it won **1,200 of 2,000 games** against the earlier standard search (60.00%, paired 95% interval 58.05–61.90%). That setting remains under review.
 
-**69.85% against Foul Play.** The guided player won [1,397 of 2,000 Gen 9 Random Battles](benchmarks/stage-5/foul/summary.json) with no ties or fallback choices. The paired 95% interval was **67.95–71.85%**. Each player had a soft 100 ms target on the same CPU. Median time was 98.60 ms for guided search and 92.08 ms for Foul Play. See [the comparison](benchmarks/stage-5/#guided-search-against-foul-play) for overruns, rules and limitations.
+**69.85% against Foul Play.** The guided player won [1,397 of 2,000 Gen 9 Random Battles](benchmarks/stage-5/foul/summary.json) with no ties or fallback choices. The paired 95% interval was **67.95–71.85%**. Each player had a soft 100 ms target on the same CPU. Median time was 98.60 ms for guided search and 92.08 ms for Foul Play. See [the comparison](benchmarks/stage-5/#guided-search-against-foul-play) for overruns, rules and limitations. At a [one-second target](benchmarks/stage-5/timed/#foul-play), guided search won 1,290 of 2,000 games (64.50%). Counting all three opponent fallback games as losses gives 64.35%.
 
 In [6,000 seat-swapped battles](benchmarks/stage-5/README.md), the learned player with search won **1,109 of 2,000 against search alone** (55.45%, paired 95% interval 53.40–57.45%) and **1,367 of 2,000 against the neural policy alone** (68.35%, 66.40–70.25%). The neural policy by itself won 38.85% against search. The hybrid was the strongest of those three at the tested 100 ms target. A [wider policy](benchmarks/stage-5/policy-upgrade/) later won 56.10% against the original in 4,000 games without search. With search, the two policies split 2,000 games evenly. The report includes the training logs, calibration errors, prediction accuracy and every paired outcome.
 
