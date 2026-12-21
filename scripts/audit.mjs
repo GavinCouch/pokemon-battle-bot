@@ -6,12 +6,14 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { gunzipSync } from 'node:zlib';
 import battle from '../dist/src/battle.js';
+import study from '../dist/src/research-trace.js';
 import stats from '../dist/src/statistics.js';
 
 const dir = process.argv[2];
 assert(dir, 'Pass a complete --keep all --trace benchmark directory');
 const summary = JSON.parse(readFileSync(join(dir, 'summary.json')));
 const read = path => JSON.parse(gunzipSync(readFileSync(path)));
+const planning = process.argv.includes('--planning') ? new study.PlanningTrace() : null;
 const rows = readFileSync(join(dir, 'pairs.jsonl'), 'utf8').trim().split('\n').map(x => JSON.parse(x));
 const reasons = {}, fallbackReasons = [{}, {}], losses = [], fallbackRecords = [];
 const cal = Array.from({ length: 10 }, () => ({ n: 0, predicted: 0, actual: 0 }));
@@ -49,6 +51,7 @@ function auditGame(seed, swap, actual) {
   const points = [];
   let t = g.next(), index = 0, at = 0, last = [];
   while (!t.done) {
+    planning?.decision(t.value, trace.slice(index, index + t.value.length), side, log.unavailable > 0);
     const actions = t.value.map(o => {
       const item = trace[index];
       const d = item.decision;
@@ -125,4 +128,10 @@ assert.equal(fallbackRecords.reduce((n, r) => n + r.opponent, 0), summary.player
 writeFileSync(join(dir, 'fallbacks.jsonl'), fallbackRecords.map(r => JSON.stringify(r) + '\n').join(''));
 writeFileSync(join(dir, 'audit.json'), JSON.stringify(report, null, 2) + '\n');
 writeFileSync(join(dir, 'losses.jsonl'), losses.map(row => JSON.stringify(row)).join('\n') + '\n');
+if (planning) {
+  const result = {format: summary.format, revision: summary.revision, seed: summary.seed, ...planning.report()};
+  assert.equal(result.playerA.decisions,summary.playerA.decisions);
+  assert.equal(result.playerB.decisions,summary.playerB.decisions);
+  writeFileSync(join(dir,'planning.json'), JSON.stringify(result,null,2)+'\n');
+}
 console.log(report);

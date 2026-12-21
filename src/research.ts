@@ -1,3 +1,4 @@
+import { stability } from './stability';
 // Local experiment records only. Never run a player command from a report.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -246,11 +247,11 @@ export function review(block: Registry, id: string, base: string) {
   const load = (tag:string) => verifyRun(block,tag,join(base,tag));
   if (id==='teams') {
     const a = load('teams-selected'), b = load('teams-evolved');
-    return {id, ...matchedComparison(a.rows,b.rows), verdict:verdict(a,b)};
+    return {id, ...matchedComparison(a.rows,b.rows), stability:stability(b.rows,a.rows), verdict:verdict(a,b)};
   }
   const trial = load(id);
   assert(!trial.team, 'Review the two team arms together as teams');
-  return { id, ...trial.result, verdict:verdict(trial) };
+  return { id, ...trial.result, stability:stability(trial.rows), verdict:verdict(trial) };
 }
 
 if (require.main === module) {
