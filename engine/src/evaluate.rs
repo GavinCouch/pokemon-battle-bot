@@ -268,17 +268,24 @@ pub(crate) struct Analysis<'a> {
     reserves: [[Option<Reserve>; 6]; 2],
 }
 
-impl<'a> Analysis<'a> {
-    pub fn new(b: &'a Battle) -> Self {
+impl Field {
+    pub(crate) fn from_battle(b: &Battle) -> Self {
         let s = &b.state().sides;
         let f = &b.state().field;
-        let field = Field {
+        Self {
             weather: f.weather,
             terrain: f.terrain,
             trick: f.trick_room_turns > 0,
             guards: std::array::from_fn(|k| C::ALL.map(|c| s[k].conditions.turns(c))),
             lost: std::array::from_fn(|k| s[k].total_fainted),
-        };
+        }
+    }
+}
+
+impl<'a> Analysis<'a> {
+    pub fn new(b: &'a Battle) -> Self {
+        let s = &b.state().sides;
+        let field = Field::from_battle(b);
         let current = std::array::from_fn(|k| unit(&s[k].team[0], k));
         let hits = std::array::from_fn(|k| best(&field, &current[k], &current[1 - k]));
         Self {

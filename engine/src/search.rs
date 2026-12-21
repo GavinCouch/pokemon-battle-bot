@@ -1,5 +1,6 @@
 //! Simultaneous-move Monte Carlo search. Each information sample gets an
 //! independent tree. Actions are compared over the same set of samples.
+mod finish;
 mod habits;
 /// Planned number of samples in which the opponent repeats attacks.
 pub fn attack_samples(history: &[String], foe: SideId, worlds: usize) -> usize {
@@ -27,6 +28,7 @@ pub struct Options {
     pub depth: usize,
     pub exploration: f32,
     pub focus_replies: bool,
+    pub finishing_lines: bool,
     pub inspect: bool,
     pub hints: bool,
     pub speed: bool,
@@ -45,6 +47,7 @@ impl Default for Options {
             depth: 18,
             exploration: 0.48,
             focus_replies: false,
+            finishing_lines: false,
             inspect: false,
             hints: false,
             speed: false,
@@ -62,6 +65,10 @@ impl Options {
         let mut o = Self::default();
         let mut args = args.iter();
         while let Some(flag) = args.next() {
+            if flag == "--finishing-lines" {
+                o.finishing_lines = true;
+                continue;
+            }
             if flag == "--habits" {
                 o.habits = true;
                 continue;
@@ -445,7 +452,10 @@ fn simulate(
                 n = id;
                 continue;
             }
-            let eval = scorer.evaluate(&state, None);
+            let mut eval = scorer.evaluate(&state, None);
+            if opt.finishing_lines {
+                eval.value = finish::adjust(&state, eval.value);
+            }
             let v = eval.value;
             // Bound memory independently of a long clock or a fixed run.
             if nodes.len() < 80_000 {
@@ -799,7 +809,7 @@ mod tests {
         },
     };
 
-    fn duel(foe_move: MoveId, spa: u16) -> Battle {
+    pub(super) fn duel(foe_move: MoveId, spa: u16) -> Battle {
         let our = PokemonSet::new(MEW).with_moves(&[m::HIGH_JUMP_KICK, m::BRICK_BREAK]);
         let foe = PokemonSet::new(MEW).with_moves(&[foe_move]);
         let mut format = Format::gen9_random_battle();
