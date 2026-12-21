@@ -353,6 +353,7 @@ export async function checkShowdown({ ctx, page, values, popup, until, faults })
     assert.equal((await moves()).length, 1, 'Suggestion submitted a choice');
     if (capture) await panel.screenshot({ path: join(capture, 'turn.png') });
     if (values['expect-details']) {
+      assert((await panel.locator('.comparison').innerText()).length > 15);
       const details = panel.locator('details');
       const summary = details.locator('summary');
       assert.match(await summary.innerText(), /Search details · .+ simulations/);
