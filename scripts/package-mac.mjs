@@ -111,4 +111,9 @@ const zip = join(out, 'Battle-Studio-' + process.arch + '.zip');
 command('ditto', ['-c', '-k', '--keepParent', app, zip]);
 const sha = createHash('sha256').update(readFileSync(zip)).digest('hex');
 writeFileSync(zip + '.sha256', sha + '  Battle-Studio-' + process.arch + '.zip\n');
-console.log('Packaged', zip, sha);
+const installer = readFileSync('mac/install.command.in', 'utf8')
+  .replace('@ARCH@', process.arch).replace('@SHA256@', sha);
+const target = join(out, 'Install or Update.command');
+writeFileSync(target, installer, { mode: 0o755 });
+command('/bin/zsh', ['-fn', target]);
+console.log('Packaged', zip, sha, target);
