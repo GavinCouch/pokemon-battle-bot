@@ -51,9 +51,14 @@ The last score improves over the parent in this comparison. The same development
 
 An [otherwise identical training run](../../../benchmarks/research/population/control-config.json) uses copies of the latest frozen player in all 224 opponent slots. Drop the `--population` flag and its three paths from the training command and use `--out runs/population-a-control`. Against this [matched control](../../../benchmarks/research/population/controls.jsonl) at update 500, the population player scored 49.68% [48.30, 51.06] with 2,034 wins, 2,060 losses and two cuts. This test did not establish an advantage for using older opponents.
 
+At update 4,000 the [control](../../../models/research/control-4000.safetensors) had the same 43,008,000 training samples as the population player. The [control run](../../../benchmarks/research/population/control-training.jsonl) finished 600,062 games and cut 681 short. The population run finished 604,841 with 708 cuts. The two players received the same number of updates. Their games differed in length.
+
+In 2,048 pairs on a second seed block the population player scored **49.83%** [48.47, 51.18] against the matched control with 2,039 wins, 2,053 losses and four cuts scored as half. We saw no clear improvement over rolling opponents alone. These are native policy-only development games. The independent local Showdown comparisons use search and different opponents. The control also [played the Simple policy](../../../benchmarks/research/population/control-development.jsonl) during training.
+
 ```sh
 python learning/compare.py runs/ppo-ou-a/step-2100.safetensors models/research/population-4000.safetensors --ou-dev runs/ou-dev.json.gz --pairs 2048 --threads 1 --batch 512 --seed 74565700 --device cpu
 python learning/compare.py runs/population-a-control/step-500.safetensors models/research/population.safetensors --ou-dev runs/ou-dev.json.gz --pairs 2048 --threads 1 --batch 512 --seed 74568000 --device cpu
+python learning/compare.py models/research/control-4000.safetensors models/research/population-4000.safetensors --ou-dev runs/ou-dev.json.gz --pairs 2048 --threads 1 --batch 512 --seed 74568001 --device cpu
 ```
 
 ## Comparison with main
