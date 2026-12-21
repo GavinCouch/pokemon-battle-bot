@@ -1,0 +1,67 @@
+{
+  "format": "gen9ou",
+  "gen": 9,
+  "mod": "gen9",
+  "gameType": "singles",
+  "name": "[Gen 9] OU",
+  "revision": "fffbaec21d70695badea6bdf6b6c2d2747c56954",
+  "checkedAt": "2026-12-20T17:14:53.857Z",
+  "usage": {
+    "format": "gen9ou",
+    "month": "2026-11",
+    "cutoff": 1695
+  },
+  "seed": 8202240,
+  "pairs": 1000,
+  "workers": 1,
+  "budgetMs": 100,
+  "restoredGames": 1441,
+  "resumeCheckedAt": null,
+  "secondsIncludingInterruptions": 32421.373,
+  "playerA": {
+    "name": "search",
+    "decisions": 84517,
+    "medianMs": 107.812,
+    "p95Ms": 207.099,
+    "maxMs": 672.866,
+    "overBudget": 67275,
+    "fallbacks": 0,
+    "nodes": 1323583576
+  },
+  "playerB": {
+    "name": "alakazam-strict",
+    "decisions": 86536,
+    "medianMs": 128.029,
+    "p95Ms": 768.507,
+    "maxMs": 14824.956,
+    "overBudget": 48628,
+    "fallbacks": 0,
+    "nodes": 0
+  },
+  "games": 2000,
+  "wins": 1177,
+  "ties": 0,
+  "losses": 823,
+  "score": 0.5885,
+  "margin": 0.177,
+  "score95": [
+    0.568,
+    0.6085
+  ],
+  "margin95": [
+    0.136,
+    0.217
+  ],
+  "replicates": 10000,
+  "degenerate": false,
+  "aheadPairs": 320,
+  "evenPairs": 537,
+  "behindPairs": 143,
+  "verifiedReplays": 2000,
+  "turns": 72674,
+  "unavailable": 0,
+  "cpu": "Apple M5 Pro",
+  "node": "v26.10.0",
+  "nodePeakKiB": 188464,
+  "wallSeconds": 11914.537
+}

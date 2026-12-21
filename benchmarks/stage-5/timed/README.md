@@ -4,6 +4,7 @@ These are local Gen 9 Random Battles. The two players exchange seats on each of 
 
 | Opponent | Target | Wins | Ties | Losses | Score and paired 95% interval | Median ms | 95th percentile ms |
 | --- | ---: | ---: | ---: | ---: | --- | --- | --- |
+| [Foul Play](foul/summary.json) | 1,000 ms | 1,290 | 0 | 710 | 64.50% [62.55%, 66.40%] | 1,011.07 / 1,211.98 | 1,149.45 / 1,619.92 |
 | [FutureSightBot](futuresight/summary.json) | 500 ms | 1,967 | 0 | 33 | 98.35% [97.75%, 98.85%] | 507.40 / 27.80 | 593.31 / 210.06 |
 | [Chronoquazicalar](chrono/summary.json) | 1,000 ms | 1,966 | 0 | 34 | 98.30% [97.75%, 98.85%] | 1,018.51 / 26.02 | 1,162.79 / 1,111.09 |
 
@@ -51,4 +52,26 @@ PYTHONHASHSEED=0 npm run benchmark -- --a guided --b chrono --pairs 1000 --seed 
 node scripts/audit.mjs runs/chrono
 node scripts/parity.mjs --replays runs/chrono --save
 node scripts/check-native.mjs --replays runs/chrono --save
+```
+
+## Foul Play
+
+In this one-second comparison the [guided search build](https://github.com/GavinCouch/pokemon-battle-bot/tree/2ae3190/engine) used the same actor, value model and stratified samples as above. The [Foul Play adapter](../../../bench/README.md) used one search worker with Terastallization enabled. These results apply to Random Battle. See the [100 ms comparison](../foul/) for a different time budget.
+
+- Guided search won both seats in 378 pairs, split 534 and lost both in 88. It exceeded the target in 55,635 of 69,617 decisions. Foul Play exceeded it in 68,455 of 70,876. The same M5 Pro ran other workloads.
+- Our player needed no fallback. In three games Foul Play's adapter picked the first legal Revival Blessing target. Giving all three to Foul Play leaves [1,287 wins](foul/audit.json), **64.35%** [62.40, 66.25]. Removing the three affected pairs altogether leaves 1,287 wins in 1,994 games.
+- The [referee](foul/parity.json) reproduced 679,852 public messages over 61,322 turns including 53 corrected orders. The [state audit](foul/native.json) covered 69,617 requests, 394,929 types, 639 boosts and 336 hidden-data checks.
+
+[Pairs](foul/pairs.jsonl) · [Fallbacks](foul/fallbacks.json) · [Losses](foul/losses.jsonl) · [Calibration](foul/calibration.json)
+
+Use the same engine build as above and the [local opponent setup](../../../bench/README.md). Substitute the paths of the Python environment and source tree.
+
+```sh
+PYTHONHASHSEED=0 npm run benchmark -- --a guided --b foul --pairs 1000 --seed 52110000 \
+  --a-command '["runs/guided-2ae3190","--worlds","16","--policy","models/random/policy.safetensors","--value","models/random/value.safetensors","--stratified"]' \
+  --b-command '["runs/opponents/foul-env/bin/python","bench/foul_play.py","runs/opponents/foul-play"]' \
+  --workers 4 --budget 1000 --keep all --trace --out runs/foul
+node scripts/audit.mjs runs/foul
+node scripts/parity.mjs --replays runs/foul --save
+node scripts/check-native.mjs --replays runs/foul --save
 ```
