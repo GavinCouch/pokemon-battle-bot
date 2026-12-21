@@ -265,7 +265,7 @@
         }
         names.title = bar.title = 'Share of explored replies, including moves sampled to test the downside.';
         if (result.details) {
-          const details = element(replies, 'details');
+          const details = element(replies, 'details', '', 'search');
           const { simulations, moves } = result.details;
           element(details, 'summary', 'Search details · ' + simulations.toLocaleString() + ' simulations');
           if (result.explanation) element(details, 'p', result.reason);
@@ -302,6 +302,20 @@
           }
           element(details, 'p', 'These are possibilities, including Tera. Your opponent may have a different set.');
         }
+      }
+      if (result.closing) {
+        const { remaining, line, cover } = result.closing;
+        const plan = element(replies, 'details', '', 'closing');
+        element(plan, 'summary', 'Endgame plan · ' + remaining + (remaining === 1 ? ' foe left' : ' foes left'));
+        if (line) {
+          element(plan, 'h4', 'Finishing attack');
+          element(plan, 'p', line);
+        }
+        if (cover) {
+          element(plan, 'h4', 'Defensive cover');
+          element(plan, 'p', cover);
+        }
+        element(plan, 'p', 'Based on typing alone. Check HP, Speed, PP, abilities, items and possible Tera before committing.');
       }
     }
     async function decide(intent) {

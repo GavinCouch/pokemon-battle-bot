@@ -354,7 +354,7 @@ export async function checkShowdown({ ctx, page, values, popup, until, faults })
     if (capture) await panel.screenshot({ path: join(capture, 'turn.png') });
     if (values['expect-details']) {
       assert((await panel.locator('.comparison').innerText()).length > 15);
-      const details = panel.locator('details');
+      const details = panel.locator('details.search');
       const summary = details.locator('summary');
       assert.match(await summary.innerText(), /Search details · .+ simulations/);
       const first = details.locator('.trial').first();
@@ -378,6 +378,24 @@ export async function checkShowdown({ ctx, page, values, popup, until, faults })
       }
       assert(await details.evaluate(el => el.scrollWidth <= el.clientWidth));
       if (capture) await panel.screenshot({ path: join(capture, 'details.png') });
+      await summary.click();
+      const { closingPlan } = require('../dist/src/companion/closing.js');
+      const goal = format === 'gen9ou' && closingPlan(current().view);
+      const panelGoals = panel.locator('details.closing');
+      assert.equal(await panelGoals.count(), Number(!!goal));
+      if (goal) {
+        const title = panelGoals.locator('summary');
+        assert.match(await title.innerText(),new RegExp('Endgame plan · ' + goal.remaining + ' foe'));
+        await title.click();
+        const notes = await panelGoals.innerText();
+        for (const text of [goal.line,goal.cover].filter(Boolean)) assert(notes.includes(text));
+        assert(notes.includes('typing alone'));
+        assert(await panelGoals.evaluate(el => el.scrollWidth <= el.clientWidth));
+        if (capture) await panel.screenshot({ path: join(capture, 'endgame.png') });
+        console.log('Checked OU finishing attack and cover against the public view.');
+        await title.click();
+      }
+      await summary.click();
       const size = page.viewportSize();
       await page.setViewportSize({ width: 1170, height: 630 });
       // Resize may trigger history.replaceState on the selected URL.

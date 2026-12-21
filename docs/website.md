@@ -30,6 +30,12 @@ After a manual or partial choice, finish or cancel the decision in Showdown. Rec
 
 Open **Search details** to compare the immediate risks of up to three choices. **Our side** and **Foe** show the share of trials in which at least one Pokémon on that side fainted before the next input from either player. A double knockout counts in both columns. A pivot or forced switch can stop the count partway through a turn. Hover over a percentage for the underlying counts. A low trial count makes a percentage especially uncertain.
 
+**Endgame plan in Gen 9 OU.** Open this section under a suggestion to see an attack for later turns and which remaining opponent resists it. The panel checks your team’s moves against previewed species, removes fainted Pokémon and updates the matchups after Tera. When a surviving foe has shown an attack that hits one teammate super effectively and only one teammate resists it or is immune, the panel names that defender. It flags when the defender's Tera would sacrifice that protection.
+
+<img src="ou-endgame.png" alt="Gen 9 OU panel showing a possible closing line with Iron Valiant’s Close Combat against the six remaining opponents" width="338">
+
+These are type matchups. HP, Speed, abilities, items, PP, damage rolls and an unrevealed Tera can change the outcome. The tracker prefers attacks with at most one resistance or immunity. It skips incomplete previews, possible disguises and transformations. It may stay hidden when no line qualifies. The notes are computed after the engine chooses a move. They do not change its play or send extra orders.
+
 The top choice can win without scoring an immediate knockout. A safer attack, a switch or a setup move may leave a better position. Search allocates different numbers of trials and tests different replies for each choice, so the columns describe the explored lines. The panel also lists the opposing moves tested most often. A move keeps its name when used with Tera. The panel counts root choices across all sampled teams and our candidate actions, even when a knockout would prevent the reply. A high count means the search spent time on that possibility. Only moves actually shown in the battle log are confirmed.
 
 <img src="showdown-details.png" width="338" alt="The expanded panel compares immediate faint counts for both sides and lists the most tested opposing moves">
