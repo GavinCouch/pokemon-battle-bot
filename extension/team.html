@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Team review · Battle Studio</title>
+<link rel="stylesheet" href="team.css">
+<script defer src="team.js"></script>
+</head>
+<body>
+<header><div><i aria-hidden="true"></i>Battle Studio</div><span>GEN 9 OU</span></header>
+<main>
+  <aside>
+    <h1>Team review</h1>
+    <p>Paste an export from the Showdown teambuilder. Your team stays on this Mac.</p>
+    <label for="sets">Team export</label>
+    <textarea id="sets" spellcheck="false" maxlength="12000" placeholder="Paste one to six Pokémon here…"></textarea>
+    <div class="buttons"><button id="check">Analyze team</button><button id="example" class="quiet">Try example</button></div>
+    <p id="notice" role="status"></p>
+    <p class="small">This page uses the installed Mac helper. It does not read your battle tabs or save pasted teams.</p>
+    <p class="warning"><b>Unauthorized online automation can get you banned.</b> Follow Showdown’s rules and only use assistance where permitted.</p>
+  </aside>
+  <section id="empty"><div class="bars" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b><b></b></div>
+    <h2>Find weaknesses before you play</h2><p>See type matchups, switch options, entry damage and Speed. Select a Tera user to compare the lineup before and after.</p></section>
+  <section id="analysis" hidden>
+    <div class="heading"><h2>Defensive coverage</h2><label for="tera">Tera user</label><select id="tera"></select></div>
+    <div id="warnings"></div>
+    <section class="panel">
+      <div class="legend"><span>Incoming type</span><b class="bad">Weak</b><b class="flat">Neutral</b><b class="good">Resists</b><b class="immune">Immune</b></div>
+      <div class="scroll"><table id="matrix" aria-label="Incoming type effectiveness"></table></div>
+      <div id="findings" aria-live="polite"></div>
+    </section>
+    <h2>Switches &amp; speed</h2>
+    <section class="panel scroll"><table id="members" aria-label="Team breakdown"></table></section>
+    <h2>Team tools</h2>
+    <dl id="tools"></dl>
+    <details><summary>What these numbers cover</summary>
+      <p>Multipliers estimate a typical incoming move on a neutral field with the listed items intact. They include the type chart, common immunities and selected damage-reducing abilities. Opposing abilities, weather, special moves and most item effects can change the result. A resistance alone does not guarantee a safe switch.</p>
+      <p>The attack list checks move types against a single defensive type, including Freeze-Dry against Water. Speed includes EVs, IVs, nature, level and Choice Scarf. Rock damage estimates a future entry before rounding and includes Magic Guard and Heavy-Duty Boots. The tools list checks common moves.</p>
+      <p id="revision"></p>
+    </details>
+  </section>
+</main>
+</body>
+</html>
