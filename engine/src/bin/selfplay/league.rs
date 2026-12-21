@@ -26,6 +26,8 @@ struct Job {
     batch: usize,
     threads: usize,
     seed: u64,
+    #[serde(default)]
+    validate_only: bool,
     updates: usize,
     stop: usize,
     goal: u64,
@@ -44,7 +46,8 @@ impl Job {
             || !(1..=64).contains(&self.threads)
             || !(8..=8192).contains(&self.batch)
             || !(2..=12).contains(&self.archive.len())
-            || !(1..=1_000_000).contains(&self.updates)
+            || !(1..=12_000_000).contains(&self.updates)
+            || self.updates.checked_mul(self.batch).is_none()
             || self.save == 0
             || self.report == 0
             || self.refresh == 0
@@ -387,6 +390,13 @@ pub(super) fn run(input: &Path) -> Result<()> {
     if let Some(path) = &job.resume {
         learner.restore(&job, &mut rivals, path)?;
         config.policy.set_head(&learner.weights)?;
+    }
+    if job.validate_only {
+        println!(
+            "{}",
+            json!({"validated":true,"update":learner.update,"games":learner.totals.games})
+        );
+        return Ok(());
     }
     let start = Instant::now();
     let prior = learner.totals.games;
