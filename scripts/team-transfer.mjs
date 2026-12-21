@@ -11,12 +11,48 @@ const { testFixture, ouTeam } = require('../dist/src/formats.js');
 const { matchedComparison, pairedStats } = require('../dist/src/statistics.js');
 const { REVISION } = require('../dist/src/data.js');
 const { Teams, Dex } = require('#showdown');
-const [original, candidate, raw, pilot] = process.argv.slice(2);
+const { match } = require('../dist/src/battle.js');
+const [original, candidate, raw, option] = process.argv.slice(2);
+const inspect = option === '--inspect-traps', pilot = option==='--pilot'?option:undefined;
+assert(!option || inspect || pilot);
 assert(original && candidate && raw && (!pilot || pilot === '--pilot'));
 const command = JSON.parse(raw);
 assert(Array.isArray(command) && command.length > 0 && command.every(v=>typeof v === 'string'));
 const hashes = Object.fromEntries(command.filter(v=>v.includes('/')).map(v=>[v,hash(readFileSync(v))]));
 const get = (dir,name) => JSON.parse(readFileSync(join(dir,name),'utf8'));
+
+// Keep the original zero-correction check for direct replication. The
+// diagnostic mode replays all affected games and separately omits both
+// arms of each affected pair. No match is reassigned a different winner.
+const traps=[];
+function checkTraps(replay,side,pool) {
+  const {seed,players,format,fixture,inputs}=replay;
+  const game=match(seed,players,format,fixture);
+  const previous={p1:0,p2:0},last={};
+  const begin=traps.length;
+  let i=0,step=game.next();
+  while(!step.done) {
+    const orders=step.value.map(({side:seat,view,legal})=>{
+      const [id,order]=inputs[i++];
+      assert.equal(id,seat);
+      assert(legal.includes(order));
+      for(const event of view.events.slice(previous[seat])) {
+        if(!event.startsWith('|error|[Unavailable choice]'))continue;
+        assert(last[seat]?.startsWith('switch ') && !legal.includes(last[seat]));
+        assert(view.request.active?.[0]?.trapped);
+        traps.push({pool,seed,side,player:seat===side?'lineup':'opponent'});
+      }
+      previous[seat]=view.events.length;
+      last[seat]=order;
+      return order;
+    });
+    step=game.next(orders);
+  }
+  assert.equal(i,inputs.length);
+  assert.equal(traps.length-begin,replay.unavailable);
+  assert.equal(replay.winner,step.value.winner);
+  assert.deepEqual(replay.events,step.value.events);
+}
 
 function load(dir,pool) {
   const s = get(dir,'summary.json'), run = get(dir,'run.json');
@@ -26,7 +62,7 @@ function load(dir,pool) {
   assert.equal(s.pool, pool);
   assert.equal(s.verifiedReplays,2*pairs);
   assert.equal(s.playerA.fallbacks+s.playerB.fallbacks,0);
-  assert.equal(s.unavailable,0);
+  if (!inspect) assert.equal(s.unavailable,0);
   assert.equal(run.checkedAt,s.checkedAt);
   if (!pilot) {
     assert.equal(pairs,PAIRS);
@@ -36,7 +72,7 @@ function load(dir,pool) {
       assert.deepEqual([x.format,x.revision,x.seed,x.games],[format,revision,seed,2*pairs]);
     }
     assert.equal(replay.mismatches,0);
-    assert.equal(replay.rejections,0);
+    assert.equal(replay.rejections,s.unavailable);
     assert.equal(privateCheck.requests,s.playerA.decisions-s.games);
   }
   const spec = name => ({name,command,budgetMs});
@@ -54,10 +90,13 @@ function load(dir,pool) {
       const replay=JSON.parse(gunzipSync(readFileSync(path)));
       assert.deepEqual(replay.fixture,testFixture(p.seed,pool,seat===1));
       assert.deepEqual([replay.format,replay.revision,replay.seed,replay.players[side]],[format,revision,p.seed,'search']);
-      assert.equal(game.score,replay.winner?Number(replay.winner===side):.5);
+      assert.equal(game.unavailable,replay.unavailable);
+      if(inspect && game.unavailable) checkTraps(replay,side,pool);
+      assert.equal(game.score,replay.winner==='tie'?.5:Number(replay.winner===side));
       assert.equal(game.turns,replay.turns);
     }
   }
+  assert.equal(rows.reduce((n,r)=>n+r.games[0].unavailable+r.games[1].unavailable,0),s.unavailable);
   const computed=pairedStats(rows.map(p=>p.games.map(g=>g.score)));
   for(const [k,v] of Object.entries(computed)) assert.deepEqual(v,s[k],k);
   return {rows, seed, pairs, node, cpu, budgetMs, workers:s.workers};
@@ -85,4 +124,10 @@ for (const style of STYLES) {
 const result = {format:'gen9ou',revision:REVISION,fieldDigest:SHA256,...first,
   pilot:!!pilot, command, hashes, lineup:lineup.map(i=>hash(ouTeam(i))),
   uniqueOpponents:opponents.size, total:matchedComparison(base,trial),groups};
+if(inspect) {
+  const affected=new Set(traps.map(x=>x.seed));
+  const clean=r=>!affected.has(r.seed);
+  result.traps=traps;
+  result.unaffected=matchedComparison(base.filter(clean),trial.filter(clean));
+}
 console.log(JSON.stringify(result,null,2));

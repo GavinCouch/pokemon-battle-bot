@@ -1,0 +1,190 @@
+{
+  "format": "gen9ou",
+  "revision": "fffbaec21d70695badea6bdf6b6c2d2747c56954",
+  "fieldDigest": "9403f7f1cc1ff3293f319533b14fee8126dab539d3db1bbb7b8279cc153ae55c",
+  "seed": 96001000,
+  "pairs": 1000,
+  "node": "v26.10.0",
+  "cpu": "Apple M5 Pro",
+  "budgetMs": 50,
+  "workers": 1,
+  "pilot": false,
+  "command": [
+    "../tmp/bin/main16",
+    "--worlds",
+    "8",
+    "--ou-transfer",
+    "--ou-policy",
+    "models/ou/policy.safetensors",
+    "--value",
+    "models/random/value.safetensors",
+    "--stratified",
+    "--reply-weight",
+    "0.72"
+  ],
+  "hashes": {
+    "../tmp/bin/main16": "890d4cee6cd8b3592e5e7408dbabeb799469524481847f55e0eb174d3eb52f32",
+    "models/ou/policy.safetensors": "d62443b03038fb9d069f5a63f46f5b76aed2795594ffe1b9ac7f18f73f2c6d3a",
+    "models/random/value.safetensors": "422c81a3539be1cde65283dbaaf550e9e4cabd582f55c3be74ed18c0662a0dfd"
+  },
+  "lineup": [
+    "9a515eb0decef8ea60f94eb348f159bdc87bbb84eebf129d765839fc547a68c4",
+    "dad01b52eb1d039790ea0dbb113605110bbe916e8f8de327ad0ff5c86af5184d"
+  ],
+  "uniqueOpponents": 1000,
+  "total": {
+    "pairs": 1000,
+    "gamesPerVersion": 2000,
+    "before": 0.538,
+    "after": 0.6935,
+    "delta": 0.1555,
+    "delta95": [
+      0.1255,
+      0.1855
+    ],
+    "replicates": 10000,
+    "degenerate": false,
+    "improved": 586,
+    "worsened": 275,
+    "same": 1139,
+    "improvedPairs": 412,
+    "worsenedPairs": 184,
+    "evenPairs": 404
+  },
+  "groups": {
+    "balance": {
+      "pairs": 232,
+      "gamesPerVersion": 464,
+      "before": 0.551724,
+      "after": 0.704741,
+      "delta": 0.153017,
+      "delta95": [
+        0.092672,
+        0.211207
+      ],
+      "replicates": 10000,
+      "degenerate": false,
+      "improved": 135,
+      "worsened": 64,
+      "same": 265,
+      "improvedPairs": 97,
+      "worsenedPairs": 37,
+      "evenPairs": 98
+    },
+    "offense": {
+      "pairs": 262,
+      "gamesPerVersion": 524,
+      "before": 0.520992,
+      "after": 0.685115,
+      "delta": 0.164122,
+      "delta95": [
+        0.103053,
+        0.225191
+      ],
+      "replicates": 10000,
+      "degenerate": false,
+      "improved": 155,
+      "worsened": 69,
+      "same": 300,
+      "improvedPairs": 105,
+      "worsenedPairs": 50,
+      "evenPairs": 107
+    },
+    "stall": {
+      "pairs": 39,
+      "gamesPerVersion": 78,
+      "before": 0.602564,
+      "after": 0.75641,
+      "delta": 0.153846,
+      "delta95": [
+        0,
+        0.294872
+      ],
+      "replicates": 10000,
+      "degenerate": false,
+      "improved": 22,
+      "worsened": 10,
+      "same": 46,
+      "improvedPairs": 16,
+      "worsenedPairs": 7,
+      "evenPairs": 16
+    },
+    "weather": {
+      "pairs": 240,
+      "gamesPerVersion": 480,
+      "before": 0.55625,
+      "after": 0.654167,
+      "delta": 0.097917,
+      "delta95": [
+        0.035417,
+        0.1625
+      ],
+      "replicates": 10000,
+      "degenerate": false,
+      "improved": 122,
+      "worsened": 75,
+      "same": 283,
+      "improvedPairs": 88,
+      "worsenedPairs": 54,
+      "evenPairs": 98
+    },
+    "terrain": {
+      "pairs": 227,
+      "gamesPerVersion": 454,
+      "before": 0.513216,
+      "after": 0.722467,
+      "delta": 0.209251,
+      "delta95": [
+        0.145374,
+        0.273128
+      ],
+      "replicates": 10000,
+      "degenerate": false,
+      "improved": 152,
+      "worsened": 57,
+      "same": 245,
+      "improvedPairs": 106,
+      "worsenedPairs": 36,
+      "evenPairs": 85
+    }
+  },
+  "traps": [
+    {
+      "pool": "field-selected",
+      "seed": 96001411,
+      "side": "p1",
+      "player": "lineup"
+    },
+    {
+      "pool": "field-evolved",
+      "seed": 96001411,
+      "side": "p1",
+      "player": "lineup"
+    },
+    {
+      "pool": "field-evolved",
+      "seed": 96001461,
+      "side": "p1",
+      "player": "lineup"
+    }
+  ],
+  "unaffected": {
+    "pairs": 998,
+    "gamesPerVersion": 1996,
+    "before": 0.537575,
+    "after": 0.692886,
+    "delta": 0.155311,
+    "delta95": [
+      0.124248,
+      0.185371
+    ],
+    "replicates": 10000,
+    "degenerate": false,
+    "improved": 585,
+    "worsened": 275,
+    "same": 1136,
+    "improvedPairs": 411,
+    "worsenedPairs": 184,
+    "evenPairs": 403
+  }
+}

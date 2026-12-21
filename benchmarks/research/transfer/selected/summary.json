@@ -1,0 +1,65 @@
+{
+  "format": "gen9ou",
+  "gen": 9,
+  "mod": "gen9",
+  "gameType": "singles",
+  "name": "[Gen 9] OU",
+  "revision": "fffbaec21d70695badea6bdf6b6c2d2747c56954",
+  "checkedAt": null,
+  "usage": {
+    "format": "gen9ou",
+    "month": "2026-11",
+    "cutoff": 1695
+  },
+  "pool": "field-selected",
+  "seed": 96001000,
+  "pairs": 1000,
+  "workers": 1,
+  "budgetMs": 50,
+  "playerA": {
+    "name": "search",
+    "decisions": 70531,
+    "medianMs": 57.534,
+    "p95Ms": 110.921,
+    "maxMs": 572.477,
+    "overBudget": 58732,
+    "fallbacks": 0,
+    "nodes": 307672022
+  },
+  "playerB": {
+    "name": "search-reference",
+    "decisions": 70332,
+    "medianMs": 57.426,
+    "p95Ms": 111.889,
+    "maxMs": 468.024,
+    "overBudget": 58056,
+    "fallbacks": 0,
+    "nodes": 305306841
+  },
+  "games": 2000,
+  "wins": 1076,
+  "ties": 0,
+  "losses": 924,
+  "score": 0.538,
+  "margin": 0.076,
+  "score95": [
+    0.5145,
+    0.5615
+  ],
+  "margin95": [
+    0.029,
+    0.123
+  ],
+  "replicates": 10000,
+  "degenerate": false,
+  "aheadPairs": 331,
+  "evenPairs": 414,
+  "behindPairs": 255,
+  "verifiedReplays": 2000,
+  "turns": 58248,
+  "unavailable": 1,
+  "cpu": "Apple M5 Pro",
+  "node": "v26.10.0",
+  "nodePeakKiB": 241296,
+  "wallSeconds": 9426.044
+}
