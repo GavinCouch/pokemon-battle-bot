@@ -83,6 +83,18 @@ fn project_reply(b: &Battle, ctx: &ViewCtx<'_>, net: &Network) -> Option<Predict
     for &act in legal.slot(0) {
         *mask.get_mut(protocol::index(act))? = true;
     }
+    with_reply_view(b, ctx, |view| {
+        let mut inputs = [0.; WIDTH];
+        Features.encode(view, ctx.tables, &mut inputs);
+        Some(net.predict(&inputs, &mask))
+    })
+}
+
+pub(crate) fn with_reply_view<T>(
+    b: &Battle,
+    ctx: &ViewCtx<'_>,
+    f: impl FnOnce(&PlayerView<'_>) -> Option<T>,
+) -> Option<T> {
     let mut own = OwnOverlay::from_battle(b, SideId::P2);
     own.side = ctx.view.me.foe();
     // draw() puts the active Pokémon first. Public rows retain reveal
@@ -109,7 +121,5 @@ fn project_reply(b: &Battle, ctx: &ViewCtx<'_>, net: &Network) -> Option<Predict
     let mut team = OwnTeam::default();
     team.observe(&own);
     let view = PlayerView::new(own.side, ctx.view.public, &own).with_team(&team);
-    let mut inputs = [0.; WIDTH];
-    Features.encode(&view, ctx.tables, &mut inputs);
-    Some(net.predict(&inputs, &mask))
+    f(&view)
 }

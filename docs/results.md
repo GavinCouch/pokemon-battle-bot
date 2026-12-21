@@ -13,6 +13,8 @@ Start with **Gen 9 OU**. Choose **Public bots** to see locally runnable opponent
 
 The [generator](../scripts/results.mjs) validates complete seat pairs, consecutive seeds, counts and recorded replay totals. It recomputes the score and 95% interval from the raw pair outcomes. Building this page does not rerun the games. Use the linked source directories to examine replay checks and experiment settings. This view covers selected archived comparisons with at least 1,000 pairs. Policy-training diagnostics, repeated practice positions and small pilots are separate.
 
+The [Gen 9 OU reasoning pilots](../benchmarks/research/reasoning/) use smaller development blocks. Their score changes, calibration and timing are reported separately.
+
 ### What the numbers mean
 
 - Score is the win fraction plus half the tie fraction. The interval resamples pairs with replacement 10,000 times. A 100% score against random choices describes a particular sample with no bootstrap variation.
