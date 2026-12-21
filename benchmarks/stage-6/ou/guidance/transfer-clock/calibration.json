@@ -1,0 +1,19 @@
+{
+  "format": "gen9ou",
+  "revision": "fffbaec21d70695badea6bdf6b6c2d2747c56954",
+  "seed": 8198144,
+  "player": "search",
+  "opponent": "search-reference",
+  "fitPairs": 500,
+  "testPairs": 500,
+  "fitPositions": 39497,
+  "testPositions": 40183,
+  "slope": 1.3259218681254423,
+  "rawBrier": 0.16061794775429677,
+  "adjustedBrier": 0.1584103038556197,
+  "difference": -0.0022076438986770907,
+  "difference95": [
+    -0.0036600608959309762,
+    -0.0006903496340264414
+  ]
+}

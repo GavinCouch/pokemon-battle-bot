@@ -13,7 +13,11 @@ All automated tests, training and benchmarks use local simulations. **Local prac
 
 ## Measured results
 
+[Explore the local results](docs/results.md) by format, opponent and search budget. The report shows each build separately and recomputes uncertainty from the recorded pairs.
+
 **Gen 9 OU** uses a [dedicated policy](models/ou/) trained by playing both sides of local matches. The packaged checkpoint learned from 43,008,000 positions and won [1,972 of 2,048 development games](benchmarks/stage-6/ou/learning/) against Pikapro’s Simple player without search. In a separate [local Showdown experiment](benchmarks/stage-6/ou/guidance/), adding guidance from the earlier Random Battle models to OU search won 1,294 of 2,000 games against plain search (64.70%, paired 95% interval 62.70–66.60%). The two tests used different opponents and engines.
+
+An [experimental search setting](benchmarks/stage-6/ou/guidance/#focused-replies-with-a-100-ms-target) gives more attention to likely replies. With the same OU policy and soft 100 ms target on both sides, it won **1,200 of 2,000 games** against the earlier standard search (60.00%, paired 95% interval 58.05–61.90%). That setting remains under review.
 
 **69.85% against Foul Play.** The guided player won [1,397 of 2,000 Gen 9 Random Battles](benchmarks/stage-5/foul/summary.json) with no ties or fallback choices. The paired 95% interval was **67.95–71.85%**. Each player had a soft 100 ms target on the same CPU. Median time was 98.60 ms for guided search and 92.08 ms for Foul Play. See [the comparison](benchmarks/stage-5/#guided-search-against-foul-play) for overruns, rules and limitations.
 
@@ -76,7 +80,7 @@ npm run benchmark -- --format gen9ou --a hybrid --b search --pairs 10 --workers 
 npm run benchmark -- --format gen9randombattle --a hybrid --b search --pairs 10 --workers 2 --budget 100 --seed 90274 --out runs/guided
 ```
 
-In Gen 9 OU both players choose a lead from team preview. The other 11 [practice presets](docs/formats.md) use generation-specific tactical estimates or joint actions for doubles. The [extension handles a wider range of formats](benchmarks/website/).
+In Gen 9 OU both players choose a lead from team preview. The other 11 [practice presets](docs/formats.md) use generation-specific tactical estimates or joint actions for doubles. The [local compatibility checks](benchmarks/website/) cover all 349 formats listed by the installed simulator. Across the 297 formats where players supply teams, the extension submitted 10,415 accepted orders in 594 offline games through the current and classic clients. These checks measure compatibility. Win rates apply only to the named matchups.
 
 ## Tactical play
 
