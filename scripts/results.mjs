@@ -1,7 +1,7 @@
 // Recompute every displayed interval from archived seat pairs before publishing.
 // This report never reads model parameters or starts a simulator.
 import assert from 'node:assert/strict';
-import { readFileSync,writeFileSync,existsSync,mkdirSync } from 'node:fs';
+import { readFileSync,writeFileSync,existsSync,mkdirSync,readdirSync } from 'node:fs';
 import { dirname,join,resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import statistics from '../dist/src/statistics.js';
@@ -95,9 +95,14 @@ export function rows(dir=root) {
     cfr:'Counterfactual regret',ending:'Endgame solver',dynamics:'Learned dynamics',
     diverse:'Diverse teams',tera:'Paired Tera search',spreads:'EV inference',continuation:'Continuation policy',
     spend:'Learned Tera timing',rosters:'Diverse teams · 1,500',response:'Reply adjustment',
-    paired:'Paired root rollouts',evaluator:'OU position evaluator'
+    paired:'Paired root rollouts',evaluator:'OU position evaluator',league:'Policy league',forecast:'Calibrated replies',rotation:'Population · 4,000 updates',
+    adaptive:'Adaptive budget',risk:'Position risk',binding:'Trapping source',league4096:'Policy league · 4,096 updates',
+    ladder:'Public replay imitation',committee:'OU policy ensemble'
   };
-  for(const block of ['screen','extra','follow-on','confirmation','extra-confirmation','follow-on-confirmation']) {
+  const contests = readdirSync(stats('research',dir))
+    .filter(path=>/^cross-[a-z0-9]+-[a-z0-9]+\.json$/.test(path))
+    .map(path=>path.slice(0,-5)).sort();
+  for(const block of ['screen','extra','follow-on','league-trial','forecast-trial','budget-trial','lab-trial','ladder-trial','committee-trial','confirmation','extra-confirmation','follow-on-confirmation','league-trial-confirmation','forecast-trial-confirmation','budget-trial-confirmation','lab-trial-confirmation','ladder-trial-confirmation','committee-trial-confirmation',...contests]) {
     const prefix='research/'+block+'/';
     const name=block.endsWith('confirmation')?'Confirmation':'First test';
     const registry=stats('research/'+block,dir)+'.json';
@@ -106,8 +111,15 @@ export function rows(dir=root) {
     for (const t of trials) {
       const id=t.id;
       if (id.startsWith('teams-') || !existsSync(stats(prefix+id,dir))) continue;
+      if (block.startsWith('cross-')) {
+        const [a,b] = id.split('-vs-');
+        assert(variants[a] && variants[b]);
+        add(prefix+id,'experiment',variants[a],variants[b],'clock','Direct comparison between experimental search methods. These are separate from the tests against main.');
+        assert.equal(records.at(-1).seed,t.seed);
+        continue;
+      }
       const opponent='Main at '+t.baseline.slice(0,7);
-      add(prefix+id,'experiment',variants[id]??id,opponent,'clock',name+' on new OU teams. Candidate '+t.candidate.slice(0,7)+'. The results describe the registered builds.');
+      add(prefix+id,'experiment',variants[id]??id,opponent,'clock',name+' on new OU teams. Candidate '+t.candidate.slice(0,7)+'. The results describe the registered builds.'+(id==='spreads'?' The initial trap check failed. The native audit used a corrected checker.':''));
       assert.equal(records.at(-1).seed,t.seed);
     }
     if (existsSync(stats(prefix+'teams-evolved',dir)) && existsSync(stats(prefix+'teams-selected',dir))) {

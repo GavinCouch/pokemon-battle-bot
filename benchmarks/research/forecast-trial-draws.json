@@ -1,0 +1,30 @@
+{
+  "revision": "fffbaec21d70695badea6bdf6b6c2d2747c56954",
+  "sourceTeams": 20762,
+  "sourceRosters": 20501,
+  "distinctAcrossManifests": 2000,
+  "results": [
+    {
+      "id": "forecast",
+      "seed": 92022000,
+      "pool": "extended",
+      "pairs": 1000,
+      "teams": 2000,
+      "overlaps": 0,
+      "baseMatches": 74,
+      "duplicateRosters": 0,
+      "draws": "55c033037529c167ef6397870f4a18b8ee0c7598a6e941da18f409b6be62f952"
+    },
+    {
+      "id": "rotation",
+      "seed": 92023000,
+      "pool": "extended",
+      "pairs": 1000,
+      "teams": 2000,
+      "overlaps": 0,
+      "baseMatches": 71,
+      "duplicateRosters": 0,
+      "draws": "67350bcdc54bf5ac76d5989b462dd3af86ed31c0e0db4a178c380b519a756184"
+    }
+  ]
+}

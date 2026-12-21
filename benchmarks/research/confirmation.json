@@ -1,0 +1,372 @@
+{
+  "format": "gen9ou",
+  "revision": "fffbaec21d70695badea6bdf6b6c2d2747c56954",
+  "cpu": "Apple M5 Pro",
+  "node": "v26.10.0",
+  "budgetMs": 50,
+  "pairs": 1000,
+  "workers": 1,
+  "variants": [
+    {
+      "id": "puct",
+      "seed": 93002000,
+      "pool": "extended",
+      "baseline": "a166b8597001d713693e5580fe734705b673d69c",
+      "candidate": "c30472154c31cec42f924a1dcf8f0c9289f2ee27",
+      "branch": "stage-4-neural-puct",
+      "a": {
+        "name": "search",
+        "command": [
+          "../tmp/bin/puct1",
+          "--worlds",
+          "8",
+          "--ou-transfer",
+          "--ou-policy",
+          "models/ou/policy.safetensors",
+          "--value",
+          "models/random/value.safetensors",
+          "--stratified",
+          "--reply-weight",
+          "0.72",
+          "--neural-puct"
+        ],
+        "budgetMs": 50
+      },
+      "b": {
+        "name": "search-reference",
+        "command": [
+          "../tmp/bin/main16",
+          "--worlds",
+          "8",
+          "--ou-transfer",
+          "--ou-policy",
+          "models/ou/policy.safetensors",
+          "--value",
+          "models/random/value.safetensors",
+          "--stratified",
+          "--reply-weight",
+          "0.72"
+        ],
+        "budgetMs": 50
+      },
+      "files": {
+        "../tmp/bin/puct1": "974421c3d42dca0b3fc1f74054f5310234bb2e7b798018aac10dbd2e974eadc9",
+        "models/ou/policy.safetensors": "d62443b03038fb9d069f5a63f46f5b76aed2795594ffe1b9ac7f18f73f2c6d3a",
+        "models/random/value.safetensors": "422c81a3539be1cde65283dbaaf550e9e4cabd582f55c3be74ed18c0662a0dfd",
+        "../tmp/bin/main16": "890d4cee6cd8b3592e5e7408dbabeb799469524481847f55e0eb174d3eb52f32"
+      },
+      "start": 1797816029560,
+      "checkedAt": null,
+      "identity": "3a04e4f7d93aadf36be75afcc4c36fc10411f1356cc75441ddae72397c3d24c7"
+    },
+    {
+      "id": "mix",
+      "seed": 93003000,
+      "pool": "extended",
+      "baseline": "a166b8597001d713693e5580fe734705b673d69c",
+      "candidate": "f510cde4bb98b44489950bda03f42b204accd9e0",
+      "branch": "stage-4-regret-matching",
+      "a": {
+        "name": "search",
+        "command": [
+          "../tmp/bin/mix1",
+          "--worlds",
+          "8",
+          "--ou-transfer",
+          "--ou-policy",
+          "models/ou/policy.safetensors",
+          "--value",
+          "models/random/value.safetensors",
+          "--stratified",
+          "--reply-weight",
+          "0.72",
+          "--regret"
+        ],
+        "budgetMs": 50
+      },
+      "b": {
+        "name": "search-reference",
+        "command": [
+          "../tmp/bin/main16",
+          "--worlds",
+          "8",
+          "--ou-transfer",
+          "--ou-policy",
+          "models/ou/policy.safetensors",
+          "--value",
+          "models/random/value.safetensors",
+          "--stratified",
+          "--reply-weight",
+          "0.72"
+        ],
+        "budgetMs": 50
+      },
+      "files": {
+        "../tmp/bin/mix1": "c8f2da20f78ee2046ba7728fecb49dddf6b5c28ce986903ef274e7b2e58ab80e",
+        "models/ou/policy.safetensors": "d62443b03038fb9d069f5a63f46f5b76aed2795594ffe1b9ac7f18f73f2c6d3a",
+        "models/random/value.safetensors": "422c81a3539be1cde65283dbaaf550e9e4cabd582f55c3be74ed18c0662a0dfd",
+        "../tmp/bin/main16": "890d4cee6cd8b3592e5e7408dbabeb799469524481847f55e0eb174d3eb52f32"
+      },
+      "start": 1797816066487,
+      "checkedAt": null,
+      "identity": "256f1fa64a83f5be5a94977134a8b9df3606da5b001d92fa582537e69092bc07"
+    },
+    {
+      "id": "information",
+      "seed": 93004000,
+      "pool": "extended",
+      "baseline": "a166b8597001d713693e5580fe734705b673d69c",
+      "candidate": "4d188f3d623718e008581af4a6765bcd23429387",
+      "branch": "stage-4-information-sets",
+      "a": {
+        "name": "search",
+        "command": [
+          "../tmp/bin/iset2",
+          "--worlds",
+          "8",
+          "--ou-transfer",
+          "--ou-policy",
+          "models/ou/policy.safetensors",
+          "--value",
+          "models/random/value.safetensors",
+          "--stratified",
+          "--reply-weight",
+          "0.72",
+          "--information-sets"
+        ],
+        "budgetMs": 50
+      },
+      "b": {
+        "name": "search-reference",
+        "command": [
+          "../tmp/bin/main16",
+          "--worlds",
+          "8",
+          "--ou-transfer",
+          "--ou-policy",
+          "models/ou/policy.safetensors",
+          "--value",
+          "models/random/value.safetensors",
+          "--stratified",
+          "--reply-weight",
+          "0.72"
+        ],
+        "budgetMs": 50
+      },
+      "files": {
+        "../tmp/bin/iset2": "999d1cddd51840f5456088739016b586510aed60b3abb6a16f11b16d2d606f58",
+        "models/ou/policy.safetensors": "d62443b03038fb9d069f5a63f46f5b76aed2795594ffe1b9ac7f18f73f2c6d3a",
+        "models/random/value.safetensors": "422c81a3539be1cde65283dbaaf550e9e4cabd582f55c3be74ed18c0662a0dfd",
+        "../tmp/bin/main16": "890d4cee6cd8b3592e5e7408dbabeb799469524481847f55e0eb174d3eb52f32"
+      },
+      "start": 1797816972703,
+      "checkedAt": null,
+      "identity": "bde9be9a92dd6359354f56a36b5a992d9e2553f3c604cd7583dc4992a7bce502"
+    },
+    {
+      "id": "behavior",
+      "seed": 93005000,
+      "pool": "extended",
+      "baseline": "a166b8597001d713693e5580fe734705b673d69c",
+      "candidate": "713f1e6741d93ccc6d898486bc105c450f553168",
+      "branch": "stage-6-opponent-behavior",
+      "a": {
+        "name": "search",
+        "command": [
+          "../tmp/bin/style1",
+          "--worlds",
+          "8",
+          "--ou-transfer",
+          "--ou-policy",
+          "models/ou/policy.safetensors",
+          "--value",
+          "models/random/value.safetensors",
+          "--stratified",
+          "--reply-weight",
+          "0.72",
+          "--opponent-style"
+        ],
+        "budgetMs": 50
+      },
+      "b": {
+        "name": "search-reference",
+        "command": [
+          "../tmp/bin/main16",
+          "--worlds",
+          "8",
+          "--ou-transfer",
+          "--ou-policy",
+          "models/ou/policy.safetensors",
+          "--value",
+          "models/random/value.safetensors",
+          "--stratified",
+          "--reply-weight",
+          "0.72"
+        ],
+        "budgetMs": 50
+      },
+      "files": {
+        "../tmp/bin/style1": "9e9169b1d95eb47b89bc1adcaa5e7b918205f428467e1a5560de0c7d913984d9",
+        "models/ou/policy.safetensors": "d62443b03038fb9d069f5a63f46f5b76aed2795594ffe1b9ac7f18f73f2c6d3a",
+        "models/random/value.safetensors": "422c81a3539be1cde65283dbaaf550e9e4cabd582f55c3be74ed18c0662a0dfd",
+        "../tmp/bin/main16": "890d4cee6cd8b3592e5e7408dbabeb799469524481847f55e0eb174d3eb52f32"
+      },
+      "start": 1797816517859,
+      "checkedAt": null,
+      "identity": "dc8b41bdbcb161599a7103a5a86703facd7ad30cd7b268eb5b3cc366fb23c674"
+    },
+    {
+      "id": "teams-selected",
+      "seed": 93009000,
+      "pool": "selected",
+      "baseline": "a166b8597001d713693e5580fe734705b673d69c",
+      "candidate": "93fe27e89f86e2d24d787fb5913a68790b356d78",
+      "branch": "stage-6-evolution",
+      "a": {
+        "name": "search",
+        "command": [
+          "../tmp/bin/main16",
+          "--worlds",
+          "8",
+          "--ou-transfer",
+          "--ou-policy",
+          "models/ou/policy.safetensors",
+          "--value",
+          "models/random/value.safetensors",
+          "--stratified",
+          "--reply-weight",
+          "0.72"
+        ],
+        "budgetMs": 50
+      },
+      "b": {
+        "name": "search-reference",
+        "command": [
+          "../tmp/bin/main16",
+          "--worlds",
+          "8",
+          "--ou-transfer",
+          "--ou-policy",
+          "models/ou/policy.safetensors",
+          "--value",
+          "models/random/value.safetensors",
+          "--stratified",
+          "--reply-weight",
+          "0.72"
+        ],
+        "budgetMs": 50
+      },
+      "files": {
+        "../tmp/bin/main16": "890d4cee6cd8b3592e5e7408dbabeb799469524481847f55e0eb174d3eb52f32",
+        "models/ou/policy.safetensors": "d62443b03038fb9d069f5a63f46f5b76aed2795594ffe1b9ac7f18f73f2c6d3a",
+        "models/random/value.safetensors": "422c81a3539be1cde65283dbaaf550e9e4cabd582f55c3be74ed18c0662a0dfd",
+        "models/evolution.json": "6cef2082a1909d4e20b731727ef98a4d3f74af0ac80e8cc1716bdf2ad2cfb590"
+      },
+      "start": 1797816540254,
+      "checkedAt": null,
+      "identity": "3aaeaa6276c39aec8c12433af1e2ab295168f6ac03019d8f3ba8ae08e413d13d"
+    },
+    {
+      "id": "teams-evolved",
+      "seed": 93009000,
+      "pool": "evolved",
+      "baseline": "a166b8597001d713693e5580fe734705b673d69c",
+      "candidate": "93fe27e89f86e2d24d787fb5913a68790b356d78",
+      "branch": "stage-6-evolution",
+      "a": {
+        "name": "search",
+        "command": [
+          "../tmp/bin/main16",
+          "--worlds",
+          "8",
+          "--ou-transfer",
+          "--ou-policy",
+          "models/ou/policy.safetensors",
+          "--value",
+          "models/random/value.safetensors",
+          "--stratified",
+          "--reply-weight",
+          "0.72"
+        ],
+        "budgetMs": 50
+      },
+      "b": {
+        "name": "search-reference",
+        "command": [
+          "../tmp/bin/main16",
+          "--worlds",
+          "8",
+          "--ou-transfer",
+          "--ou-policy",
+          "models/ou/policy.safetensors",
+          "--value",
+          "models/random/value.safetensors",
+          "--stratified",
+          "--reply-weight",
+          "0.72"
+        ],
+        "budgetMs": 50
+      },
+      "files": {
+        "../tmp/bin/main16": "890d4cee6cd8b3592e5e7408dbabeb799469524481847f55e0eb174d3eb52f32",
+        "models/ou/policy.safetensors": "d62443b03038fb9d069f5a63f46f5b76aed2795594ffe1b9ac7f18f73f2c6d3a",
+        "models/random/value.safetensors": "422c81a3539be1cde65283dbaaf550e9e4cabd582f55c3be74ed18c0662a0dfd",
+        "models/evolution.json": "6cef2082a1909d4e20b731727ef98a4d3f74af0ac80e8cc1716bdf2ad2cfb590"
+      },
+      "start": 1797816540674,
+      "checkedAt": null,
+      "identity": "52902ef8795c9a34d704f95f36aa585ce280f62c7a25283e1180dcfaf1c9c14a"
+    },
+    {
+      "id": "focus",
+      "seed": 93011000,
+      "pool": "extended",
+      "baseline": "a166b8597001d713693e5580fe734705b673d69c",
+      "candidate": "a166b8597001d713693e5580fe734705b673d69c",
+      "branch": "stage-6-ou-evaluation",
+      "a": {
+        "name": "search",
+        "command": [
+          "../tmp/bin/main16",
+          "--worlds",
+          "8",
+          "--ou-transfer",
+          "--ou-policy",
+          "models/ou/policy.safetensors",
+          "--value",
+          "models/random/value.safetensors",
+          "--stratified",
+          "--reply-weight",
+          "0.72",
+          "--focus-replies"
+        ],
+        "budgetMs": 50
+      },
+      "b": {
+        "name": "search-reference",
+        "command": [
+          "../tmp/bin/main16",
+          "--worlds",
+          "8",
+          "--ou-transfer",
+          "--ou-policy",
+          "models/ou/policy.safetensors",
+          "--value",
+          "models/random/value.safetensors",
+          "--stratified",
+          "--reply-weight",
+          "0.72"
+        ],
+        "budgetMs": 50
+      },
+      "files": {
+        "../tmp/bin/main16": "890d4cee6cd8b3592e5e7408dbabeb799469524481847f55e0eb174d3eb52f32",
+        "models/ou/policy.safetensors": "d62443b03038fb9d069f5a63f46f5b76aed2795594ffe1b9ac7f18f73f2c6d3a",
+        "models/random/value.safetensors": "422c81a3539be1cde65283dbaaf550e9e4cabd582f55c3be74ed18c0662a0dfd"
+      },
+      "start": 1797816888129,
+      "checkedAt": null,
+      "identity": "ecfbbba156e8274497c8546fcb67a3abbfe25ff1220b64621d4804df5450c303"
+    }
+  ]
+}
