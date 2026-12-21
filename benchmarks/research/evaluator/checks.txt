@@ -1,0 +1,7 @@
+Compared 1035 pairs of boards. Maximum absolute error 3.5762786865234375e-07
+{
+  format: 'gen9ou',
+  requests: 202,
+  threads: [ 1, 3 ],
+  wrongFormatRejected: true
+}
