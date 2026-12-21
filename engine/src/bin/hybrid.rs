@@ -65,6 +65,17 @@ fn main() -> Result<(), Box<dyn Error>> {
         Some(p) => Some(Value::load_for(Path::new(&p), "gen9ou")?),
         None => value,
     };
+    let committee = match (
+        pop(&mut args, "--ou-member-a")?,
+        pop(&mut args, "--ou-member-b")?,
+    ) {
+        (None, None) => None,
+        (Some(a), Some(b)) if ou && policy.is_some() && a != b => Some([
+            Network::load_for(Path::new(&a), "gen9ou")?,
+            Network::load_for(Path::new(&b), "gen9ou")?,
+        ]),
+        _ => return Err("Supply two different OU member files with a primary OU policy".into()),
+    };
     let policy_weight = weight(&mut args, "--policy-weight", 0.57)?;
     let rival_weight = weight(&mut args, "--rival-weight", 0.3)?;
     let reply_weight = weight(&mut args, "--reply-weight", 0.)?;
@@ -92,7 +103,12 @@ fn main() -> Result<(), Box<dyn Error>> {
                 }
                 let mut x = [0.; WIDTH];
                 Features.encode(&view, pos.channel.tables(), &mut x);
-                model.predict(&x, &protocol::mask(pos.legal))
+                battle_engine::ensemble::predict(
+                    model,
+                    committee.as_ref(),
+                    &x,
+                    &protocol::mask(pos.legal),
+                )
             });
         let guidance = Guidance {
             prediction,
