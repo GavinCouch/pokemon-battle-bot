@@ -20,6 +20,7 @@ The [reply predictor](replies/) improved both exact action forecasts and play in
 
 ## Further comparisons
 
+- Against [Chronoquazicalar](timed/#chronoquazicalar) with its public PPO weights, guided search won 1,966 of 2,000 at a soft one-second target. The two players had median decision times of 1,019 ms and 26 ms respectively.
 - Against [FutureSightBot](timed/#futuresightbot) with the public defaults available for this test, guided search won 1,967 of 2,000 at a soft 500 ms limit. The opponent typically used much less time.
 - With [the opponent forecast](replies/#a-new-comparison-with-foul-play) enabled, guided search won 1,348 of 2,000 against Foul Play at a soft 100 ms limit. The teams differed from the earlier run below.
 - [Training on 8,000 recorded games](recorded/) improved prediction of the search player's choices. The student lost its head-to-head test 941–1,059. It remains an experiment.

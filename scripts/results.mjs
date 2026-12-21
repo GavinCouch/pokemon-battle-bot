@@ -56,10 +56,12 @@ export function rows(dir=root) {
   const optional = (path,...args)=>{
     if(existsSync(stats(path,dir))) add(path,...args);
   };
-  for (const [id,title] of [['foul','Foul Play'],['fouler','Fouler Play'],['kakuna','Kakuna'],['alakazam','Alakazam']])
-    optional('stage-6/ou/public/'+id,'public','OU search',title);
+  for (const [id,title] of [['foul','Foul Play'],['fouler','Fouler Play'],['kakuna','Kakuna'],['alakazam','Alakazam'],['alakazam-strict','Alakazam · strict mask']])
+    optional('stage-6/ou/public/'+id,'public','OU search',title,'clock',
+      id==='alakazam' ? 'Alakazam needed 226 fallback orders in 207 games. Scoring each as our loss gives 55.00%. See the same teams with a strict mask. Both runs use random Alakazam leads.' :
+      id.startsWith('alakazam') ? 'Eight sampled teams with the earlier search engine. CPU adaptation with random leads. The two Alakazam settings use the same seeds.' : '');
   for (const [id,title] of [['foul','Foul Play'],['laplace11','Laplace 1.1'],['showdownrl','ShowdownRL'],['chrono','Chronoquazicalar'],['japlace','JaPlace']])
-    optional('stage-5/timed/'+id,'public','Guided search',title);
+    optional('stage-5/timed/'+id,'public','Guided search',title,'clock',id==='foul' ? 'Three opponent Revival Blessing fallbacks. Counting all three games as our losses gives 64.35%.' : '');
   rb('foul','public','Guided search','Foul Play');
   rb('replies/foul-clock','public','Reply prediction','Foul Play');
   rb('timed/futuresight','public','Guided search','Future Sight');
