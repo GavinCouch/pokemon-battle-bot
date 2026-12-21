@@ -1,0 +1,1006 @@
+{
+  "revision": "fffbaec21d70695badea6bdf6b6c2d2747c56954",
+  "format": "gen9randombattle",
+  "seed": 52151000,
+  "stability": {
+    "against": "even score",
+    "p1Delta": 0.07,
+    "p2Delta": 0.102,
+    "signFlipP": 1.730818101747776e-16,
+    "sections": [
+      {
+        "seed": 52151000,
+        "pairs": 100,
+        "delta": 0.09,
+        "remainingDelta": 0.085556
+      },
+      {
+        "seed": 52151100,
+        "pairs": 100,
+        "delta": 0.085,
+        "remainingDelta": 0.086111
+      },
+      {
+        "seed": 52151200,
+        "pairs": 100,
+        "delta": 0.08,
+        "remainingDelta": 0.086667
+      },
+      {
+        "seed": 52151300,
+        "pairs": 100,
+        "delta": 0.09,
+        "remainingDelta": 0.085556
+      },
+      {
+        "seed": 52151400,
+        "pairs": 100,
+        "delta": 0.095,
+        "remainingDelta": 0.085
+      },
+      {
+        "seed": 52151500,
+        "pairs": 100,
+        "delta": 0.07,
+        "remainingDelta": 0.087778
+      },
+      {
+        "seed": 52151600,
+        "pairs": 100,
+        "delta": 0.11,
+        "remainingDelta": 0.083333
+      },
+      {
+        "seed": 52151700,
+        "pairs": 100,
+        "delta": 0.04,
+        "remainingDelta": 0.091111
+      },
+      {
+        "seed": 52151800,
+        "pairs": 100,
+        "delta": 0.16,
+        "remainingDelta": 0.077778
+      },
+      {
+        "seed": 52151900,
+        "pairs": 100,
+        "delta": 0.04,
+        "remainingDelta": 0.091111
+      }
+    ]
+  },
+  "totals": [
+    61,
+    50
+  ],
+  "counts": [
+    {
+      "trapped": 61
+    },
+    {
+      "trapped": 50
+    }
+  ],
+  "games": 60,
+  "affectedPairs": 40,
+  "uncorrectedPairs": 960,
+  "uncorrectedScore": 0.5875,
+  "details": [
+    {
+      "seed": 52151005,
+      "seat": "p1",
+      "corrections": [
+        {
+          "player": "reference",
+          "kind": "trapped",
+          "request": null
+        },
+        {
+          "player": "reference",
+          "kind": "trapped",
+          "request": null
+        }
+      ]
+    },
+    {
+      "seed": 52151005,
+      "seat": "p2",
+      "corrections": [
+        {
+          "player": "candidate",
+          "kind": "trapped",
+          "request": null
+        },
+        {
+          "player": "candidate",
+          "kind": "trapped",
+          "request": null
+        }
+      ]
+    },
+    {
+      "seed": 52151026,
+      "seat": "p1",
+      "corrections": [
+        {
+          "player": "candidate",
+          "kind": "trapped",
+          "request": null
+        }
+      ]
+    },
+    {
+      "seed": 52151026,
+      "seat": "p2",
+      "corrections": [
+        {
+          "player": "reference",
+          "kind": "trapped",
+          "request": null
+        },
+        {
+          "player": "reference",
+          "kind": "trapped",
+          "request": null
+        },
+        {
+          "player": "reference",
+          "kind": "trapped",
+          "request": null
+        }
+      ]
+    },
+    {
+      "seed": 52151044,
+      "seat": "p1",
+      "corrections": [
+        {
+          "player": "reference",
+          "kind": "trapped",
+          "request": null
+        }
+      ]
+    },
+    {
+      "seed": 52151044,
+      "seat": "p2",
+      "corrections": [
+        {
+          "player": "candidate",
+          "kind": "trapped",
+          "request": null
+        }
+      ]
+    },
+    {
+      "seed": 52151048,
+      "seat": "p1",
+      "corrections": [
+        {
+          "player": "candidate",
+          "kind": "trapped",
+          "request": null
+        },
+        {
+          "player": "candidate",
+          "kind": "trapped",
+          "request": null
+        }
+      ]
+    },
+    {
+      "seed": 52151084,
+      "seat": "p1",
+      "corrections": [
+        {
+          "player": "reference",
+          "kind": "trapped",
+          "request": null
+        }
+      ]
+    },
+    {
+      "seed": 52151084,
+      "seat": "p2",
+      "corrections": [
+        {
+          "player": "candidate",
+          "kind": "trapped",
+          "request": null
+        }
+      ]
+    },
+    {
+      "seed": 52151088,
+      "seat": "p2",
+      "corrections": [
+        {
+          "player": "reference",
+          "kind": "trapped",
+          "request": null
+        },
+        {
+          "player": "reference",
+          "kind": "trapped",
+          "request": null
+        }
+      ]
+    },
+    {
+      "seed": 52151124,
+      "seat": "p1",
+      "corrections": [
+        {
+          "player": "candidate",
+          "kind": "trapped",
+          "request": null
+        },
+        {
+          "player": "candidate",
+          "kind": "trapped",
+          "request": null
+        }
+      ]
+    },
+    {
+      "seed": 52151124,
+      "seat": "p2",
+      "corrections": [
+        {
+          "player": "reference",
+          "kind": "trapped",
+          "request": null
+        },
+        {
+          "player": "reference",
+          "kind": "trapped",
+          "request": null
+        },
+        {
+          "player": "reference",
+          "kind": "trapped",
+          "request": null
+        },
+        {
+          "player": "reference",
+          "kind": "trapped",
+          "request": null
+        }
+      ]
+    },
+    {
+      "seed": 52151136,
+      "seat": "p1",
+      "corrections": [
+        {
+          "player": "reference",
+          "kind": "trapped",
+          "request": null
+        },
+        {
+          "player": "reference",
+          "kind": "trapped",
+          "request": null
+        }
+      ]
+    },
+    {
+      "seed": 52151173,
+      "seat": "p1",
+      "corrections": [
+        {
+          "player": "candidate",
+          "kind": "trapped",
+          "request": null
+        },
+        {
+          "player": "candidate",
+          "kind": "trapped",
+          "request": null
+        },
+        {
+          "player": "candidate",
+          "kind": "trapped",
+          "request": null
+        }
+      ]
+    },
+    {
+      "seed": 52151173,
+      "seat": "p2",
+      "corrections": [
+        {
+          "player": "reference",
+          "kind": "trapped",
+          "request": null
+        },
+        {
+          "player": "reference",
+          "kind": "trapped",
+          "request": null
+        }
+      ]
+    },
+    {
+      "seed": 52151206,
+      "seat": "p1",
+      "corrections": [
+        {
+          "player": "candidate",
+          "kind": "trapped",
+          "request": null
+        },
+        {
+          "player": "candidate",
+          "kind": "trapped",
+          "request": null
+        }
+      ]
+    },
+    {
+      "seed": 52151206,
+      "seat": "p2",
+      "corrections": [
+        {
+          "player": "reference",
+          "kind": "trapped",
+          "request": null
+        }
+      ]
+    },
+    {
+      "seed": 52151212,
+      "seat": "p1",
+      "corrections": [
+        {
+          "player": "candidate",
+          "kind": "trapped",
+          "request": null
+        },
+        {
+          "player": "candidate",
+          "kind": "trapped",
+          "request": null
+        }
+      ]
+    },
+    {
+      "seed": 52151214,
+      "seat": "p1",
+      "corrections": [
+        {
+          "player": "reference",
+          "kind": "trapped",
+          "request": null
+        }
+      ]
+    },
+    {
+      "seed": 52151218,
+      "seat": "p2",
+      "corrections": [
+        {
+          "player": "candidate",
+          "kind": "trapped",
+          "request": null
+        },
+        {
+          "player": "candidate",
+          "kind": "trapped",
+          "request": null
+        },
+        {
+          "player": "candidate",
+          "kind": "trapped",
+          "request": null
+        },
+        {
+          "player": "candidate",
+          "kind": "trapped",
+          "request": null
+        }
+      ]
+    },
+    {
+      "seed": 52151234,
+      "seat": "p1",
+      "corrections": [
+        {
+          "player": "reference",
+          "kind": "trapped",
+          "request": null
+        }
+      ]
+    },
+    {
+      "seed": 52151246,
+      "seat": "p2",
+      "corrections": [
+        {
+          "player": "candidate",
+          "kind": "trapped",
+          "request": null
+        }
+      ]
+    },
+    {
+      "seed": 52151281,
+      "seat": "p1",
+      "corrections": [
+        {
+          "player": "candidate",
+          "kind": "trapped",
+          "request": null
+        },
+        {
+          "player": "candidate",
+          "kind": "trapped",
+          "request": null
+        },
+        {
+          "player": "candidate",
+          "kind": "trapped",
+          "request": null
+        }
+      ]
+    },
+    {
+      "seed": 52151281,
+      "seat": "p2",
+      "corrections": [
+        {
+          "player": "reference",
+          "kind": "trapped",
+          "request": null
+        },
+        {
+          "player": "reference",
+          "kind": "trapped",
+          "request": null
+        },
+        {
+          "player": "reference",
+          "kind": "trapped",
+          "request": null
+        }
+      ]
+    },
+    {
+      "seed": 52151309,
+      "seat": "p1",
+      "corrections": [
+        {
+          "player": "reference",
+          "kind": "trapped",
+          "request": null
+        },
+        {
+          "player": "reference",
+          "kind": "trapped",
+          "request": null
+        }
+      ]
+    },
+    {
+      "seed": 52151330,
+      "seat": "p1",
+      "corrections": [
+        {
+          "player": "candidate",
+          "kind": "trapped",
+          "request": null
+        },
+        {
+          "player": "candidate",
+          "kind": "trapped",
+          "request": null
+        }
+      ]
+    },
+    {
+      "seed": 52151330,
+      "seat": "p2",
+      "corrections": [
+        {
+          "player": "reference",
+          "kind": "trapped",
+          "request": null
+        },
+        {
+          "player": "reference",
+          "kind": "trapped",
+          "request": null
+        }
+      ]
+    },
+    {
+      "seed": 52151366,
+      "seat": "p1",
+      "corrections": [
+        {
+          "player": "candidate",
+          "kind": "trapped",
+          "request": null
+        },
+        {
+          "player": "candidate",
+          "kind": "trapped",
+          "request": null
+        },
+        {
+          "player": "candidate",
+          "kind": "trapped",
+          "request": null
+        }
+      ]
+    },
+    {
+      "seed": 52151366,
+      "seat": "p2",
+      "corrections": [
+        {
+          "player": "reference",
+          "kind": "trapped",
+          "request": null
+        }
+      ]
+    },
+    {
+      "seed": 52151369,
+      "seat": "p1",
+      "corrections": [
+        {
+          "player": "candidate",
+          "kind": "trapped",
+          "request": null
+        }
+      ]
+    },
+    {
+      "seed": 52151369,
+      "seat": "p2",
+      "corrections": [
+        {
+          "player": "reference",
+          "kind": "trapped",
+          "request": null
+        }
+      ]
+    },
+    {
+      "seed": 52151383,
+      "seat": "p1",
+      "corrections": [
+        {
+          "player": "candidate",
+          "kind": "trapped",
+          "request": null
+        },
+        {
+          "player": "candidate",
+          "kind": "trapped",
+          "request": null
+        },
+        {
+          "player": "candidate",
+          "kind": "trapped",
+          "request": null
+        },
+        {
+          "player": "candidate",
+          "kind": "trapped",
+          "request": null
+        },
+        {
+          "player": "candidate",
+          "kind": "trapped",
+          "request": null
+        }
+      ]
+    },
+    {
+      "seed": 52151383,
+      "seat": "p2",
+      "corrections": [
+        {
+          "player": "reference",
+          "kind": "trapped",
+          "request": null
+        }
+      ]
+    },
+    {
+      "seed": 52151395,
+      "seat": "p1",
+      "corrections": [
+        {
+          "player": "candidate",
+          "kind": "trapped",
+          "request": null
+        },
+        {
+          "player": "candidate",
+          "kind": "trapped",
+          "request": null
+        }
+      ]
+    },
+    {
+      "seed": 52151428,
+      "seat": "p1",
+      "corrections": [
+        {
+          "player": "candidate",
+          "kind": "trapped",
+          "request": null
+        },
+        {
+          "player": "candidate",
+          "kind": "trapped",
+          "request": null
+        }
+      ]
+    },
+    {
+      "seed": 52151428,
+      "seat": "p2",
+      "corrections": [
+        {
+          "player": "reference",
+          "kind": "trapped",
+          "request": null
+        }
+      ]
+    },
+    {
+      "seed": 52151493,
+      "seat": "p1",
+      "corrections": [
+        {
+          "player": "candidate",
+          "kind": "trapped",
+          "request": null
+        }
+      ]
+    },
+    {
+      "seed": 52151511,
+      "seat": "p1",
+      "corrections": [
+        {
+          "player": "candidate",
+          "kind": "trapped",
+          "request": null
+        }
+      ]
+    },
+    {
+      "seed": 52151532,
+      "seat": "p1",
+      "corrections": [
+        {
+          "player": "reference",
+          "kind": "trapped",
+          "request": null
+        }
+      ]
+    },
+    {
+      "seed": 52151532,
+      "seat": "p2",
+      "corrections": [
+        {
+          "player": "candidate",
+          "kind": "trapped",
+          "request": null
+        },
+        {
+          "player": "candidate",
+          "kind": "trapped",
+          "request": null
+        }
+      ]
+    },
+    {
+      "seed": 52151585,
+      "seat": "p1",
+      "corrections": [
+        {
+          "player": "candidate",
+          "kind": "trapped",
+          "request": null
+        },
+        {
+          "player": "candidate",
+          "kind": "trapped",
+          "request": null
+        }
+      ]
+    },
+    {
+      "seed": 52151585,
+      "seat": "p2",
+      "corrections": [
+        {
+          "player": "reference",
+          "kind": "trapped",
+          "request": null
+        },
+        {
+          "player": "reference",
+          "kind": "trapped",
+          "request": null
+        }
+      ]
+    },
+    {
+      "seed": 52151590,
+      "seat": "p1",
+      "corrections": [
+        {
+          "player": "candidate",
+          "kind": "trapped",
+          "request": null
+        },
+        {
+          "player": "candidate",
+          "kind": "trapped",
+          "request": null
+        }
+      ]
+    },
+    {
+      "seed": 52151590,
+      "seat": "p2",
+      "corrections": [
+        {
+          "player": "reference",
+          "kind": "trapped",
+          "request": null
+        },
+        {
+          "player": "reference",
+          "kind": "trapped",
+          "request": null
+        }
+      ]
+    },
+    {
+      "seed": 52151624,
+      "seat": "p1",
+      "corrections": [
+        {
+          "player": "candidate",
+          "kind": "trapped",
+          "request": null
+        },
+        {
+          "player": "candidate",
+          "kind": "trapped",
+          "request": null
+        }
+      ]
+    },
+    {
+      "seed": 52151682,
+      "seat": "p1",
+      "corrections": [
+        {
+          "player": "reference",
+          "kind": "trapped",
+          "request": null
+        },
+        {
+          "player": "reference",
+          "kind": "trapped",
+          "request": null
+        },
+        {
+          "player": "reference",
+          "kind": "trapped",
+          "request": null
+        }
+      ]
+    },
+    {
+      "seed": 52151682,
+      "seat": "p2",
+      "corrections": [
+        {
+          "player": "candidate",
+          "kind": "trapped",
+          "request": null
+        }
+      ]
+    },
+    {
+      "seed": 52151743,
+      "seat": "p2",
+      "corrections": [
+        {
+          "player": "candidate",
+          "kind": "trapped",
+          "request": null
+        },
+        {
+          "player": "candidate",
+          "kind": "trapped",
+          "request": null
+        }
+      ]
+    },
+    {
+      "seed": 52151769,
+      "seat": "p1",
+      "corrections": [
+        {
+          "player": "candidate",
+          "kind": "trapped",
+          "request": null
+        },
+        {
+          "player": "candidate",
+          "kind": "trapped",
+          "request": null
+        }
+      ]
+    },
+    {
+      "seed": 52151769,
+      "seat": "p2",
+      "corrections": [
+        {
+          "player": "reference",
+          "kind": "trapped",
+          "request": null
+        }
+      ]
+    },
+    {
+      "seed": 52151797,
+      "seat": "p1",
+      "corrections": [
+        {
+          "player": "reference",
+          "kind": "trapped",
+          "request": null
+        }
+      ]
+    },
+    {
+      "seed": 52151797,
+      "seat": "p2",
+      "corrections": [
+        {
+          "player": "candidate",
+          "kind": "trapped",
+          "request": null
+        }
+      ]
+    },
+    {
+      "seed": 52151860,
+      "seat": "p2",
+      "corrections": [
+        {
+          "player": "candidate",
+          "kind": "trapped",
+          "request": null
+        }
+      ]
+    },
+    {
+      "seed": 52151887,
+      "seat": "p2",
+      "corrections": [
+        {
+          "player": "reference",
+          "kind": "trapped",
+          "request": null
+        }
+      ]
+    },
+    {
+      "seed": 52151906,
+      "seat": "p2",
+      "corrections": [
+        {
+          "player": "candidate",
+          "kind": "trapped",
+          "request": null
+        }
+      ]
+    },
+    {
+      "seed": 52151911,
+      "seat": "p2",
+      "corrections": [
+        {
+          "player": "reference",
+          "kind": "trapped",
+          "request": null
+        },
+        {
+          "player": "reference",
+          "kind": "trapped",
+          "request": null
+        },
+        {
+          "player": "reference",
+          "kind": "trapped",
+          "request": null
+        },
+        {
+          "player": "reference",
+          "kind": "trapped",
+          "request": null
+        },
+        {
+          "player": "reference",
+          "kind": "trapped",
+          "request": null
+        }
+      ]
+    },
+    {
+      "seed": 52151917,
+      "seat": "p1",
+      "corrections": [
+        {
+          "player": "reference",
+          "kind": "trapped",
+          "request": null
+        }
+      ]
+    },
+    {
+      "seed": 52151986,
+      "seat": "p1",
+      "corrections": [
+        {
+          "player": "candidate",
+          "kind": "trapped",
+          "request": null
+        },
+        {
+          "player": "candidate",
+          "kind": "trapped",
+          "request": null
+        }
+      ]
+    },
+    {
+      "seed": 52151986,
+      "seat": "p2",
+      "corrections": [
+        {
+          "player": "reference",
+          "kind": "trapped",
+          "request": null
+        },
+        {
+          "player": "reference",
+          "kind": "trapped",
+          "request": null
+        }
+      ]
+    },
+    {
+      "seed": 52151995,
+      "seat": "p2",
+      "corrections": [
+        {
+          "player": "candidate",
+          "kind": "trapped",
+          "request": null
+        },
+        {
+          "player": "candidate",
+          "kind": "trapped",
+          "request": null
+        }
+      ]
+    }
+  ]
+}
