@@ -54,6 +54,10 @@ Update 8,192 scored **52.95%** [51.62, 54.28] with 2,168 wins, 1,926 losses and 
 
 We froze [update 1,024](../../models/research/league-1024.safetensors) for local Showdown tests. Use the same pilot and one CPU thread per player, 50 ms per decision and eight samples. Start at seed 92021000 against [the registered main actor](https://github.com/GavinCouch/pokemon-battle-bot/tree/a166b85), then 94100000 against the [starting actor](https://github.com/GavinCouch/pokemon-battle-bot/blob/6ea7d22/models/research/variety-1500.safetensors). The latter trial isolates the contribution of the league training. Each uses 1,000 new team pairs played from both seats. Confirm a gain against main on a further independent block and check for regressions before changing any shipped actor.
 
+Against its own starting actor, [update 1,024 scored 48.75%](../../benchmarks/research/league/origin/summary.json) with 975 wins and 1,025 losses. The paired 95% interval was 46.75% to 50.70%. The [two seats](../../benchmarks/research/league/origin/stability.json) scored 47.7% and 49.8%. The [opponent audit](../../benchmarks/research/league/origin/draws.json) found no full-team overlap with the three source pools. The [recorded commands](../../benchmarks/research/league/origin/recipe.json) differed only in policy file. Neither seat needed a fallback or a request correction. We verified 788,327 public messages and 77,841 native requests. Median times were 58.70 and 58.78 ms. The 95th percentiles reached 124.05 and 125.67 ms on the busy M5 Pro.
+
+Against the previous main actor the same checkpoint won 1,027 and lost 973 for 51.35% [49.40%, 53.35%]. Neither result is conclusive.
+
 ```sh
 python learning/compare.py runs/variety-1500.safetensors runs/league-a/actor-512.safetensors models/research/league-1024.safetensors runs/league-a/actor-2048.safetensors models/research/league-4096.safetensors models/research/league-8192.safetensors --ou-dev runs/ou-dev.json.gz --pairs 2048 --threads 1 --batch 512 --seed 74571001 --device cpu
 ```

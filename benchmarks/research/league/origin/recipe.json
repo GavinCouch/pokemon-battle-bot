@@ -1,0 +1,51 @@
+{
+  "arguments": [
+    "--pairs",
+    "1000",
+    "--workers",
+    "1",
+    "--seed",
+    "94100000",
+    "--a",
+    "search",
+    "--a-command",
+    "[\"../tmp/bin/main16\",\"--worlds\",\"8\",\"--ou-transfer\",\"--ou-policy\",\"../ou-league/models/research/league-1024.safetensors\",\"--value\",\"models/random/value.safetensors\",\"--stratified\",\"--reply-weight\",\"0.72\"]",
+    "--b",
+    "search-reference",
+    "--b-command",
+    "[\"../tmp/bin/main16\",\"--worlds\",\"8\",\"--ou-transfer\",\"--ou-policy\",\"../ou-variety/models/research/variety-1500.safetensors\",\"--value\",\"models/random/value.safetensors\",\"--stratified\",\"--reply-weight\",\"0.72\"]",
+    "--out",
+    "runs/league-origin",
+    "--budget",
+    "50",
+    "--trace",
+    "--keep",
+    "all",
+    "--format",
+    "gen9ou",
+    "--ou-teams",
+    "extended"
+  ],
+  "identity": "8634b10b456f83385ad3ac6037ec623a48e5e0a62ba2157f6d8881cc65387e9c",
+  "artifacts": {
+    "tmp/bin/main16": "890d4cee6cd8b3592e5e7408dbabeb799469524481847f55e0eb174d3eb52f32",
+    "ou-league/models/research/league-1024.safetensors": "7301ee2d5beee5f00428754cb5cda76666880c101000fecbf5b6d35c4021876d",
+    "s6/models/random/value.safetensors": "422c81a3539be1cde65283dbaaf550e9e4cabd582f55c3be74ed18c0662a0dfd",
+    "ou-variety/models/research/variety-1500.safetensors": "cce371f026547e135a73a90bacbe8171b4fa2e4af3e812e5ed1ce40e33e4fc2b"
+  },
+  "expectedPairs": 1000,
+  "finished": true,
+  "recordedGames": 2000,
+  "paired": 1000,
+  "missingRanges": [],
+  "format": "gen9ou",
+  "pairs": 1000,
+  "revision": "fffbaec21d70695badea6bdf6b6c2d2747c56954",
+  "variants": [
+    {
+      "id": "league-origin",
+      "pool": "extended",
+      "seed": 94100000
+    }
+  ]
+}
