@@ -60,6 +60,10 @@ Select **Analyze a Gen 9 OU team** in the extension. Paste one team in Showdown'
 - Choose a Tera user to recalculate the team. Changed cells show the original and new multipliers. Stealth Rock assumes a future switch into an intact hazard and shows nominal damage before rounding.
 - Check Speed, hazard setting and removal, pivoting, priority and speed control. These checks use the pasted sets. Replacing a move and analyzing again lets you compare roles before using a team.
 
+**Kyurem offense.** With an empty export, select **Review this team**. To use it in Showdown, choose **Select text**, press ⌘C, then paste it in the teambuilder's import editor. The extension leaves the teambuilder untouched. Both sample buttons stay disabled while you have text in the field.
+
+This [six-member lineup](../extension/evolution.json) came from [eight rounds of team optimization](https://github.com/GavinCouch/pokemon-battle-bot/tree/93fe27e/benchmarks/research/evolution). The same player scored 15.55 percentage points higher than with the control team on [the first set of matchups](../benchmarks/research/screen/teams.json) and 12.75 points higher on [the repeat](../benchmarks/research/confirmation/teams.json). On [a separate field of archived teams](https://github.com/GavinCouch/pokemon-battle-bot/blob/a27942a/benchmarks/research/transfer/report.json) it gained 15.55 points. Each comparison kept the opponent, player, side and seed fixed between arms. These are lineup gains under local conditions. The team has no natural Ground resistance, and four members are weak to Fighting. Compare Ghost Kingambit and Bug Raging Bolt before deciding which defensive Tera to save.
+
 The type chart assumes a neutral field, the listed items and common defensive abilities. Special moves, changed items, weather and opposing abilities can override it. A resistance by itself does not guarantee a safe switch. The [example review](team-review.png) uses an independently generated local team.
 
 This tool uses a single native message. It does not read your tab, write to the teambuilder, start a practice server, or change the battle policy.

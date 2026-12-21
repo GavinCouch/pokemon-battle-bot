@@ -95,14 +95,27 @@ function notice(text,error=false) {
   $('notice').dataset.error=String(error);
 }
 function busy(value) {
-  for (const id of ['check','example','tera']) $(id).disabled=value;
+  const empty=!$('sets').value.trim();
+  $('check').disabled=value;
+  $('tera').disabled=value;
+  $('example').disabled=$('evolution').disabled=value || !empty;
+  $('select').disabled=value || empty;
   $('sets').readOnly=value;
 }
-async function analyze(example=false,slot=0) {
+async function analyze(example=false,slot=0,loadTeam=false) {
+  if ((example || loadTeam) && $('sets').value.trim()) return;
   const id=++serial;
   busy(true);
   notice('Checking Gen 9 OU rules on your Mac…');
   try {
+    if (loadTeam) {
+      const file=await fetch(api.runtime.getURL('evolution.json'));
+      if (!file.ok) throw Error('The bundled team could not be loaded.');
+      const {text}=await file.json();
+      if (typeof text!=='string' || !text.trim()) throw Error('The bundled team is empty.');
+      $('sets').value=text;
+      $('sets').scrollTop=0;
+    }
     let reply;
     try {
       reply=await api.runtime.sendNativeMessage('com.gavincouch.battlestudio',
@@ -120,8 +133,14 @@ async function analyze(example=false,slot=0) {
     else $('analysis').hidden=true;
     $('empty').hidden=!$('analysis').hidden;
     notice(error.message,true);
-  } finally {busy(false);$('example').disabled=!!$('sets').value.trim();}
+  } finally {busy(false);}
 }
+$('select').addEventListener('click',()=>{
+  $('sets').focus();
+  $('sets').select();
+  notice('Text selected. Press ⌘C to copy the export.');
+});
+$('evolution').addEventListener('click',()=>analyze(false,0,true));
 $('example').addEventListener('click',()=>analyze(true));
 $('check').addEventListener('click',()=>analyze());
 $('tera').addEventListener('change',()=>analyze(false,Number($('tera').value)));
@@ -130,5 +149,6 @@ $('sets').addEventListener('input',()=>{
   $('analysis').hidden=true;
   $('empty').hidden=false;
   notice('');
-  $('example').disabled=!!$('sets').value.trim();
+  busy(false);
 });
+busy(false);

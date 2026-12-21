@@ -69,3 +69,12 @@ dd{margin:0}
 summary{cursor:pointer;color:var(--mint);font-weight:600}
 details p{font-size:13px;margin:9px 0}
 @media(max-width:800px){main{grid-template-columns:minmax(0,1fr);padding:22px 15px}textarea{height:190px;min-height:145px}#empty{padding:36px 20px}.heading h2{width:100%}#matrix thead th{min-width:75px}.legend span{min-width:100%}}
+
+.export{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.export button{color:var(--mint);border:0;font-size:13px;padding:5px 0}
+.preset{margin:12px 0 18px;padding:16px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
+.preset h2{font-size:17px;margin:0}
+.preset p{margin:6px 0 12px}
+.preset button{width:100%;color:var(--mint)}
+.preset .small{margin:10px 0 0}
+button:disabled{cursor:default}

@@ -163,12 +163,32 @@ async function run() {
       await blank.screenshot({path:values.capture+'-team-small.png',fullPage:true});
       assert(await blank.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     }
+    assert(await blank.isDisabled('#evolution'));
+    await blank.fill('#sets','');
+    assert(await blank.isDisabled('#select'));
+    await blank.click('#evolution');
+    await blank.waitForSelector('#analysis:not([hidden])',{timeout:30000});
+    assert.match(await blank.locator('#warnings').innerText(),/Fighting hits 4/);
+    assert.match(await blank.inputValue('#sets'),/^Kyurem @ Choice Specs/);
+    assert(await blank.isDisabled('#example'));
+    assert(await blank.isDisabled('#evolution'));
+    await blank.selectOption('#tera','3');
+    await blank.locator('#members tbody tr[data-active=true]').waitFor({timeout:30000});
+    assert.match(await blank.locator('#members tbody tr[data-active=true]').innerText(),/Kingambit.*Ghost/s);
+    await blank.click('#select');
+    assert(await blank.locator('#sets').evaluate(e=>e.selectionStart===0 && e.selectionEnd===e.value.length));
+    if (values.capture) {
+      assert(await blank.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+      await blank.setViewportSize({width:1430,height:1090});
+      await blank.screenshot({path:values.capture+'-evolution.png',fullPage:true});
+    }
     await blank.fill('#sets','Mewtwo @ Leftovers\\nAbility: Pressure\\n- Psychic');
+    assert(await blank.isDisabled('#evolution'));
     await blank.click('#check');
     await blank.waitForSelector('#notice[data-error=true]',{timeout:30000});
     assert.equal(await blank.locator('#analysis').isVisible(),false);
     assert.deepEqual(faults,[]);
-    console.log('Team analysis, Tera change, type selection and illegal OU import verified');
+    console.log('Team analysis, Tera change, Kyurem offense, export selection and illegal OU import verified');
     return;
   }
   if (values.showdown) {

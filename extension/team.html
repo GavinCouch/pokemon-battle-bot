@@ -13,10 +13,16 @@
   <aside>
     <h1>Team review</h1>
     <p>Paste an export from the Showdown teambuilder. Your team stays on this Mac.</p>
-    <label for="sets">Team export</label>
+    <div class="export"><label for="sets">Team export</label><button id="select" class="quiet" disabled>Select text</button></div>
     <textarea id="sets" spellcheck="false" maxlength="12000" placeholder="Paste one to six Pokémon here…"></textarea>
     <div class="buttons"><button id="check">Analyze team</button><button id="example" class="quiet">Try example</button></div>
     <p id="notice" role="status"></p>
+    <div class="preset">
+      <h2>Kyurem offense</h2>
+      <p>A lineup from local team optimization. Check the Fighting and Ground matchups before spending Tera.</p>
+      <button id="evolution" class="quiet" aria-describedby="preset-help">Review this team</button>
+      <p class="small" id="preset-help">Loads into an empty export. Use Select text and copy to import it in Showdown.</p>
+    </div>
     <p class="small">This page uses the installed Mac helper. It does not read your battle tabs or save pasted teams.</p>
     <p class="warning"><b>Unauthorized online automation can get you banned.</b> Follow Showdown’s rules and only use assistance where permitted.</p>
   </aside>

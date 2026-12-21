@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Battle, Teams, toID } from '#showdown';
@@ -65,4 +67,20 @@ test('common immunities, intact items and exceptional move coverage',()=>{
   assert.equal(m.members[0].rock,0);
   assert.deepEqual(m.members[0].base,m.members[0].types);
   assert.equal(m.matrix.find(x=>x.type==='Water')?.coverage[0].name,'Freeze-Dry');
+});
+
+test('the packaged offense is the verified Showdown export and all six Tera views are legal',()=>{
+  const {text,sha256}=JSON.parse(readFileSync('extension/evolution.json','utf8'));
+  assert.equal(sha256,'989d0931a1060a6c51448bfc536b84b945997be5919e52523ec1792d1639ef35');
+  assert.equal(createHash('sha256').update(text).digest('hex'),sha256);
+  const report=teamReport(text);
+  assert.deepEqual(report.members.map(x=>x.name),['Kyurem','Weavile','Kingambit','Darkrai','Glimmora','Raging Bolt']);
+  for (const {slot,tera} of report.members) {
+    const after=teamReport(text,slot);
+    assert.deepEqual(after.members.filter(x=>x.changed).map(x=>x.types),[[tera]]);
+  }
+  const fighting=report.matrix.find(x=>x.type==='Fighting')!;
+  assert.equal(fighting.weak,4);
+  assert.equal(report.matrix.find(x=>x.type==='Ground')!.safe,0);
+  assert.equal(teamReport(text,3).matrix.find(x=>x.type==='Fighting')!.values[2],0);
 });
