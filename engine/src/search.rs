@@ -27,6 +27,7 @@ pub struct Options {
     pub depth: usize,
     pub exploration: f32,
     pub focus_replies: bool,
+    pub risk_aware: bool,
     pub inspect: bool,
     pub hints: bool,
     pub speed: bool,
@@ -45,6 +46,7 @@ impl Default for Options {
             depth: 18,
             exploration: 0.48,
             focus_replies: false,
+            risk_aware: false,
             inspect: false,
             hints: false,
             speed: false,
@@ -91,6 +93,10 @@ impl Options {
             }
             if flag == "--hints" {
                 o.hints = true;
+                continue;
+            }
+            if flag == "--risk-aware" {
+                o.risk_aware = true;
                 continue;
             }
             if flag == "--focus-replies" {
@@ -538,7 +544,26 @@ fn explored_moves(samples: &[Summary]) -> Vec<Value> {
         .collect()
 }
 
-fn pick(samples: &[Summary], legal: Legal, inspect: bool) -> Option<Value> {
+// A world can be good or bad for every choice. Measure variation in
+// *relative* performance within worlds, then use the same lead for every
+// order. A lone world or a roughly even position should not shift the rank.
+fn risk_term(lead: f32, count: usize, sum: f32, squares: f32) -> f32 {
+    if count < 3 {
+        return 0.;
+    }
+    let n = count as f32;
+    let variance = ((squares - sum * sum / n) / (n - 1.)).max(0.);
+    let certainty = ((lead.abs() - 0.10) / 0.55).clamp(0., 1.);
+    let precision = ((n - 2.) / 6.).min(1.);
+    -lead.signum() * certainty * precision * (0.22 * variance.sqrt()).min(0.06)
+}
+
+fn pick(samples: &[Summary], legal: Legal, inspect: bool, risk_aware: bool) -> Option<Value> {
+    let lead = if risk_aware {
+        samples.iter().map(|w| w.root.mean()).sum::<f32>() / (samples.len().max(1) as f32)
+    } else {
+        0.
+    };
     let mut results = vec![];
     let mut high = f32::NEG_INFINITY;
     let mut choice = 0;
@@ -546,6 +571,7 @@ fn pick(samples: &[Summary], legal: Legal, inspect: bool) -> Option<Value> {
     for a in indices(legal) {
         let (mut visits, mut advantage, mut score, mut mass, mut prior) = (0u32, 0., 0., 0., 0.);
         let mut count = 0;
+        let mut squares = 0.;
         let mut faints = [0; 2];
         for w in samples {
             let root = &w.root;
@@ -560,6 +586,9 @@ fn pick(samples: &[Summary], legal: Legal, inspect: bool) -> Option<Value> {
             let q = x.total / x.n as f32;
             let diff = q - root.mean();
             advantage += diff;
+            if risk_aware {
+                squares += diff * diff;
+            }
             visits += x.n;
             faints[0] += w.faints[a][0];
             faints[1] += w.faints[a][1];
@@ -572,19 +601,26 @@ fn pick(samples: &[Summary], legal: Legal, inspect: bool) -> Option<Value> {
         }
         let scale = 1. / count as f32;
         let probability = (0.5 + 0.5 * score * scale).clamp(0., 1.);
-        let rank = advantage * scale + 0.075 * (mass * scale).sqrt() + 0.02 * prior * scale
-            - 0.10 * (1. - count as f32 / samples.len() as f32);
+        let correction = if risk_aware {
+            risk_term(lead, count, advantage, squares)
+        } else {
+            0.
+        };
+        let rank =
+            correction + advantage * scale + 0.075 * (mass * scale).sqrt() + 0.02 * prior * scale
+                - 0.10 * (1. - count as f32 / samples.len() as f32);
         if rank > high {
             high = rank;
             choice = a;
             prob = probability;
         }
-        results.push((
-            rank,
-            json!({"action":protocol::command(a),"mean":probability,"fraction":mass*scale,
+        let mut row = json!({"action":protocol::command(a),"mean":probability,"fraction":mass*scale,
             "visits":visits,"prior":prior*scale,"samples":count,
-            "ownFaints":faints[0],"foeFaints":faints[1]}),
-        ));
+            "ownFaints":faints[0],"foeFaints":faints[1]});
+        if risk_aware {
+            row["riskAdjustment"] = json!(correction);
+        }
+        results.push((rank, row));
     }
     if results.is_empty() {
         return None;
@@ -768,7 +804,7 @@ pub fn consider(pos: &Information<'_, '_>, opt: &Options, scorer: &dyn Scorer) -
     };
     items.sort_by_key(|(i, _)| *i);
     let samples: Vec<_> = items.into_iter().map(|(_, s)| s).collect();
-    let mut result = pick(&samples, mask, opt.inspect)?;
+    let mut result = pick(&samples, mask, opt.inspect, opt.risk_aware)?;
     if opt.habits {
         result["habitWorlds"] = json!(habitual);
     }
@@ -855,10 +891,24 @@ mod tests {
                     .unwrap(),
                 );
             }
-            let decision = pick(&runs, 5, true).unwrap();
+            let decision = pick(&runs, 5, true, false).unwrap();
             assert_eq!(decision["action"], desired, "{decision}");
             assert!(decision["terminal"].as_u64().unwrap() > 6_000);
         }
+    }
+
+    #[test]
+    fn uncertain_orders_depend_on_the_lead_not_a_common_world_shift() {
+        assert!(!Options::default().risk_aware);
+        assert!(Options::parse(&["--risk-aware".into()]).unwrap().risk_aware);
+        assert_eq!(risk_term(0., 8, 0., 1.), 0.);
+        assert_eq!(risk_term(-0.8, 8, 4., 2.), 0.);
+        assert_eq!(risk_term(0.7, 2, 0., 1.), 0.);
+        let ahead = risk_term(0.7, 8, 0., 1.);
+        assert!(ahead < 0. && ahead >= -0.06);
+        assert_eq!(ahead, -risk_term(-0.7, 8, 0., 1.));
+        assert_eq!(ahead, risk_term(0.7, 8, 4., 3.));
+        assert!(risk_term(0.3, 8, 0., 1.) > ahead);
     }
 
     #[test]
@@ -879,7 +929,7 @@ mod tests {
                 .unwrap()
             })
             .collect();
-        let result = pick(&samples, 5, true).unwrap();
+        let result = pick(&samples, 5, true, false).unwrap();
         let rows = result["alternatives"].as_array().unwrap();
         let top = rows.iter().find(|x| x["action"] == "move 2").unwrap();
         let risk = rows.iter().find(|x| x["action"] == "move 1").unwrap();
