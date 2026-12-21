@@ -1,0 +1,45 @@
+{
+  "format": "gen9ou",
+  "revision": "fffbaec21d70695badea6bdf6b6c2d2747c56954",
+  "seed": 83202048,
+  "pairs": 64,
+  "nodes": 1024,
+  "worlds": 8,
+  "games": 128,
+  "decisions": 5307,
+  "meaningful": 5216,
+  "changed": 2,
+  "teraOnly": 0,
+  "toTera": 0,
+  "fromTera": 0,
+  "toSwitch": 0,
+  "fromSwitch": 0,
+  "changedSwitch": 0,
+  "changedMove": 2,
+  "teraProbes": 0,
+  "cfr": 0,
+  "endgame": 1,
+  "histories": "9f6190995c4642f71d06bd7bc289d6b70a2076c4f9f0808c290410efe2db6f39",
+  "choices": [
+    "6ef8d4bee9a5f48ea7cf4abef159012b7fd6a39e70c869e5815277c72adbeece",
+    "aa5d05f6f3fb2b3bac59ac34cca86b97ee50f830db93f0f8b9d334762153ca6c"
+  ],
+  "examples": [
+    {
+      "seed": 83202056,
+      "side": "p2",
+      "input": 167,
+      "turn": "78",
+      "candidate": "move 2",
+      "baseline": "move 3"
+    },
+    {
+      "seed": 83202098,
+      "side": "p2",
+      "input": 102,
+      "turn": "44",
+      "candidate": "move 2",
+      "baseline": "move 1"
+    }
+  ]
+}
