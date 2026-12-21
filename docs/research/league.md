@@ -28,6 +28,18 @@ The optimizer maximizes the mean gradient over trainable decisions. Each update 
 
 A fixed partition of eight games per simulation task, followed by ordered accumulation, keeps the reduction independent of scheduling. The trainer checkpoints actual game counts, Adam moments, weights and all rolling heads, using their exact bit patterns. A saved update ends on a complete batch. The [driver](../../learning/league.py) verifies the binary, driver, base policy, training pool, archived models, seed and optimization schedule by digest. Changing worker count is allowed. Keep the old output and resume into a new directory. Do not add cumulative counts from two points in the same run.
 
+## Verified counts
+
+The [checkpoint report](../../benchmarks/research/league/counts.json) gives the exact completed-game count at the latest published save. It lists the model, pool, source driver and training executable digests. Cumulative records include earlier saves in the same run. The [first actor](https://github.com/GavinCouch/pokemon-battle-bot/blob/6ea7d22/models/research/variety-1500.safetensors) and the four [fixed opponents](../../benchmarks/research/league/league-a/manifest.json) remain unchanged. Training before the league is excluded from these counts.
+
+At update 512 we verified 261,952 completed games out of 262,144 starts. Of these, 131,094 used self-play on both sides, 65,481 used the fixed archive and 65,377 used rolling opponents. The 192 cutoffs are excluded. The [export](../../benchmarks/research/league/export-512.json) agreed with PyTorch on the top action in all 437 inference checks. It scored [2,076 wins and 2,018 losses](../../benchmarks/research/league/dev-512.jsonl) against its starting policy in separate raw-policy development games, with two cuts scored as draws. The paired score was **50.71%** with a 95% interval of **49.55–51.84%**. This is inconclusive.
+
+To audit the actual number of training games after a resume, pass the last checkpoint of each successive segment. The [counter](../../learning/league_report.py) checks the predecessor hash, goal, inputs and all incremental counts. It stops at the requested update even when training continued in the same directory.
+
+```sh
+python learning/league_report.py runs/league-a/update-512.json runs/league-b/update-1024.json
+```
+
 ## Run locally
 
 Build the [OU environment](../ou-learning.md) first. The paths below refer to the starting policy, four independent archives and the training split generated from the population recipe. The development and test teams stay out of the training pool.

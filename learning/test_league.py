@@ -12,11 +12,23 @@ from safetensors.torch import load_file
 import torch
 
 import league
+import league_report
 from network import Policy
 from train import ROOT, save
 
 
 class LeagueTests(unittest.TestCase):
+    def test_rolling_totals(self):
+        first = dict(games=24, cuts=2, decisions=500, turns=540, rejected=3, self_play=12,
+                     archive=4, archive_points=6, rolling=6, rolling_points=4)
+        second = dict(first, games=40, self_play=26, rolling=7, cuts=3, rolling_points=6)
+        self.assertEqual(league_report.check_delta(first,second)["completed"],15)
+        self.assertEqual(league_report.check_delta({},second)["completed"],37)
+        for changed in [dict(rolling_points=7),dict(archive_points=7),dict(turns=1),
+                        dict(cuts=2),dict(invented=0),dict(rolling=7.)]:
+            with self.assertRaises(ValueError):
+                league_report.check_delta(first,dict(second,**changed))
+
     def test_expected_counts(self):
         with TemporaryDirectory() as tmp:
             f = Path(tmp) / "optimizer.json"
@@ -64,6 +76,15 @@ class LeagueTests(unittest.TestCase):
             mid = train("paused", "--stop", 2, "--threads", 1).with_name("update-2.json")
             resumed = train("continued", "--resume", mid, "--threads", 3)
             self.assertEqual(end.read_bytes(), resumed.read_bytes())
+            one = league_report.report([end])
+            chain = league_report.report([mid,resumed])
+            self.assertEqual(chain["totals"],one["totals"])
+            self.assertEqual(chain["totals"]["games"],80)
+            self.assertEqual(chain["remaining"] + chain["totals"]["completed"],100000000)
+            self.assertEqual([v["increment"]["games"] for v in chain["segments"]],[32,48])
+            for bad in [[resumed],[mid,mid],[end,resumed],[]]:
+                with self.assertRaises(ValueError):
+                    league_report.report(bad)
             report, state = league.verify(end)
             self.assertEqual(state["totals"]["games"], 80)
             self.assertGreater(state["totals"]["rolling"], 0)

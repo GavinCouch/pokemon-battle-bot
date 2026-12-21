@@ -1,0 +1,25 @@
+{
+  "sources": {
+    "revision": "fffbaec21d70695badea6bdf6b6c2d2747c56954",
+    "seed": 68150314,
+    "batch": 512,
+    "lr": 0.00022,
+    "refresh": 256,
+    "entropy": 0.008,
+    "updates": 200000,
+    "initial": "cce371f026547e135a73a90bacbe8171b4fa2e4af3e812e5ed1ce40e33e4fc2b",
+    "pool": "8d8b824f1c91950c07cec7d63116ff569efc76e60833beb5cd3051baa2ae7643",
+    "archive": [
+      "d62443b03038fb9d069f5a63f46f5b76aed2795594ffe1b9ac7f18f73f2c6d3a",
+      "30aea67fe68742189e6783373fde263b96d09a2cb53fc6ed3c0a38bed25d872d",
+      "ef471b4175836127632c386b47185324efb43a44fc3cfbfdd9865da9faaf5a73",
+      "55478f85964c2165f96835bbc461579ec5ae2958ad7fbf77b89cdbd8c607bc21"
+    ],
+    "binary": "a3b948744a0bfcbbbf165c1dca157ad2b7ecfdbc991b50eaa856ce8e6c83d912",
+    "driver": "f6f87516d971b07d6e0d4b4cb53986cf15553138ea7f2d839982f7e425e1674c"
+  },
+  "signature": "b00417fbaa16ce66d9021bea496b57d1ca27e3752c2ccaa3a0eeb076d1393718",
+  "threads": 8,
+  "goal": 100000000,
+  "resume_sha256": null
+}
