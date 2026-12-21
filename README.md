@@ -23,7 +23,7 @@ All automated tests, training and benchmarks use local simulations. **Local prac
 
 Against [Metamon Alakazam in Gen 9 OU](benchmarks/stage-6/ou/public/), the earlier search engine won **1,177 of 2,000 games** (58.85%, paired 95% interval 56.80–60.85%) with both sides using a soft 100 ms target. This CPU configuration used a strict legal-action mask and random leads for Alakazam. Neither player needed a fallback. Pokerus remains unverified.
 
-An [experimental search setting](benchmarks/stage-6/ou/guidance/#focused-replies-with-a-100-ms-target) gives more attention to likely replies. With the same OU policy and soft 100 ms target on both sides, it won **1,200 of 2,000 games** against the earlier standard search (60.00%, paired 95% interval 58.05–61.90%). That setting remains under review.
+This branch proposes focused replies for guided Gen 9 OU. In [two new local comparisons](benchmarks/research/retest-20261221/) with the same trap correction, rosters and soft 50 ms clock on each side, focused replies scored **56.55%** and **54.75%**. Both paired 95% intervals were above even. Some decisions exceeded the target. These tests measure a search change with fixed models.
 
 **Gen 9 Random Battle** uses focused replies. The new player beat the previous version in [two independent sets of 2,000 games](benchmarks/stage-5/replies/#release-check-on-two-new-sets-of-teams), scoring **58.60%** and **59.30%**. Both players used identical models and a soft 100 ms target. Neither needed a fallback.
 

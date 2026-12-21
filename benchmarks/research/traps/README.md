@@ -46,4 +46,4 @@ node scripts/check-native.mjs --replays "$RUN" --other-seat --save
 node scripts/parity.mjs --replays "$RUN" --save
 ```
 
-The second command writes `native-reference.json` and leaves `native.json` intact. The release decision still requires two new held-out comparisons, a review of regressions and a separate check of the playing change. This branch does not enable focused replies in Gen 9 OU.
+The second command writes `native-reference.json` and leaves `native.json` intact. The correction alone leaves the search settings unchanged. See the [separate focused reply comparison](../retest-20261221/) for two fresh blocks with the correction on both sides and a review of regressions.

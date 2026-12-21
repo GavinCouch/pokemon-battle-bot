@@ -75,7 +75,7 @@ test('OU uses its own actor and the evaluated transfer value with explicit forma
   const command = nativeCommand('hybrid', 'gen9ou');
   assert.deepEqual(command, ouCommand(command[0]));
   assert.deepEqual(command.slice(1), ['--ou-transfer', '--ou-policy', checkpoint('ouPolicy'),
-    '--value', checkpoint('value'), '--stratified', '--reply-weight', '0.72']);
+    '--value', checkpoint('value'), '--stratified', '--reply-weight', '0.72', '--focus-replies']);
   assert.deepEqual(nativeCommand('policy', 'gen9ou').slice(1), [checkpoint('ouPolicy'), '--ou']);
   assert.throws(() => nativeCommand('hybrid', 'gen9doublesou'), /Unsupported native/);
   const bundle = { search: '/base', title: 'Guided search', hybrid: ['random'], ou: command };
