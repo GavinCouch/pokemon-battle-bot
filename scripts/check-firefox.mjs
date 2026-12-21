@@ -13,6 +13,7 @@ const { values } = parseArgs({
   options: {
     format: { type: 'string', default: 'gen9randombattle' },
     showdown: { type: 'string' },
+    history: { type: 'boolean' },
     client: { type: 'string' },
     seat: { type: 'string' },
     seed: { type: 'string' },
@@ -109,6 +110,11 @@ async function popup(tabs) {
     );
     assert.equal(new URL(url).pathname, '/popup.html');
     await delay(450);
+    if (tabs === null) {
+      await pressKey('\uE00C');
+      await delay(250);
+      return url;
+    }
     // Firefox renders the popup in its own process. Enter it by keyboard,
     // then use the ordinary tab order of the visible controls.
     await pressKey('\uE004');

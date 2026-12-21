@@ -102,6 +102,15 @@ export async function offlineFirefox({ values, ws, wd, script, popup, until, win
         orders: window.fixture?.sent.filter(s => s.startsWith(room + '|/choose ') || s.startsWith(room + '|/team ')),
       };
     }, room, modern);
+    let historyUrl;
+    if (values.history) {
+      historyUrl = new URL('history.html', await popup(null)).href;
+      await wd('url', { url: historyUrl });
+      await until(() => script("return !!document.querySelector('#save:enabled')"), 'History disabled');
+      assert.equal(await script("return document.getElementById('save').checked"), false);
+      await script("document.getElementById('save').click()");
+      await until(() => script("return document.getElementById('notice').innerText.includes('starts')"), 'History opt-in failed');
+    }
     await wd('url', { url });
     await until(async () => (await snapshot()).connected, 'Client not connected to offline socket', 18000);
     const send = frame => js((modern, line) => { (modern ? window.PS : window.app).receive(line); }, modern, frame);
@@ -170,6 +179,16 @@ export async function offlineFirefox({ values, ws, wd, script, popup, until, win
     await until(async () => !(await snapshot()).status, 'No release after game end');
     assert.equal((await snapshot()).orders.length, step);
     assert.equal((await windows()).length, 1);
+    if (values.history) {
+      await wd('url', { url: historyUrl });
+      await until(() => script("return !!document.querySelector('#save:enabled')"), 'History unavailable at game end');
+      await script("document.getElementById('reload').click()");
+      const cells = await until(() => script("return document.querySelectorAll('#rows tr').length === 1 && Array.from(document.querySelectorAll('#rows td'), c => c.innerText)"), 'Missing match');
+      assert.equal(cells[1], format);
+      assert.equal(cells[2], result.winner === 'tie' ? 'Tie' : result.winner === side ? 'Win' : 'Loss');
+      assert(+cells[3] > 0 && +cells[5] > 0);
+      console.log('Verified history in profile', cells.slice(1, 6));
+    }
     console.log('Verified Firefox match', { format, side, turns: result.turns, requests: step, replacements,
       correctedOrders, otherCorrections: result.unavailable - correctedOrders, unavailable: result.unavailable, winner: result.winner });
   } catch (e) {
