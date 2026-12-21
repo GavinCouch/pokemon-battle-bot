@@ -87,7 +87,24 @@ In the [turn breakdown](focus/tera.json), each player used Tera 1,753 times, wit
 
 Use the actor comparison above on [the tested code](https://github.com/GavinCouch/pokemon-battle-bot/tree/211a973) with seed 83202048, set both policy paths to the same update 1,000 file and append `"--focus-replies"` to the first command only. [Paired results](focus/pairs.jsonl) · [Loss audit](focus/audit.json) · [Replays](focus/parity.json) · [Player requests](focus/native.json) · [Calibration](focus/calibration.json) · [Tera counting method](https://github.com/GavinCouch/pokemon-battle-bot/blob/a4bc3fd/scripts/battle-breakdown.mjs).
 
-Both comparisons used 1,000 seat-swapped pairs and recorded no ties, corrections or fallbacks. A second implementation agreed on 1,673,138 public events. The fixed-work result is evidence for a follow-up under equal clocks. It does not promote a player.
+Both comparisons used 1,000 seat-swapped pairs and recorded no ties, corrections or fallbacks. A second implementation agreed on 1,673,138 public events. The fixed-work result motivated the following comparison under equal clocks.
+
+### Focused replies with a 100 ms target
+
+On 1,000 fresh matchups the focused player [won 1,200 games and lost 800](focus-clock/summary.json), scoring **60.00%** with a paired 95% interval of **58.05–61.90%**. It swept 318 matchups, split 564 and lost both seats on 118. Both players ran on the same shared CPU and exceeded the target frequently.
+
+| Player | Median time | 95th percentile | Decisions over 100 ms | Median simulations per search |
+| --- | ---: | ---: | ---: | ---: |
+| Focused | 118.99 ms | 269.41 ms | 75,567 of 85,494 | 2,760 |
+| Reference | 118.62 ms | 267.02 ms | 76,323 of 86,777 | 2,764 |
+
+The [search logs](focus-clock/planning.json) record how many simulations and plausible teams each player explored. Across 73,747 turns the referee needed no corrections, neither player used a fallback, and the second simulator agreed on all 844,663 public events. The separate player-view audit checked 83,494 requests after team preview, including 341 tests with altered hidden information. The older worker stored reply categories only. It cannot support a move-by-name accuracy estimate.
+
+The focused player [used Tera](focus-clock/tera.json) in 1,747 games and the reference in 1,813. The opponent fainted on the turn of Tera in 527 and 434 games respectively. Other actions and board effects can cause the knockout. This observation does not isolate the effect of Tera timing.
+
+Repeat the fixed-work experiment immediately above with seed 83206144, two workers, a 100 ms budget, and no `"--nodes","1024"` on either side. These are results for the earlier worker. The [experimental release criteria](../../../research/) require separate confirmation against the current player.
+
+[Pairs](focus-clock/pairs.jsonl) · [Audit](focus-clock/audit.json) · [Replays](focus-clock/parity.json) · [Requests](focus-clock/native.json) · [Calibration](focus-clock/calibration.json)
 
 ## Did move order improve guesses about Speed?
 
