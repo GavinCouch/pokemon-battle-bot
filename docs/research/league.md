@@ -40,6 +40,8 @@ The [2,048-update export](../../benchmarks/research/league/export-2048.json) rea
 
 At update 4,096, the [export](../../benchmarks/research/league/export-4096.json) recorded **2,095,527 completions** and 1,625 cuts from 2,097,152 starts. The run logged 134,096,918 decisions. The exported actor matched all 437 checks. Against the parent in 2,048 pairs on the [archive development pool](../../benchmarks/research/league/dev-4096.jsonl), it won 2,108 and lost 1,982 with six cuts for **51.54%** [50.26, 52.82]. The first training segment ends here. The second begins with these weights, optimizer state and rolling opponents.
 
+At update 8,192 the [export](../../benchmarks/research/league/export-8192.json) had **4,191,070 completed games** out of 4,194,304 starts, excluding 3,234 cuts. These included 2,095,905 games with the current policy on both sides, 1,048,090 against the archive and 1,047,075 against rolling opponents. Across 157,346,231 turns we recorded 267,140,784 decisions. The export matched all 437 top choices. On the [archive development pool](../../benchmarks/research/league/dev-8192.jsonl) it won 2,049 and lost 2,043 with four cuts for **50.07%** [48.80, 51.32]. The advantage seen at update 4,096 is uncertain at this later checkpoint.
+
 ### Factory development pool
 
 On the original [factory development teams](../../benchmarks/research/league/factory.jsonl), update 512 scored **51.05%** against its starting policy, with 2,089 wins, 2,003 losses and four cuts [49.83, 52.23]. Update 1,024 scored **51.34%**, with 2,102 wins, 1,992 losses and two cuts [50.06, 52.58]. Both intervals resample whole pairs with cuts scored as draws. These are repeated development checks using the same 2,048 seeds. The second interval narrowly excludes 50% before any correction for checkpoint selection. Its result on the distinct archive distribution is still inconclusive.
@@ -48,10 +50,12 @@ Update 2,048 scored **51.81%** on this pool, with 2,121 wins, 1,973 losses and t
 
 Update 4,096 scored **51.75%** [50.46, 53.05] with 2,118 wins, 1,975 losses and three cuts on the factory teams. The nominal intervals favor the newer actor on both development pools. We repeatedly examined the same two sets of seeds, so treat these intervals as exploratory. The [4,096-update actor](../../models/research/league-4096.safetensors) is available for replication.
 
+Update 8,192 scored **52.95%** [51.62, 54.28] with 2,168 wins, 1,926 losses and two cuts on the factory pool. The two pools tell different stories at this checkpoint. The newer actor remains a development candidate. The [saved actor](../../models/research/league-8192.safetensors) can be loaded into the same local tests.
+
 We froze [update 1,024](../../models/research/league-1024.safetensors) for local Showdown tests. Use the same pilot and one CPU thread per player, 50 ms per decision and eight samples. Start at seed 92021000 against [the registered main actor](https://github.com/GavinCouch/pokemon-battle-bot/tree/a166b85), then 94100000 against the [starting actor](https://github.com/GavinCouch/pokemon-battle-bot/blob/6ea7d22/models/research/variety-1500.safetensors). The latter trial isolates the contribution of the league training. Each uses 1,000 new team pairs played from both seats. Confirm a gain against main on a further independent block and check for regressions before changing any shipped actor.
 
 ```sh
-python learning/compare.py runs/variety-1500.safetensors runs/league-a/actor-512.safetensors models/research/league-1024.safetensors runs/league-a/actor-2048.safetensors models/research/league-4096.safetensors --ou-dev runs/ou-dev.json.gz --pairs 2048 --threads 1 --batch 512 --seed 74571001 --device cpu
+python learning/compare.py runs/variety-1500.safetensors runs/league-a/actor-512.safetensors models/research/league-1024.safetensors runs/league-a/actor-2048.safetensors models/research/league-4096.safetensors models/research/league-8192.safetensors --ou-dev runs/ou-dev.json.gz --pairs 2048 --threads 1 --batch 512 --seed 74571001 --device cpu
 ```
 
 To audit the actual number of training games after a resume, pass the last checkpoint of each successive segment. The [counter](../../learning/league_report.py) checks the predecessor hash, goal, inputs and all incremental counts. It stops at the requested update even when training continued in the same directory.

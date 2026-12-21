@@ -18,7 +18,7 @@
     "seed": 68150314,
     "updates": 200000
   },
-  "remaining": 97904473,
+  "remaining": 95808930,
   "saves": [
     {
       "completed": 261952,
@@ -75,6 +75,118 @@
       "decisions": 134096918,
       "digest": "aa1cfa92b1596c55995cb085c90495b52f3be111fbfcfed121816bb4fe363c29",
       "update": 4096
+    },
+    {
+      "completed": 2226511,
+      "cuts": 1713,
+      "decisions": 142508064,
+      "digest": "f6b8d0bb218304d61ef367d2b325b00630da4cbb7e8a23c1f50e4aaa6dc047c5",
+      "update": 4352
+    },
+    {
+      "completed": 2357468,
+      "cuts": 1828,
+      "decisions": 150930293,
+      "digest": "b966cd370d90cac41df33f4ed2e48e836acbb7fd2c68d262465900999e080177",
+      "update": 4608
+    },
+    {
+      "completed": 2488412,
+      "cuts": 1956,
+      "decisions": 159409942,
+      "digest": "a0d9b0e54c77610bf22efc696656244684e4fe5d52eab36f52038dc96f265ebc",
+      "update": 4864
+    },
+    {
+      "completed": 2619369,
+      "cuts": 2071,
+      "decisions": 167827520,
+      "digest": "cf75094a7e6f805bae44bb31bf5d60fcc9046f661d7effe17adb7344aa6b158b",
+      "update": 5120
+    },
+    {
+      "completed": 2750325,
+      "cuts": 2187,
+      "decisions": 176189638,
+      "digest": "442ee80ef4de0801e4336132ca313f25969d0354213944bbc6316fffcd51bc32",
+      "update": 5376
+    },
+    {
+      "completed": 2881314,
+      "cuts": 2270,
+      "decisions": 184466716,
+      "digest": "b243d25a2014e4cac7038a8113696d5bed8253662d3e3a99db8341260de5a906",
+      "update": 5632
+    },
+    {
+      "completed": 3012292,
+      "cuts": 2364,
+      "decisions": 192728804,
+      "digest": "4f9939be845dd03147c94c1b87ccbf0a1f8140b61637e49c813b9dc2319e0ef8",
+      "update": 5888
+    },
+    {
+      "completed": 3143260,
+      "cuts": 2468,
+      "decisions": 201036136,
+      "digest": "3361878da6d793c4202f29e4d9346d15f30a2ad3d053ebf451fe7385ca5ad3bb",
+      "update": 6144
+    },
+    {
+      "completed": 3274235,
+      "cuts": 2565,
+      "decisions": 209309775,
+      "digest": "9c23cae1b56529ab9a4526d1bd2d2efc41858f60abacbbd74384e41f8d95788c",
+      "update": 6400
+    },
+    {
+      "completed": 3405213,
+      "cuts": 2659,
+      "decisions": 217574901,
+      "digest": "acfb169cdf954d57da5d844d229b1f5086bc8d1f3cc8bb2dfbd4e50e98d4d93d",
+      "update": 6656
+    },
+    {
+      "completed": 3536171,
+      "cuts": 2773,
+      "decisions": 225865672,
+      "digest": "e049fa34d9a1c9f5d6de027bbcd9eef117ca0419aac29144da5f69902e2300ee",
+      "update": 6912
+    },
+    {
+      "completed": 3667139,
+      "cuts": 2877,
+      "decisions": 234186894,
+      "digest": "aaa3e1f6c5cbc8191d35c11165c9572b410383aaa9c7ae7899cae58d69b5393a",
+      "update": 7168
+    },
+    {
+      "completed": 3798135,
+      "cuts": 2953,
+      "decisions": 242440426,
+      "digest": "11f0810d4e04aef9dfbd23d24ea8277d15ed1ac519b052c200bb2c49642814fc",
+      "update": 7424
+    },
+    {
+      "completed": 3929108,
+      "cuts": 3052,
+      "decisions": 250657814,
+      "digest": "ebeacd0a440b07b6ef65372358a5b70f9d272c31888a880ee5cb33a1e6720384",
+      "update": 7680
+    },
+    {
+      "completed": 4060086,
+      "cuts": 3146,
+      "decisions": 258895947,
+      "digest": "28e4444fc226a4d816425d67000151e042a12ab075dc02ba684094319f18e6b3",
+      "update": 7936
+    },
+    {
+      "completed": 4191070,
+      "cuts": 3234,
+      "decisions": 267140784,
+      "digest": "324272f5ad90f69000847e1fd090dc16fe19cdf637c083d0e55cce37833a8609",
+      "update": 8192
     }
   ],
   "schema": "ou-league-counts-v1",
@@ -98,21 +210,41 @@
       "seconds": 9332.7324045,
       "threads": 8,
       "through": 4096
+    },
+    {
+      "checkpoint": "324272f5ad90f69000847e1fd090dc16fe19cdf637c083d0e55cce37833a8609",
+      "increment": {
+        "archive": 524400,
+        "archive_points": 541648,
+        "completed": 2095543,
+        "cuts": 1609,
+        "decisions": 133043866,
+        "games": 2097152,
+        "rejected": 529,
+        "rolling": 523989,
+        "rolling_points": 506096,
+        "self_play": 1047154,
+        "turns": 78215963
+      },
+      "resume": "aa1cfa92b1596c55995cb085c90495b52f3be111fbfcfed121816bb4fe363c29",
+      "seconds": 4351.249601375,
+      "threads": 16,
+      "through": 8192
     }
   ],
   "signature": "b00417fbaa16ce66d9021bea496b57d1ca27e3752c2ccaa3a0eeb076d1393718",
   "target": 100000000,
   "totals": {
-    "archive": 523690,
-    "archive_points": 534346,
-    "completed": 2095527,
-    "cuts": 1625,
-    "decisions": 134096918,
-    "games": 2097152,
-    "rejected": 526,
-    "rolling": 523086,
-    "rolling_points": 506808,
-    "self_play": 1048751,
-    "turns": 79130268
+    "archive": 1048090,
+    "archive_points": 1075994,
+    "completed": 4191070,
+    "cuts": 3234,
+    "decisions": 267140784,
+    "games": 4194304,
+    "rejected": 1055,
+    "rolling": 1047075,
+    "rolling_points": 1012904,
+    "self_play": 2095905,
+    "turns": 157346231
   }
 }

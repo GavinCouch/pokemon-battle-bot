@@ -1,0 +1,1 @@
+{"candidate": "../runs/league-b/actor-8192.safetensors", "reference": "../../s6/runs/ppo-ou-b/step-1500.safetensors", "seconds": 274.44495966588147, "pairs": 2048, "seed": 74570001, "cuts": 4, "wins": 2049, "losses": 2043, "ties": 0, "score": 0.500732421875, "score95": [0.488037109375, 0.51318359375]}
