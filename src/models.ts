@@ -47,7 +47,7 @@ export function hybridCommand(binary: string, dir = modelDir) {
 // network explicitly. Its header must still declare Random Battle.
 export function ouCommand(binary: string, dir = join(root, 'models')) {
   return [binary, '--ou-transfer', '--ou-policy', checkpoint('ouPolicy', join(dir, 'ou')),
-    '--value', checkpoint('value', join(dir, 'random')), '--stratified', '--reply-weight', '0.72'];
+    '--value', checkpoint('value', join(dir, 'random')), '--stratified', '--reply-weight', '0.72', '--focus-replies'];
 }
 
 export function nativeCommand(name: 'policy' | 'hybrid' | 'search', format: string = FORMAT) {
