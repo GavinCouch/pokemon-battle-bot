@@ -43,11 +43,54 @@ pub(super) fn select(
     fallback
 }
 
+// Retain the reference reply rule exactly. No reply observes our sampled
+// order. One independent draw is sufficient for the player's choice.
+pub(super) fn own_pair(
+    node: &Node,
+    exploration: f32,
+    cover: bool,
+    rng: &mut BattleRng,
+) -> [usize; 2] {
+    let opponent = node.select(1, exploration * ((node.visits + 1) as f32).sqrt(), false);
+    [select(node, 0, exploration, cover, rng), opponent]
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::evaluate::Evaluation;
     use pikapro::Seed;
+
+    #[test]
+    fn own_puct_cannot_silently_override_another_experiment() {
+        let args = ["--own-puct".to_string(), "--focus-replies".to_string()];
+        assert!(crate::search::Options::parse(&args[..1]).is_err());
+        assert!(crate::search::Options::parse(&args).unwrap().own_puct);
+        for flag in ["--neural-puct", "--matrix"] {
+            let mut conflict = args.to_vec();
+            conflict.push(flag.to_owned());
+            assert!(crate::search::Options::parse(&conflict).is_err());
+        }
+    }
+
+    #[test]
+    fn focused_reply_is_unchanged_as_our_root_draw_varies() {
+        let mut node = test_root();
+        for visit in 0..20 {
+            let reply = node.select(1, 0.48 * ((node.visits + 1) as f32).sqrt(), false);
+            let mut seen = 0;
+            for seed in 1..80 {
+                let pair = own_pair(&node, 0.48, true, &mut BattleRng::new(Seed::fast(seed)));
+                assert_eq!(pair[1], reply);
+                assert_ne!(node.mask[0] & (1 << pair[0]), 0);
+                seen |= 1 << pair[0];
+            }
+            if visit == 0 {
+                assert_eq!(seen, node.mask[0]);
+            }
+            node.record([0, reply], -0.3);
+        }
+    }
 
     fn test_root() -> Node {
         Node::new(

@@ -4,7 +4,19 @@ The option `--neural-puct` changes selection at simultaneous decisions. It follo
 
 At the root we cover every legal choice on our own side if time permits. The opposing side starts with the policy distribution. Forced turns retain the original selector. Search samples fresh chance outcomes on each visit and keeps a tree for each hidden-team draw. The packaged neural networks score root actions, replies and simulated positions. This branch isolates move selection from changes to information sharing between trees.
 
-## Comparison with main
+## Isolating the player's side
+
+The [earlier version](https://github.com/GavinCouch/pokemon-battle-bot/tree/c304721) changed exploration for both players. On the original reference it scored 53.00% and then 53.95% in a second block. Those results cannot separate gains from our choice rule and the opponent's reply rule.
+
+On this branch, `--own-puct --focus-replies` draws only our own order from the regularized distribution. Opponent decisions use the same prior-guided selector as focused search, without first observing our sampled action. All choices on our side still receive initial coverage at the root when the clock permits. The two-sided `--neural-puct` mode is preserved for the original comparison. Simultaneous modes cannot be combined with `--own-puct`.
+
+For the new controlled test use the commands below with these substitutions.
+
+- Start at seed **98009000**. Set the worker count to three. Keep the matchups in the extended OU pool.
+- Replace `--neural-puct` on the experimental side with `--focus-replies` and `--own-puct` as separate arguments. Add `--focus-replies` to the reference. Both use eight samples and the same 50 ms soft target.
+- If the result qualifies, use **99009000** for the next block. Keep the original comparisons separate. A four-pair local smoke test exercised the flag and all 33 native unit tests passed. This provides no estimate of playing strength.
+
+## Original comparison with main
 
 This is an experiment on `stage-4-neural-puct`. It is off by default. The reference is the [a166b85](https://github.com/GavinCouch/pokemon-battle-bot/tree/a166b85) Gen 9 OU player. Both players use the same team preview, public battle protocol and legal action handling. Each has a soft target of 50 ms on one CPU thread with eight hypothesized teams. The machine also runs other local jobs. Review actual latencies, rejected choices and fallback counts alongside the scores.
 

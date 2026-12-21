@@ -28,6 +28,7 @@ pub struct Options {
     pub depth: usize,
     pub exploration: f32,
     pub neural_puct: bool,
+    pub own_puct: bool,
     pub focus_replies: bool,
     pub inspect: bool,
     pub hints: bool,
@@ -47,6 +48,7 @@ impl Default for Options {
             depth: 18,
             exploration: 0.48,
             neural_puct: false,
+            own_puct: false,
             focus_replies: false,
             inspect: false,
             hints: false,
@@ -96,6 +98,10 @@ impl Options {
                 o.hints = true;
                 continue;
             }
+            if flag == "--own-puct" {
+                o.own_puct = true;
+                continue;
+            }
             if flag == "--neural-puct" {
                 o.neural_puct = true;
                 continue;
@@ -133,6 +139,9 @@ impl Options {
             || o.nodes > 10_000_000
         {
             return Err("Invalid search configuration".into());
+        }
+        if o.own_puct && (!o.focus_replies || o.neural_puct || o.matrix) {
+            return Err("Own-side PUCT requires focused replies and no other selector".into());
         }
         Ok(o)
     }
@@ -409,6 +418,8 @@ fn simulate(
             let exploration = opt.exploration * ((node.visits + 1) as f32).sqrt();
             let pair = if let Some(game) = solver.as_ref().filter(|_| n == 0) {
                 game.select(node, rng)
+            } else if opt.own_puct && node.mask.iter().all(|m| !m.is_power_of_two()) {
+                puct::own_pair(node, opt.exploration, n == 0, rng)
             } else if opt.neural_puct && node.mask.iter().all(|m| !m.is_power_of_two()) {
                 [
                     puct::select(node, 0, opt.exploration, n == 0, rng),
