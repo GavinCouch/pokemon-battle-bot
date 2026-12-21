@@ -1,0 +1,70 @@
+{
+  "against": "even score",
+  "p1Delta": -0.01,
+  "p2Delta": -0.021,
+  "signFlipP": 0.12813732509685893,
+  "sections": [
+    {
+      "seed": 88121000,
+      "pairs": 100,
+      "delta": -0.015,
+      "remainingDelta": -0.015556
+    },
+    {
+      "seed": 88121100,
+      "pairs": 100,
+      "delta": -0.015,
+      "remainingDelta": -0.015556
+    },
+    {
+      "seed": 88121200,
+      "pairs": 100,
+      "delta": -0.01,
+      "remainingDelta": -0.016111
+    },
+    {
+      "seed": 88121300,
+      "pairs": 100,
+      "delta": -0.015,
+      "remainingDelta": -0.015556
+    },
+    {
+      "seed": 88121400,
+      "pairs": 100,
+      "delta": -0.005,
+      "remainingDelta": -0.016667
+    },
+    {
+      "seed": 88121500,
+      "pairs": 100,
+      "delta": -0.035,
+      "remainingDelta": -0.013333
+    },
+    {
+      "seed": 88121600,
+      "pairs": 100,
+      "delta": -0.01,
+      "remainingDelta": -0.016111
+    },
+    {
+      "seed": 88121700,
+      "pairs": 100,
+      "delta": -0.03,
+      "remainingDelta": -0.013889
+    },
+    {
+      "seed": 88121800,
+      "pairs": 100,
+      "delta": -0.02,
+      "remainingDelta": -0.015
+    },
+    {
+      "seed": 88121900,
+      "pairs": 100,
+      "delta": 0,
+      "remainingDelta": -0.017222
+    }
+  ],
+  "uncorrectedPairs": 999,
+  "uncorrectedScore": 0.4844844844844845
+}

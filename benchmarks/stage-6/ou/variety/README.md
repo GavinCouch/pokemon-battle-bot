@@ -57,3 +57,13 @@ node scripts/audit.mjs runs/test-guidance
 node scripts/parity.mjs --replays runs/test-guidance --save
 node scripts/check-native.mjs --replays runs/test-guidance --save
 ```
+
+## Does the new OU policy outperform its parent with search?
+
+On the other 2,000 lineups the [500-update actor](../../../../models/research/variety.safetensors) won 969 games and lost 1,031 to the [starting actor](../../../../models/research/parent.safetensors). The score was **48.45%**, with a paired 95% interval of **46.50–50.40%**. This did not establish an improvement. Its first-seat score was 49.00% and second-seat score 47.90%. Neither player used a fallback.
+
+The two players used the same search, value model, eight sampled teams and 100 ms soft target. The candidate's median and 95th percentile were 112.72 and 245.40 ms. The reference took 112.54 and 242.38 ms. The same CPU ran other jobs, and both players often exceeded the target. The replay verifier reproduced 728,514 messages over 61,003 turns with one corrected order. Excluding the affected pair gave 48.45% on the remaining 999.
+
+A [calibration check](actor/calibration.json) on 34,977 held-out positions estimated a change in Brier score of −0.00019 with a paired interval of −0.00221 to +0.00195. The interval includes no change. These are predictions recorded before fitting the slope. See the [training and reproduction commands](../../../../docs/research/search/variety.md) for the separate comparisons to the packaged policy.
+
+[Summary](actor/summary.json) · [Pairs](actor/pairs.jsonl) · [Stability](actor/stability.json) · [Losses](actor/losses.jsonl) · [Audit](actor/audit.json) · [Replays](actor/parity.json) · [Player-view checks](actor/native.json)
