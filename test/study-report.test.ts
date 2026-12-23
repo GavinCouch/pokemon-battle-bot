@@ -10,7 +10,7 @@ const root = join(__dirname, '../../benchmarks/research');
 
 test('published study results and pending tests are reproduced from registered data',()=>{
   const md = report(root);
-  assert.equal(md,readFileSync(join(root,'RESULTS.md'),'utf8'));
+  assert.equal(md,readFileSync(join(root,'RESULTS.md'),'utf8').replace(/\r\n/g,'\n'));
   assert.match(md,/attention/);
   assert.match(md,/puct/);
   assert.match(md,/mix/);

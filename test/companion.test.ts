@@ -6,7 +6,7 @@ import test from 'node:test';
 import { WebSocket } from 'ws';
 import { FORMAT } from '../src/data';
 import { engineFactory, limits, type Factory } from '../src/companion/engine';
-import { decoder, frame } from '../src/companion/native';
+import { decoder, frame, openCompanion } from '../src/companion/native';
 import { advice } from '../src/companion/advice';
 import { Room } from '../src/companion/room';
 import { LocalServer } from '../src/companion/server';
@@ -242,4 +242,26 @@ test('return immediate faint counts only for consistent trials of visible sugges
     const result = advice({ legal }, { ...answer, alternatives: [first, { ...second, ...bad }] }, false);
     assert(result.alternatives?.every(row => !row.immediate));
   }
+});
+
+test('local companion daemon serves framed IPC over Unix sockets and Windows named pipes', async t => {
+  const [a, b] = await Promise.all([openCompanion(), openCompanion()]);
+  t.after(() => { a.destroy(); b.destroy(); });
+  const call = (socket: typeof a, id: number) => new Promise<any>((resolve, reject) => {
+    const timer = setTimeout(() => reject(Error('IPC request timed out')), 10_000);
+    const onData = decoder(message => {
+      if (message.id !== id) return;
+      clearTimeout(timer);
+      socket.off('data', onData);
+      resolve(message);
+    });
+    socket.once('error', err => { clearTimeout(timer); reject(err); });
+    socket.on('data', onData);
+    socket.write(frame({ id, op: 'team-report', example: true }));
+  });
+  const [r1, r2] = await Promise.all([call(a, 1), call(b, 2)]);
+  assert.equal(r1.report.format, 'gen9ou');
+  assert.equal(r1.report.members.length, 6);
+  assert.equal(r2.report.format, 'gen9ou');
+  assert.equal(r2.report.members.length, 6);
 });

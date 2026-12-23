@@ -113,3 +113,15 @@ test('an actor failure disables guidance only in the affected format', t => {
   writeFileSync(value, '');
   assert.deepEqual(engines(), ['Search', 'Search', 'Tactical']);
 });
+
+test('Windows resolves .exe native binaries when present', t => {
+  if (process.platform !== 'win32') return;
+  assert(nativeCommand('search')[0].endsWith('search.exe'));
+  assert(nativeCommand('hybrid')[0].endsWith('hybrid.exe'));
+  const dir = mkdtempSync(join(tmpdir(), 'studio-win-bin-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  mkdirSync(join(dir, 'bin'), { recursive: true });
+  const searchExe = join(dir, 'bin', 'search.exe');
+  writeFileSync(searchExe, '');
+  assert.equal(bundledEngine(dir)?.search, searchExe);
+});

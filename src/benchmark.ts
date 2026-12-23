@@ -59,8 +59,18 @@ function publish(path: string, data: string | Buffer) {
   writeFileSync(tmp, data, { flag: 'wx' });
   try {
     linkSync(tmp, path); // Fail if a concurrent writer already published this file.
+  } catch (err) {
+    const code = (err as NodeJS.ErrnoException).code;
+    if (process.platform === 'win32' && (code === 'EPERM' || code === 'EXDEV' || code === 'ENOSYS')) {
+      if (existsSync(path)) {
+        throw Object.assign(new Error(`EEXIST: file already exists, link '${tmp}' -> '${path}'`), { code: 'EEXIST' });
+      }
+      renameSync(tmp, path);
+      return;
+    }
+    throw err;
   } finally {
-    unlinkSync(tmp);
+    if (existsSync(tmp)) unlinkSync(tmp);
   }
 }
 

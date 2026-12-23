@@ -44,13 +44,20 @@ function tryConnect(path: string): Promise<Socket | null> {
   });
 }
 
-function privateDirectory() {
-  const key = createHash('sha256').update(__dirname + REVISION).digest('hex').slice(0, 12);
+function sessionKey() {
+  return createHash('sha256').update(__dirname + REVISION).digest('hex').slice(0, 12);
+}
+
+function privateDirectory(key: string) {
   const path = join(tmpdir(), 'battle-' + key);
   mkdirSync(path, { recursive: true, mode: 0o700 });
   const stat = lstatSync(path);
-  assert(stat.isDirectory() && stat.uid === process.getuid?.() && (stat.mode & 0o077) === 0,
-    'Session folder is not private');
+  if (process.platform === 'win32') {
+    assert(stat.isDirectory(), 'Session folder is not a directory');
+  } else {
+    assert(stat.isDirectory() && stat.uid === process.getuid?.() && (stat.mode & 0o077) === 0,
+      'Session folder is not private');
+  }
   return path;
 }
 
@@ -72,13 +79,16 @@ function lock(path: string) {
   }
 }
 
-// A per-install, private Unix socket lets browser profiles share one local
-// companion. The launch lock protects startup even on simultaneous clicks.
+// A per-install, private IPC endpoint (Unix socket on POSIX, named pipe on
+// Windows) lets browser profiles share one local companion. The launch lock
+// protects startup even on simultaneous clicks.
 export async function openCompanion() {
-  const dir = privateDirectory();
-  const path = join(dir, 'local.sock');
+  const key = sessionKey();
+  const dir = privateDirectory(key);
+  const win = process.platform === 'win32';
+  const path = win ? `\\\\.\\pipe\\battle-${key}` : join(dir, 'local.sock');
   const launcher = join(dir, 'launch.lock');
-  assert(Buffer.byteLength(path) < 104, 'The temporary socket path is too long');
+  if (!win) assert(Buffer.byteLength(path) < 104, 'The temporary socket path is too long');
   for (let i = 0; i < 300; i++) {
     const live = await tryConnect(path);
     if (live) return live;
@@ -89,14 +99,16 @@ export async function openCompanion() {
     try {
       const again = await tryConnect(path);
       if (again) return again;
-      try {
-        assert(lstatSync(path).isSocket(), 'Unexpected file in the session folder');
-        unlinkSync(path);
-      } catch (e) {
-        if ((e as NodeJS.ErrnoException).code !== 'ENOENT') throw e;
+      if (!win) {
+        try {
+          assert(lstatSync(path).isSocket(), 'Unexpected file in the session folder');
+          unlinkSync(path);
+        } catch (e) {
+          if ((e as NodeJS.ErrnoException).code !== 'ENOENT') throw e;
+        }
       }
       const child = spawn(process.execPath, [join(__dirname, 'daemon.js'), path],
-        { detached: true, stdio: 'ignore' });
+        { detached: true, stdio: 'ignore', windowsHide: true });
       child.unref();
       for (let attempt = 0; attempt < 200; attempt++) {
         await delay(40);
@@ -104,12 +116,12 @@ export async function openCompanion() {
         if (socket) return socket;
         if (child.exitCode !== null) break;
       }
-      throw Error('The Mac companion could not start');
+      throw Error('The local companion could not start');
     } finally {
-      unlinkSync(launcher);
+      try { unlinkSync(launcher); } catch { /* already removed */ }
     }
   }
-  throw Error('Timed out opening the Mac companion');
+  throw Error('Timed out opening the local companion');
 }
 
 async function main() {

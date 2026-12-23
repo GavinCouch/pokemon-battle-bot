@@ -29,7 +29,7 @@ test('review both independent Random Battle confirmations of the default search'
     assert.equal(s.budgetMs,100);
     assert.equal(s.workers,2);
     assert.equal(s.playerA.fallbacks+s.playerB.fallbacks,0);
-    const candidate=hybridCommand('../tmp/bin/main16').map(x=>x.replace(/^.*\/models\//,'models/'));
+    const candidate=hybridCommand('../tmp/bin/main16').map(x=>x.replace(/\\/g,'/').replace(/^.*\/models\//,'models/'));
     assert.equal(candidate.pop(),'--focus-replies');
     const control=[candidate[0],'--worlds','8',...candidate.slice(1)];
     const a={name:s.playerA.name,command:[...control,'--focus-replies'],budgetMs:s.budgetMs};

@@ -6,7 +6,7 @@ import test from 'node:test';
 import { REVISION } from '../src/data';
 
 const dir = join(__dirname, '../../benchmarks/stage-6/ou/learning');
-const read = (name: string) => readFileSync(join(dir, name), 'utf8').trim();
+const read = (name: string) => readFileSync(join(dir, name), 'utf8').replace(/\r\n/g, '\n').trim();
 const history = (name: string) => read(name + '.jsonl').split('\n').map(row => JSON.parse(row));
 
 function header(name: string) {

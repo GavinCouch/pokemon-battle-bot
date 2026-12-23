@@ -53,7 +53,8 @@ export function ouCommand(binary: string, dir = join(root, 'models')) {
 export function nativeCommand(name: 'policy' | 'hybrid' | 'search', format: string = FORMAT) {
   assert(format === FORMAT || format === 'gen9ou', 'Unsupported native format ' + format);
   const target = process.env.CARGO_TARGET_DIR || join(root, 'engine', 'target');
-  const binary = join(target, 'release', name);
+  const ext = process.platform === 'win32' ? '.exe' : '';
+  const binary = join(target, 'release', name + ext);
   if (format === 'gen9ou' && name === 'hybrid') return ouCommand(binary);
   if (format === 'gen9ou' && name === 'policy') return [binary, checkpoint('ouPolicy'), '--ou'];
   if (name === 'policy') return [binary, checkpoint('standalone')];

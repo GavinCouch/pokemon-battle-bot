@@ -7,7 +7,7 @@ import { WebsiteBattle } from './website';
 import { decoder, frame } from './native';
 
 export function serve(path: string) {
-  process.umask(0o077);
+  if (process.platform !== 'win32') process.umask(0o077);
   const bundle = bundledEngine();
   const factory = engineFactory(bundle);
   let local: LocalServer | undefined;

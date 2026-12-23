@@ -72,11 +72,20 @@ export function engineFactory(bundle?: Bundle): Factory {
   };
 }
 
+function findBinary(dir: string, name: string) {
+  if (process.platform === 'win32') {
+    const exe = join(dir, 'bin', name + '.exe');
+    if (existsSync(exe)) return exe;
+  }
+  const plain = join(dir, 'bin', name);
+  return existsSync(plain) ? plain : undefined;
+}
+
 export function bundledEngine(dir = root): Bundle | undefined {
-  const search = join(dir, 'bin/search');
-  if (!existsSync(search)) return;
-  const binary = join(dir, 'bin/hybrid');
-  if (!existsSync(binary)) return { search, title: 'Search' };
+  const search = findBinary(dir, 'search');
+  if (!search) return;
+  const binary = findBinary(dir, 'hybrid');
+  if (!binary) return { search, title: 'Search' };
   // A missing, stale or damaged actor only affects that format. An
   // explicitly requested model still fails loudly in the benchmark.
   const bundle: Bundle = { search, title: 'Search · model unavailable' };
