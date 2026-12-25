@@ -104,3 +104,26 @@ test('resume validates and replays finished games, including a partially saved p
   assert.equal(resumed.playerB.decisions, recorded.playerB.decisions);
   assert.equal(readFileSync(path('pairs.jsonl'), 'utf8'), original);
 });
+
+test('resume rejects edited player files even when the command string is unchanged', t => {
+  const dir = mkdtempSync(join(tmpdir(), 'worker-bytes-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const output = join(dir, 'records');
+  const worker = join(dir, 'first-legal.cjs');
+  writeFileSync(worker, [
+    "require('node:readline').createInterface({ input: process.stdin }).on('line', line => {",
+    "const d = JSON.parse(line); console.log(JSON.stringify({ id: d.id, ready: true, action: d.legal?.[0] }));",
+    "});",
+  ].join('\n'));
+  const run = (...args: string[]) => execFileSync(process.execPath, [
+    join(__dirname, '../src/benchmark.js'), '--seed', '4651', '--pairs', '1', '--out', output, '--trace',
+    '--a', 'first-legal', '--a-command', JSON.stringify([process.execPath, worker]), ...args,
+  ], { encoding: 'utf8', stdio: 'pipe', timeout: 30_000 });
+  const report = JSON.parse(run());
+  assert.equal(report.inputs.a.files.length, 2);
+  assert(!JSON.stringify(report.inputs).includes(dir));
+  assert.deepEqual(JSON.parse(readFileSync(join(output, 'run.json'), 'utf8')).inputs, report.inputs);
+  rmSync(join(output, 'summary.json'));
+  writeFileSync(worker, '\n', { flag: 'a' });
+  assert.throws(() => run('--resume'), /original matchup/);
+});

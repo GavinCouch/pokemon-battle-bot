@@ -8,10 +8,11 @@
 
   function mount(session) {
     active?.close();
+    document.getElementById('battle-studio-assistant')?.remove();
     const host = document.createElement('aside');
     host.id = 'battle-studio-assistant';
     host.setAttribute('aria-label', 'Battle Studio');
-    host.style.cssText = 'all: initial; position: fixed !important; z-index: 2147483646 !important;' +
+    host.style.cssText = 'all: initial; display: block !important; position: fixed !important; z-index: 2147483646 !important;' +
       'right: 14px; bottom: 16px; max-width: calc(100vw - 16px);';
     const root = host.attachShadow({ mode: 'open' });
     const element = (parent, tag, text, cls) => {
@@ -406,7 +407,7 @@
     const poller = setInterval(watch, 550);
     active = { session, close, halt };
     sync();
-    void watch();
+    queueMicrotask(() => { if (!closed) void watch(); });
   }
 
   api.runtime.onMessage.addListener((msg, sender, respond) => {
