@@ -11,6 +11,7 @@ import { competitor, type Competitor, type Decision, type Settings } from './com
 import { checkData, FORMAT, REVISION } from './data';
 import { current, ouStats } from './freshness';
 import { rules, testFixture, type OUPool } from './formats';
+import { benchmarkInputs } from './benchmark-inputs';
 import { pairedStats, timing } from './statistics';
 
 interface Config {
@@ -70,9 +71,10 @@ function save(path: string, value: unknown) {
 
 function prepare(config: Config, current: string | null) {
   const file = join(config.dir, 'run.json');
+  const inputs = benchmarkInputs(config.format, config.a, config.b);
   const identity = createHash('sha256').update(JSON.stringify({
     format: config.format, revision: REVISION, seed: config.seed, pairs: config.pairs,
-    pool: config.pool, a: config.a, b: config.b, trace: config.trace, keep: config.keep,
+    inputs, pool: config.pool, a: config.a, b: config.b, trace: config.trace, keep: config.keep,
     node: process.version, cpu: cpus()[0]?.model,
   })).digest('hex');
   if (config.resume) {
@@ -81,11 +83,12 @@ function prepare(config: Config, current: string | null) {
     const previous = JSON.parse(readFileSync(file, 'utf8'));
     assert.equal(previous.identity, identity, 'Must resume the original matchup and settings');
     assert(Number.isSafeInteger(previous.start), 'Invalid run timestamp');
-    return previous as { start: number; checkedAt: string | null };
+    assert.deepEqual(previous.inputs, inputs, 'Changed worker inputs');
+    return { start: Number(previous.start), checkedAt: previous.checkedAt as string | null, inputs };
   }
   mkdirSync(dirname(config.dir), { recursive: true });
   mkdirSync(config.dir);
-  const run = { start: Date.now(), checkedAt: current, identity };
+  const run = { start: Date.now(), checkedAt: current, identity, inputs };
   if (config.trace && config.keep === 'all') save(file, run);
   return run;
 }
@@ -236,7 +239,7 @@ export async function benchmark(args: string[]) {
   };
   if (!v.current) checkData();
   const latest = v.current ? (await current(config.format)).checkedAt : null;
-  const { checkedAt, start: firstStart } = prepare(config, latest);
+  const { checkedAt, start: firstStart, inputs } = prepare(config, latest);
   const start = performance.now();
   let completed = 0;
   const pool: Worker[] = [];
@@ -270,7 +273,9 @@ export async function benchmark(args: string[]) {
     nodes: chunks.reduce((sum, c) => sum + c[key].nodes, 0),
   });
   const games = rows.flatMap(r => r.games);
+  assert.deepEqual(benchmarkInputs(config.format, config.a, config.b), inputs, 'Inputs changed during benchmark');
   const report = {
+    inputs,
     ...rules(config.format), revision: REVISION, checkedAt,
     ...(config.format === 'gen9ou' ? { usage: ouStats, pool: config.pool } : {}), seed, pairs, workers: config.workers, budgetMs,
     ...(config.resume && { restoredGames: chunks.reduce((n, c) => n + c.restored, 0),

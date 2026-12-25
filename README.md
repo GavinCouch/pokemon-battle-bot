@@ -17,6 +17,12 @@ All automated tests, training and benchmarks use local simulations. **Local prac
 
 ## Measured results
 
+**[December 24 Gen 9 OU review](docs/ou-review.md)** · The experimental v3 setup scored **48.50%** and **47.475%** in two new 1,000-pair local comparisons at 20 ms per decision. It failed the promotion criteria. All 4,000 games passed replay and state checks. The larger Apex model was a separate experiment. No direct Pokerus comparison was possible.
+
+In [two smaller follow-up tests](docs/ou-review.md#follow-up-checks), the repaired research build won 100 of 128 games against a specific offline Metamon Alakazam configuration. A separate endgame change scored 129–127 against the same build with that option disabled and remains experimental.
+
+The [training quality review](docs/ou-review.md#training-quality) explains why 311,178,405 verified league completions cannot establish strength. The new lineup evaluator isolates each player's private information. Benchmarks record input digests to prevent mixing different builds after a restart.
+
 [Explore the local results](docs/results.md) by format, opponent and search budget. The report shows each build separately and recomputes uncertainty from the recorded pairs.
 
 **Gen 9 OU** uses a [dedicated policy](models/ou/) trained by playing both sides of local matches. The packaged checkpoint learned from 43,008,000 positions and won [1,972 of 2,048 development games](benchmarks/stage-6/ou/learning/) against Pikapro’s Simple player without search. In a separate [local Showdown experiment](benchmarks/stage-6/ou/guidance/), adding guidance from the earlier Random Battle models to OU search won 1,294 of 2,000 games against plain search (64.70%, paired 95% interval 62.70–66.60%). The two tests used different opponents and engines.

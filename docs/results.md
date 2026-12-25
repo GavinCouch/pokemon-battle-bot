@@ -1,5 +1,7 @@
 # Compare local battle results
 
+[December 24 OU audit and paired results](ou-review.md) covers the experimental v3 retest, calibration, team selection and why the model did not advance. These development matches have zero training credit.
+
 Build an offline report from this checkout. After installing dependencies, these commands work without a network connection.
 
 ```sh
