@@ -127,3 +127,27 @@ test('resume rejects edited player files even when the command string is unchang
   writeFileSync(worker, '\n', { flag: 'a' });
   assert.throws(() => run('--resume'), /original matchup/);
 });
+
+test('deterministic player verification restores the recorded OU pool and rejects a changed fixture', t => {
+  const dir = mkdtempSync(join(tmpdir(), 'verify-extended-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const output = join(dir, 'records');
+  const worker = [process.execPath, '-e', [
+    "require('node:readline').createInterface({input:process.stdin}).on('line', line => {",
+    "const d = JSON.parse(line); console.log(JSON.stringify({id:d.id, ready:true, action:d.legal?.[0]}));",
+    '});',
+  ].join('\n')];
+  const run = (...args: string[]) => execFileSync(process.execPath, args, {
+    encoding: 'utf8', stdio: 'pipe', timeout: 30_000,
+  });
+  run(join(__dirname, '../src/benchmark.js'), '--format', 'gen9ou', '--ou-teams', 'extended',
+    '--seed', '4652', '--pairs', '1', '--out', output, '--keep', 'all',
+    '--a', 'first-legal', '--a-command', JSON.stringify(worker));
+  const verify = () => run(join(__dirname, '../../scripts/verify-player.mjs'), output, 'a', ...worker);
+  assert.match(verify(), /first-legal/);
+  const game = join(output, '4652-2.json.gz');
+  const record = JSON.parse(gunzipSync(readFileSync(game)).toString());
+  record.fixture.reverse();
+  writeFileSync(game, gzipSync(JSON.stringify(record)));
+  assert.throws(verify, /Unexpected team fixture/);
+});

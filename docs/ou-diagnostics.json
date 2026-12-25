@@ -1,0 +1,90 @@
+[
+  {
+    "seed": 243130000,
+    "pool": "extended",
+    "budgetMs": 100,
+    "wins": 129,
+    "ties": 0,
+    "losses": 127,
+    "score": 0.503906,
+    "score95": [
+      0.492188,
+      0.515625
+    ],
+    "verifiedReplays": 256,
+    "unavailable": 0,
+    "playerA": {
+      "name": "search",
+      "decisions": 10889,
+      "medianMs": 15.895,
+      "p95Ms": 19.061,
+      "maxMs": 61.532,
+      "overBudget": 0,
+      "fallbacks": 0,
+      "nodes": 50766968
+    },
+    "playerB": {
+      "name": "search-reference",
+      "decisions": 10892,
+      "medianMs": 15.825,
+      "p95Ms": 18.962,
+      "maxMs": 60.335,
+      "overBudget": 0,
+      "fallbacks": 0,
+      "nodes": 50977792
+    },
+    "diagnostic": "endgame",
+    "trainingCredit": 0,
+    "parityMessages": 108004,
+    "parityMismatches": 0,
+    "requests": [
+      10633,
+      10636
+    ],
+    "pairs": "LW LW LW WL WL LW LW LW WL LW WL WL LW LW WL WW LW LW LW WL LW LW LW WL LW WL LW LW WL WL LW LW LW LW LW WL LW LW LW LW WL WL LW WL WL LW LW WL LW WW WL LW LW LW WL WL WL WL LW WL WL LW WL LW WL WL LW WL LW WL LW LW LW LW WL LW WL LL WL WL LW WL WL WL WL LW WL WL LW LW WL LW WL LW LW WL LW LW LW LW WL LW WL LW LW WL WL WL WL LW LW LW WL LW LW WL WL WL LW LW LW LW LW LW LW WL LW WL"
+  },
+  {
+    "seed": 243140000,
+    "pool": "extended",
+    "budgetMs": 50,
+    "wins": 100,
+    "ties": 0,
+    "losses": 28,
+    "score": 0.78125,
+    "score95": [
+      0.710938,
+      0.84375
+    ],
+    "verifiedReplays": 128,
+    "unavailable": 0,
+    "playerA": {
+      "name": "search",
+      "decisions": 5288,
+      "medianMs": 48.459,
+      "p95Ms": 48.57,
+      "maxMs": 48.772,
+      "overBudget": 0,
+      "fallbacks": 0,
+      "nodes": 88915027
+    },
+    "playerB": {
+      "name": "alakazam-strict",
+      "decisions": 5559,
+      "medianMs": 18.215,
+      "p95Ms": 25.687,
+      "maxMs": 155.918,
+      "overBudget": 12,
+      "fallbacks": 0,
+      "nodes": 0
+    },
+    "diagnostic": "external",
+    "trainingCredit": 0,
+    "parityMessages": 52944,
+    "parityMismatches": 0,
+    "requests": [
+      5160,
+      5431
+    ],
+    "pairs": "WW WW WL WW WW WL WW WW WW WW WW LW WW WW LW WW WW WW WW WW LW WW WL WL LW WW WW WW LW LW LW WW WW WW WW LW WW WW LL WL LW WL LW WW WW WW WL WW WW WW LW WW WL WW WW WW WL WW LW WW LW LL WL WL"
+  }
+]

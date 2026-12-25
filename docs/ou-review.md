@@ -23,6 +23,15 @@ The [score records](ou-review.json) give two symbols per matchup in increasing s
 
 The simulator pin was `fffbaec21d70695badea6bdf6b6c2d2747c56954`. A separate December 24 check found upstream Showdown at `54ec6f0868122a11932f820f89494ad6acb0f733`. November 2026 OU statistics at cutoff 1695 remained the latest paired usage and lead tables found. Revalidate rules, team generation and models together before making a current competitive claim.
 
+## Follow-up checks
+
+These [paired diagnostics](ou-diagnostics.json) used the repaired local research build, the previous v2 actor, the extended team pool and both seats. The two trials answer different questions. Neither counts toward training or promotion.
+
+- **Endgame search** • At seed 243130000, keeping exact active HP separate late in the game scored 129–127 over 128 pairs against the same engine without this option. Both sides used the same 2,048-node setting and eight worlds. The paired interval was 49.22–51.56% and 125 pairs split. Leave it off by default.
+- **Public opponent** • At seed 243140000, the repaired search won 100 of 128 games against the local CPU adapter for Metamon Alakazam with a strict legal mask and random lead. The 64-pair interval was 71.09–84.38%. Both had a soft 50 ms target. Search exceeded it zero times and Alakazam 12 times. The result applies only to this adapter, pool and clock. It cannot measure progress since earlier tests with other settings.
+
+All 384 games passed replay and state checks with zero fallbacks and zero unavailable orders. The separate player verifier previously rebuilt default teams for extended matches. It now validates the fixture against the recorded seed and pool, then uses it to reconstruct each request. All 5,559 Alakazam decisions reproduced from that player's own information. The original games and outcomes are unchanged.
+
 ## Training quality
 
 The separate local CPU league was last verified at **311,178,405 completed games** including the parent once. Its 311,427,072 attempts included 248,667 cuts. The count excludes all evaluation games and unsaved work. It describes saved volume only. There is no retrospective certification of every training example.

@@ -31,3 +31,23 @@ test('recompute both OU v3 comparison blocks and keep failed promotion evidence'
     assert(result.score95[0] <= 0.5);
   }
 });
+
+test('follow-up diagnostics reproduce their paired intervals and receive zero league credit', () => {
+  const records = JSON.parse(readFileSync('docs/ou-diagnostics.json', 'utf8'));
+  assert.deepEqual(records.map((r: { diagnostic: string }) => r.diagnostic), ['endgame', 'external']);
+  for (const [i, r] of records.entries()) {
+    const pairs = r.pairs.split(' ').map((pair: string) => {
+      assert.match(pair, /^[LTW]{2}$/);
+      return [...pair].map(outcome => 'LTW'.indexOf(outcome) / 2);
+    });
+    assert.equal(pairs.length, [128, 64][i]);
+    assert.equal(r.trainingCredit, 0);
+    assert.equal(r.verifiedReplays, pairs.length * 2);
+    assert.equal(r.parityMismatches + r.unavailable + r.playerA.fallbacks + r.playerB.fallbacks, 0);
+    assert.deepEqual(r.requests, [r.playerA.decisions - r.verifiedReplays, r.playerB.decisions - r.verifiedReplays]);
+    const result = pairedStats(pairs);
+    for (const key of ['wins', 'ties', 'losses', 'score', 'score95'] as const) {
+      assert.deepEqual(result[key], r[key]);
+    }
+  }
+});

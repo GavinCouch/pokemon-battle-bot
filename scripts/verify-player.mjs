@@ -5,6 +5,7 @@ import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {gunzipSync} from 'node:zlib';
 import battle from '../dist/src/battle.js';
+import formats from '../dist/src/formats.js';
 import data from '../dist/src/data.js';
 import players from '../dist/src/competitor.js';
 
@@ -28,8 +29,11 @@ try {
       assert.equal(record.revision, info.revision);
       assert.equal(record.format, info.format);
       assert.equal(record.players[side], summary.name);
+      if (info.format === 'gen9ou') {
+        assert.deepEqual(record.fixture, formats.testFixture(seed, info.pool), 'Unexpected team fixture');
+      }
       await player.start({format: info.format, side, seed: battle.stream(seed, side+'-bot')});
-      const it = battle.match(seed, record.players, info.format);
+      const it = battle.match(seed, record.players, info.format, record.fixture);
       let turn = it.next(), index = 0;
       while (!turn.done) {
         const offer = turn.value.find(o => o.side === side);
