@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
+import { Worker } from 'node:worker_threads';
 import { gunzipSync, gzipSync } from 'node:zlib';
 import { match, play, replay } from '../src/battle';
+import { publish } from '../src/benchmark';
 import { pipePlayer } from '../src/competitor';
 import { pairedStats } from '../src/statistics';
 
@@ -103,4 +105,60 @@ test('resume validates and replays finished games, including a partially saved p
   assert.equal(resumed.playerA.decisions, recorded.playerA.decisions);
   assert.equal(resumed.playerB.decisions, recorded.playerB.decisions);
   assert.equal(readFileSync(path('pairs.jsonl'), 'utf8'), original);
+});
+
+test('concurrent fallback publish allows exactly one writer and preserves its bytes', async t => {
+  const dir = mkdtempSync(join(tmpdir(), 'publish-race-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const benchmarkModule = join(__dirname, '../src/benchmark.js');
+  const workerScript = `
+    const { parentPort, workerData } = require('node:worker_threads');
+    const { publish } = require(workerData.benchmarkModule);
+    const barrier = new Int32Array(workerData.barrier);
+    const arrived = Atomics.add(barrier, 0, 1) + 1;
+    if (arrived === 2) {
+      Atomics.store(barrier, 1, 1);
+      Atomics.notify(barrier, 1);
+    } else {
+      Atomics.wait(barrier, 1, 0, 5000);
+    }
+    try {
+      const failLink = () => {
+        throw Object.assign(new Error('EPERM: operation not permitted, link'), { code: 'EPERM' });
+      };
+      publish(workerData.target, workerData.payload, { link: failLink, allowLockFallback: true });
+      parentPort.postMessage({ ok: true, payload: workerData.payload });
+    } catch (err) {
+      parentPort.postMessage({ ok: false, code: err.code, message: err.message });
+    }
+  `;
+
+  for (let round = 0; round < 20; round++) {
+    const target = join(dir, `round-${round}.json`);
+    const barrier = new SharedArrayBuffer(8);
+    const payloads = [`winner-a-round-${round}-` + 'A'.repeat(2048), `winner-b-round-${round}-` + 'B'.repeat(2048)];
+    const results = await Promise.all(payloads.map(payload => new Promise<any>((resolve, reject) => {
+      const worker = new Worker(workerScript, {
+        eval: true,
+        workerData: { benchmarkModule, barrier, target, payload },
+      });
+      worker.once('message', resolve);
+      worker.once('error', reject);
+    })));
+    const winners = results.filter(r => r.ok);
+    const losers = results.filter(r => !r.ok);
+    assert.equal(winners.length, 1, 'Expected exactly one writer to succeed on round ' + round);
+    assert.equal(losers.length, 1, 'Expected exactly one writer to fail on round ' + round);
+    assert.equal(losers[0].code, 'EEXIST');
+    assert.equal(readFileSync(target, 'utf8'), winners[0].payload);
+  }
+  assert.equal(readdirSync(dir).filter(f => f.endsWith('.tmp') || f.endsWith('.lock')).length, 0);
+
+  // Confirm that non-fallback mode fails closed when hard links are unavailable.
+  const closed = join(dir, 'fail-closed.json');
+  assert.throws(() => publish(closed, 'data', {
+    link: () => { throw Object.assign(new Error('EPERM'), { code: 'EPERM' }); },
+    allowLockFallback: false,
+  }), { code: 'EPERM' });
+  assert.equal(readdirSync(dir).includes('fail-closed.json'), false);
 });

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { createHash, randomUUID } from 'node:crypto';
-import { existsSync, linkSync, mkdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs';
+import { closeSync, existsSync, linkSync, mkdirSync, openSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs';
 import { cpus } from 'node:os';
 import { dirname, join } from 'node:path';
 import { parseArgs } from 'node:util';
@@ -54,24 +54,59 @@ interface Chunk {
 
 // Publish complete files only. The replay is the commit point for each
 // game. Interrupted temporary files are ignored, never scored.
-function publish(path: string, data: string | Buffer) {
+export function publish(
+  path: string,
+  data: string | Buffer,
+  options?: { link?: typeof linkSync; allowLockFallback?: boolean },
+) {
+  const link = options?.link ?? linkSync;
+  const allowLockFallback = options?.allowLockFallback ?? process.platform === 'win32';
   const tmp = path + '.' + randomUUID() + '.tmp';
   writeFileSync(tmp, data, { flag: 'wx' });
   try {
-    linkSync(tmp, path); // Fail if a concurrent writer already published this file.
+    link(tmp, path); // Fail if a concurrent writer already published this file.
   } catch (err) {
     const code = (err as NodeJS.ErrnoException).code;
-    if (process.platform === 'win32' && (code === 'EPERM' || code === 'EXDEV' || code === 'ENOSYS')) {
-      if (existsSync(path)) {
-        throw Object.assign(new Error(`EEXIST: file already exists, link '${tmp}' -> '${path}'`), { code: 'EEXIST' });
-      }
-      renameSync(tmp, path);
-      return;
+    if (!allowLockFallback || (code !== 'EPERM' && code !== 'EXDEV' && code !== 'ENOSYS')) {
+      throw err;
     }
-    throw err;
+    publishWithLock(tmp, path);
+    return;
   } finally {
     if (existsSync(tmp)) unlinkSync(tmp);
   }
+}
+
+// When hard links are unavailable on Windows, serialize the absence check and
+// atomic rename behind a kernel-exclusive lock file (O_CREAT | O_EXCL) so two
+// concurrent writers can never overwrite an already published file.
+function publishWithLock(tmp: string, path: string) {
+  const guard = path + '.publish.lock';
+  const wait = new Int32Array(new SharedArrayBuffer(4));
+  for (let attempt = 0; attempt < 200; attempt++) {
+    let fd: number;
+    try {
+      fd = openSync(guard, 'wx');
+    } catch (err) {
+      if ((err as NodeJS.ErrnoException).code !== 'EEXIST') throw err;
+      if (existsSync(path)) {
+        throw Object.assign(new Error(`EEXIST: file already exists, publish '${path}'`), { code: 'EEXIST' });
+      }
+      Atomics.wait(wait, 0, 0, 10);
+      continue;
+    }
+    try {
+      if (existsSync(path)) {
+        throw Object.assign(new Error(`EEXIST: file already exists, publish '${path}'`), { code: 'EEXIST' });
+      }
+      renameSync(tmp, path);
+      return;
+    } finally {
+      closeSync(fd);
+      try { unlinkSync(guard); } catch { /* already removed */ }
+    }
+  }
+  throw Object.assign(new Error(`EEXIST: concurrent publish lock held for '${path}'`), { code: 'EEXIST' });
 }
 
 function save(path: string, value: unknown) {

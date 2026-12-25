@@ -4,9 +4,13 @@ import { bundledEngine, engineFactory } from './engine';
 import { LocalServer, type Profile } from './server';
 import { exampleTeam, teamReport } from './team';
 import { WebsiteBattle } from './website';
-import { decoder, frame } from './native';
+import { decoder, frame, handshakeToken, verifyToken } from './native';
 
-export function serve(path: string) {
+const HEX64 = /^[0-9a-f]{64}$/;
+
+export function serve(path: string, secret = process.env.BATTLE_IPC_SECRET) {
+  delete process.env.BATTLE_IPC_SECRET;
+  assert(typeof secret === 'string' && HEX64.test(secret), 'Missing companion IPC secret');
   if (process.platform !== 'win32') process.umask(0o077);
   const bundle = bundledEngine();
   const factory = engineFactory(bundle);
@@ -17,6 +21,8 @@ export function serve(path: string) {
 
   function stop() {
     clearTimeout(timer);
+    process.off('SIGINT', stop);
+    process.off('SIGTERM', stop);
     ipc.close();
     for (const socket of connections) socket.destroy();
     local?.close();
@@ -27,8 +33,21 @@ export function serve(path: string) {
     connections.add(socket);
     let profile: Profile | undefined;
     let battle: WebsiteBattle | undefined;
+    let authenticated = false;
     let pending = 0;
     const onCall = async (call: any) => {
+      if (!authenticated) {
+        const nonce = call?.nonce;
+        if (call?.op !== 'hello' || typeof nonce !== 'string' || !HEX64.test(nonce) ||
+            !verifyToken(call.auth, handshakeToken(secret, 'client', nonce))) {
+          return socket.destroy();
+        }
+        authenticated = true;
+        if (!socket.destroyed) {
+          socket.write(frame({ op: 'hello', proof: handshakeToken(secret, 'daemon', nonce) }));
+        }
+        return;
+      }
       const id = call?.id;
       if (!Number.isSafeInteger(id) || pending >= 16) return socket.destroy();
       pending++;
@@ -99,6 +118,7 @@ export function serve(path: string) {
   timer = setTimeout(stop, 15_000);
   process.once('SIGINT', stop);
   process.once('SIGTERM', stop);
+  return { ipc, stop };
 }
 
 if (require.main === module) serve(process.argv[2]);
