@@ -63,7 +63,7 @@ async function connectSite() {
     if (current?.id !== c.id || current.url !== c.url ||
         !sameSeat(c, await inspectSite(current, { brief: true }, c))) throw Error('The selected room changed.');
     if (selected !== c) throw Error('Selection cancelled.');
-    const [frame] = await api.scripting.executeScript({ target: { tabId: c.id }, files: ['assistant.js'] });
+    const [frame] = await api.scripting.executeScript({ target: { tabId: c.id, frameIds: [0] }, files: ['assistant.js'] });
     c.documentId = frame?.documentId;
     if (selected !== c) throw Error('Selection cancelled.');
     const response = await tell(c.id, { op: 'site-enable', binding: c.binding, room, seat,
@@ -78,12 +78,18 @@ async function connectSite() {
 
 async function siteMessage(message, sender) {
   const c = selected;
-  if (!c?.site || sender.frameId !== 0 || sender.tab?.id !== c.id || sender.url !== c.url ||
+  if (!c?.site || sender.frameId !== 0 || sender.tab?.id !== c.id || !isShowdown(sender.url) ||
       (c.documentId && sender.documentId && c.documentId !== sender.documentId) ||
       message.binding !== c.binding) throw Error('Select this tab again.');
   if (message.op === 'stop') {
     await release();
     return { ok: true };
+  }
+  // A single-page navigation can leave the frame URL stale. Only
+  // accept that case with independent live-tab and document evidence.
+  if ((sender.tab.url && sender.tab.url !== c.url) ||
+      (sender.url !== c.url && (!c.documentId || sender.documentId !== c.documentId || sender.tab.url !== c.url))) {
+    throw Error('Select this tab again.');
   }
   if (message.op === 'pause') {
     c.epoch++;

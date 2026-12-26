@@ -262,3 +262,64 @@ test('history counts unique requests and persists only a bounded summary', () =>
   assert.deepEqual([counts.wins,counts.losses,counts.ties,counts.played,counts.score],[1,1,1,6,.5]);
   assert.equal(records.summary([]).score,null);
 });
+
+test('extension siteMessage tolerates stale SPA sender.url when tab url, documentId and binding match', async () => {
+  const newUrl = 'https://play.pokemonshowdown.com/battle-gen9ou-222';
+  const oldUrl = 'https://play.pokemonshowdown.com/battle-gen9ou-111';
+  let released = 0;
+  const sel = {
+    id: 7, url: newUrl, room: 'battle-gen9ou-222', seat: 'p1', format: 'gen9ou',
+    gameType: 'singles', client: 'Current', binding: 'bind-123', site: true, epoch: 0,
+    documentId: 'doc-1', key: 'k-1', documentStart: 100,
+  };
+  const api = {
+    tabs: {
+      get: async () => ({ id: 7, active: true, url: newUrl }),
+    },
+    scripting: {
+      executeScript: async () => [{
+        frameId: 0,
+        documentId: 'doc-1',
+        result: {
+          room: 'battle-gen9ou-222', seat: 'p1', format: 'gen9ou',
+          gameType: 'singles', client: 'Current', rqid: 5, state: 'ready', turn: 1,
+        },
+      }],
+    },
+  };
+  const ctx = runInNewContext(
+    readFileSync('extension/site-worker.js', 'utf8') + '\n({ siteMessage, setSelected: v => { selected = v; } })',
+    {
+      api,
+      URL,
+      selected: sel,
+      showdownPage: () => {},
+      release: async () => { released++; },
+      rpc: async () => ({}),
+      battleHistory: { note() {}, async finish() {} },
+    },
+  );
+  const okSender = {
+    frameId: 0, url: oldUrl, documentId: 'doc-1', tab: { id: 7, active: true, url: newUrl },
+  };
+  const status = await ctx.siteMessage({ op: 'status', binding: 'bind-123' }, okSender);
+  assert.deepEqual(JSON.parse(JSON.stringify(status)), { rqid: 5, state: 'ready', turn: 1 });
+  assert.equal(released, 0);
+
+  for (const bad of [
+    { ...okSender, url: 'https://evil.example/battle-gen9ou-111' },
+    { ...okSender, frameId: 1 },
+    { ...okSender, documentId: 'doc-other' },
+    { ...okSender, documentId: undefined },
+    { ...okSender, tab: { id: 7, active: true } },
+    { ...okSender, tab: { id: 8, active: true, url: newUrl } },
+    { ...okSender, tab: { id: 7, active: true, url: oldUrl } },
+  ]) {
+    await assert.rejects(ctx.siteMessage({ op: 'status', binding: 'bind-123' }, bad), /Select this tab again/);
+  }
+  await assert.rejects(ctx.siteMessage({ op: 'status', binding: 'wrong' }, okSender), /Select this tab again/);
+
+  const stopped = await ctx.siteMessage({ op: 'stop', binding: 'bind-123' }, { ...okSender, tab: { id: 7, active: true, url: oldUrl } });
+  assert.deepEqual(JSON.parse(JSON.stringify(stopped)), { ok: true });
+  assert.equal(released, 1);
+});

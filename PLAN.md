@@ -1,11 +1,18 @@
 # Pokémon Battle Bot
 
-**Development plan · December 20, 2026 · Primary format · Gen 9 OU**
+**Development plan · December 24, 2026 · Primary format · Gen 9 OU**
 
 > [!WARNING]
 > **Unauthorized online automation can get your account banned.** Follow [Showdown’s bot policy](https://www.smogon.com/forums/threads/initial-policy-on-bots.3789528/), register your bot as required and respect opponent consent. Never use AI help in tournaments or other prohibited matches. The extension does not check your registration. You are responsible for permission before using suggestions or automated play.
 
 The product is a companion for **[play.pokemonshowdown.com](https://play.pokemonshowdown.com/)**. Select a battle in the website you already use. The extension asks an engine on your Mac for a recommendation and, only when requested, submits a legal choice through the selected room. You can leave Terminal closed. Website analysis needs no local web server.
+
+## December 24 research decisions
+
+1. Retain the previous model selection. [Review the paired retest](docs/ou-review.md) before trying v3 again. Isolate policy, value, speed inference and scheduling under equal resources. Check slow and fast clocks separately.
+2. Regenerate experimental teachers with complete games, legal orders and decision-time observations. Keep validation separate by time, player, team and matchup. Track calibration and regressions against a frozen parent.
+3. Test both players’ remaining win conditions, hidden sets, endgame survival rolls and Tera opportunity costs. Evaluate team changes separately with a fixed player and fresh opponents.
+4. Use independent, authorized opponents. A direct Pokerus claim requires an authorized runnable build and new paired evidence. No online testing.
 
 ## How the bot connects
 
@@ -40,7 +47,7 @@ Run browser checks on local fixtures and a pinned, locally built [official clien
 
 ## Keeping the battle data current
 
-On December 20, 2026, Showdown’s [base data](https://github.com/smogon/pokemon-showdown/blob/master/sim/dex.ts) uses Gen 9. Its [format list](https://github.com/smogon/pokemon-showdown/blob/master/config/formats.ts) also includes separate Gen 9 Champions rules. Record the exact format, rules module, and simulator revision for every battle. A generation number alone cannot identify the rules.
+On December 24, 2026, Showdown’s [base data](https://github.com/smogon/pokemon-showdown/blob/master/sim/dex.ts) uses Gen 9. Its [format list](https://github.com/smogon/pokemon-showdown/blob/master/config/formats.ts) also includes separate Gen 9 Champions rules. Record the exact format, rules module, and simulator revision for every battle. A generation number alone cannot identify the rules.
 
 | Source | What to update | When |
 | --- | --- | --- |
