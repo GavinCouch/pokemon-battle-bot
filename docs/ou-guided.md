@@ -30,6 +30,16 @@ The mixed block's NU guest slice was weakest at 48.20% [43.71%, 52.40%] over 167
 
 The separate freshness check found upstream Showdown revision `54ec6f08` changed formats, data, simulator and library inputs. The November 2026 OU usage listing at 1695 passed. Preserve `fffbaec2` for reproduction. Revalidate the team generator, current simulator and broader field before considering a release. These matches establish no result against Pokerus, a high-rated imitation player or the live ladder.
 
+## Additional mixed confirmation
+
+The original mixed interval barely cleared even, and its time-filtered interval included even. After seeing those results we locked a third block starting at seed 260230000. No competing tests or training ran during this local benchmark. The engine, control, weights, 50 ms target, hardware and worker count remained unchanged. The 2,000 new rosters had no matches among 21,552 earlier rosters. This additional test leaves the two original results intact.
+
+Guided search won **1,076 of 2,000** games for **53.80% [51.85%, 55.85%]**. The player scored 53.90% in the first seat and 53.70% in the second. Removing three pairs with identical orders left a 51.86–55.82% interval. Removing all five pairs containing a decision over target left **53.77% [51.76%, 55.83%]**. Median decision times were 48.377 and 48.348 ms and overrun counts were four and two, candidate first. The mixed RU guest slice scored 50.75% [47.31%, 54.19%]. In the 90 matchups with remaining gaps in preview coverage the score was 50.00% [43.89%, 56.11%]. These are exploratory slices.
+
+The additional block passed all 2,000 replay checks, 877,442 public events and 175,444 non-preview state checks. Decision-weighted outcome Brier was 0.17057 versus 0.17117. Omitting any one worker left 53.33–54.22%. Across the three blocks the candidate won 3,242 of 6,000 with no ties, fallback orders, rejections or simulator discrepancies. No diagnostic game contributed to the league.
+
+Use `pool=mixed` and `seed=260230000` with the reproduction commands below for this separate check. The original and extra blocks evaluate the full configuration. The contribution of each change remains uncertain.
+
 ## Why the table search struggled
 
 In the original [development screen](ou-apex-screen.json), the combined engine won 22 of 96 games. Its control won 55. A review of 96 matching first turns found four problems.

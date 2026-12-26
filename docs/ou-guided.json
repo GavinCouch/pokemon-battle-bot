@@ -426,5 +426,198 @@
       }
     }
   ],
-  "priorRostersChecked": 17552
+  "priorRostersChecked": 17552,
+  "confirmation": {
+    "pool": "mixed",
+    "seed": 260230000,
+    "sha256": "8dce5384df5d95a94bfbc33a0edb9ebadf7a99064e764ba63ef7ce67433996a1",
+    "duplicatePairs": 0,
+    "duplicateTeams": 0,
+    "duplicateSpecies": 0,
+    "opening": [
+      {
+        "analyzed": 86049,
+        "n": 2000,
+        "medians": [
+          5320,
+          2398,
+          6
+        ]
+      },
+      {
+        "analyzed": 86186,
+        "n": 2000,
+        "medians": [
+          5420,
+          2490,
+          6
+        ]
+      }
+    ],
+    "workerSensitivity": [
+      0.533263,
+      0.542194
+    ],
+    "wins": 1076,
+    "ties": 0,
+    "losses": 924,
+    "score": 0.538,
+    "score95": [
+      0.5185,
+      0.5585
+    ],
+    "playerA": {
+      "name": "search",
+      "decisions": 89557,
+      "medianMs": 48.377,
+      "p95Ms": 48.442,
+      "maxMs": 52.951,
+      "overBudget": 4,
+      "fallbacks": 0,
+      "nodes": 1655989382
+    },
+    "playerB": {
+      "name": "search-reference",
+      "decisions": 89887,
+      "medianMs": 48.348,
+      "p95Ms": 48.403,
+      "maxMs": 50.295,
+      "overBudget": 2,
+      "fallbacks": 0,
+      "nodes": 1619764559
+    },
+    "calibration": [
+      {
+        "decisionsWithEstimates": 86049,
+        "brier": 0.17057,
+        "teraOrders": 1748
+      },
+      {
+        "decisionsWithEstimates": 86186,
+        "brier": 0.17117,
+        "teraOrders": 1756
+      }
+    ],
+    "verifiedReplays": 2000,
+    "unavailable": 0,
+    "turns": 77188,
+    "wallSeconds": 507.545,
+    "parityMessages": 877442,
+    "rejections": 0,
+    "parityMismatches": 0,
+    "requests": [
+      87557,
+      87887
+    ],
+    "typeChecks": [
+      501309,
+      502143
+    ],
+    "boostChecks": [
+      3988,
+      3997
+    ],
+    "hiddenChecks": [
+      540,
+      540
+    ],
+    "pairs": "LL WL LW LW WW WL WW LW LW WL LW LW WL WL LW WL WL WW WL WL LW LL LW LL LW WL WL WL WW WW WW WW WL LW WL LW LW LL WW WL LW WL LW LW WW WL LL WL WW LW WW LL LW LL WL WW WW LW LL WL WW LW LW LL WL WW LW LW LW WL LW LW LW LL WL LW WL WW WW LW WL LW LW WL WW LL WW WL LW WL LW LW LL LW LW WW WL LW LL LW LW LW LW LW LW WW LW WW LW LW LW WL LW WW WL LW WL WL LW LW WL WW LW WL LW LL WL LW LW LL LW LW WW LW WL LW WL LL LW WW WL WW LW LL LW LW LL WL WL WL LW LW WW WW WW LW LL WL LL WL LW WW WW LW LL WL LW WL WL LW LW WW LL WW WW WL LW LW LL WW LL LL WL LL LL WW WW LW WL LL WW WW LL WL LL WW WW WL WL WL WW WW LW WW WW WW WL LW WW LW LW WL WL WL WW WL LW LW WL LL LW WW WL LW LW WW WL LL LW WW WW WL WW LL WW WL WW WW WL LL WL WW LW WL WL LL WW WW LL WW WW LW LW LW WL LL LL WL WW LL LL WW LL LW LL LL LW LL LL WL LW WL WL LL WL LL LW LW WL LL LL WL LL LW LW LL WL WL WL WL WW WL WL LW WW LL LL WW LW LW WL WW LW LL LW WL WL WL LW LL WW WW LL LW LL LW WL WW WW WW WL WL LW LW WW LL WW LW WW WW WL WW WL WL WL WW WL WL WW LW LL LW WW WW WW WL LW WW WW WW WL LW WW LW WW WL WL WL WW LL WL LW LW LW LW LW WW WW WW WL LW LW LL LW LW WW LL WL WW LW LW WL WL LL LW WW LW WL WW LW WW LW LW LL WL WL WW WW WL LW LW LL WL WL LW LW WW LW LW WW WW LL LW LW WL LL WL LW LL WW LW WL WL WW WL WW WW LL WL LL WW WL WW WW LW WL LW LW LL WL LL LW WL WW WW LW WL LL WW LL WL LW LL WL WW LW LW WW LW WW LW WW LL WW WW WW WL WL LW LW LW LW LL LW WL WL LW LW LW WW LL WL WW WL WW WW WL LL LW LW WW LL WW LL WL WL WL WL LW LW LL WW WW LL WW WL LL WL WW LL WW LL WL LW LW LW WL WL WL WW WL WL LW LW WL WL LW WW WL LW LW WL WL LW WL WL LW LW WL LL WL WL WW WL LW WW WW LW LW LL WW LL WL LL WL WL LL LW WL WL WL WL LW WW WL LW WL WW WL WL LW LL WL LL LL WL WL LL WW WL LL WW WW WL LL LL LW WW LW WL WL WW LL WL LW LW WL LW LL LW LW LW LW LL WL WW LW WL LW LL WW WW WL WL LW LW WL WW LL WL LL LL WL LW LL WW LW LW WL WL WL WL WL WW LL WL WL WW LW LW WL WL LW WW LL WW LW LW WL WW WL WL LW WW WW WW LW WL WL LL WL WL WW WW WW LL WW LW WL LW WL LW WL LW LL LW LW LW LL WL WL WW LW WW WW LW LW WL LL WL WL WW LW WW LW WW LW WW LW LL WL WW LW LL LW LW WL WL LW WW WL WL LW LW WW LL WW WW WW WL LL WL LL WL LW WW LW LL WW LL LL LL WW WL LW LW WW LW WL WW WW WL LW LW WW WL WL WL LW WL LW LW LL LL LL WL LL WW LL LL LW WL LL LL LW LW LL WL LW WL WW WL LL WL WW WL LW WW WW LW WW WL WL WL WW WL WL WW LL WW WL WL WL WL LL WW WL WL LW WL LW WW WW LW WW WL WL LL WW WW LW WL LW WW WW WW WW WW WW LL LL WW WL LW WW WL WL LW LW LL LW WL WL WL LL LL LW LL WL WW LL WL WL WW LW WW WL LW WL LL LW WW WW LW WW LW WL LW LW WW WW WL WL WW LW WL WW LL LW LW LW LL LL WL LW LW LW LW LL LL LL WL WW LW WW WW LW WW LW WL LW LL WL WL WW LL WL LW WW LW WW WW WL LL LW WL WL LL WL WW LL WW WL LL WL WL WW WL WL WW WW LL LL LL LW LW WW WL WL LW LL LL LW WL LW WW WW WL WW LW LL WL LW LL LL WL WL WW WL LW LW LW WW LW LW WL WL LL WL LW WW WL LW WW LW WW WW LW LW WL LW LW LW WL WL LW WL WW WW WL WL WL WL WL LL WW LL WL WL LW LW WW WW WW WL LW LL LW LW WW",
+    "stability": {
+      "p1": 0.039,
+      "p2": 0.037,
+      "minLeaveOut": 0.030556,
+      "identicalOrders": [
+        260230067,
+        260230424,
+        260230604
+      ],
+      "sensitivity": [
+        0.518556,
+        0.558175
+      ],
+      "subgroups": [
+        {
+          "tier": "UU",
+          "pairs": 334,
+          "score": 0.555389,
+          "score95": [
+            0.520958,
+            0.58982
+          ]
+        },
+        {
+          "tier": "RU",
+          "pairs": 334,
+          "score": 0.507485,
+          "score95": [
+            0.473054,
+            0.541916
+          ]
+        },
+        {
+          "tier": "NU",
+          "pairs": 166,
+          "score": 0.518072,
+          "score95": [
+            0.46988,
+            0.563253
+          ]
+        },
+        {
+          "tier": "PU",
+          "pairs": 166,
+          "score": 0.584337,
+          "score95": [
+            0.536145,
+            0.63253
+          ]
+        }
+      ]
+    },
+    "overrunPairs": [
+      260230000,
+      260230005,
+      260230079,
+      260230214,
+      260230225
+    ],
+    "withinTarget": {
+      "score": 0.537688,
+      "score95": [
+        0.517588,
+        0.558291
+      ]
+    },
+    "support": {
+      "holes": 412,
+      "filled": 319,
+      "summary": {
+        "covered": {
+          "pairs": 726,
+          "score": 0.533747,
+          "score95": [
+            0.511019,
+            0.556474
+          ]
+        },
+        "reserve": {
+          "pairs": 184,
+          "score": 0.57337,
+          "score95": [
+            0.527174,
+            0.619565
+          ]
+        },
+        "incomplete": {
+          "pairs": 90,
+          "score": 0.5,
+          "score95": [
+            0.438889,
+            0.561111
+          ]
+        }
+      }
+    },
+    "priorRostersChecked": 21552
+  }
 }

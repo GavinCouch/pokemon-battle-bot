@@ -104,7 +104,7 @@ test('integrated control, disjoint fixtures and paired scores keep the failed se
   const used=new Set<string>();
   for(const [i,b] of study.blocks.entries()){
     assert.equal(b.seed,[251010000,251020000][i]);
-    assert.equal(b.pool,['extended','mixed'][i]);
+    assert.equal(b.pool,['extended','mixed','mixed'][i]);
     const trials=Array.from({length:1000},(_,j)=>testFixture(b.seed+j,b.pool).map(id=>{
       const key=fingerprint(id);
       assert(!used.has(key));used.add(key);return key;
@@ -209,9 +209,10 @@ test('guided OU evidence ties each swapped pair to a new draw and the frozen bas
   const used = new Set<string>();
   const blocks:Direct[]=[];
   const identify = (side:{engine:string;args:string[]})=>({binary:side.engine,config:hash(JSON.stringify(side.args))});
-  for (const [i,b] of r.blocks.entries()) {
-    assert.equal(b.seed,[260210000,260220000][i]);
-    assert.equal(b.pool,['extended','mixed'][i]);
+  const all = [...r.blocks, r.confirmation];
+  for (const [i,b] of all.entries()) {
+    assert.equal(b.seed,[260210000,260220000,260230000][i]);
+    assert.equal(b.pool,['extended','mixed','mixed'][i]);
     const rosters=Array.from({length:1000},(_,j)=>testFixture(b.seed+j,b.pool).map(id=>{
       const team=fingerprint(id);
       assert(!used.has(team),'Repeated full team');
@@ -248,6 +249,13 @@ test('guided OU evidence ties each swapped pair to a new draw and the frozen bas
     const s=stability(rows.map((r,j)=>({seed:b.seed+j,games:r.map(score=>({score}))})));
     const x=b.stability;
     assert.deepEqual([x.p1,x.p2,x.minLeaveOut],[s.p1Delta,s.p2Delta,Math.min(...s.sections.map(y=>y.remainingDelta))]);
+    const within=rows.filter((_,j)=>!b.overrunPairs.includes(b.seed+j));
+    assert.equal(within.length+b.overrunPairs.length,1000);
+    const onTime=pairedStats(within);
+    assert.deepEqual(onTime.score95,b.withinTarget.score95);
+    assert.equal(onTime.score,b.withinTarget.score);
+    assert(result.score95[0]>.5);
+    assert.equal(onTime.score95[0]>.5,i!==1);
     const cleaned=rows.filter((_,j)=>!x.identicalOrders.includes(b.seed+j));
     assert.equal(cleaned.length+x.identicalOrders.length,1000);
     assert.deepEqual(pairedStats(cleaned).score95,x.sensitivity);
@@ -264,7 +272,11 @@ test('guided OU evidence ties each swapped pair to a new draw and the frozen bas
       assert.deepEqual(groupStats.score95,group.score95);
     }
   }
-  const decision=direct(blocks,'champion','equal',identify(r.b));
+  assert.equal(used.size,6000);
+  assert.equal(r.confirmation.priorRostersChecked,21552);
+  // Keep the original comparison intact. The third block was a separate
+  // timing sensitivity check commissioned after reviewing the results.
+  const decision=direct(blocks.slice(0,2),'champion','equal',identify(r.b));
   assert.equal(decision.games,4000);
   assert.equal(decision.qualified,r.clearedBoth);
   assert.equal(r.clearedBoth,r.blocks.every((b:{score95:number[]})=>b.score95[0]>.5));
