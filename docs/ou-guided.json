@@ -1,0 +1,430 @@
+{
+  "format": "gen9ou",
+  "hardware": "Apple M3 Ultra",
+  "revision": "fffbaec21d70695badea6bdf6b6c2d2747c56954",
+  "clearedBoth": true,
+  "budgetMs": 50,
+  "workers": 19,
+  "trainingCredit": 0,
+  "a": {
+    "engine": "cc2eb6876a5a732f567c38d7bd38e00534490432d5dec90a60f8c8de6da976c7",
+    "args": [
+      "--ou-transfer",
+      "--ou-policy",
+      "sha256:d62443b03038fb9d069f5a63f46f5b76aed2795594ffe1b9ac7f18f73f2c6d3a",
+      "--value",
+      "sha256:422c81a3539be1cde65283dbaaf550e9e4cabd582f55c3be74ed18c0662a0dfd",
+      "--stratified",
+      "--reply-weight",
+      "0.72",
+      "--ou-guided",
+      "--ou-beliefs",
+      "--worlds",
+      "8",
+      "--threads",
+      "1"
+    ]
+  },
+  "b": {
+    "engine": "cc2eb6876a5a732f567c38d7bd38e00534490432d5dec90a60f8c8de6da976c7",
+    "args": [
+      "--ou-transfer",
+      "--ou-policy",
+      "sha256:d62443b03038fb9d069f5a63f46f5b76aed2795594ffe1b9ac7f18f73f2c6d3a",
+      "--value",
+      "sha256:422c81a3539be1cde65283dbaaf550e9e4cabd582f55c3be74ed18c0662a0dfd",
+      "--stratified",
+      "--reply-weight",
+      "0.72",
+      "--worlds",
+      "8",
+      "--threads",
+      "1"
+    ]
+  },
+  "blocks": [
+    {
+      "pool": "extended",
+      "seed": 260210000,
+      "sha256": "fe31cb80f7154befeaf6619a01d40a99afdec3bb3707c6cc85830ee5157f6bf5",
+      "duplicatePairs": 0,
+      "duplicateTeams": 0,
+      "duplicateSpecies": 1,
+      "opening": [
+        {
+          "analyzed": 87534,
+          "n": 2000,
+          "medians": [
+            5252,
+            2397,
+            6
+          ]
+        },
+        {
+          "analyzed": 87869,
+          "n": 2000,
+          "medians": [
+            5352,
+            2463,
+            6
+          ]
+        }
+      ],
+      "workerSensitivity": [
+        0.560654,
+        0.567582
+      ],
+      "wins": 1127,
+      "ties": 0,
+      "losses": 873,
+      "score": 0.5635,
+      "score95": [
+        0.5445,
+        0.582
+      ],
+      "playerA": {
+        "name": "search",
+        "decisions": 90957,
+        "medianMs": 48.395,
+        "p95Ms": 48.493,
+        "maxMs": 52.673,
+        "overBudget": 19,
+        "fallbacks": 0,
+        "nodes": 1690500385
+      },
+      "playerB": {
+        "name": "search-reference",
+        "decisions": 91605,
+        "medianMs": 48.358,
+        "p95Ms": 48.445,
+        "maxMs": 52.246,
+        "overBudget": 17,
+        "fallbacks": 0,
+        "nodes": 1650554933
+      },
+      "calibration": [
+        {
+          "decisionsWithEstimates": 87534,
+          "brier": 0.1666,
+          "teraOrders": 1792
+        },
+        {
+          "decisionsWithEstimates": 87869,
+          "brier": 0.16854,
+          "teraOrders": 1816
+        }
+      ],
+      "verifiedReplays": 2000,
+      "unavailable": 0,
+      "turns": 78502,
+      "wallSeconds": 502.985,
+      "parityMessages": 895024,
+      "rejections": 0,
+      "parityMismatches": 0,
+      "requests": [
+        88957,
+        89605
+      ],
+      "typeChecks": [
+        510240,
+        511992
+      ],
+      "boostChecks": [
+        5870,
+        5942
+      ],
+      "hiddenChecks": [
+        546,
+        546
+      ],
+      "pairs": "WL LW LW LW WW WL WW WL LW WL LL WW WL LW LW WL LL WW WL LW LW LW LW LL LW WL WL WW LL WL LW LW WL WL WL WL WW WL WL WL LL LL WL LL LW WW LW LW WW WL WW WL WW WL LL WL WW LW LL WL WL LW WL WW LW WW LW LW WW WW LW LW LL LW LW WW WL WW WW WL LW WW WW WL LW LW WW WW WW WW LW LW LW LL WL WW WW LL WL WL WW WL WW LL LL WL LW LL LW WL LW LW LW WL WL LW WL WW WL LL WW LW WW WL WW WL LW LL WL WL WL WW WW WW WL WW WL WW WW WW WW LL WL WW WL LW WL WW WL LW WL LW LW WL WL LL WL LW WW WW LL WW LW LL LW WL WL LW LW WL LW LW WL WW LW LW LL WW LW WW WW LW WL LW WW WW WL WW WW WW LW WL LW WW WL WL WW WL WW WL WW LL LL WW WW WL LL LW WW WL WW WW WW WL LW LW LW LW WL WL LW WL WL LW WW WL WW LW WW LL WL LW LW WL WW LL WL LW WW LL LL LW WL LW WL LW LW WW WW LW LW WW LW WL WL LL LL LL LL WW LL WW WW WW WL WL LW WL WL WL LW WL WL LW WW LL LW WL WL LL WW WL LW LW WW LW WL LW LW LW LW LW LL WL WL WW WL LW WL WL LW LL WL WW WL LW WW WW WL LW LL LW WL LL WW LW LW WW LW LW WW WL LW WL WW WW LL LW LL WL LL WW LL LL WL LW WW LW LL WL WW WL LW LW WL WL WL LW LW WL LL LW LW LW WL LW LW WW LW LW WL WL WW LL WL WL WL LW WL WL WL LW WL WW LW LW WL LW LL LW WL LW LW WW WW WW LW WW WL LW LW WL WL WL LW WW LW WL WL LL WL LL LW LL LW LW LW LL WL LW WL LL WL WL WW LL LL LL WL WW WL WW LW LL LL WL WL WL LW LL LW LW LW LW WW WW LL LL WW LL WL WL WL LW LL LW LW WL WW LW WW LW WL WL WW WW LW LW WW LW WL LW LL LW WW WL WW LW WL WL LL LW LL WW LW WL WL LW LW WW LW WL WW WL WW LL WL WL WW WL LW WL LL LW LW WL WL LW LW LW WW WW WW WL WL LW WW WL WL WL WW WW WW LW LW LW LW LL WL WL LW WL LW LW LW LL LL WL WW WL WL WW LW LW LW WL WW LW WL WL WL WL WW LW WL WL WL WW LW WW WL LW WW WL LW LW WL LW LW WW LL LL LW LW LW WW WW WL WL LW WL LL LW WL WW LL LW WW WW WW WW WW LW WL WL WW LW LL LL WW LL LW WL WL WL WW WL WW LL WW WW LL WW LW WL WW WL WW LW WL WW LW LL WW LW WL LW WL WL LW WL WW LW WW WW WL LW LL LL LW WW LW LW WW WW WW WL LL LW LW WW LW LW WW LW WL WW LW LW WL LL LL LW LW WW LW WL WL LW WL LL WL WW LW WL LW LW WL WW WW WL LW LW LW LW LL WW WW WW LW WL LW WL LL LW LW WW LW LL WW WL LW WL WW LL WW WW LW WW WW WL WW LW WL WL WW WL LL WW LW WL WL LW WW WL WL LW WL LW LL LW WL LW WL WW WW LW LL LW WW WL WW WW LL WW WL LW WL WL LW WW LW LW WL WW WL WW LW WW WL LL LW LL WL LW WL WL LW WL WL WW WL WW LW LW WW LW WL WW WL LW WW WW WW WL WL WL LW LW WW LW WW WL WL LW LW LW LL WL WL WW LW LW LW LW WW WL LW LL WL WW WW WL WW LL LW LL LW WW LL LW LW WW WW WL LW WL WW WW WW WW LW LW WW LW WL LW WL LL WW LW WW LW WL WL LL WL WL LW WW LL LW WW LW WW LW LL LL LL WW LL WL LW WL LL WL WL LL LW WW LL WW WW WL LW LW LL WW WW WW WL LW LL WL LW LW LW LW WL WW WL LL LW WL WL LW LL WL WW LW LW WL LW WW LL WL LL WW LW LW LW LW WL LW LW LL LL WW LL LW LW WL WW WL WW WL WW LW WW WL WW WW WL WW LW LW WL WW WL WW LW WL WL WW LW WL WL LW WL LW LW WW WL WW LL WL LW WW LW WW LW WL LL LW WW LW LL LW WW LW LW WW LW LL WW WL LL WW WW WL WW LW WL WW WL WL LL LW WW WW WW LW WL WW WW LL WL LL LW LW LW WW WW LW WL WL WL WL LW WL",
+      "stability": {
+        "p1": 0.054,
+        "p2": 0.073,
+        "minLeaveOut": 0.058889,
+        "identicalOrders": [
+          260210253,
+          260210770,
+          260210875,
+          260210990
+        ],
+        "sensitivity": [
+          0.544679,
+          0.581827
+        ],
+        "subgroups": []
+      },
+      "overrunPairs": [
+        260210003,
+        260210006,
+        260210014,
+        260210016,
+        260210017,
+        260210018,
+        260210131,
+        260210136,
+        260210165,
+        260210210,
+        260210268,
+        260210415,
+        260210479,
+        260210522,
+        260210578,
+        260210599,
+        260210611,
+        260210624,
+        260210640,
+        260210664,
+        260210683,
+        260210706,
+        260210715,
+        260210733,
+        260210751,
+        260210753,
+        260210755,
+        260210766,
+        260210767,
+        260210769
+      ],
+      "withinTarget": {
+        "score": 0.562887,
+        "score95": [
+          0.543814,
+          0.581443
+        ]
+      },
+      "support": {
+        "holes": 0,
+        "filled": 0,
+        "summary": {
+          "covered": {
+            "pairs": 1000,
+            "score": 0.5635,
+            "score95": [
+              0.5445,
+              0.582
+            ]
+          }
+        }
+      }
+    },
+    {
+      "pool": "mixed",
+      "seed": 260220000,
+      "sha256": "da9c3dfd3e9b033a1aceeb753309febb90d62545e04534b2a58bdeccb6c1eb76",
+      "duplicatePairs": 0,
+      "duplicateTeams": 0,
+      "duplicateSpecies": 0,
+      "opening": [
+        {
+          "analyzed": 84555,
+          "n": 2000,
+          "medians": [
+            5280,
+            2391,
+            6
+          ]
+        },
+        {
+          "analyzed": 84640,
+          "n": 2000,
+          "medians": [
+            5376,
+            2469,
+            6
+          ]
+        }
+      ],
+      "workerSensitivity": [
+        0.515312,
+        0.521624
+      ],
+      "wins": 1039,
+      "ties": 0,
+      "losses": 961,
+      "score": 0.5195,
+      "score95": [
+        0.501,
+        0.538
+      ],
+      "playerA": {
+        "name": "search",
+        "decisions": 88091,
+        "medianMs": 48.388,
+        "p95Ms": 48.498,
+        "maxMs": 52.864,
+        "overBudget": 25,
+        "fallbacks": 0,
+        "nodes": 1614681227
+      },
+      "playerB": {
+        "name": "search-reference",
+        "decisions": 88311,
+        "medianMs": 48.355,
+        "p95Ms": 48.445,
+        "maxMs": 51.489,
+        "overBudget": 10,
+        "fallbacks": 0,
+        "nodes": 1571358867
+      },
+      "calibration": [
+        {
+          "decisionsWithEstimates": 84555,
+          "brier": 0.16267,
+          "teraOrders": 1738
+        },
+        {
+          "decisionsWithEstimates": 84640,
+          "brier": 0.16341,
+          "teraOrders": 1764
+        }
+      ],
+      "verifiedReplays": 2000,
+      "unavailable": 0,
+      "turns": 75742,
+      "wallSeconds": 503.395,
+      "parityMessages": 863384,
+      "rejections": 0,
+      "parityMismatches": 0,
+      "requests": [
+        86091,
+        86311
+      ],
+      "typeChecks": [
+        492798,
+        493065
+      ],
+      "boostChecks": [
+        3755,
+        3725
+      ],
+      "hiddenChecks": [
+        438,
+        438
+      ],
+      "pairs": "LL LW WL WL LL WW LL LW LW WW LW WW LW WW WL LW LW WL WW WL WW WL LW LW LL LL LW LW WL WW LW LW LL WL WL LL LW WL WL WW WW WL WW WL LL LL WL WL WW WW WL WW WW WW LW WW LW WL WW WL LL WW WW WL WL WL WL WW LW WL LW LL LL WL LL WW LW LL LL LW WL WL WL WW WL LW WL LW LL WL WL LW LL WL LL WL LL WL WW WL WL WW WL LL LW LW LW LL WL WL WL LL WW WW WW WL LW WL LL LW WW WW LW LL LW LW LW WL LL LW WL LW LW LW LW WL WL LW WL WW WL WW LW LL WL LW LW LL WL WL WW WW WL LL LW LL WL WW WL WW LW LL LW WL LW WL LW WW WW LL LW WL WL WL LL WL WL WL WL LW LW LL WW WL WL WW WW LW LW WW LW WL WL WW WL LL LL WL WW WL LL WL WW LW LW LL WW LL LW LW WW WL LW LW LW WL LW WL LL WL WW LW WL WW LW WL LW WL WW WW WL LW LW LL WW WL WL WW WW WL WW LW LW WL WL LW WW LW LW WL LL WW WL LW WL WW LW LL LW LW LW WW LW WL WL WW LW WW WL WW WL LL LW WL LL WL WW WW LW WW WL LL WW WW WL WL WW LW WL WW WW WL LW LW WL LW WL WL LW LW LW WL LL WW LW LL LW LL LW WW LW WW LW WL LL WL LW WL LL LW LL LL WL WL LL WL WW WW WL WL LL LW LL WL LW LW LW WL WL WW LL LL WL WL LW WL WL LW LW LL LW LL WW LW LW LW LW LL LW WL WL WW WL LW LL LL WW WL WL WW LW LW LL WW LL LW LL WL WW WL LW LW WL WL LW LW WW WW LL WL LL LL WL WL WW LL WW LL LW WW LW WL WW LW LW WL WW WL WL WW LL WL LW LW LW LW LW LL WW LW LW WW WL WW WW WL LW WW WL LW WL LW WW WW WW WW WL WL LW LW WL WL WL LW LW WW WL WW WL LW LW LW LL WL WL WW WL LW WL LW WW LW LW LL WW LL LW LW LW LW WW WL LL WW LW WL WL LW WL WL WW WL LW WL LW WL WL LW LW WL WL LL LW LW LL WL LW LW LW LL WL LW WL LW LW WL LW LW LW WW LW WW WL WW LW WL LL LW LW WW WL LW WW LW WW WL LW WL WL WL LL WL LL WL LL LW WW LW WW LL WL LW LW LL LL LL WW WL WL WL LW LL WW LL LW LW WL LL LW LW LL WL LW WL WL LW LW WW LW WL LW WL WL WW LW LW LW LL LW WL LW LW WL LW LW LW WL WL WL WL LW WL WL WW LW WL LL LW WW WL LW LW LW LW LW WL LL WL LL WL LW LW LW LL WL WW WL LW WL LW WL LW WW LW LL WL LW WL WL LL WL WL WL LW LW WW LW LL LW WL LW WW WL WL WL WL LW WL WL WW LW LW WL LL WL WL WL LL LW LW LW LW LW WL LW WW WL WL WW LW WL WL WW LW LW WL WW WL LL LW LW WW WL WW WW LL WL WW LW LL WW WL LW WW WW WW LW LW LL WL LW LL LW LL LW WW WW LW LL LL WL LW LW WL WL LW WW WL WL WL LL LL WL LL WL WL LW LL LW LW LW LW LW WL WW LW LL LW LW LW LL WL WL WW WL WL LW LW LW LL LW WW LL LW LL WL WW WL WL LW WW LW LW WL WW LW WL WL WL LL LL WL WW WL LW WW LW WW LL WL WL LW WW LW WW WL WW LW LL LW WL LL LL WL WW LW LW LL LW WW LL LW LW LW LL WW LW WW WW LL LL WL WL WL LW WL LW WW LW WL WL WL LW LL LL LW WW WW LL LW WW LW LW LW WW WW LL LW LW WW LL LW LW WL WL WL LL LL WW WL WL LW WW WW WL WW LW WW LW LW WW WL WL LW LW LW WL WL LL LW LW LW LW WL WL LW LW WW WW LW WL LL LW WL WL WW LL WW LL LW WL WL WW LW WL LW LW LL LW WL LW WL WL WL WL WW LL LL LW LW WW LW LW LL LW WW LW WW WL LW LL LW WL LW WL WL WL LW WW WL WL WL LL WL WW LW WL WL LL LL LW LW LL LW LL WL WL WL WL LW WL LW LL WW LW WL LW LL WW WW WL LL WL WW WW LW LW LL WL WW WW WW WL LW LW WL WW LW LL LW WW WL LW WW LL WL LW WW LL LL WW WL LW LW WW WW WL LW WW WL",
+      "stability": {
+        "p1": 0.011,
+        "p2": 0.028,
+        "minLeaveOut": 0.012778,
+        "identicalOrders": [
+          260220328,
+          260220350,
+          260220413,
+          260220449,
+          260220574,
+          260220586,
+          260220682,
+          260220696,
+          260220812,
+          260220870
+        ],
+        "sensitivity": [
+          0.50101,
+          0.538889
+        ],
+        "subgroups": [
+          {
+            "tier": "UU",
+            "pairs": 332,
+            "score": 0.525602,
+            "score95": [
+              0.493976,
+              0.557229
+            ]
+          },
+          {
+            "tier": "RU",
+            "pairs": 334,
+            "score": 0.510479,
+            "score95": [
+              0.477545,
+              0.54491
+            ]
+          },
+          {
+            "tier": "NU",
+            "pairs": 167,
+            "score": 0.482036,
+            "score95": [
+              0.437126,
+              0.523952
+            ]
+          },
+          {
+            "tier": "PU",
+            "pairs": 167,
+            "score": 0.562874,
+            "score95": [
+              0.520958,
+              0.607784
+            ]
+          }
+        ]
+      },
+      "overrunPairs": [
+        260220043,
+        260220055,
+        260220059,
+        260220065,
+        260220085,
+        260220094,
+        260220098,
+        260220101,
+        260220114,
+        260220119,
+        260220122,
+        260220130,
+        260220182,
+        260220186,
+        260220193,
+        260220197,
+        260220222,
+        260220236,
+        260220238,
+        260220240,
+        260220259,
+        260220280,
+        260220301
+      ],
+      "withinTarget": {
+        "score": 0.515865,
+        "score95": [
+          0.497441,
+          0.5348
+        ]
+      },
+      "support": {
+        "holes": 393,
+        "filled": 316,
+        "summary": {
+          "covered": {
+            "pairs": 732,
+            "score": 0.505464,
+            "score95": [
+              0.483607,
+              0.525956
+            ]
+          },
+          "reserve": {
+            "pairs": 192,
+            "score": 0.554688,
+            "score95": [
+              0.513021,
+              0.596354
+            ]
+          },
+          "incomplete": {
+            "pairs": 76,
+            "score": 0.565789,
+            "score95": [
+              0.493421,
+              0.638158
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "priorRostersChecked": 17552
+}

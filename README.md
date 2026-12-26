@@ -17,6 +17,8 @@ All automated tests, training and benchmarks use local simulations. **Local prac
 
 ## Measured results
 
+**[Guided OU search](docs/ou-guided.md)** · The repaired player scored **56.35%** and **51.95%** against the corrected current policy in two local 1,000-pair blocks. Both paired intervals cleared 50%. The mixed result was sensitive to excluding pairs with a late decision. This is an experimental option on the pinned simulator. The companion keeps the existing default.
+
 **[December 25 OU research build](docs/ou-apex.md)** · The local experiments cover shared decisions across hidden sets, Tera timing, opponent forecasts, endgame bounds, team selection and filtered training data. The combined search regressed in a small adversarial screen. The companion retains its V2 policy and previous OU search settings. The pinned simulator needs a new compatibility review.
 
 **[December 24 Gen 9 OU review](docs/ou-review.md)** · The experimental v3 setup scored **48.50%** and **47.475%** in two new 1,000-pair local comparisons at 20 ms per decision. It failed the promotion criteria. All 4,000 games passed replay and state checks. The larger Apex model was a separate experiment. No direct Pokerus comparison was possible.

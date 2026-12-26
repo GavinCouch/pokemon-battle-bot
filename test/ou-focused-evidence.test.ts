@@ -8,6 +8,7 @@ import { REVISION } from '../src/data';
 import { ouTeam, testFixture } from '../src/formats';
 import { nativeCommand, ouCommand } from '../src/models';
 import { stability } from '../src/stability';
+import { direct, type Direct } from '../src/ou-qualification';
 import { pairedStats } from '../src/statistics';
 
 const root = join(__dirname, '../../benchmarks/research/retest-20261221');
@@ -149,4 +150,122 @@ test('stress screens retain failed trials and count no training games',()=>{
     assert.equal(total,wins);
     assert.equal(fallback,failures);
   }
+});
+
+test('repaired search retains diagnostic losses, fallback cases and matched controls', () => {
+  const d = JSON.parse(readFileSync('docs/ou-guided-development.json', 'utf8'));
+  assert(d.developmentOnly && d.trainingCredit === 0);
+  assert.equal(d.compare.common, 3020);
+  assert.equal(d.compare.failures, 0);
+  assert.equal(d.compare.differ, 402);
+  for (const stat of d.compare.totals) {
+    assert.equal(stat.n, d.compare.common);
+    assert.deepEqual(stat.actual, d.compare.totals[0].actual);
+    assert(Math.abs(stat.predicted.reduce((x:number,y:number)=>x+y,0) - 1) < 1e-6);
+  }
+  assert.equal(d.fixed.common, d.fixed.eligible);
+  assert.equal(d.fixed.differ + d.fixed.failures, 0);
+  assert.equal(d.time.original.fallbacks, 9);
+  for (const arm of ['v4-paired','v4-guided']) {
+    assert.equal(d.time[arm].n, 9);
+    assert.equal(d.time[arm].late + d.time[arm].fallbacks, 0);
+  }
+  const wins = [0,0];
+  const pilots = d.tests.slice();
+  assert.equal(pilots.length,4);
+  assert.equal(d.screen.length,8);
+  for (const {control,guided} of d.screen) {
+    assert.equal(control.seed,guided.seed);
+    assert.equal(control.pool,guided.pool);
+    assert.equal(control.budgetMs,guided.budgetMs);
+    assert.equal(control.workers,guided.workers);
+    assert.equal(control.verifiedReplays,12);
+    assert.equal(guided.verifiedReplays,12);
+    wins[0] += control.wins;
+    wins[1] += guided.wins;
+    pilots.push(control,guided);
+  }
+  assert.deepEqual(wins,[57,52]);
+  for (const x of pilots) {
+    const trials = x.scores.split(' ').map((row:string)=>[...row].map(c=>'LTW'.indexOf(c)/2));
+    const stats = pairedStats(trials);
+    assert.equal(x.verifiedReplays,stats.games);
+    for (const k of ['wins','ties','losses','score','score95'] as const)
+      assert.deepEqual(x[k],stats[k]);
+  }
+});
+
+test('guided OU evidence ties each swapped pair to a new draw and the frozen baseline', () => {
+  const r=JSON.parse(readFileSync('docs/ou-guided.json','utf8'));
+  const command=nativeCommand('hybrid','gen9ou');
+  const shared=command.slice(1).map(x=>x.endsWith('.safetensors')?'sha256:'+hash(readFileSync(x)):x);
+  const budget=['--worlds','8','--threads','1'];
+  assert.deepEqual(r.b.args,[...shared,...budget]);
+  assert.deepEqual(r.a.args,[...shared,'--ou-guided','--ou-beliefs',...budget]);
+  assert.match(r.a.engine,/^[a-f0-9]{64}$/);
+  assert.equal(r.a.engine,r.b.engine);
+  assert.deepEqual([r.format,r.revision,r.trainingCredit,r.budgetMs,r.workers,r.blocks.length],
+    ['gen9ou',REVISION,0,50,19,2]);
+  const used = new Set<string>();
+  const blocks:Direct[]=[];
+  const identify = (side:{engine:string;args:string[]})=>({binary:side.engine,config:hash(JSON.stringify(side.args))});
+  for (const [i,b] of r.blocks.entries()) {
+    assert.equal(b.seed,[260210000,260220000][i]);
+    assert.equal(b.pool,['extended','mixed'][i]);
+    const rosters=Array.from({length:1000},(_,j)=>testFixture(b.seed+j,b.pool).map(id=>{
+      const team=fingerprint(id);
+      assert(!used.has(team),'Repeated full team');
+      used.add(team);
+      return team;
+    }));
+    assert.equal(hash(JSON.stringify(rosters)),b.sha256);
+    assert.equal(b.duplicatePairs+b.duplicateTeams+b.unavailable+b.parityMismatches+b.playerA.fallbacks+b.playerB.fallbacks,0);
+    assert.equal(b.verifiedReplays,2000);
+    assert(b.parityMessages>0);
+    for (const [j,player] of [b.playerA,b.playerB].entries()) {
+      assert.equal(b.requests[j],player.decisions-2000);
+      assert(b.hiddenChecks[j]>0 && b.typeChecks[j]>0 && b.boostChecks[j]>0);
+      assert(player.p95Ms>=player.medianMs && player.maxMs>=player.p95Ms);
+      assert(b.calibration[j].brier>=0 && b.calibration[j].brier<=1);
+      assert(b.opening[j].analyzed>0 && b.opening[j].n>0);
+    }
+    const rows:number[][]=b.pairs.split(' ').map((pair:string)=>{
+      assert(/^[WLT]{2}$/.test(pair));
+      return [...pair].map(v=>'LTW'.indexOf(v)/2);
+    });
+    assert.equal(rows.length,1000);
+    blocks.push({
+      player:identify(r.a),opponent:identify(r.b),kind:'champion',mode:'equal',
+      hardware:r.hardware,revision:r.revision,budgetMs:r.budgetMs,
+      pairs:rows.map((row,j)=>({seed:b.seed+j,teams:[rosters[j][0],rosters[j][1]],candidate:[row[0],row[1]]})),
+      evidence:{verifiedReplays:b.verifiedReplays,stateChecks:b.requests,
+        requests:[b.playerA.decisions-2000,b.playerB.decisions-2000],
+        mismatches:b.parityMismatches,illegal:b.rejections,corrections:b.unavailable,
+        fallbacks:b.playerA.fallbacks+b.playerB.fallbacks},
+    });
+    const result=pairedStats(rows);
+    for (const k of ['wins','ties','losses','score','score95'] as const) assert.deepEqual(b[k],result[k]);
+    const s=stability(rows.map((r,j)=>({seed:b.seed+j,games:r.map(score=>({score}))})));
+    const x=b.stability;
+    assert.deepEqual([x.p1,x.p2,x.minLeaveOut],[s.p1Delta,s.p2Delta,Math.min(...s.sections.map(y=>y.remainingDelta))]);
+    const cleaned=rows.filter((_,j)=>!x.identicalOrders.includes(b.seed+j));
+    assert.equal(cleaned.length+x.identicalOrders.length,1000);
+    assert.deepEqual(pairedStats(cleaned).score95,x.sensitivity);
+    const workers=Array.from({length:r.workers},(_,k)=>{
+      const games=rows.filter((_,j)=>j%r.workers!==k).flat();
+      return +(games.reduce((a,b)=>a+b,0)/games.length).toFixed(6);
+    });
+    assert.deepEqual(b.workerSensitivity,[Math.min(...workers),Math.max(...workers)]);
+    for (const group of x.subgroups) {
+      const games=rows.filter((_,j)=>['UU','UU','RU','RU','NU','PU'][Math.floor(testFixture(b.seed+j,'mixed')[0]/2)%6]===group.tier);
+      assert.equal(games.length,group.pairs);
+      const groupStats=pairedStats(games);
+      assert.equal(groupStats.score,group.score);
+      assert.deepEqual(groupStats.score95,group.score95);
+    }
+  }
+  const decision=direct(blocks,'champion','equal',identify(r.b));
+  assert.equal(decision.games,4000);
+  assert.equal(decision.qualified,r.clearedBoth);
+  assert.equal(r.clearedBoth,r.blocks.every((b:{score95:number[]})=>b.score95[0]>.5));
 });
