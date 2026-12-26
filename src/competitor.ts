@@ -50,7 +50,7 @@ interface Pending {
 export function pipePlayer(command: string[], budgetMs: number): Competitor {
   assert(Array.isArray(command) && command.length && command.every(s => typeof s === 'string'),
     'A worker command must be a JSON array of strings');
-  const child = spawn(command[0], command.slice(1), { stdio: ['pipe', 'pipe', 'inherit'] });
+  const child = spawn(command[0], command.slice(1), { stdio: ['pipe', 'pipe', 'inherit'], windowsHide: true });
   const lines = createInterface({ input: child.stdout, crlfDelay: Infinity });
   let pending: Pending | undefined;
   let failure: Error | undefined;

@@ -1,12 +1,17 @@
 import assert from 'node:assert/strict';
+import { randomBytes } from 'node:crypto';
 import { once } from 'node:events';
-import { createServer } from 'node:net';
+import { mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync } from 'node:fs';
+import { connect, createServer } from 'node:net';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import test from 'node:test';
 import { WebSocket } from 'ws';
 import { FORMAT } from '../src/data';
+import { serve } from '../src/companion/daemon';
 import { engineFactory, limits, type Factory } from '../src/companion/engine';
-import { decoder, frame } from '../src/companion/native';
+import { connectVerified, decoder, frame, openCompanion, windowsSessionDirectory } from '../src/companion/native';
 import { advice } from '../src/companion/advice';
 import { Room } from '../src/companion/room';
 import { LocalServer } from '../src/companion/server';
@@ -242,4 +247,122 @@ test('return immediate faint counts only for consistent trials of visible sugges
     const result = advice({ legal }, { ...answer, alternatives: [first, { ...second, ...bad }] }, false);
     assert(result.alternatives?.every(row => !row.immediate));
   }
+});
+
+test('Windows session data stays under the OS profile and refuses redirected directories', t => {
+  const dir = realpathSync.native(mkdtempSync(join(tmpdir(), 'studio-profile-')));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const key = '0123456789ab';
+  assert.throws(() => windowsSessionDirectory('', key), /Missing local Windows profile/);
+  assert.throws(() => windowsSessionDirectory('relative', key), /Missing local Windows profile/);
+  const home = join(dir, 'profile');
+  const data = join(home, 'AppData');
+  const base = join(data, 'Local');
+  const external = join(dir, 'outside');
+  mkdirSync(data, { recursive: true });
+  mkdirSync(external);
+  assert.throws(() => windowsSessionDirectory(home, key), { code: 'ENOENT' });
+  symlinkSync(external, base, 'junction');
+  assert.throws(() => windowsSessionDirectory(home, key), /Redirected/);
+  rmSync(base);
+  mkdirSync(base);
+  const expected = join(base, 'battle-' + key);
+  symlinkSync(external, expected, 'junction');
+  assert.throws(() => windowsSessionDirectory(home, key), /Redirected/);
+  rmSync(expected);
+  assert.equal(windowsSessionDirectory(home, key), expected);
+  assert.equal(windowsSessionDirectory(home, key), expected);
+});
+
+test('local companion daemon serves framed IPC over Unix sockets and Windows named pipes', async t => {
+  const [a, b] = await Promise.all([openCompanion(), openCompanion()]);
+  t.after(() => { a.destroy(); b.destroy(); });
+  const call = (socket: typeof a, id: number, op = 'team-report') => new Promise<any>((resolve, reject) => {
+    const timer = setTimeout(() => reject(Error('IPC request timed out')), 10_000);
+    const onData = decoder(message => {
+      if (message.id !== id) return;
+      clearTimeout(timer);
+      socket.off('data', onData);
+      resolve(message);
+    });
+    socket.once('error', err => { clearTimeout(timer); reject(err); });
+    socket.on('data', onData);
+    socket.write(frame({ id, op, example: true }));
+  });
+  const [r1, r2] = await Promise.all([call(a, 1), call(b, 2)]);
+  assert.equal(r1.report.format, 'gen9ou');
+  assert.equal(r1.report.members.length, 6);
+  assert.equal(r2.report.format, 'gen9ou');
+  assert.equal(r2.report.members.length, 6);
+  const [first, second] = await Promise.all([call(a, 3, 'start'), call(b, 4, 'start')]);
+  assert.match(first.url, /^http:\/\/127\.0\.0\.1:\d+\/$/);
+  assert.equal(first.url, second.url);
+  assert.notEqual(first.ticket, second.ticket);
+});
+
+test('companion client rejects an unrelated listener and daemon rejects unauthenticated callers', async t => {
+  const dir = mkdtempSync(join(tmpdir(), 'companion-auth-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const makeEndpoint = (name: string) => process.platform === 'win32' ?
+    `\\\\.\\pipe\\battle-test-${name}-${randomBytes(8).toString('hex')}` : join(dir, name + '.sock');
+
+  // 1. An unrelated listener sending a spoofed hello proof is rejected without receiving battle data.
+  const spoofEndpoint = makeEndpoint('spoof');
+  const receivedOps: string[] = [];
+  const rogue = createServer(socket => {
+    socket.on('data', decoder(message => {
+      receivedOps.push(String(message?.op));
+      if (message?.op === 'hello') {
+        socket.write(frame({ op: 'hello', challenge: randomBytes(32).toString('hex'), proof: '0'.repeat(64) }));
+      }
+    }));
+  });
+  rogue.listen(spoofEndpoint);
+  await once(rogue, 'listening');
+  t.after(() => rogue.close());
+  await assert.rejects(connectVerified(spoofEndpoint, randomBytes(32).toString('hex'), 1000),
+    /peer verification failed/);
+  assert.deepEqual(receivedOps, ['hello']);
+
+  // 2. A silent unrelated listener times out and is destroyed cleanly.
+  const silentEndpoint = makeEndpoint('silent');
+  const silent = createServer(() => {});
+  silent.listen(silentEndpoint);
+  await once(silent, 'listening');
+  t.after(() => silent.close());
+  await assert.rejects(connectVerified(silentEndpoint, randomBytes(32).toString('hex'), 200),
+    /timed out/);
+
+  // 3. The real daemon immediately drops unauthenticated callers and wrong HMAC tokens.
+  const daemonEndpoint = makeEndpoint('real');
+  const secret = randomBytes(32).toString('hex');
+  const { ipc, stop } = serve(daemonEndpoint, secret, 400);
+  await once(ipc, 'listening');
+  t.after(stop);
+  const idle = connect(daemonEndpoint);
+  t.after(() => { idle.destroy(); });
+  await once(idle, 'close', { signal: AbortSignal.timeout(4000) });
+  for (const payload of [
+    { id: 1, op: 'team-report', example: true },
+    { op: 'hello', nonce: randomBytes(32).toString('hex'), auth: 'f'.repeat(64) },
+  ]) {
+    const raw = connect(daemonEndpoint);
+    await once(raw, 'connect');
+    const chunks: Buffer[] = [];
+    raw.on('data', chunk => chunks.push(chunk));
+    const closed = once(raw, 'close');
+    raw.write(frame(payload));
+    await closed;
+    assert.equal(Buffer.concat(chunks).length, 0);
+  }
+
+  const partial = connect(daemonEndpoint);
+  t.after(() => { partial.destroy(); });
+  const replies: string[] = [];
+  partial.on('data', decoder(message => replies.push(message.op)));
+  const closed = once(partial, 'close', { signal: AbortSignal.timeout(4000) });
+  partial.write(frame({ op: 'hello', nonce: randomBytes(32).toString('hex') }));
+  partial.write(frame({ op: 'verify', auth: '0'.repeat(64) }));
+  await closed;
+  assert.deepEqual(replies, ['hello']);
 });

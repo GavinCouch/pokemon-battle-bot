@@ -50,10 +50,12 @@ export function ouCommand(binary: string, dir = join(root, 'models')) {
     '--value', checkpoint('value', join(dir, 'random')), '--stratified', '--reply-weight', '0.72'];
 }
 
-export function nativeCommand(name: 'policy' | 'hybrid' | 'search', format: string = FORMAT) {
+export function nativeCommand(name: 'policy' | 'hybrid' | 'search', format: string = FORMAT,
+    platform = process.platform) {
   assert(format === FORMAT || format === 'gen9ou', 'Unsupported native format ' + format);
   const target = process.env.CARGO_TARGET_DIR || join(root, 'engine', 'target');
-  const binary = join(target, 'release', name);
+  const ext = platform === 'win32' ? '.exe' : '';
+  const binary = join(target, 'release', name + ext);
   if (format === 'gen9ou' && name === 'hybrid') return ouCommand(binary);
   if (format === 'gen9ou' && name === 'policy') return [binary, checkpoint('ouPolicy'), '--ou'];
   if (name === 'policy') return [binary, checkpoint('standalone')];

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { createHash, randomUUID } from 'node:crypto';
-import { existsSync, linkSync, mkdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs';
+import { closeSync, existsSync, linkSync, lstatSync, mkdirSync, openSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs';
 import { cpus } from 'node:os';
 import { dirname, join } from 'node:path';
 import { parseArgs } from 'node:util';
@@ -55,13 +55,42 @@ interface Chunk {
 
 // Publish complete files only. The replay is the commit point for each
 // game. Interrupted temporary files are ignored, never scored.
-function publish(path: string, data: string | Buffer) {
+export function publish(
+  path: string,
+  data: string | Buffer,
+  options?: { link?: typeof linkSync; allowLockFallback?: boolean },
+) {
+  const link = options?.link ?? linkSync;
+  const allowLockFallback = options?.allowLockFallback ?? process.platform === 'win32';
   const tmp = path + '.' + randomUUID() + '.tmp';
   writeFileSync(tmp, data, { flag: 'wx' });
   try {
-    linkSync(tmp, path); // Fail if a concurrent writer already published this file.
+    if (process.platform === 'win32' || allowLockFallback) publishWithLock(tmp, path, link, allowLockFallback);
+    else link(tmp, path);
   } finally {
-    unlinkSync(tmp);
+    if (existsSync(tmp)) unlinkSync(tmp);
+  }
+}
+
+// Every Windows publisher must hold the same guard. Otherwise a hard link
+// could appear after the fallback checks the destination but before rename.
+function publishWithLock(tmp: string, path: string, link: typeof linkSync, allowFallback: boolean) {
+  const guard = path + '.publish.lock';
+  const fd = openSync(guard, 'wx');
+  try {
+    try {
+      link(tmp, path);
+    } catch (err) {
+      const code = (err as NodeJS.ErrnoException).code;
+      if (!allowFallback || (code !== 'EPERM' && code !== 'EXDEV' && code !== 'ENOSYS')) throw err;
+      if (lstatSync(path, { throwIfNoEntry: false })) {
+        throw Object.assign(new Error(`EEXIST: file already exists, publish '${path}'`), { code: 'EEXIST' });
+      }
+      renameSync(tmp, path);
+    }
+  } finally {
+    closeSync(fd);
+    unlinkSync(guard);
   }
 }
 
