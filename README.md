@@ -65,6 +65,8 @@ The extension works with an existing player seat. It cannot sign you in, queue f
 
 ## Run a pair of battles
 
+On Windows, follow the [PowerShell setup and replay guide](docs/windows.md). The browser extension’s packaged native host and installer remain Mac-only.
+
 Use Node.js 22.18 or newer, npm, and tar. The first install downloads a pinned Showdown source archive, verifies its checksum, and builds the simulator. Subsequent battles work offline.
 
 ```sh

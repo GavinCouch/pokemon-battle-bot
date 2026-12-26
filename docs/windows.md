@@ -1,13 +1,10 @@
-# Windows Setup & Compatibility
+# Windows setup
 
-All TypeScript simulator, test, replay, local benchmark, and local companion daemon workflows run natively on Windows while keeping macOS and Linux behavior unchanged.
+Run the local simulator, replay verifier and benchmarks from PowerShell. The Windows code includes a named pipe for the companion, but the packaged browser host and installer still require macOS.
 
-## Prerequisites
+## Run an offline pair
 
-- **Node.js `>= 22.18.0`** (e.g. `winget install --id OpenJS.NodeJS.LTS --exact`)
-- **Git** and Windows built-in **tar** (`bsdtar`)
-
-## Setup & Common Commands
+Install Node.js 22.18 or newer, npm, Git and tar. Run the following commands from the repository root. Using `npm.cmd` avoids changing PowerShell’s script policy. The first install downloads and checks the pinned simulator.
 
 ```powershell
 npm.cmd ci
@@ -17,15 +14,12 @@ npm.cmd run replay -- runs/first-pair/match-0001.json
 npm.cmd run benchmark -- --a tactical --b damage --pairs 10 --workers 4 --out runs/tactical-check
 ```
 
-> **PowerShell tip:** If Windows PowerShell blocks `npm.ps1` with an execution policy error, either use `npm.cmd` (as shown above) or run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once.
+Use new output directories for separate trials. For Rust engines, see the [build instructions](../README.md#use-guided-search-for-gen-9-ou-or-random-battle). Windows looks for `search.exe`, `hybrid.exe` and `policy.exe`. For a custom benchmark worker, pass its full executable path including the extension so that the benchmark records its file digest.
 
-## Cross-Platform Changes
+## Save and session behavior
 
-All Windows-specific paths are guarded with `process.platform === 'win32'` so POSIX behavior is preserved verbatim:
+- Windows benchmark writers acquire the same exclusive lock before trying a hard link or a fallback rename. A competing writer fails without replacing the winner. A crash may leave a `.publish.lock` file. Check that no writer remains and inspect the output before removing a stale lock. On macOS and Linux, publication requires hard links.
+- The Windows companion stores session data under the operating system account’s `AppData\Local` directory. It refuses missing or redirected directories. It ignores temporary directory overrides. Keep the session file private.
+- The browser host and companion verify each other before sharing battle data. Windows uses a randomized named pipe. macOS and Linux use a private Unix socket. Separate browser sessions can share the service while retaining separate practice tickets. Website analysis does not require a practice server.
 
-- **Atomic no-replace file publishing (`src/benchmark.ts`):** When `linkSync` fails with `EPERM`/`EXDEV`/`ENOSYS` on `win32`, serializes the absence check and atomic rename behind a kernel-exclusive lock file (`O_CREAT | O_EXCL` via `openSync(..., 'wx')`) so concurrent writers can never overwrite an existing replay or summary. POSIX keeps `linkSync` unchanged and fails closed if hard links are unavailable.
-- **Per-user isolated & verified companion IPC (`src/companion/native.ts`, `src/companion/daemon.ts`):** Stores session metadata inside the current user's profile temp folder (`USERPROFILE` / `LOCALAPPDATA\Temp`), binds a randomized per-session Windows named pipe (`\\.\pipe\battle-<userInstallKey>-<random128>`), passes a 256-bit session secret privately via environment variable, and enforces mutual HMAC-SHA256 challenge-response verification before forwarding any battle data. Passes `windowsHide: true` when spawning `daemon.js` and skips POSIX `getuid()`/`0o077`/`umask()` checks on `win32`.
-- **Native Rust binary resolution (`src/models.ts`, `src/companion/engine.ts`):** Resolves `.exe` binaries on `win32` (`search.exe`, `hybrid.exe`, `policy.exe`).
-- **Line endings and path separators (`.gitattributes`, `test/`):** Enforces LF in Git via `.gitattributes` and normalizes `\r\n` and `\` in benchmark verification tests.
-
-> **Note:** Packaging the macOS `.app` bundle (`mac/`, `scripts/package-mac.mjs`, `scripts/check-install.mjs`) remains macOS-only.
+All examples run locally. Follow platform rules. Unauthorized online automation risks an account ban.

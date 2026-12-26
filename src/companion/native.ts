@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
-import { existsSync, lstatSync, mkdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs';
+import { lstatSync, mkdirSync, readFileSync, realpathSync, renameSync, unlinkSync, writeFileSync } from 'node:fs';
 import { connect, type Socket } from 'node:net';
 import { tmpdir, userInfo } from 'node:os';
-import { join, resolve } from 'node:path';
+import { isAbsolute, join, parse, resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { REVISION } from '../data';
 
@@ -37,9 +37,9 @@ export function decoder(receive: (message: any) => void) {
   };
 }
 
-export function handshakeToken(secret: string, role: 'client' | 'daemon', nonce: string) {
-  assert(HEX64.test(secret) && HEX64.test(nonce), 'Invalid handshake parameter');
-  return createHmac('sha256', secret).update(role + ':' + nonce).digest('hex');
+export function handshakeToken(secret: string, role: 'client' | 'daemon', nonce: string, challenge: string) {
+  assert(HEX64.test(secret) && HEX64.test(nonce) && HEX64.test(challenge), 'Invalid handshake parameter');
+  return createHmac('sha256', secret).update(role + ':' + nonce + ':' + challenge).digest('hex');
 }
 
 export function verifyToken(actual: unknown, expected: string): boolean {
@@ -54,7 +54,6 @@ export function connectVerified(path: string, secret: string, timeoutMs = 2500):
   return new Promise((resolveSocket, reject) => {
     const socket = connect(path);
     const nonce = randomBytes(32).toString('hex');
-    const expected = handshakeToken(secret, 'daemon', nonce);
     let buffer: Buffer = Buffer.alloc(0);
     let settled = false;
     const timer = setTimeout(() => fail(Error('Companion peer verification timed out')), timeoutMs);
@@ -75,7 +74,7 @@ export function connectVerified(path: string, secret: string, timeoutMs = 2500):
     function onError(err: Error) { fail(err); }
     function onClose() { fail(Error('Companion closed before peer verification')); }
     function onConnect() {
-      socket.write(frame({ op: 'hello', nonce, auth: handshakeToken(secret, 'client', nonce) }));
+      socket.write(frame({ op: 'hello', nonce }));
     }
     function onData(chunk: Buffer) {
       buffer = Buffer.concat([buffer, chunk]);
@@ -90,9 +89,13 @@ export function connectVerified(path: string, secret: string, timeoutMs = 2500):
       } catch {
         return fail(Error('Malformed companion handshake reply'));
       }
-      if (message?.op !== 'hello' || !verifyToken(message.proof, expected)) {
+      const challenge = message?.challenge;
+      if (message?.op !== 'hello' || typeof challenge !== 'string' || !HEX64.test(challenge) ||
+          !verifyToken(message.proof, handshakeToken(secret, 'daemon', nonce, challenge))) {
         return fail(Error('Companion peer verification failed'));
       }
+      // The proof and any subsequent RPC frames arrive in order on this socket.
+      socket.write(frame({ op: 'verify', auth: handshakeToken(secret, 'client', nonce, challenge) }));
       settled = true;
       cleanup();
       resolveSocket(socket);
@@ -115,39 +118,44 @@ async function tryVerifiedConnect(path: string, secret: string): Promise<Socket 
 function sessionKey() {
   if (process.platform === 'win32') {
     const user = userInfo().username + '\0' + (process.env.USERDOMAIN ?? '');
-    return createHash('sha256').update(__dirname + '\0' + REVISION + '\0' + user).digest('hex').slice(0, 12);
+    return createHash('sha256').update('ipc-v2:').update(__dirname + '\0' + REVISION + '\0' + user).digest('hex').slice(0, 12);
   }
-  return createHash('sha256').update(__dirname + REVISION).digest('hex').slice(0, 12);
+  return createHash('sha256').update('ipc-v2:').update(__dirname + REVISION).digest('hex').slice(0, 12);
 }
 
-function windowsPrivateRoot() {
-  const dir = tmpdir();
-  const profile = process.env.USERPROFILE;
-  if (profile) {
-    const resolvedTmp = resolve(dir).toLowerCase();
-    const resolvedProfile = resolve(profile).toLowerCase();
-    const prefix = resolvedProfile.endsWith('\\') ? resolvedProfile : resolvedProfile + '\\';
-    if (!resolvedTmp.startsWith(prefix)) {
-      const local = process.env.LOCALAPPDATA ? join(process.env.LOCALAPPDATA, 'Temp') :
-        join(profile, 'AppData', 'Local', 'Temp');
-      if (existsSync(local)) return local;
-      throw Error('Refusing to store companion session outside the user profile');
-    }
+// Use the OS account's profile, never TEMP, USERPROFILE or LOCALAPPDATA.
+// Windows inherits directory permissions from the parent. Refuse redirected
+// or missing parents rather than putting the session secret in shared temp.
+export function windowsSessionDirectory(home: string, key: string) {
+  assert(home && isAbsolute(home) && resolve(home) !== parse(home).root, 'Missing local Windows profile');
+  assert(/^[0-9a-f]{12}$/.test(key), 'Invalid session key');
+  const profile = realpathSync.native(home);
+  if (process.platform === 'win32') {
+    assert(/^[a-z]:\\/i.test(profile) && profile !== parse(profile).root, 'Missing local Windows profile');
   }
-  return dir;
+  function checkDirectory(path: string) {
+    const status = lstatSync(path);
+    assert(status.isDirectory() && !status.isSymbolicLink() &&
+      realpathSync.native(path).toLowerCase() === path.toLowerCase(), 'Redirected companion directory');
+  }
+  const data = join(profile, 'AppData');
+  const base = join(data, 'Local');
+  checkDirectory(data);
+  checkDirectory(base);
+  const path = join(base, 'battle-' + key);
+  try { mkdirSync(path); }
+  catch (error) { if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error; }
+  checkDirectory(path);
+  return path;
 }
 
 function privateDirectory(key: string) {
-  const base = process.platform === 'win32' ? windowsPrivateRoot() : tmpdir();
-  const path = join(base, 'battle-' + key);
+  if (process.platform === 'win32') return windowsSessionDirectory(userInfo().homedir, key);
+  const path = join(tmpdir(), 'battle-' + key);
   mkdirSync(path, { recursive: true, mode: 0o700 });
   const stat = lstatSync(path);
-  if (process.platform === 'win32') {
-    assert(!stat.isSymbolicLink() && stat.isDirectory(), 'Session folder is not a private directory');
-  } else {
-    assert(stat.isDirectory() && stat.uid === process.getuid?.() && (stat.mode & 0o077) === 0,
-      'Session folder is not private');
-  }
+  assert(stat.isDirectory() && stat.uid === process.getuid?.() && (stat.mode & 0o077) === 0,
+    'Session folder is not private');
   return path;
 }
 
@@ -158,6 +166,8 @@ interface SessionRecord {
 
 function readSession(file: string, expectedEndpoint: RegExp | string): SessionRecord | null {
   try {
+    const stat = lstatSync(file);
+    if (!stat.isFile() || stat.nlink !== 1 || stat.size > 4096) return null;
     const raw = JSON.parse(readFileSync(file, 'utf8'));
     if (typeof raw?.endpoint !== 'string' || typeof raw?.secret !== 'string' || !HEX64.test(raw.secret)) {
       return null;
@@ -173,7 +183,11 @@ function readSession(file: string, expectedEndpoint: RegExp | string): SessionRe
 function writeSession(file: string, session: SessionRecord) {
   const tmp = file + '.' + randomBytes(8).toString('hex') + '.tmp';
   writeFileSync(tmp, JSON.stringify(session) + '\n', { flag: 'wx', mode: 0o600 });
-  renameSync(tmp, file);
+  try { renameSync(tmp, file); }
+  catch (error) {
+    try { unlinkSync(tmp); } catch { /* best effort */ }
+    throw error;
+  }
 }
 
 function lock(path: string) {
@@ -246,7 +260,8 @@ export async function openCompanion() {
         await delay(40);
         const socket = await tryVerifiedConnect(endpoint, secret);
         if (socket) {
-          writeSession(sessionFile, { endpoint, secret });
+          try { writeSession(sessionFile, { endpoint, secret }); }
+          catch (error) { socket.destroy(); throw error; }
           return socket;
         }
         if (child.exitCode !== null) break;

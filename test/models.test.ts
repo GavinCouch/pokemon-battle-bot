@@ -114,14 +114,18 @@ test('an actor failure disables guidance only in the affected format', t => {
   assert.deepEqual(engines(), ['Search', 'Search', 'Tactical']);
 });
 
-test('Windows resolves .exe native binaries when present', t => {
-  if (process.platform !== 'win32') return;
-  assert(nativeCommand('search')[0].endsWith('search.exe'));
-  assert(nativeCommand('hybrid')[0].endsWith('hybrid.exe'));
+test('Windows prefers .exe for native tools and keeps the portable fallback', t => {
+  for (const name of ['search', 'hybrid', 'policy'] as const) {
+    assert(nativeCommand(name, undefined, 'win32')[0].endsWith(name + '.exe'));
+    assert(nativeCommand(name, undefined, 'darwin')[0].endsWith(name));
+  }
   const dir = mkdtempSync(join(tmpdir(), 'studio-win-bin-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
-  mkdirSync(join(dir, 'bin'), { recursive: true });
-  const searchExe = join(dir, 'bin', 'search.exe');
-  writeFileSync(searchExe, '');
-  assert.equal(bundledEngine(dir)?.search, searchExe);
+  mkdirSync(join(dir, 'bin'));
+  const search = join(dir, 'bin', 'search');
+  writeFileSync(search, '');
+  assert.equal(bundledEngine(dir, 'win32')?.search, search);
+  writeFileSync(search + '.exe', '');
+  assert.equal(bundledEngine(dir, 'win32')?.search, search + '.exe');
+  assert.equal(bundledEngine(dir, 'darwin')?.search, search);
 });

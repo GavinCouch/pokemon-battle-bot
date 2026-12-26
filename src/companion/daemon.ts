@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { randomBytes } from 'node:crypto';
 import { createServer, type Socket } from 'node:net';
 import { bundledEngine, engineFactory } from './engine';
 import { LocalServer, type Profile } from './server';
@@ -8,7 +9,7 @@ import { decoder, frame, handshakeToken, verifyToken } from './native';
 
 const HEX64 = /^[0-9a-f]{64}$/;
 
-export function serve(path: string, secret = process.env.BATTLE_IPC_SECRET) {
+export function serve(path: string, secret = process.env.BATTLE_IPC_SECRET, handshakeMs = 2500) {
   delete process.env.BATTLE_IPC_SECRET;
   assert(typeof secret === 'string' && HEX64.test(secret), 'Missing companion IPC secret');
   if (process.platform !== 'win32') process.umask(0o077);
@@ -18,8 +19,11 @@ export function serve(path: string, secret = process.env.BATTLE_IPC_SECRET) {
   const connections = new Set<Socket>();
   let ready: Promise<void> | undefined;
   let timer: NodeJS.Timeout;
+  let stopped = false;
 
   function stop() {
+    if (stopped) return;
+    stopped = true;
     clearTimeout(timer);
     process.off('SIGINT', stop);
     process.off('SIGTERM', stop);
@@ -33,19 +37,26 @@ export function serve(path: string, secret = process.env.BATTLE_IPC_SECRET) {
     connections.add(socket);
     let profile: Profile | undefined;
     let battle: WebsiteBattle | undefined;
+    const deadline = setTimeout(() => socket.destroy(), handshakeMs);
+    let expected: string | undefined;
     let authenticated = false;
     let pending = 0;
     const onCall = async (call: any) => {
+      if (socket.destroyed) return;
       if (!authenticated) {
-        const nonce = call?.nonce;
-        if (call?.op !== 'hello' || typeof nonce !== 'string' || !HEX64.test(nonce) ||
-            !verifyToken(call.auth, handshakeToken(secret, 'client', nonce))) {
-          return socket.destroy();
+        if (expected === undefined) {
+          const nonce = call?.nonce;
+          if (call?.op !== 'hello' || typeof nonce !== 'string' || !HEX64.test(nonce) ||
+              call.auth !== undefined) return socket.destroy();
+          const challenge = randomBytes(32).toString('hex');
+          expected = handshakeToken(secret, 'client', nonce, challenge);
+          socket.write(frame({ op: 'hello', challenge, proof: handshakeToken(secret, 'daemon', nonce, challenge) }));
+          return;
         }
+        if (call?.op !== 'verify' || !verifyToken(call.auth, expected)) return socket.destroy();
+        clearTimeout(deadline);
         authenticated = true;
-        if (!socket.destroyed) {
-          socket.write(frame({ op: 'hello', proof: handshakeToken(secret, 'daemon', nonce) }));
-        }
+        expected = undefined;
         return;
       }
       const id = call?.id;
@@ -108,10 +119,11 @@ export function serve(path: string, secret = process.env.BATTLE_IPC_SECRET) {
     });
     socket.on('error', () => socket.destroy());
     socket.once('close', () => {
+      clearTimeout(deadline);
       connections.delete(socket);
       battle?.close();
       profile?.close();
-      if (!connections.size) timer = setTimeout(stop, 1250);
+      if (!stopped && !connections.size) timer = setTimeout(stop, 1250);
     });
   });
   ipc.listen(path);

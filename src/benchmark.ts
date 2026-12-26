@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { createHash, randomUUID } from 'node:crypto';
-import { closeSync, existsSync, linkSync, mkdirSync, openSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs';
+import { closeSync, existsSync, linkSync, lstatSync, mkdirSync, openSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs';
 import { cpus } from 'node:os';
 import { dirname, join } from 'node:path';
 import { parseArgs } from 'node:util';
@@ -65,49 +65,33 @@ export function publish(
   const tmp = path + '.' + randomUUID() + '.tmp';
   writeFileSync(tmp, data, { flag: 'wx' });
   try {
-    link(tmp, path); // Fail if a concurrent writer already published this file.
-  } catch (err) {
-    const code = (err as NodeJS.ErrnoException).code;
-    if (!allowLockFallback || (code !== 'EPERM' && code !== 'EXDEV' && code !== 'ENOSYS')) {
-      throw err;
-    }
-    publishWithLock(tmp, path);
-    return;
+    if (process.platform === 'win32' || allowLockFallback) publishWithLock(tmp, path, link, allowLockFallback);
+    else link(tmp, path);
   } finally {
     if (existsSync(tmp)) unlinkSync(tmp);
   }
 }
 
-// When hard links are unavailable on Windows, serialize the absence check and
-// atomic rename behind a kernel-exclusive lock file (O_CREAT | O_EXCL) so two
-// concurrent writers can never overwrite an already published file.
-function publishWithLock(tmp: string, path: string) {
+// Every Windows publisher must hold the same guard. Otherwise a hard link
+// could appear after the fallback checks the destination but before rename.
+function publishWithLock(tmp: string, path: string, link: typeof linkSync, allowFallback: boolean) {
   const guard = path + '.publish.lock';
-  const wait = new Int32Array(new SharedArrayBuffer(4));
-  for (let attempt = 0; attempt < 200; attempt++) {
-    let fd: number;
+  const fd = openSync(guard, 'wx');
+  try {
     try {
-      fd = openSync(guard, 'wx');
+      link(tmp, path);
     } catch (err) {
-      if ((err as NodeJS.ErrnoException).code !== 'EEXIST') throw err;
-      if (existsSync(path)) {
-        throw Object.assign(new Error(`EEXIST: file already exists, publish '${path}'`), { code: 'EEXIST' });
-      }
-      Atomics.wait(wait, 0, 0, 10);
-      continue;
-    }
-    try {
-      if (existsSync(path)) {
+      const code = (err as NodeJS.ErrnoException).code;
+      if (!allowFallback || (code !== 'EPERM' && code !== 'EXDEV' && code !== 'ENOSYS')) throw err;
+      if (lstatSync(path, { throwIfNoEntry: false })) {
         throw Object.assign(new Error(`EEXIST: file already exists, publish '${path}'`), { code: 'EEXIST' });
       }
       renameSync(tmp, path);
-      return;
-    } finally {
-      closeSync(fd);
-      try { unlinkSync(guard); } catch { /* already removed */ }
     }
+  } finally {
+    closeSync(fd);
+    unlinkSync(guard);
   }
-  throw Object.assign(new Error(`EEXIST: concurrent publish lock held for '${path}'`), { code: 'EEXIST' });
 }
 
 function save(path: string, value: unknown) {

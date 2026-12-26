@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import fs, { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -161,6 +161,26 @@ test('concurrent fallback publish allows exactly one writer and preserves its by
     allowLockFallback: false,
   }), { code: 'EPERM' });
   assert.equal(readdirSync(dir).includes('fail-closed.json'), false);
+});
+
+test('a hard-link writer cannot publish between the fallback check and rename', t => {
+  const dir = mkdtempSync(join(tmpdir(), 'publish-mixed-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const target = join(dir, 'result.json');
+  const rename = fs.renameSync;
+  // Force the exact interleaving without relying on worker scheduling.
+  const commit = t.mock.method(fs, 'renameSync', (from: fs.PathLike, to: fs.PathLike) => {
+    assert.equal(to, target);
+    assert.throws(() => publish(target, 'other', { allowLockFallback: true }), { code: 'EEXIST' });
+    rename(from, to);
+  }, { times: 1 });
+  publish(target, 'first', {
+    link: () => { throw Object.assign(new Error('EPERM'), { code: 'EPERM' }); },
+    allowLockFallback: true,
+  });
+  assert.equal(commit.mock.callCount(), 1);
+  assert.equal(readFileSync(target, 'utf8'), 'first');
+  assert.deepEqual(readdirSync(dir), ['result.json']);
 });
 
 test('resume rejects edited player files even when the command string is unchanged', t => {
