@@ -35,7 +35,7 @@ A separate teacher pilot used the 512 indexed training teams, V2, seed 251180000
 
 The final 5% of game IDs provided validation for model selection. This is a game split with possible roster reuse. V2 distillation improved action agreement from 53.33% to 59.63% on 1335 decisions. The OU value model's validation log loss was best at epoch 4 and worsened by epoch 12. On 12 separate mixed matchups at 40 ms per decision, the actor, OU value and original control scored 50%, 33.33% and 45.83%. Both paired change intervals include zero. Keep the two learned checkpoints private and experimental.
 
-PyTorch CPU and MPS each trained on identical data with batch 512 and the same seeds. Five actor epochs took 2.96 and 1.00 seconds respectively. Twelve evaluator epochs took 0.37 and 0.71 seconds. These are single training-loop timings under shared load. No inference, Neural Engine or league speedup follows from them.
+PyTorch CPU and MPS each trained on identical data with batch 512 and the same seeds. Five actor epochs took 2.96 and 1.00 seconds respectively. Twelve evaluator epochs took 0.37 and 0.71 seconds. These are single training-loop timings under shared load. Checked each pilot checkpoint against its corresponding PyTorch model. Both native actors returned legal orders and agreed on the highest-logit choice across 437 local Showdown decisions per model. The maximum absolute value error over 906 board pairs per checkpoint was below 0.000001. No inference, Neural Engine or league speedup follows from them.
 
 ## Qualification
 
@@ -66,3 +66,16 @@ node scripts/reasoning-strata.mjs "$HOME/ou-screen/combined-conventional" 6 "$HO
 ```
 
 For an interrupted portfolio use the same directory with `--resume`. For a partial benchmark append `--resume` after the pool. Preserve original binaries and inputs. Never reuse development matchups for release.
+
+## Integrated focused replies
+
+The [seat-level evidence](ou-apex-focus.json) compares the frozen V2 commands at main `f0e4583` with the same partial-trap correction in both arms. Build the isolated source by merging `4a44d3b` into that main revision. The candidate adds `--focus-replies` to the control's OU command. Each player ran one native thread, eight worlds and a 50 ms soft decision target on the same M3 Ultra. Eighteen pairs ran concurrently. The machine also ran independent diagnostics. Fixed starting teams and seeds were exchanged between policies by swapping seats.
+
+| Pool and first seed | Wins / ties / losses | Score | Paired 95% interval | Decisions over target, candidate / control |
+|---|---|---:|---|---:|
+| Extended 251010000 | 1086 / 0 / 914 | 54.30% | 52.35–56.30% | 24 / 24 |
+| Mixed 251020000 | 1033 / 1 / 966 | 51.675% | 49.80–53.625% | 1090 / 1087 |
+
+The second block misses the required lower bound. The four thousand complete rosters are unique across these two draws. Four six-species compositions repeated in the extended draw. Four extended and five mixed pairs produced identical orders across the swapped seats. Removing them for sensitivity leaves the same decision. In the exploratory mixed subgroups the lowest point estimate was 49.40% on the 166 pairs with PU guests. The paired interval was 44.88–53.92%. Do not use that subgroup for selection.
+
+Both blocks had zero fallbacks or rejected orders. All 4000 replay results were verified. The native and pinned simulators agreed across 1,738,858 public messages, with both player seats checked at 348,277 non-preview requests. Decision-weighted Brier scores were 0.16585 versus 0.16532 on extended and 0.16542 versus 0.16533 on mixed, candidate first. Smaller is better. These estimates describe the players' own correlated decisions. The separate 496 screening games matched on 205,714 public messages and 41,312 requests. Eleven fallback decisions keep those diagnostics outside qualification. The package stays on the original OU command. These comparisons used fixed rosters per matchup and excluded team builder gains. The aggregate also preserves timing, Brier scores, state checks and the precise digests of the worker and weights. Use the existing benchmark runner with `--trace --keep all`, then `scripts/parity.mjs`, `scripts/check-native.mjs` with each seat and `scripts/audit.mjs` before comparing.

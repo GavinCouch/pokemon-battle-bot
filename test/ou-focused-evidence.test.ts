@@ -87,3 +87,66 @@ for (const [id, seed, positive] of [
     }
   });
 }
+
+test('integrated control, disjoint fixtures and paired scores keep the failed second gate visible',()=>{
+  const study=JSON.parse(readFileSync('docs/ou-apex-focus.json','utf8'));
+  assert.equal(study.revision,REVISION);
+  assert.equal(study.trainingCredit,0);
+  assert.equal(study.a.engine,study.b.engine);
+  assert.deepEqual(study.a.args.filter((v:string)=>v!=='--focus-replies'),study.b.args);
+  assert.equal(study.budgetMs,50);
+  const command=nativeCommand('hybrid','gen9ou');
+  assert(!command.includes('--focus-replies'));
+  assert.deepEqual(study.b.args,[...command.slice(1).map(v=>v.endsWith('.safetensors')?'sha256:'+hash(readFileSync(v)):v),
+    '--worlds','8','--threads','1']);
+  assert.equal(study.blocks.length,2);
+  const used=new Set<string>();
+  for(const [i,b] of study.blocks.entries()){
+    assert.equal(b.seed,[251010000,251020000][i]);
+    assert.equal(b.pool,['extended','mixed'][i]);
+    const trials=Array.from({length:1000},(_,j)=>testFixture(b.seed+j,b.pool).map(id=>{
+      const key=fingerprint(id);
+      assert(!used.has(key));used.add(key);return key;
+    }));
+    assert.equal(hash(JSON.stringify(trials)),b.sha256);
+    assert.equal(b.duplicatePairs+b.duplicateTeams+b.unavailable+b.parityMismatches+b.playerA.fallbacks+b.playerB.fallbacks,0);
+    assert.equal(b.verifiedReplays,2000);
+    assert(b.parityMessages>0);
+    assert.deepEqual(b.requests,[b.playerA.decisions-2000,b.playerB.decisions-2000]);
+    const pairs=b.pairs.split(' ').map((row:string)=>{
+      assert(/^[LTW]{2}$/.test(row));return [...row].map(x=>'LTW'.indexOf(x)/2);
+    }) as number[][];
+    assert.equal(pairs.length,1000);
+    const result=pairedStats(pairs);
+    for(const k of ['wins','ties','losses','score','score95'] as const)assert.deepEqual(result[k],b[k]);
+    assert.equal(result.score95[0]>.5,i===0);
+    const s=stability(pairs.map((pair,j)=>({seed:b.seed+j,games:pair.map(score=>({score}))})));
+    assert.deepEqual([s.p1Delta,s.p2Delta],[b.stability.p1,b.stability.p2]);
+    const cleaned=pairs.filter((_,j)=>!b.stability.identicalOrders.includes(b.seed+j));
+    assert.deepEqual(pairedStats(cleaned).score95,b.stability.sensitivity);
+    for(const group of b.stability.subgroups){
+      const rows=pairs.filter((_,j)=>['UU','UU','RU','RU','NU','PU'][Math.floor(testFixture(b.seed+j,'mixed')[0]/2)%6]===group.tier);
+      assert.equal(rows.length,group.pairs);
+      assert.deepEqual(pairedStats(rows).score95,group.score95);
+    }
+  }
+});
+
+test('stress screens retain failed trials and count no training games',()=>{
+  const report=JSON.parse(readFileSync('docs/ou-apex-screen.json','utf8'));
+  assert(report.diagnosticOnly && report.revision===REVISION && report.trainingCredit===0);
+  assert.equal(report.matrix.length,8);
+  for(const [arm,wins,failures] of [['base',55,0],['focus',53,0],['combined',22,9]] as const){
+    let total=0, fallback=0;
+    for(const block of report.matrix){
+      const r=block[arm];
+      const pairs=r.seats.split(' ').map((s:string)=>[...s].map(x=>'LTW'.indexOf(x)/2));
+      const scores=pairedStats(pairs);
+      assert.equal(scores.games,r.verifiedReplays);
+      assert.equal(scores.score,r.score);
+      total+=scores.wins;fallback+=r.fallbacks;
+    }
+    assert.equal(total,wins);
+    assert.equal(fallback,failures);
+  }
+});
