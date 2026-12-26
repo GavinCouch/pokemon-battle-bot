@@ -1,11 +1,15 @@
 # Pokémon Battle Bot
 
-**Development plan · December 24, 2026 · Primary format · Gen 9 OU**
+**Development plan · December 25, 2026 · Primary format · Gen 9 OU**
 
 > [!WARNING]
 > **Unauthorized online automation can get your account banned.** Follow [Showdown’s bot policy](https://www.smogon.com/forums/threads/initial-policy-on-bots.3789528/), register your bot as required and respect opponent consent. Never use AI help in tournaments or other prohibited matches. The extension does not check your registration. You are responsible for permission before using suggestions or automated play.
 
 The product is a companion for **[play.pokemonshowdown.com](https://play.pokemonshowdown.com/)**. Select a battle in the website you already use. The extension asks an engine on your Mac for a recommendation and, only when requested, submits a legal choice through the selected room. You can leave Terminal closed. Website analysis needs no local web server.
+
+## December 25 integration
+
+[Local implementation and results](docs/ou-apex.md) preserve the failed trials. Keep all research flags opt-in. Resolve hidden trap masks and shallow continuation bias first. Retest focused replies and the learned actor independently against frozen opponents on isolated hardware. Build a verified high-rated imitation opponent before running the full weighted field. Resolve the upstream simulator change separately. Continue bounded analysis of PP, recovery, residuals, Tera and multi-Pokémon endgames. Evaluate team preview, information value and deception through controlled forks. Leave the transferred league stopped.
 
 ## December 24 research decisions
 
@@ -88,9 +92,20 @@ This sequence draws on [Foul Play’s Gen 9 OU results](https://arxiv.org/html/2
 
 Use the [experiment register](benchmarks/research/) to follow each candidate from its own branch through local verification. Keep the selected-tab extension and Mac host independent of research dependencies. A promoted model or search setting must also pass the local browser and native messaging checks before becoming a default.
 
-- Train an OU transformer to predict our action, the winner, the opponent's action and hidden attributes. Continue population self-play against older checkpoints and varied styles. Count new games and cuts per run, excluding inherited games, evaluations and replayed positions. Work toward 100 million local training games and publish actual progress.
+- Train an OU transformer to predict our action, the winner, the opponent's action and hidden attributes. Continue population self-play against older checkpoints and varied styles. Count new games and cuts per run, excluding inherited games, evaluations and replayed positions. Track the goal of 5,000,000,000 completed league games by cumulative verified attempts less cuts. Count the parent once and exclude diagnostics, holdouts, duplicates and unsaved work. Publish aggregate evidence only. Evaluate strength separately.
 - Compare neural PUCT, regret matching, information-set search, opponent modeling, counterfactual regret, small endgames and a learned transition model individually. Measure Tera timing and inference about unusual EV spreads separately. Check that observed history alone determines what the player knows.
 - Test evolved teams with the player fixed. Keep those results separate from gains in decision quality. Compare the best player with available public opponents. Keep Pokerus unverified unless a runnable copy becomes available for authorized local testing.
+
+### Next Gen 9 OU studies
+
+The [first opt-in reasoning study](benchmarks/research/reasoning/) keeps its mixed and negative results. Work toward a player competitive at the highest level. There is no rank estimate.
+
+1. Reconstruct both sides’ win conditions after each reveal. Work backward from remaining outs. Track checks, setup, sacrifices, alternative routes and how spending Tera affects later turns.
+2. Update legal joint set beliefs using moves, composition, damage, passive recovery, speed, EVs, hazards, items, abilities and Tera. Validate calibration on unseen teams and distinguish mechanical randomness from strategic surprise.
+3. Evolve teams and replay alternative decisions. Freeze the player for team comparisons. Use outcome-blind selection for evaluation and retain hindsight loss analysis as a diagnostic.
+4. Isolate simultaneous search, belief sampling, mixed strategies, neural leaves and risk-sensitive play. Test adaptive opponents, model error and bounded endgames. Allocate more of the same clock to costly or uncertain decisions.
+5. Keep ordinary, surprising and high-variance play represented. Test a generalist with optional specialists. Assess the proposed 30% self, 20% historical, 15% authorized public, 15% verified human imitation, 10% adversarial and 10% specialist mix only after the component policies are available and validated.
+6. Track probability reliability, generalization, plateau, regressions and opponent adaptation over time. Keep up-to-date metagame evaluations separate from pinned reproduction. Compare CPU simulation, batched GPU evaluation and learning, and frozen inference on confirmed hardware under matched load. Verify optimizer, index and history continuity before any migration.
 
 ## How to tell if the bot improved
 

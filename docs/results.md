@@ -1,5 +1,7 @@
 # Compare local battle results
 
+[December 25 OU development screen](ou-apex.md) includes the paired search regression, diagnostic teacher and lineup checks, scope and reproduction steps.
+
 [December 24 OU audit and paired results](ou-review.md) covers the experimental v3 retest, calibration, team selection and why the model did not advance. These development matches have zero training credit.
 
 Build an offline report from this checkout. After installing dependencies, these commands work without a network connection.
@@ -14,6 +16,8 @@ Open `runs/results.html` in your browser. Use a new filename to keep an earlier 
 Start with **Gen 9 OU**. Choose **Public bots** to see locally runnable opponents, **Internal tests** to compare versions of our player, or **Baselines** to see results against simpler players. Additional experiment and team filters appear once those archives are available. Use **Clear filters** before searching across formats. Select any row to inspect wins, ties, losses, fallback orders, seats and latencies. Unreleased players are identified separately.
 
 The [generator](../scripts/results.mjs) validates complete seat pairs, consecutive seeds, counts and recorded replay totals. It recomputes the score and 95% interval from the raw pair outcomes. Building this page does not rerun the games. Use the linked source directories to examine replay checks and experiment settings. This view covers selected archived comparisons with at least 1,000 pairs. Policy-training diagnostics, repeated practice positions and small pilots are separate.
+
+The [Gen 9 OU reasoning pilots](../benchmarks/research/reasoning/) use smaller development blocks. Their score changes, calibration and timing are reported separately.
 
 ### What the numbers mean
 

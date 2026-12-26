@@ -87,7 +87,11 @@ export class PlayerChannels {
 // Each batch is sealed before either player sees it. The driver may be a
 // synchronous test, a pair of offline workers, or a human in the local UI.
 export function* match(seed: number, players: Players, format = FORMAT, fixture?: Fixture,
-    onPublic?: (events: readonly string[]) => void): Generator<Offer[], Replay, readonly string[]> {
+    onPublic?: (events: readonly string[]) => void,
+    chanceFork?: Readonly<{offset: number; draw: number}>): Generator<Offer[], Replay, readonly string[]> {
+  if (chanceFork) assert(format === 'gen9ou' && Number.isSafeInteger(chanceFork.offset) && chanceFork.offset >= 2 &&
+    Number.isSafeInteger(chanceFork.draw) && chanceFork.draw >= 0, 'Invalid diagnostic chance fork');
+  let forked = false;
   assert(Number.isSafeInteger(seed) && seed >= 0, 'Invalid matchup seed');
   const { gen, mod } = rules(format);
   assert(!fixture || (format === 'gen9ou' && fixture.length === 2), 'Unexpected team fixture');
@@ -116,6 +120,13 @@ export function* match(seed: number, players: Players, format = FORMAT, fixture?
         legal: options[i].slice(),
       }));
       assert.equal(actions.length, current.length, 'Missing or extra choice');
+      // Only offline counterfactuals may resample chance, after both orders
+      // are sealed. resetRNG would expose a reset message in the player view.
+      if (chanceFork && inputs.length === chanceFork.offset) {
+        assert(current.length === 2 && !forked, 'Fork requires a simultaneous turn');
+        battle.prng.setSeed(stream(seed, 'ou-fork/' + inputs.length + '/' + chanceFork.draw));
+        forked = true;
+      }
       for (const [i, [side, request]] of current.entries()) {
         assert(inputs.length < 20_000, 'Decision limit exceeded');
         const action = actions[i];
@@ -132,10 +143,13 @@ export function* match(seed: number, players: Players, format = FORMAT, fixture?
       }
       battle.sendUpdates();
     }
+    assert(!chanceFork || forked, 'Unreached chance fork');
     assert.equal(channels.pending.size, 0, 'Unresolved requests after battle');
     const winner = battle.winner;
     assert(winner === 'p1' || winner === 'p2' || winner === '', 'Missing result');
     return {
+      // Preserve a marker so ordinary replay() fails closed on these records.
+      ...(chanceFork && {chanceFork: {...chanceFork}}),
       version: 2, format, mod, gen, ...(fixture && { fixture }), revision: REVISION, seed, players, inputs,
       events: channels.events.public, winner: winner || 'tie', turns: battle.turn,
       waits: channels.waits, forcedSwitches, unavailable: channels.unavailable,

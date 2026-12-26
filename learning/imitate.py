@@ -53,8 +53,8 @@ def evaluate(model, data, args):
                 search_brier=search/total)
 
 
-def demonstrations(file):
-    data = Data(file, WIDTH + 19)
+def demonstrations(file, fmt="gen9randombattle"):
+    data = Data(file, WIDTH + 19, fmt)
     if data.meta.get("kind") == "recorded-search":
         games = data.meta["games"]
         if games % 40 or games != 2 * data.meta["pairsPerSource"] * len(data.meta["sources"]):
@@ -73,7 +73,7 @@ def run(args):
     rng = np.random.default_rng(args.seed)
     torch.set_num_threads(args.threads)
     torch.manual_seed(args.seed)
-    data = demonstrations(args.data)
+    data = demonstrations(args.data, args.format)
     model = Policy(args.width, args.prior).to(args.device)
     reference = None
     if args.init:
@@ -126,6 +126,7 @@ def run(args):
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("data")
+    p.add_argument("--format", choices=("gen9ou","gen9randombattle"), default="gen9randombattle")
     p.add_argument("--out", required=True)
     p.add_argument("--init")
     p.add_argument("--device", default="cpu")

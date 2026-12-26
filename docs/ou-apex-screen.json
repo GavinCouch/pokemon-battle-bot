@@ -1,0 +1,582 @@
+{
+  "format": "gen9ou",
+  "revision": "fffbaec21d70695badea6bdf6b6c2d2747c56954",
+  "diagnosticOnly": true,
+  "trainingCredit": 0,
+  "matrix": [
+    {
+      "style": "conventional",
+      "seed": 251140000,
+      "base": {
+        "score": 0.416667,
+        "verifiedReplays": 12,
+        "seats": "LL WL WL LW LW WL",
+        "over": 1,
+        "fallbacks": 0,
+        "rejections": 0,
+        "seconds": 12.748
+      },
+      "combined": {
+        "score": 0.083333,
+        "verifiedReplays": 12,
+        "seats": "LL LL LL LL LW LL",
+        "over": 1,
+        "fallbacks": 1,
+        "rejections": 0,
+        "seconds": 11.635
+      },
+      "focus": {
+        "score": 0.5,
+        "verifiedReplays": 12,
+        "seats": "LW LL LW LW LW WW",
+        "over": 12,
+        "fallbacks": 0,
+        "rejections": 0,
+        "seconds": 11.603
+      },
+      "forecastBrier": 0.37706007,
+      "forecastCount": 312
+    },
+    {
+      "style": "deceptive",
+      "seed": 251141000,
+      "base": {
+        "score": 0.666667,
+        "verifiedReplays": 12,
+        "seats": "LW WW LW LW LW WW",
+        "over": 5,
+        "fallbacks": 0,
+        "rejections": 0,
+        "seconds": 13.077
+      },
+      "combined": {
+        "score": 0.5,
+        "verifiedReplays": 12,
+        "seats": "LL LW LL WL WW WW",
+        "over": 1,
+        "fallbacks": 0,
+        "rejections": 0,
+        "seconds": 14.181
+      },
+      "focus": {
+        "score": 0.833333,
+        "verifiedReplays": 12,
+        "seats": "WW LW WL WW WW WW",
+        "over": 14,
+        "fallbacks": 0,
+        "rejections": 0,
+        "seconds": 14.42
+      },
+      "forecastBrier": 0.4184494,
+      "forecastCount": 445
+    },
+    {
+      "style": "noisy",
+      "seed": 251142000,
+      "base": {
+        "score": 0.583333,
+        "verifiedReplays": 12,
+        "seats": "LW WL LL LW WW WW",
+        "over": 9,
+        "fallbacks": 0,
+        "rejections": 0,
+        "seconds": 11.526
+      },
+      "combined": {
+        "score": 0,
+        "verifiedReplays": 12,
+        "seats": "LL LL LL LL LL LL",
+        "over": 2,
+        "fallbacks": 1,
+        "rejections": 0,
+        "seconds": 11.189
+      },
+      "focus": {
+        "score": 0.416667,
+        "verifiedReplays": 12,
+        "seats": "LW WL LW LW LW LL",
+        "over": 4,
+        "fallbacks": 0,
+        "rejections": 0,
+        "seconds": 14.014
+      },
+      "forecastBrier": 0.3795619,
+      "forecastCount": 420
+    },
+    {
+      "style": "desperate",
+      "seed": 251143000,
+      "base": {
+        "score": 0.5,
+        "verifiedReplays": 12,
+        "seats": "WW LW LL WW LL LW",
+        "over": 3,
+        "fallbacks": 0,
+        "rejections": 0,
+        "seconds": 15.502
+      },
+      "combined": {
+        "score": 0,
+        "verifiedReplays": 12,
+        "seats": "LL LL LL LL LL LL",
+        "over": 1,
+        "fallbacks": 0,
+        "rejections": 0,
+        "seconds": 9.788
+      },
+      "focus": {
+        "score": 0.416667,
+        "verifiedReplays": 12,
+        "seats": "LL LW LL LW WL WW",
+        "over": 4,
+        "fallbacks": 0,
+        "rejections": 0,
+        "seconds": 17.838
+      },
+      "forecastBrier": 0.33671158,
+      "forecastCount": 313
+    },
+    {
+      "style": "adaptive",
+      "seed": 251144000,
+      "base": {
+        "score": 0.583333,
+        "verifiedReplays": 12,
+        "seats": "WL LL LL WW WW WW",
+        "over": 2,
+        "fallbacks": 0,
+        "rejections": 0,
+        "seconds": 32.176
+      },
+      "combined": {
+        "score": 0.416667,
+        "verifiedReplays": 12,
+        "seats": "LW LW LW LW LW LL",
+        "over": 4,
+        "fallbacks": 3,
+        "rejections": 0,
+        "seconds": 14.839
+      },
+      "focus": {
+        "score": 0.416667,
+        "verifiedReplays": 12,
+        "seats": "LW LW WL LL LW LW",
+        "over": 24,
+        "fallbacks": 0,
+        "rejections": 0,
+        "seconds": 21.516
+      },
+      "forecastBrier": 0.39689984,
+      "forecastCount": 430
+    },
+    {
+      "style": "stall",
+      "seed": 251145000,
+      "base": {
+        "score": 0.666667,
+        "verifiedReplays": 12,
+        "seats": "WW WL WL LW WW LW",
+        "over": 3,
+        "fallbacks": 0,
+        "rejections": 0,
+        "seconds": 14.001
+      },
+      "combined": {
+        "score": 0.333333,
+        "verifiedReplays": 12,
+        "seats": "WL WL LL LL WL LW",
+        "over": 2,
+        "fallbacks": 2,
+        "rejections": 0,
+        "seconds": 10.06
+      },
+      "focus": {
+        "score": 0.75,
+        "verifiedReplays": 12,
+        "seats": "WW WL WW WW LW LW",
+        "over": 63,
+        "fallbacks": 0,
+        "rejections": 0,
+        "seconds": 18.353
+      },
+      "forecastBrier": 0.40029205,
+      "forecastCount": 383
+    },
+    {
+      "style": "trap",
+      "seed": 251146000,
+      "base": {
+        "score": 0.5,
+        "verifiedReplays": 12,
+        "seats": "WW WW LL LL LW WL",
+        "over": 3,
+        "fallbacks": 0,
+        "rejections": 0,
+        "seconds": 17.409
+      },
+      "combined": {
+        "score": 0.166667,
+        "verifiedReplays": 12,
+        "seats": "LL LL LL LW LW LL",
+        "over": 2,
+        "fallbacks": 2,
+        "rejections": 0,
+        "seconds": 8.83
+      },
+      "focus": {
+        "score": 0.583333,
+        "verifiedReplays": 12,
+        "seats": "LW WW WL WW LL LW",
+        "over": 7,
+        "fallbacks": 0,
+        "rejections": 0,
+        "seconds": 21.626
+      },
+      "forecastBrier": 0.42942667,
+      "forecastCount": 347
+    },
+    {
+      "style": "conservative",
+      "seed": 251147000,
+      "base": {
+        "score": 0.666667,
+        "verifiedReplays": 12,
+        "seats": "WW LW LW LW LW WW",
+        "over": 2,
+        "fallbacks": 0,
+        "rejections": 0,
+        "seconds": 19.049
+      },
+      "combined": {
+        "score": 0.333333,
+        "verifiedReplays": 12,
+        "seats": "LL LW LW WL LL WL",
+        "over": 0,
+        "fallbacks": 0,
+        "rejections": 0,
+        "seconds": 13.787
+      },
+      "focus": {
+        "score": 0.5,
+        "verifiedReplays": 12,
+        "seats": "LW LW LL LW WW WL",
+        "over": 7,
+        "fallbacks": 0,
+        "rejections": 0,
+        "seconds": 16.607
+      },
+      "forecastBrier": 0.42815098,
+      "forecastCount": 370
+    }
+  ],
+  "firstSmoke": {
+    "seed": 251120000,
+    "base": {
+      "score": 0.5,
+      "verifiedReplays": 8,
+      "seats": "LW WL LW LW",
+      "over": 0,
+      "fallbacks": 0,
+      "rejections": 0,
+      "seconds": 23.638
+    },
+    "lines": {
+      "score": 0,
+      "verifiedReplays": 8,
+      "seats": "LL LL LL LL",
+      "over": 0,
+      "fallbacks": 1,
+      "rejections": 0,
+      "seconds": 17.388
+    }
+  },
+  "isolated": {
+    "average": {
+      "score": 0.083333,
+      "verifiedReplays": 12,
+      "seats": "LL LL LL LW LL LL",
+      "over": 3,
+      "fallbacks": 1,
+      "rejections": 0,
+      "seconds": 10.875
+    },
+    "beliefs": {
+      "score": 0.416667,
+      "verifiedReplays": 12,
+      "seats": "LL WL WL LW LW WL",
+      "over": 5,
+      "fallbacks": 0,
+      "rejections": 0,
+      "seconds": 14.551
+    }
+  },
+  "training": {
+    "actor-cpu": {
+      "best": {
+        "epoch": 5,
+        "seconds": 2.95869037497323,
+        "validation": 1335,
+        "agreement": 0.59625468164794,
+        "nll": 1.1386590278996958,
+        "brier": 0.198427510350831,
+        "search_brier": 0.20440155486489056
+      },
+      "last": {
+        "epoch": 5,
+        "seconds": 2.95869037497323,
+        "validation": 1335,
+        "agreement": 0.59625468164794,
+        "nll": 1.1386590278996958,
+        "brier": 0.198427510350831,
+        "search_brier": 0.20440155486489056
+      },
+      "before": {
+        "epoch": 0,
+        "validation": 1335,
+        "agreement": 0.5333333333333333,
+        "nll": 3.613338673338015,
+        "brier": 0.20637731087788214,
+        "search_brier": 0.20440155486489056
+      }
+    },
+    "actor-mps": {
+      "best": {
+        "epoch": 5,
+        "seconds": 1.0025813749525696,
+        "validation": 1335,
+        "agreement": 0.59625468164794,
+        "nll": 1.1386621368065308,
+        "brier": 0.19842849331402154,
+        "search_brier": 0.20440155486489056
+      },
+      "last": {
+        "epoch": 5,
+        "seconds": 1.0025813749525696,
+        "validation": 1335,
+        "agreement": 0.59625468164794,
+        "nll": 1.1386621368065308,
+        "brier": 0.19842849331402154,
+        "search_brier": 0.20440155486489056
+      },
+      "before": {
+        "epoch": 0,
+        "validation": 1335,
+        "agreement": 0.5333333333333333,
+        "nll": 3.613338673338015,
+        "brier": 0.20637730516297986,
+        "search_brier": 0.20440155486489056
+      }
+    },
+    "value-cpu": {
+      "best": {
+        "epoch": 4,
+        "seconds": 0.142176583991386,
+        "validation": 905,
+        "log_loss": 0.526692191276761,
+        "brier": 0.18153765767977384,
+        "material_brier": 0.20286169737083476,
+        "accuracy": 0.7138121546961326
+      },
+      "last": {
+        "epoch": 12,
+        "seconds": 0.3717058339389041,
+        "validation": 905,
+        "log_loss": 0.5402635268743525,
+        "brier": 0.18582580735011653,
+        "material_brier": 0.20286169737083476,
+        "accuracy": 0.7182320441988951
+      }
+    },
+    "value-mps": {
+      "best": {
+        "epoch": 4,
+        "seconds": 0.34158716595266014,
+        "validation": 905,
+        "log_loss": 0.526692191276761,
+        "brier": 0.18153766611004402,
+        "material_brier": 0.20286169737083476,
+        "accuracy": 0.7138121546961326
+      },
+      "last": {
+        "epoch": 12,
+        "seconds": 0.7104746659751981,
+        "validation": 905,
+        "log_loss": 0.5402635268743525,
+        "brier": 0.18582581578038673,
+        "material_brier": 0.20286169737083476,
+        "accuracy": 0.7182320441988951
+      }
+    }
+  },
+  "network": {
+    "seed": 251130000,
+    "value": {
+      "pairs": 12,
+      "gamesPerVersion": 24,
+      "before": 0.458333,
+      "after": 0.333333,
+      "delta": -0.125,
+      "delta95": [
+        -0.291667,
+        0.041667
+      ],
+      "replicates": 10000,
+      "degenerate": false,
+      "improved": 3,
+      "worsened": 6,
+      "same": 15,
+      "improvedPairs": 1,
+      "worsenedPairs": 4,
+      "evenPairs": 7
+    },
+    "actor": {
+      "pairs": 12,
+      "gamesPerVersion": 24,
+      "before": 0.458333,
+      "after": 0.5,
+      "delta": 0.041667,
+      "delta95": [
+        -0.125,
+        0.208333
+      ],
+      "replicates": 10000,
+      "degenerate": false,
+      "improved": 4,
+      "worsened": 3,
+      "same": 17,
+      "improvedPairs": 3,
+      "worsenedPairs": 2,
+      "evenPairs": 7
+    }
+  },
+  "metamon": {
+    "seed": 251160000,
+    "base": {
+      "score": 0.75,
+      "verifiedReplays": 48,
+      "seats": "WW WW WW LL WW WW WW LW WW LW WW LW WW WW LL WW LL LW WL WW WW WW WL WW",
+      "over": 32,
+      "fallbacks": 0,
+      "rejections": 0,
+      "seconds": 40.28
+    },
+    "focus": {
+      "score": 0.6875,
+      "verifiedReplays": 48,
+      "seats": "WW WW WW WL LW WW WW LW WL LW WW LW WW WW LW WW WL WW LW WW LL LW LL LW",
+      "over": 406,
+      "fallbacks": 0,
+      "rejections": 0,
+      "seconds": 44.524
+    },
+    "matched": {
+      "pairs": 24,
+      "gamesPerVersion": 48,
+      "before": 0.75,
+      "after": 0.6875,
+      "delta": -0.0625,
+      "delta95": [
+        -0.208333,
+        0.083333
+      ],
+      "replicates": 10000,
+      "degenerate": false,
+      "improved": 5,
+      "worsened": 8,
+      "same": 35,
+      "improvedPairs": 4,
+      "worsenedPairs": 6,
+      "evenPairs": 14
+    }
+  },
+  "portfolio": {
+    "diagnosticOnly": true,
+    "trainingCredit": 0,
+    "verifiedUniqueGames": 288,
+    "fixedPilot": "4eb86ced796c05a78001780f288e9f2c23469372b41ac15395d4ea43e6a9e31d",
+    "confirmation": {
+      "pairs": 8,
+      "gamesPerVersion": 16,
+      "before": 0.5,
+      "after": 0.625,
+      "delta": 0.125,
+      "delta95": [
+        -0.1875,
+        0.375
+      ],
+      "replicates": 10000,
+      "degenerate": false,
+      "improved": 6,
+      "worsened": 4,
+      "same": 6,
+      "improvedPairs": 4,
+      "worsenedPairs": 2,
+      "evenPairs": 2
+    }
+  },
+  "tera": {
+    "diagnosticOnly": true,
+    "seed": 92011606,
+    "side": "p2",
+    "turn": 22,
+    "draws": 64,
+    "original": [
+      0,
+      1
+    ],
+    "spend": 0.265625,
+    "save": 0.265625,
+    "saveBetter": 0,
+    "spendBetter": 0,
+    "same": 64
+  },
+  "forks": {
+    "selected": 10,
+    "reviewFlags": {
+      "reply-sensitive": 6,
+      "low forecast on observed reply": 3,
+      "chance-sensitive": 3,
+      "inconclusive": 3
+    },
+    "branches": 340,
+    "delta": {
+      "fixed": -0.3,
+      "resampledChance": -0.1,
+      "resampledChanceAndReply": -0.025
+    }
+  },
+  "strata": {
+    "diagnosticOnly": true,
+    "revision": "fffbaec21d70695badea6bdf6b6c2d2747c56954",
+    "start": 251140000,
+    "pool": "extended",
+    "pairs": 6,
+    "firstTurns": [
+      1,
+      8,
+      16,
+      24
+    ],
+    "candidates": 24,
+    "take": 6,
+    "selection": "First eligible simultaneous decision at or after the target turn for player A, both seats.",
+    "strata": "Visible critical, miss or full paralysis before next request in either arm versus all other paired draws.",
+    "design": "Fixed recorded reply. Sample without replacement within each stratum. Each pair weighs stratum size / (candidates × stratum sample size).",
+    "scope": "Finite candidate seeds, original hidden roster and damage-policy continuations. No inference about total chance probabilities, skill or release. No training credit.",
+    "starts": 12,
+    "selected": 10,
+    "bothStrata": 4,
+    "screenedPairs": 240,
+    "marked": 11,
+    "eventPairs": {
+      "critical": 6,
+      "miss": 5,
+      "paralysis": 1
+    },
+    "sampledPairs": 60,
+    "sampledMarked": 8,
+    "replayedContinuations": 120,
+    "corrections": 0,
+    "weightedAlternativeMinusPlayed": -0.03333333333333334
+  }
+}
