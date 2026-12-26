@@ -7,6 +7,10 @@
 
 The product is a companion for **[play.pokemonshowdown.com](https://play.pokemonshowdown.com/)**. Select a battle in the website you already use. The extension asks an engine on your Mac for a recommendation and, only when requested, submits a legal choice through the selected room. You can leave Terminal closed. Website analysis needs no local web server.
 
+## Guided search follow-up
+
+[Guided OU search](docs/ou-guided.md) uses the projected neural replies, public evidence and strategic time allocation. Keep the original table solver available for diagnosis. Separate the effects of focused replies, the opponent model and added set coverage with fresh paired comparisons. Stress conservative play, desperation lines and missing set support. Verify longer clocks and the independent field before considering a new default.
+
 ## December 25 integration
 
 [Local implementation and results](docs/ou-apex.md) preserve the failed trials. Keep all research flags opt-in. Resolve hidden trap masks and shallow continuation bias first. Retest focused replies and the learned actor independently against frozen opponents on isolated hardware. Build a verified high-rated imitation opponent before running the full weighted field. Resolve the upstream simulator change separately. Continue bounded analysis of PP, recovery, residuals, Tera and multi-Pokémon endgames. Evaluate team preview, information value and deception through controlled forks. Leave the transferred league stopped.

@@ -1,5 +1,7 @@
 # Compare local battle results
 
+[Guided OU follow-up](ou-guided.md) documents the response bias, startup delay, fixed-position comparisons, independent paired blocks and remaining limitations.
+
 [December 25 OU development screen](ou-apex.md) includes the paired search regression, diagnostic teacher and lineup checks, scope and reproduction steps.
 
 [December 24 OU audit and paired results](ou-review.md) covers the experimental v3 retest, calibration, team selection and why the model did not advance. These development matches have zero training credit.
