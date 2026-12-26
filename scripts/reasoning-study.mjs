@@ -9,14 +9,14 @@ const { benchmark } = require('../dist/src/benchmark.js');
 const { nativeCommand } = require('../dist/src/models.js');
 const [root, style, arm, seed, pairs = '24', budget = '20', workers = '3', pool = 'extended', resume] = process.argv.slice(2);
 assert(['conventional', 'deceptive', 'noisy', 'desperate', 'conservative', 'adaptive', 'trap', 'stall'].includes(style));
-assert(['base', 'reason', 'static', 'speed', 'lines', 'beliefs', 'combined', 'focus', 'clock', 'value', 'actor', 'average'].includes(arm));
+assert(['base', 'reason', 'static', 'speed', 'lines', 'beliefs', 'combined', 'focus', 'clock', 'value', 'actor', 'average', 'guided'].includes(arm));
 assert(['extended', 'mixed'].includes(pool));
 assert(resume === undefined || resume === '--resume');
 assert([seed, pairs, budget, workers].every(n => Number.isSafeInteger(+n) && +n > 0));
 const out = join(root, arm + '-' + style);
 const base = [...nativeCommand('hybrid', 'gen9ou'), '--worlds', '4', '--threads', '1'];
 const a = [...base, ...({base: [], reason: ['--reasoning'], static: ['--reasoning-static'], speed: ['--reasoning', '--speed'],
-  value: [], actor: [], average: ['--ou-average'], lines: ['--ou-lines'], beliefs: ['--ou-beliefs'], focus: ['--focus-replies'], clock:['--ou-adaptive'],
+  value: [], actor: [], average: ['--ou-average'], guided: ['--ou-guided','--ou-beliefs'], lines: ['--ou-lines'], beliefs: ['--ou-beliefs'], focus: ['--focus-replies'], clock:['--ou-adaptive'],
   combined:['--ou-average','--ou-beliefs','--ou-adaptive']})[arm]];
 if (arm === 'value' || arm === 'actor') {
   const file=process.env.OU_PILOT;

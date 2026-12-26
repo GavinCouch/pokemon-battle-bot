@@ -121,8 +121,11 @@ if (format === 'gen9ou') {
 }
 const checker = pipePlayer([engine('sample_check')], 1000);
 const reasoning = process.argv.includes('--reasoning');
-if (reasoning) assert(format === 'gen9ou');
-const cmd = reasoning ? [...require('../dist/src/models.js').nativeCommand('hybrid', format), '--reasoning', '--inspect'] :
+const guided = process.argv.includes('--guided');
+assert(!(guided && reasoning));
+if (reasoning || guided) assert(format === 'gen9ou');
+const cmd = guided ? [...require('../dist/src/models.js').nativeCommand('hybrid', format), '--ou-guided', '--ou-beliefs'] :
+  reasoning ? [...require('../dist/src/models.js').nativeCommand('hybrid', format), '--reasoning', '--inspect'] :
   [engine('search')];
 const search = [1, 3].map(n => pipePlayer([...cmd, '--nodes', '144',
   '--worlds', '3', '--threads', String(n)], 1000));
@@ -196,6 +199,17 @@ try {
             assert(one.nodes > 0 && one.simulations === 144);
             assert.equal(one.alternatives[0].action, one.action);
             if (reasoning) verifyReasoning(one, offer);
+            if (guided) {
+              const g = one.guided;
+              assert.equal(g.calibrated, false);
+              assert(Number.isInteger(g.observations) && g.observations >= 0);
+              assert.equal(typeof one.plan.pivotal, 'boolean');
+              assert(!one.reasoning && !one.pairedLines && !one.informationSets);
+              assert.deepEqual(Object.keys(g.prior).sort(), ['move','other','switch','tera']);
+              const p = Object.values(g.prior);
+              assert(p.every(x=>x >= 0 && x <= 1 + 1e-6));
+              assert(Math.abs(p.reduce((a,b)=>a+b,0) - 1) < 1e-6);
+            }
           }
         }
       }
@@ -213,8 +227,8 @@ try {
   if (dir && process.argv.includes('--save')) {
     const result = { format, revision: REVISION, seed: summary.seed, ...(otherSeat && { player: 'B' }), games: count, requests, typeChecks, boostChecks, hiddenChecks };
     const file = otherSeat ? 'native-reference.json' : 'native.json';
-    const report = reasoning ? {...result, estimated, projected, insufficient} : result;
-    writeFileSync(join(dir, reasoning ? 'reasoning-' + file : file), JSON.stringify(report, null, 2) + '\n');
+    const report = guided ? {...result, guided:true} : reasoning ? {...result, estimated, projected, insufficient} : result;
+    writeFileSync(join(dir, guided ? 'guided-' + file : reasoning ? 'reasoning-' + file : file), JSON.stringify(report, null, 2) + '\n');
   }
 } finally {
   for (const bot of [checker, ...search]) bot.stop();

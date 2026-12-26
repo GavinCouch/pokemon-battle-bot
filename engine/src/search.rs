@@ -39,6 +39,7 @@ pub struct Options {
     pub matrix: bool,
     pub reasoning: bool,
     pub lines: bool,
+    pub guided: bool,
     pub average: bool,
     pub adaptive: bool,
     pub refine: bool,
@@ -63,6 +64,7 @@ impl Default for Options {
             matrix: false,
             reasoning: false,
             lines: false,
+            guided: false,
             average: false,
             adaptive: false,
             refine: false,
@@ -80,6 +82,13 @@ impl Options {
         let mut o = Self::default();
         let mut args = args.iter();
         while let Some(flag) = args.next() {
+            if flag == "--ou-guided" {
+                o.guided = true;
+                o.focus_replies = true;
+                o.stratified = true;
+                o.hints = true;
+                continue;
+            }
             if flag == "--ou-beliefs" {
                 o.refine = true;
                 o.hints = true;
@@ -169,6 +178,9 @@ impl Options {
             || o.nodes > 10_000_000
         {
             return Err("Invalid search configuration".into());
+        }
+        if o.guided && (o.reasoning || o.matrix || o.habits || o.adaptive) {
+            return Err("Use guided OU independently of other search modes".into());
         }
         if o.reasoning && (o.matrix || o.habits) {
             return Err("Reasoning needs unmodified root trials and full reply masks".into());
@@ -405,6 +417,37 @@ fn inspect(b: &Battle, root: &Node) -> Value {
     json!({"sides":sides, "visits":root.visits, "estimate":root.mean()})
 }
 
+// Use the trained projected reply logits as the starting point. The previous
+// rectangular search overpredicted switches and spending Tera. Correct the
+// prior odds softly, then adapt using completed opposing decisions only.
+// This influences exploration. It cannot eliminate a move or modify its payoff.
+fn guide_replies(node: &mut Node, names: &[Option<&str>; 4], reads: &read_model::Reads) {
+    let legal = node.mask[1];
+    if legal & 0x55 == 0 || legal.is_power_of_two() {
+        return;
+    }
+    let mut sum = 0.;
+    for i in indices(legal) {
+        let name = names.get(i / 2).copied().flatten();
+        let class = if i >= 8 {
+            0.70
+        } else if i % 2 == 1 {
+            0.40
+        } else {
+            1.
+        };
+        // Public pressure only. A leaf evaluation sees our private team.
+        let adjustment = reads.multiplier(i, name, f32::NAN);
+        let prior = &mut node.stats[1][i].prior;
+        *prior *= class * adjustment;
+        sum += *prior;
+    }
+    for i in indices(legal) {
+        node.stats[1][i].prior /= sum;
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
 fn simulate(
     b: &Battle,
     mask: Legal,
@@ -413,6 +456,7 @@ fn simulate(
     opt: &Options,
     (limit, deadline): (usize, Option<Instant>),
     (predictable, observation): (bool, Option<&ViewCtx<'_>>),
+    reads: Option<&read_model::Reads>,
 ) -> Option<Summary> {
     let choices_for = |b: &Battle| {
         let mut pair = choices(b);
@@ -428,6 +472,9 @@ fn simulate(
     }
     let mut nodes = Vec::with_capacity(limit.clamp(16, 2048));
     nodes.push(Node::new(legal, scorer.evaluate(b, observation)));
+    if let Some(reads) = reads {
+        guide_replies(&mut nodes[0], &reply_names(b, legal[1]), reads);
+    }
     let mut evidence = opt
         .reasoning
         .then(|| Box::new(reasoning::Evidence::new(&nodes[0])));
@@ -692,7 +739,9 @@ fn pick(samples: &[Summary], legal: Legal, inspect: bool) -> Option<Value> {
 }
 
 pub fn search(pos: Position<'_>, opt: &Options, scorer: &dyn Scorer) -> Result<Value, String> {
-    if (opt.reasoning || opt.adaptive || opt.refine) && pos.channel.tables().format != "gen9ou" {
+    if (opt.reasoning || opt.adaptive || opt.refine || opt.guided)
+        && pos.channel.tables().format != "gen9ou"
+    {
         return Err("Experimental reasoning requires Gen 9 OU".into());
     }
     if pos.legal.len() == 1 {
@@ -744,14 +793,17 @@ pub fn consider(pos: &Information<'_, '_>, opt: &Options, scorer: &dyn Scorer) -
         .map(|p| crate::illusion::projected(pos.ctx, p));
     let ctx = inferred.as_ref().unwrap_or(pos.ctx);
     let mask = pos.mask;
-    let routes = (opt.contextual || opt.adaptive).then(|| plan::identify(ctx, mask));
+    let routes = (opt.contextual || opt.adaptive || opt.guided).then(|| plan::identify(ctx, mask));
     let reads = opt
         .contextual
         .then(|| read_model::Reads::from_history(pos.history, ctx.view.me.foe()));
+    let adjustment = opt
+        .guided
+        .then(|| read_model::Reads::from_history(pos.history, ctx.view.me.foe()));
     let activations = sample::activations(pos.history, ctx.view.me);
-    let mut clues = opt
-        .hints
-        .then(|| crate::evidence::Posterior::estimate(ctx, pos.history, true, opt.refine));
+    let mut clues = opt.hints.then(|| {
+        crate::evidence::Posterior::with_reserve(ctx, pos.history, true, opt.refine, opt.guided)
+    });
     if opt.speed
         && let Some(prior) = clues.as_mut()
     {
@@ -901,6 +953,7 @@ pub fn consider(pos: &Information<'_, '_>, opt: &Options, scorer: &dyn Scorer) -
                 opt,
                 (limit, deadline),
                 (predictable, Some(ctx)),
+                adjustment.as_ref(),
             ) {
                 if let (Some(e), Some(profile)) = (&mut summary.evidence, profile) {
                     e.profile = Some(profile);
@@ -930,9 +983,27 @@ pub fn consider(pos: &Information<'_, '_>, opt: &Options, scorer: &dyn Scorer) -
             &mut result,
             opt.inspect,
         );
-        if let Some(plan) = routes {
+        if let Some(plan) = &routes {
             result["plan"] = plan.describe();
         }
+    }
+    if let Some(reads) = adjustment {
+        result["plan"] = routes.as_ref()?.describe();
+        // Allocation evidence before search. Visits are separately recorded
+        // and neither quantity is a calibrated opponent forecast.
+        let mut prior = [0.; 4];
+        for w in &samples {
+            for i in indices(w.root.mask[1]) {
+                let group = match i {
+                    0..=7 => i % 2,
+                    8..=13 => 2,
+                    _ => 3,
+                };
+                prior[group] += w.root.stats[1][i].prior / samples.len() as f32;
+            }
+        }
+        result["guided"] = json!({"observations":reads.turns(),"calibrated":false,
+        "prior":{"move":prior[0],"tera":prior[1],"switch":prior[2],"other":prior[3]}});
     }
     if opt.habits {
         result["habitWorlds"] = json!(habitual);
@@ -963,6 +1034,59 @@ mod tests {
             gen9::{moves as m, species::MEW},
         },
     };
+
+    #[test]
+    fn guided_search_is_opt_in_and_keeps_both_models() {
+        let args = vec!["--ou-guided".to_string(), "--ou-beliefs".to_string()];
+        let o = Options::parse(&args).unwrap();
+        assert!(o.guided && o.focus_replies && o.hints && o.refine && o.stratified && o.speed);
+        assert!(!o.reasoning && !o.lines && !o.adaptive && !Options::default().guided);
+        for conflict in [
+            "--matrix",
+            "--ou-lines",
+            "--ou-average",
+            "--ou-adaptive",
+            "--habits",
+            "--reasoning",
+        ] {
+            let mut flags = args.clone();
+            flags.push(conflict.to_string());
+            assert!(Options::parse(&flags).is_err());
+            flags.reverse();
+            assert!(Options::parse(&flags).is_err());
+        }
+    }
+
+    #[test]
+    fn guided_priors_retain_every_available_response() {
+        let names = [Some("Tackle"), None, None, None];
+        let reads = read_model::Reads::default();
+        for mask in [1, 1 << PASS, (1 << 10) | (1 << 11), 3 | (1 << 9)] {
+            let mut node = Node::new(
+                [5, mask],
+                Evaluation {
+                    logits: [[0.; N]; 2],
+                    value: 0.8,
+                },
+            );
+            let old = node.clone();
+            guide_replies(&mut node, &names, &reads);
+            let priors = |x: &Node, k: usize| x.stats[k].map(|a| a.prior);
+            let p = priors(&node, 1);
+            assert_eq!(node.mask, old.mask);
+            assert_eq!(priors(&node, 0), priors(&old, 0));
+            assert_eq!((node.value, node.visits), (old.value, old.visits));
+            assert!((p.iter().sum::<f32>() - 1.).abs() < 1e-6);
+            for (i, x) in p.iter().enumerate() {
+                assert_eq!(*x > 0., mask & (1 << i) != 0);
+            }
+            if mask == 3 | (1 << 9) {
+                assert!(p[0] > p[9] && p[9] > p[1]);
+            } else {
+                assert_eq!(p, priors(&old, 1));
+            }
+        }
+    }
 
     fn duel(foe_move: MoveId, spa: u16) -> Battle {
         let our = PokemonSet::new(MEW).with_moves(&[m::HIGH_JUMP_KICK, m::BRICK_BREAK]);
@@ -1016,6 +1140,7 @@ mod tests {
                         &Options::default(),
                         (800, None),
                         (false, None),
+                        None,
                     )
                     .unwrap(),
                 );
@@ -1045,6 +1170,7 @@ mod tests {
                         &opt,
                         (800, None),
                         (false, None),
+                        None,
                     )
                     .unwrap()
                 })
@@ -1087,6 +1213,7 @@ mod tests {
                     &Options::default(),
                     (1024, None),
                     (false, None),
+                    None,
                 )
                 .unwrap()
             })
@@ -1120,6 +1247,7 @@ mod tests {
             &Options::default(),
             (2, None),
             (false, None),
+            None,
         )
         .unwrap();
         assert_eq!(first.reply_names[0], Some("Dark Pulse"));

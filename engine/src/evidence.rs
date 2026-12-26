@@ -276,6 +276,16 @@ impl Posterior {
     }
 
     pub fn estimate(ctx: &ViewCtx<'_>, lines: &[String], history: bool, refine: bool) -> Self {
+        Self::with_reserve(ctx, lines, history, refine, false)
+    }
+
+    pub(crate) fn with_reserve(
+        ctx: &ViewCtx<'_>,
+        lines: &[String],
+        history: bool,
+        refine: bool,
+        reserve: bool,
+    ) -> Self {
         let observations = if history {
             scan(lines, ctx.view.me.foe(), refine)
         } else {
@@ -293,7 +303,7 @@ impl Posterior {
                 .unwrap_or_default();
             let mut candidates = vec![];
             let mut total = 0.;
-            for (set, n) in proof.candidates() {
+            for (set, n) in proof.proposals(reserve) {
                 let likelihood = if mon.is_active() {
                     sample::likelihood(ctx, mon, set)
                 } else {
