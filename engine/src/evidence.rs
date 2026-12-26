@@ -17,8 +17,10 @@ struct Clues {
     missed_heals: u8,
     clean_hits: u8,
     free_entry: bool,
+    free_grounded_entry: bool,
     took_rocks: bool,
     changed_move: bool,
+    used_status_move: bool,
     entered: bool,
     traded: bool,
     changed_ability: bool,
@@ -41,12 +43,25 @@ impl Clues {
                 Some(i::CHOICE_BAND | i::CHOICE_SCARF | i::CHOICE_SPECS) if self.changed_move => {
                     w *= 0.018
                 }
+                Some(i::ASSAULT_VEST) if self.used_status_move => w *= 0.006,
                 Some(i::AIR_BALLOON) if self.entered => w *= 0.035,
                 Some(i::HEAVY_DUTY_BOOTS) if self.took_rocks => w *= 0.008,
                 _ => {}
             }
             if self.free_entry && !ignores && set.item != Some(i::HEAVY_DUTY_BOOTS) {
                 w *= 0.02;
+            }
+            if self.free_grounded_entry
+                && !ignores
+                && set.item != Some(i::HEAVY_DUTY_BOOTS)
+                && set.item != Some(i::AIR_BALLOON)
+                && set.ability != a::LEVITATE
+                && !DEX
+                    .species(set.species)
+                    .types
+                    .contains(pikapro::data::Type::Flying)
+            {
+                w *= 0.025;
             }
         }
         if self.entered
@@ -78,6 +93,7 @@ struct Visit<'a> {
     last: Option<&'a str>,
     hurt: bool,
     pending_rocks: bool,
+    pending_spikes: bool,
     dealt_damage: bool,
     attacking: bool,
     recovered: bool,
@@ -91,7 +107,7 @@ fn injured(hp: &str) -> bool {
     n != d && n != "0"
 }
 
-fn scan(lines: &[String], foe: SideId) -> HashMap<SpeciesId, Clues> {
+fn scan(lines: &[String], foe: SideId, refine: bool) -> HashMap<SpeciesId, Clues> {
     let (them, us) = if foe == SideId::P2 {
         ("p2", "p1")
     } else {
@@ -100,6 +116,7 @@ fn scan(lines: &[String], foe: SideId) -> HashMap<SpeciesId, Clues> {
     let mut all = HashMap::<SpeciesId, Clues>::new();
     let mut active = Visit::default();
     let mut rocks = [false; 2];
+    let mut spikes = [false; 2];
     for line in lines {
         let mut parts = line.split('|').skip(1);
         let kind = parts.next().unwrap_or("");
@@ -113,10 +130,19 @@ fn scan(lines: &[String], foe: SideId) -> HashMap<SpeciesId, Clues> {
             )
         {
             let clues = all.entry(id).or_default();
-            if active.pending_rocks && !active.magic_room {
-                clues.free_entry = true;
+            // Both forced replacements may be announced before hazards.
+            // Our switch (or a faint) cannot prove a clean opponent entry.
+            if !refine
+                || matches!(kind, "move" | "cant" | "upkeep" | "turn")
+                || rival && matches!(kind, "switch" | "drag")
+            {
+                if !active.magic_room {
+                    clues.free_entry |= active.pending_rocks;
+                    clues.free_grounded_entry |= active.pending_spikes;
+                }
+                active.pending_rocks = false;
+                active.pending_spikes = false;
             }
-            active.pending_rocks = false;
             if active.dealt_damage && !active.magic_room {
                 clues.clean_hits = clues.clean_hits.saturating_add(1);
             }
@@ -132,11 +158,23 @@ fn scan(lines: &[String], foe: SideId) -> HashMap<SpeciesId, Clues> {
         match kind {
             "-fieldstart" | "-fieldend" if who.ends_with("Magic Room") => {
                 active.magic_room = kind == "-fieldstart";
+                // An interrupted item effect is not evidence of a broken lock.
+                if refine {
+                    active.last = None;
+                }
             }
             "-sidestart" | "-sideend" if arg.ends_with("Stealth Rock") => {
                 rocks[usize::from(rival)] = kind == "-sidestart";
             }
-            "-swapsideconditions" => rocks.swap(0, 1),
+            "-sidestart" | "-sideend"
+                if arg.ends_with("Spikes") && !arg.ends_with("Toxic Spikes") =>
+            {
+                spikes[usize::from(rival)] = kind == "-sidestart";
+            }
+            "-swapsideconditions" => {
+                rocks.swap(0, 1);
+                spikes.swap(0, 1);
+            }
             "switch" | "drag" | "replace" if rival => {
                 // Discard suspect evidence rather than assigning the
                 // disguised Pokémon's decisions to an innocent teammate.
@@ -150,6 +188,10 @@ fn scan(lines: &[String], foe: SideId) -> HashMap<SpeciesId, Clues> {
                 active = Visit {
                     id,
                     pending_rocks: rocks[1] && kind != "replace",
+                    pending_spikes: refine
+                        && spikes[1]
+                        && kind != "replace"
+                        && !arg.split(", ").any(|detail| detail == "tera:Flying"),
                     hurt: injured(hp),
                     magic_room: active.magic_room,
                     ..Visit::default()
@@ -165,13 +207,23 @@ fn scan(lines: &[String], foe: SideId) -> HashMap<SpeciesId, Clues> {
                 }
             }
             "move" if rival && !line.contains("[from]") && arg != "Struggle" => {
-                if let Some(id) = active.id
-                    && active.last.is_some_and(|m| m != arg)
+                if (!refine || !active.magic_room)
+                    && let Some(id) = active.id
                 {
-                    all.entry(id).or_default().changed_move = true;
+                    let entry = all.entry(id).or_default();
+                    if active.last.is_some_and(|m| m != arg) {
+                        entry.changed_move = true;
+                    }
+                    if refine
+                        && DEX.move_by_name(arg).is_some_and(|m| {
+                            DEX.move_(m).category == pikapro::data::MoveCategory::Status
+                        })
+                    {
+                        entry.used_status_move = true;
+                    }
                 }
                 active.attacking = true;
-                active.last = Some(arg);
+                active.last = (!refine || !active.magic_room).then_some(arg);
             }
             "-damage" if who.starts_with(us) && active.attacking && !line.contains("[from]") => {
                 active.dealt_damage = true;
@@ -185,9 +237,15 @@ fn scan(lines: &[String], foe: SideId) -> HashMap<SpeciesId, Clues> {
                     active.dealt_damage = false;
                 }
                 if let Some(id) = active.id
-                    && line.contains("[from] Stealth Rock")
+                    && (line.contains("[from] Stealth Rock")
+                        || refine && line.contains("[from] Spikes"))
                 {
-                    active.pending_rocks = false;
+                    if line.contains("[from] Stealth Rock") {
+                        active.pending_rocks = false;
+                    }
+                    if line.contains("[from] Spikes") {
+                        active.pending_spikes = false;
+                    }
                     all.entry(id).or_default().took_rocks = true;
                 }
             }
@@ -214,8 +272,12 @@ pub struct Posterior {
 
 impl Posterior {
     pub fn from_view(ctx: &ViewCtx<'_>, lines: &[String], history: bool) -> Self {
+        Self::estimate(ctx, lines, history, false)
+    }
+
+    pub fn estimate(ctx: &ViewCtx<'_>, lines: &[String], history: bool, refine: bool) -> Self {
         let observations = if history {
-            scan(lines, ctx.view.me.foe())
+            scan(lines, ctx.view.me.foe(), refine)
         } else {
             HashMap::new()
         };
@@ -364,7 +426,7 @@ mod tests {
             .lines()
             .map(|s| s.trim().to_string())
             .collect::<Vec<_>>();
-        scan(&history, SideId::P2)
+        scan(&history, SideId::P2, true)
             .get(&id)
             .copied()
             .unwrap_or_default()
@@ -455,5 +517,68 @@ mod tests {
         ",
         );
         assert_eq!(c.missed_heals, 0);
+    }
+    #[test]
+    fn wait_for_both_replacements_and_respect_airborne_tera() {
+        let c = clues(
+            "
+        |-sidestart|p2: Bob|move: Spikes
+        |-sidestart|p2: Bob|move: Stealth Rock
+        |switch|p2a: Hydrapple|Hydrapple, L100|100/100
+        |switch|p1a: Uxie|Uxie, L100|100/100
+        |-damage|p2a: Hydrapple|88/100|[from] Stealth Rock
+        |-damage|p2a: Hydrapple|75/100|[from] Spikes
+        |turn|3
+        ",
+        );
+        assert!(c.took_rocks && !c.free_entry && !c.free_grounded_entry);
+        let c = clues(
+            "
+        |-sidestart|p2: Bob|move: Spikes
+        |switch|p2a: Hydrapple|Hydrapple, L100, tera:Flying|100/100
+        |turn|3
+        ",
+        );
+        assert!(!c.free_grounded_entry);
+    }
+
+    #[test]
+    fn suppressed_items_do_not_rule_out_choice_or_assault_vest() {
+        let c = clues(
+            "
+        |switch|p2a: Hydrapple|Hydrapple, L100|100/100
+        |move|p2a: Hydrapple|Earth Power|p1a: Uxie
+        |-fieldstart|move: Magic Room
+        |move|p2a: Hydrapple|Recover|p2a: Hydrapple
+        |-fieldend|move: Magic Room
+        |move|p2a: Hydrapple|Fickle Beam|p1a: Uxie
+        ",
+        );
+        assert!(!c.changed_move && !c.used_status_move);
+    }
+
+    #[test]
+    fn spikes_free_entry_and_status_moves_downweight_non_boots_and_assault_vest() {
+        let c = clues(
+            "
+        |-sidestart|p2: Bob|move: Spikes
+        |switch|p2a: Hydrapple|Hydrapple, L100|100/100
+        |move|p2a: Hydrapple|Recover|p2a: Hydrapple
+        |upkeep
+        ",
+        );
+        assert!(c.free_grounded_entry && c.used_status_move);
+        let id = DEX.species_by_name("Hydrapple").unwrap();
+        let proof = Evidence {
+            species: id,
+            ..Evidence::default()
+        };
+        let mut s = PokemonSet::new(id);
+        s.item = Some(i::ASSAULT_VEST);
+        assert!(c.weight(&proof, &s) < 0.001);
+        s.item = Some(i::LEFTOVERS);
+        assert!(c.weight(&proof, &s) < 0.05);
+        s.item = Some(i::HEAVY_DUTY_BOOTS);
+        assert_eq!(c.weight(&proof, &s), 1.);
     }
 }

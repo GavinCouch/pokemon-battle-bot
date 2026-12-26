@@ -17,6 +17,8 @@ All automated tests, training and benchmarks use local simulations. **Local prac
 
 ## Measured results
 
+**[December 25 OU research build](docs/ou-apex.md)** · The local experiments cover shared decisions across hidden sets, Tera timing, opponent forecasts, endgame bounds, team selection and filtered training data. The combined search regressed in a small adversarial screen. The companion retains its V2 policy and previous OU search settings. The pinned simulator needs a new compatibility review.
+
 **[December 24 Gen 9 OU review](docs/ou-review.md)** · The experimental v3 setup scored **48.50%** and **47.475%** in two new 1,000-pair local comparisons at 20 ms per decision. It failed the promotion criteria. All 4,000 games passed replay and state checks. The larger Apex model was a separate experiment. No direct Pokerus comparison was possible.
 
 In [two smaller follow-up tests](docs/ou-review.md#follow-up-checks), the repaired research build won 100 of 128 games against a specific offline Metamon Alakazam configuration. A separate endgame change scored 129–127 against the same build with that option disabled and remains experimental.
@@ -29,7 +31,7 @@ The [training quality review](docs/ou-review.md#training-quality) explains why 3
 
 Against [Metamon Alakazam in Gen 9 OU](benchmarks/stage-6/ou/public/), the earlier search engine won **1,177 of 2,000 games** (58.85%, paired 95% interval 56.80–60.85%) with both sides using a soft 100 ms target. This CPU configuration used a strict legal-action mask and random leads for Alakazam. Neither player needed a fallback. Pokerus remains unverified.
 
-An [experimental search setting](benchmarks/stage-6/ou/guidance/#focused-replies-with-a-100-ms-target) gives more attention to likely replies. With the same OU policy and soft 100 ms target on both sides, it won **1,200 of 2,000 games** against the earlier standard search (60.00%, paired 95% interval 58.05–61.90%). That setting remains under review.
+Focused replies remain experimental for guided Gen 9 OU. The [new integrated comparison](docs/ou-apex.md#integrated-focused-replies) scored **54.30%** and **51.675%**. The second paired 95% interval included 50%, so the two-block requirement failed. In [two earlier local comparisons](benchmarks/research/retest-20261221/) with the same trap correction, rosters and soft 50 ms clock on each side, focused replies scored **56.55%** and **54.75%**. Both paired 95% intervals were above even. Some decisions exceeded the target. These tests measure a search change with fixed models.
 
 **Gen 9 Random Battle** uses focused replies. The new player beat the previous version in [two independent sets of 2,000 games](benchmarks/stage-5/replies/#release-check-on-two-new-sets-of-teams), scoring **58.60%** and **59.30%**. Both players used identical models and a soft 100 ms target. Neither needed a fallback.
 
@@ -47,6 +49,8 @@ In [Gen 9 OU](benchmarks/stage-6/#search-after-ou-preview), search won **1,773 o
 
 ### Current Gen 9 OU experiments
 
+The [OU reasoning experiment](benchmarks/research/reasoning/) tests mixed strategies, opponent forecasts, win conditions and replay alternatives. The control led in several local screens. The prototype remains off by default. No training volume, lineup changes or diagnostic games count as evidence of better decisions.
+
 The [experiment register](benchmarks/research/) links to each branch and its local test. It covers transformer policies, simultaneous search, opponent modeling, hidden sets, Tera timing, unusual EV spreads, population training, learned dynamics and team building. The checkpoints in the first comparison account for **1,413,731 local training games**, including 590 cut short at the turn limit. The shared starting run counts once. A candidate needs two independently positive 1,000-pair comparisons and a regression review before release.
 
 **Pokerus remains unverified.** The [author describes a private player](https://www.smogon.com/forums/threads/pokerus-selfplay-teambuilder-bot-reached-1-on-gen9-ou-ladder.3790884/). We can test published teams against available players, but we have no runnable copy for a direct local comparison.
@@ -59,6 +63,8 @@ The [experiment register](benchmarks/research/) links to each branch and its loc
 - **Swift and a Manifest V3 extension** connect a selected browser tab to the engine using native messaging. Showdown handles the match. A separate loopback HTTP and WebSocket service starts only for local practice.
 
 ### Limitations
+
+The optional Rust decision solver estimates a score from sampled play. Its bounds apply to that table alone. A Python cohort checker accepts reviewed public decision labels offline. It cannot establish permissions or identify human players. TypeScript replay forks and team generation operate separately from the installed companion. [See the coverage and failure cases](benchmarks/research/reasoning/).
 
 The extension works with an existing player seat. It cannot sign you in, queue for battles or play console games. Changes to Showdown’s client or rules may break the integration. Search covers Gen 9 OU and Random Battle. Most other formats use tactical scoring. [Experimental layouts](benchmarks/website/) have less testing, and custom rules may require manual play. OU and Random Battle each have their own action model. Both use a position evaluator trained on Random Battle. The OU training teams cover only a sample of possible lineups. The sampled teams can be wrong. Unknown abilities, item swaps, Illusion and pending effects can change an evaluation. The search has finite depth, uses approximate values for unfinished lines and can overestimate a predictable opponent. Prediction scores are imperfectly calibrated. Random teams, misses, critical hits and opposing decisions can all turn a game. The project has no verified global ranking or guarantee of a particular win rate.
 
