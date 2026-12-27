@@ -2,6 +2,10 @@
 
 [Training quality and playing strength](ou-teacher.md) records the two OU value model trials, schedule overlap, late choices, both-seat replay checks and a separate training depth comparison. The [pair scores](ou-teacher.json) and [learning curves](ou-depth.json) can be checked with `npm test`.
 
+[Training depth in actual play](ou-teacher-play.md) covers 18,432 local games, including the control and an unequal-search diagnostic. At similar training cost, the deeper model changed the score against guided play by −5.52 [−9.47, −1.56] percentage points on extended teams and 0.00 [−3.52, +3.52] on mixed teams. The brackets show 95% intervals resampled by matchup. The [seat outcomes](ou-teacher-play.json) retain every draw. A separate repeat checks reproducibility and adds no games.
+
+[Combined value model](ou-teacher-direct.md) · The 8,188-game model **cleared both direct blocks** with scores of 53.700% and 53.400% against the guided player at 50 ms. The result permits a separate regression study. Assess longer clocks, the independent opponents and every unresolved failure before any change to the default.
+
 [December 27 OU qualification](ou-guided-field.md) records two positive direct comparisons on a newer simulator, separate opponent regressions, clock exceptions and the selected-tab checks. The two direct scores were 55.00% and 53.95%.
 
 [Guided OU follow-up](ou-guided.md) documents the response bias, startup delay, fixed-position comparisons, independent paired blocks and remaining limitations.

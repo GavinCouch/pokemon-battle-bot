@@ -4,6 +4,8 @@
 
 All games here were local. They contribute zero games to the training league. No online player, rating or ladder position was tested. There is no authorized runnable Pokerus comparison.
 
+The [playing follow-up](ou-teacher-play.md) takes the six depth-study models back into search. It measures wins, draws, losses and paired changes on new teams with a common opponent and equal work.
+
 ## Direct play against the guided player
 
 Each row covers 1,000 fixed matchups and two games per matchup. Players swap seats with the same simulator seed and teams. A tie earns half a point. Each 95% interval comes from 10,000 bootstrap draws of whole pairs. The last column assigns a loss to the candidate in **every** game with a late order by either player. A game with two late orders still counts once.

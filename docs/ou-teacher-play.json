@@ -1,0 +1,4174 @@
+{
+  "schema": "ou-teacher-play-v1",
+  "leagueCredit": 0,
+  "defaultChanged": false,
+  "initialization": 271227,
+  "model": "e26eddc82f0f65e15c71b317cedb2e8014cb2a6632a983a9f987b8cf8c2bd0bd",
+  "commandDigest": "42f84a958692134bfd2ef6d0f3b6d1f82340818bc5386af024ac10e83b5db40a",
+  "scope": "a2fac3bbcfedb337f8ea66dd8fdd334c6652a6ec1288e68e61a6530b59715c36",
+  "auditDigest": "858886214f7881f1b4d6c1458f363d6d6ed79bc3905439955415f944ccae1312",
+  "worlds": 8,
+  "threads": 1,
+  "workers": 16,
+  "safetyMs": 1000,
+  "panels": {
+    "ordinary": {
+      "seed": 280110000,
+      "pairs": 512,
+      "pool": "extended",
+      "fixtures": [
+        280310000,
+        280310001,
+        280310003,
+        280310004,
+        280310007,
+        280310008,
+        280310009,
+        280310010,
+        280310011,
+        280310012,
+        280310015,
+        280310017,
+        280310018,
+        280310019,
+        280310022,
+        280310023,
+        280310024,
+        280310025,
+        280310026,
+        280310027,
+        280310029,
+        280310032,
+        280310033,
+        280310034,
+        280310035,
+        280310036,
+        280310038,
+        280310040,
+        280310041,
+        280310042,
+        280310043,
+        280310044,
+        280310045,
+        280310047,
+        280310048,
+        280310049,
+        280310052,
+        280310053,
+        280310054,
+        280310055,
+        280310056,
+        280310058,
+        280310060,
+        280310061,
+        280310062,
+        280310063,
+        280310064,
+        280310065,
+        280310066,
+        280310067,
+        280310068,
+        280310069,
+        280310070,
+        280310071,
+        280310072,
+        280310075,
+        280310077,
+        280310078,
+        280310080,
+        280310081,
+        280310082,
+        280310085,
+        280310087,
+        280310088,
+        280310089,
+        280310090,
+        280310091,
+        280310092,
+        280310093,
+        280310095,
+        280310097,
+        280310099,
+        280310101,
+        280310102,
+        280310103,
+        280310105,
+        280310106,
+        280310108,
+        280310109,
+        280310110,
+        280310111,
+        280310112,
+        280310113,
+        280310116,
+        280310117,
+        280310118,
+        280310121,
+        280310122,
+        280310123,
+        280310124,
+        280310127,
+        280310130,
+        280310134,
+        280310135,
+        280310136,
+        280310137,
+        280310138,
+        280310139,
+        280310140,
+        280310141,
+        280310143,
+        280310145,
+        280310146,
+        280310147,
+        280310150,
+        280310151,
+        280310154,
+        280310155,
+        280310156,
+        280310157,
+        280310158,
+        280310159,
+        280310162,
+        280310163,
+        280310164,
+        280310165,
+        280310166,
+        280310168,
+        280310169,
+        280310170,
+        280310171,
+        280310173,
+        280310174,
+        280310175,
+        280310176,
+        280310179,
+        280310181,
+        280310182,
+        280310183,
+        280310185,
+        280310187,
+        280310189,
+        280310192,
+        280310193,
+        280310194,
+        280310198,
+        280310199,
+        280310201,
+        280310202,
+        280310203,
+        280310206,
+        280310207,
+        280310208,
+        280310211,
+        280310214,
+        280310215,
+        280310216,
+        280310218,
+        280310220,
+        280310221,
+        280310222,
+        280310223,
+        280310224,
+        280310225,
+        280310226,
+        280310228,
+        280310231,
+        280310233,
+        280310234,
+        280310237,
+        280310238,
+        280310239,
+        280310240,
+        280310241,
+        280310242,
+        280310243,
+        280310245,
+        280310247,
+        280310248,
+        280310249,
+        280310250,
+        280310251,
+        280310253,
+        280310255,
+        280310256,
+        280310257,
+        280310258,
+        280310260,
+        280310261,
+        280310262,
+        280310264,
+        280310265,
+        280310266,
+        280310269,
+        280310270,
+        280310272,
+        280310273,
+        280310274,
+        280310275,
+        280310276,
+        280310277,
+        280310278,
+        280310279,
+        280310281,
+        280310282,
+        280310283,
+        280310285,
+        280310286,
+        280310287,
+        280310288,
+        280310290,
+        280310293,
+        280310296,
+        280310297,
+        280310298,
+        280310299,
+        280310301,
+        280310302,
+        280310303,
+        280310304,
+        280310305,
+        280310306,
+        280310309,
+        280310310,
+        280310311,
+        280310312,
+        280310313,
+        280310314,
+        280310316,
+        280310318,
+        280310319,
+        280310320,
+        280310321,
+        280310323,
+        280310325,
+        280310327,
+        280310328,
+        280310329,
+        280310330,
+        280310332,
+        280310333,
+        280310334,
+        280310335,
+        280310336,
+        280310339,
+        280310340,
+        280310342,
+        280310343,
+        280310344,
+        280310346,
+        280310348,
+        280310349,
+        280310350,
+        280310351,
+        280310352,
+        280310355,
+        280310356,
+        280310357,
+        280310358,
+        280310360,
+        280310361,
+        280310362,
+        280310363,
+        280310368,
+        280310370,
+        280310371,
+        280310372,
+        280310375,
+        280310377,
+        280310378,
+        280310380,
+        280310381,
+        280310382,
+        280310383,
+        280310384,
+        280310385,
+        280310388,
+        280310389,
+        280310391,
+        280310392,
+        280310393,
+        280310394,
+        280310395,
+        280310396,
+        280310398,
+        280310400,
+        280310403,
+        280310404,
+        280310408,
+        280310409,
+        280310411,
+        280310412,
+        280310414,
+        280310417,
+        280310418,
+        280310419,
+        280310420,
+        280310422,
+        280310424,
+        280310425,
+        280310426,
+        280310428,
+        280310429,
+        280310430,
+        280310432,
+        280310433,
+        280310437,
+        280310440,
+        280310441,
+        280310442,
+        280310443,
+        280310445,
+        280310447,
+        280310449,
+        280310450,
+        280310453,
+        280310454,
+        280310456,
+        280310458,
+        280310461,
+        280310462,
+        280310463,
+        280310465,
+        280310466,
+        280310467,
+        280310474,
+        280310475,
+        280310477,
+        280310478,
+        280310480,
+        280310484,
+        280310485,
+        280310487,
+        280310490,
+        280310491,
+        280310492,
+        280310494,
+        280310495,
+        280310496,
+        280310497,
+        280310498,
+        280310500,
+        280310502,
+        280310503,
+        280310504,
+        280310505,
+        280310506,
+        280310507,
+        280310508,
+        280310509,
+        280310511,
+        280310515,
+        280310517,
+        280310519,
+        280310520,
+        280310521,
+        280310522,
+        280310523,
+        280310524,
+        280310527,
+        280310528,
+        280310529,
+        280310530,
+        280310531,
+        280310532,
+        280310534,
+        280310536,
+        280310541,
+        280310542,
+        280310544,
+        280310545,
+        280310546,
+        280310547,
+        280310548,
+        280310549,
+        280310550,
+        280310551,
+        280310552,
+        280310553,
+        280310555,
+        280310556,
+        280310557,
+        280310559,
+        280310560,
+        280310562,
+        280310563,
+        280310564,
+        280310568,
+        280310570,
+        280310571,
+        280310572,
+        280310575,
+        280310576,
+        280310578,
+        280310579,
+        280310580,
+        280310581,
+        280310582,
+        280310583,
+        280310584,
+        280310586,
+        280310588,
+        280310589,
+        280310591,
+        280310593,
+        280310594,
+        280310596,
+        280310597,
+        280310598,
+        280310599,
+        280310600,
+        280310601,
+        280310602,
+        280310604,
+        280310606,
+        280310607,
+        280310611,
+        280310613,
+        280310615,
+        280310618,
+        280310619,
+        280310621,
+        280310623,
+        280310624,
+        280310625,
+        280310626,
+        280310627,
+        280310628,
+        280310629,
+        280310635,
+        280310636,
+        280310638,
+        280310639,
+        280310640,
+        280310641,
+        280310642,
+        280310643,
+        280310648,
+        280310649,
+        280310650,
+        280310652,
+        280310655,
+        280310657,
+        280310659,
+        280310660,
+        280310661,
+        280310663,
+        280310665,
+        280310668,
+        280310669,
+        280310670,
+        280310671,
+        280310673,
+        280310674,
+        280310676,
+        280310677,
+        280310680,
+        280310685,
+        280310689,
+        280310691,
+        280310692,
+        280310695,
+        280310696,
+        280310697,
+        280310699,
+        280310700,
+        280310703,
+        280310704,
+        280310706,
+        280310709,
+        280310711,
+        280310714,
+        280310715,
+        280310716,
+        280310718,
+        280310719,
+        280310721,
+        280310722,
+        280310723,
+        280310724,
+        280310725,
+        280310726,
+        280310728,
+        280310729,
+        280310730,
+        280310732,
+        280310733,
+        280310734,
+        280310735,
+        280310737,
+        280310738,
+        280310741,
+        280310742,
+        280310743,
+        280310744,
+        280310746,
+        280310747,
+        280310748,
+        280310750,
+        280310751,
+        280310752,
+        280310753,
+        280310754,
+        280310755,
+        280310756,
+        280310757,
+        280310758,
+        280310759,
+        280310761,
+        280310764,
+        280310765,
+        280310766,
+        280310767,
+        280310768,
+        280310769,
+        280310770,
+        280310773,
+        280310774,
+        280310776,
+        280310778,
+        280310779,
+        280310780
+      ],
+      "metrics": {
+        "control": {
+          "orderedLegs": "LWLWLWWLLWLWLWLWWLWLWLWLWLWLLWWLLWWLWLWLWLLWWLWLLWLWLWWLWLLWWLLWLWLWWLWLWLWLWLWLLWLWWLWLLWLWWLLWWLWLWLLWLWLWLWLWLWWLLWLWWLWLLWWLWLWLWLLWLWLWWLLWWLWLLWWLLWLWWLWLLWLWWLWLWLWLWLLWLWLWLWWLWLLWWLLWWLLWLWWLLWWLLWWLLWLWWLWLWLWLLWWLLWWLWLLWWLWLWLLWWLWLLWWLWLLWWLLWWLWLLWWLWLWLLWWLLWWLLWWLLWLWWLLWLWLWLWWLWLLWLWLWLWWLWLLWLWWLWLWLLWLWLWWLLWWLWLWLWLLWLWLWWLWLLWLWWLWLWLLWLWWLWLLWWLLWWLWLLWWLLWWLWLLWWLWLLWWLWLWLLWLWWLLWLWLWLWLWWLLWWLWLLWLWWLWLLWLWLWLWWLWLLWWLLWLWWLWLLWLWWLWLLWLWLWWLWLLWWLLWWLLWLWLWLWLWWLLWWLWLWLLWLWLWWLWLLWLWLWWLLWLWWLLWWLLWLWWLLWLWLWWLWLWLWLLWWLLWLWLWLWWLWLWLWLLWWLWLLWWLWLWLWLWLWLWLWLLWLWLWWLWLWLLWLWLWWLWLLWWLWLWLLWLWLWWLWLLWWLLWLWLWLWWLWLWLLWLWLWLWLWLWLWLWWLWLLWLWLWWLWLWLLWLWLWLWLWWLWLLWWLWLWLLWWLWLWLLWWLWLWLWLWLLWLWLWLWWLWLLWLWLWLWLWWLLWLWWLWLLWLWWLLWWLWLLWLWWLLWWLLWLWLWWLWLWLWLLWLWLWLWWLWLWLLWLWWLWLWLLWLWWLLWLWLWLWWLWLWLWLWLWLWLWLWLLWLWLWWLLWWLWLLWLWWLLWLWWLWLWLLWLWLWLWLWWLLWLWLWWLLWWLLWWLWLLWLWWLWLLWLWLWWLWLLWWLLWWLLWWLWLWLWLLWLWWLWLLWWLLWLWLWLWLWLWLWWLLWWLLWWLWLLWLWLWLWLWLWLWLWWLLWLWLWLWLWLWLWWLWLLWLW",
+          "late": [],
+          "checks": [
+            {
+              "clock": {
+                "decisions": 48115,
+                "medianMs": 22.995,
+                "p95Ms": 26.858,
+                "maxMs": 39.624,
+                "overBudget": 0
+              },
+              "effort": {
+                "forced": 763,
+                "searched": 46328,
+                "visits": 142319616,
+                "preview": 1024
+              },
+              "requests": 47091,
+              "hiddenChecks": 480,
+              "typeChecks": 270276,
+              "boostChecks": 2820
+            },
+            {
+              "clock": {
+                "decisions": 48115,
+                "medianMs": 22.997,
+                "p95Ms": 26.86,
+                "maxMs": 38.994,
+                "overBudget": 0
+              },
+              "effort": {
+                "forced": 763,
+                "searched": 46328,
+                "visits": 142319616,
+                "preview": 1024
+              },
+              "requests": 47091,
+              "hiddenChecks": 480,
+              "typeChecks": 270276,
+              "boostChecks": 2820
+            }
+          ],
+          "fallback": 0,
+          "unavailable": 0,
+          "verified": 1024,
+          "messages": 472382,
+          "simulations": [
+            3072,
+            3072
+          ],
+          "stats": {
+            "games": 1024,
+            "wins": 512,
+            "ties": 0,
+            "losses": 512,
+            "score": 0.5,
+            "margin": 0,
+            "score95": [
+              0.5,
+              0.5
+            ],
+            "margin95": [
+              0,
+              0
+            ],
+            "replicates": 10000,
+            "degenerate": true,
+            "aheadPairs": 0,
+            "evenPairs": 512,
+            "behindPairs": 0
+          },
+          "boundary": {
+            "games": 1024,
+            "wins": 512,
+            "ties": 0,
+            "losses": 512,
+            "score": 0.5,
+            "margin": 0,
+            "score95": [
+              0.5,
+              0.5
+            ],
+            "margin95": [
+              0,
+              0
+            ],
+            "replicates": 10000,
+            "degenerate": true,
+            "aheadPairs": 0,
+            "evenPairs": 512,
+            "behindPairs": 0
+          },
+          "files": [
+            "a005d79eade5ba84f472e1a9c004939f7eb8a2acc2978375531388f77439e14b",
+            "d62443b03038fb9d069f5a63f46f5b76aed2795594ffe1b9ac7f18f73f2c6d3a",
+            "422c81a3539be1cde65283dbaaf550e9e4cabd582f55c3be74ed18c0662a0dfd"
+          ],
+          "brier": 0.15829985788892756,
+          "forecasts": 1024
+        },
+        "prior": {
+          "orderedLegs": "LWWWWWWWWLLWLWLLWLWLLWWLWWWWWLWWLLLWWLWLWWWLLLLLWWWWLWWWWLWWWLWWWLLWWLLWWWWLLLWLLWLLWLWWWLWWWLLWWWWLLWLWLWLWWWLLWLWLLWWLWWLWLWLLWLLLWLWLLWWWWLLLLWWLLWLLLWLWLWWWLWWWWWLWLWLLWLLLWLLLLLWLWWLWWLLWWWLWWWWLWWLLWWLLWWWWWLWWWLWLLLWLWWLLLLLWWLLLWLLWWLWWLLLLLLLWLLWLWWWLWWWLLWLWWWWWLWWWLWLWWWLWWLWLWWLLWWWLWWLWLWWLLLWLWWWLLLLWWLWLLWLLLWWLLWWWWWWLLWLWWWLWLWLLWWWLWWLLWWLWWLWLWLLLWLWLLWLLWLWLWWLWWLWWWWLWWWLWWLWWLWLWWLLLWLWLWWWLLLWWWWWLLLWLWWWLLLWLLWWLWWWLLWWLWLLWWLWWWWLWWLWLWWLLLLWWWLWWWLLWLLLWWLLWWWLLWWLWWWLWWWLWWWWWWWLLLLLWWWWLLWLLLWLWWLWLLWLLLLWLLWLWLWWWLLLLLWLLWLLLLWLWLLWLWWWWLWWWLWLLLLLWWWWWWLLWLWWWWWWWLLWLWLLWWLWLLLLWLLWWWLLLWLLWWWWLWWLWLWWLLLLLLWLWLWWLWWLWLWLWLWLLLWLWLWWWWWLLLWLWWLLLLWLWLWWLLWLLLWLWWLWWWLWLLWWLLLLWLLWWWWWWWLLWLWWLLLWWWLLWWLWLWWLLWWLLWWLWWWWWLWWWLLLLWLLLWLLLWWWLLWLWLWWLLWLWWLLWWWLWWLLLWLWWLWLWLLLLWLLLWWLLWWLLLLWLWLWLWLWWLWLLWWWLLLLLLWWLWLLWWWLWLWLWLWWLWWWLWLLLLWWWLWLWWWLLWWLLLLLLWWLWLWWLWLWWWWWWWLWWLWLWWLWLLWLWWWLLWWLWWLLWLWLWLWLWLWWWLLLWLLLWWWLWLWLWWLWWLWWWLWWWLWLWLWLLWWLWLWWWLWWLLLWLWWLWLLLWWLLWWWLW",
+          "late": [],
+          "checks": [
+            {
+              "clock": {
+                "decisions": 49287,
+                "medianMs": 31.521,
+                "p95Ms": 41.904,
+                "maxMs": 59.614,
+                "overBudget": 0
+              },
+              "effort": {
+                "forced": 749,
+                "searched": 47514,
+                "visits": 145963008,
+                "preview": 1024
+              },
+              "requests": 48263,
+              "hiddenChecks": 411,
+              "typeChecks": 277380,
+              "boostChecks": 2797
+            },
+            {
+              "clock": {
+                "decisions": 49449,
+                "medianMs": 22.952,
+                "p95Ms": 26.808,
+                "maxMs": 43.761,
+                "overBudget": 0
+              },
+              "effort": {
+                "forced": 867,
+                "searched": 47558,
+                "visits": 146098176,
+                "preview": 1024
+              },
+              "requests": 48425,
+              "hiddenChecks": 411,
+              "typeChecks": 277887,
+              "boostChecks": 2797
+            }
+          ],
+          "fallback": 0,
+          "unavailable": 0,
+          "verified": 1024,
+          "messages": 482361,
+          "simulations": [
+            3072,
+            3072
+          ],
+          "stats": {
+            "games": 1024,
+            "wins": 544,
+            "ties": 0,
+            "losses": 480,
+            "score": 0.53125,
+            "margin": 0.0625,
+            "score95": [
+              0.50293,
+              0.55957
+            ],
+            "margin95": [
+              0.005859,
+              0.119141
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "aheadPairs": 125,
+            "evenPairs": 294,
+            "behindPairs": 93
+          },
+          "boundary": {
+            "games": 1024,
+            "wins": 544,
+            "ties": 0,
+            "losses": 480,
+            "score": 0.53125,
+            "margin": 0.0625,
+            "score95": [
+              0.50293,
+              0.55957
+            ],
+            "margin95": [
+              0.005859,
+              0.119141
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "aheadPairs": 125,
+            "evenPairs": 294,
+            "behindPairs": 93
+          },
+          "files": [
+            "a005d79eade5ba84f472e1a9c004939f7eb8a2acc2978375531388f77439e14b",
+            "d62443b03038fb9d069f5a63f46f5b76aed2795594ffe1b9ac7f18f73f2c6d3a",
+            "ef58107b5fb0700660a54556ced8373d35c6e63d154f4d9c287d66e1b6aae5d2"
+          ],
+          "brier": 0.15455676008999158,
+          "forecasts": 1024
+        },
+        "compact": {
+          "orderedLegs": "LWLWWWWLLLLWLWWWWWLLLLWLWLWWLWWWLWWLWLWLWLLWWWWLLWLWWWWLWWWLWLWWWWLWWLLWWLWLLLWWWWLWWLWWWLWLWLLWWLWLLWLWWWLWLWLWWLLLLLLWLLWWLWLLWLLLLLWLWLLLWLWWLWWLWWLWLWLWWWLWWLLWWLWLWLWLWLWLLLLWLWWLWLWWWLLWWWLWWWWLWWLWLWWLLWWWLLWWWLWLLLLWLWWWLWLLWLWLWLLWWLLWLWLWWLLWWLWWWLWLLWWWLWWWWWWLLWLLWWLWWLLWWWWLLWWWLWWLWWWWWWWLWWWLLLWLWWWWWWWLLWLWWWWLLLWLWLWLLWLWWWLWLWWLLLLLWLWLWWWLWLLWLLLLLLLWLWLWLLWLLWLLWWWWLWLWWWWWWLLWLWLWWLLWWWLWLWWWWLWLLLWWLWWLWWWLWLLLLWLLWLWLLWWLWWLWWLWWLWLWLWWLLWWWWLWLLWWLLLWWLLWWWLWLLLWWWLWWWWWWLWWWLWLWWLWLWWLWWWLWLWLLLWLWWLLWLWLLLWLLLWLLWWLWLWWLLLWLWLWWWWLWLLWLWWLWWLWLLLWLWLLWWLWLWLWWWLWWLWLWWWWLLWWWWWWLLWLWLWLLWLWLLWWWWLWWWWWWWWWLLWLLLWLWWWLLLWWWLLLWLWLWLLLWWWWWWLWWWWLWLLWLLWLWLWWLLLLWLWLWWLLWWLWWLLWLWLLWWLLWWWWWWLLWLLWLLWWLWLLWLWLLWWLWWLLWWLLLLWWLLWLWLLWWWLWLWLLWLWWLWLLLLLWLLWWWWWLWWWWLLWLWLLLLWWLWWLLWLLLWWLLWWWWWLWWWWLWWWWWLWLLWWLWWWLLLLWWLWLLWWWLLLWWWLLWWWWWLLLLWLLLWWLLLLWWLWWLWLWLLWWLWWWWWWWLWLWWLLLWLWWWWLWWLLWLWWWWWWLWLWLWLLWLWLWWWLWLWLLLLWLLLWWLWLWLWLLWWLWLLLWWWLLLLLWLLWLLLWWWLLWLWWLLLLLWWWWWLWLLWWLLW",
+          "late": [],
+          "checks": [
+            {
+              "clock": {
+                "decisions": 48026,
+                "medianMs": 31.725,
+                "p95Ms": 41.844,
+                "maxMs": 59.093,
+                "overBudget": 0
+              },
+              "effort": {
+                "forced": 758,
+                "searched": 46244,
+                "visits": 142061568,
+                "preview": 1024
+              },
+              "requests": 47002,
+              "hiddenChecks": 351,
+              "typeChecks": 269856,
+              "boostChecks": 2707
+            },
+            {
+              "clock": {
+                "decisions": 48200,
+                "medianMs": 22.964,
+                "p95Ms": 26.926,
+                "maxMs": 42.621,
+                "overBudget": 0
+              },
+              "effort": {
+                "forced": 818,
+                "searched": 46358,
+                "visits": 142411776,
+                "preview": 1024
+              },
+              "requests": 47176,
+              "hiddenChecks": 351,
+              "typeChecks": 270330,
+              "boostChecks": 2734
+            }
+          ],
+          "fallback": 0,
+          "unavailable": 0,
+          "verified": 1024,
+          "messages": 469887,
+          "simulations": [
+            3072,
+            3072
+          ],
+          "stats": {
+            "games": 1024,
+            "wins": 555,
+            "ties": 0,
+            "losses": 469,
+            "score": 0.541992,
+            "margin": 0.083984,
+            "score95": [
+              0.515625,
+              0.568359
+            ],
+            "margin95": [
+              0.03125,
+              0.136719
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "aheadPairs": 117,
+            "evenPairs": 321,
+            "behindPairs": 74
+          },
+          "boundary": {
+            "games": 1024,
+            "wins": 555,
+            "ties": 0,
+            "losses": 469,
+            "score": 0.541992,
+            "margin": 0.083984,
+            "score95": [
+              0.515625,
+              0.568359
+            ],
+            "margin95": [
+              0.03125,
+              0.136719
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "aheadPairs": 117,
+            "evenPairs": 321,
+            "behindPairs": 74
+          },
+          "files": [
+            "a005d79eade5ba84f472e1a9c004939f7eb8a2acc2978375531388f77439e14b",
+            "d62443b03038fb9d069f5a63f46f5b76aed2795594ffe1b9ac7f18f73f2c6d3a",
+            "93937f3127d924db8e5225a82de2f71a4f41962821e3c3c93ebc162c4d63b44a"
+          ],
+          "brier": 0.1558514194042789,
+          "forecasts": 1024
+        },
+        "breadth": {
+          "orderedLegs": "LWLWWWWWWLLWLWLLWLWLWLWLLLWWWWLWWLWWWWWLWLWWWLLWWWWWLWLWWWLLWLLWWWLWLLLWLLWWLWWLWLWWWLLLLWWWWLLLWWWWLWLWWWWWLWLWWLWLLWLWLWLWWWWWWLWLWLLLLWWLWLWLLWWLWWLLWWWLWWWWWWWLWLWWWLWLWWWWWLLWLLWLLLLWWLWWWLLWLWLLLWLWLWWWLWWWLLLWWLWLLLLWWLWLLWLLLLWWLLLWLLLWWWWWWWLWWWWWWWWLLWWWLLWLLWLLLWWLWWLWWWLWWLLLWWWWWWWLWLWWWWLWWWWLLLLWWLWWWLLWLWLWLWLLLLWWWLWLLLLWLWWWLWWLWLLWLLLLWWWWWLWWWLWWLLWWWWLWLWWLWWWLWLLWWWLWWWWWWLLLLWLWWWWWLWLWWLLLWWLLWWWWWWWLLWWWLWLLLWLWWWWWLWWWLWLWLLWWLLLWWLWLLWWWWWWWWWWLWLWWLWLWLLWLLWLLWLLLWLLWWLWWLWWWLWLLLLLWWWWLLWWWLLLWWLLWLWLLLWLLLWLLLWWLLLLWWWWWLLWLWWLLLLWLLWLWLLLLLWLWWLLWWWLWWLWLWLWLLWLWWLWLWLLWWLWWLWLLWLLWWLWWWLLLLLLWLWWWLLWLWLLWLWWLWWLLLWLWWWLWWWWWWWLWWLWWLLWWLWWLLLLLLWLWLWWLLWLWWWLWLWLLLLWLWLWLWLWWLLLWLLWWWLWWWWWWLWWLWLLWLWLWWWLWWLWWLWWWLLWWLWWLLLWWWWLLWLLWLWWLWWLWWLWLLWWWWLLWWLLWWWLLWLWLWWLWWWLWLLLWWWWWWWWWLWLLWLWWWLLLWWWWWWWWWLWWLWWWWLLWLWWWWLLWWWWWLLWLWWLWLWWLLWWWWLLLWWLLLWWWLWWLWWWWLWLWLWWLLLWLLWLLWWWLLWLWWWLLLLWLWLWWLLLWLWWWLLWLWWLLLLWWLWLWLWWWWLWLLLLWWLWWLLWLLWWWWLWLWWWWLWWWWLWWLWWWWWWWWLWWLWLD",
+          "late": [],
+          "checks": [
+            {
+              "clock": {
+                "decisions": 49857,
+                "medianMs": 31.727,
+                "p95Ms": 41.89,
+                "maxMs": 55.585,
+                "overBudget": 0
+              },
+              "effort": {
+                "forced": 691,
+                "searched": 48142,
+                "visits": 147892224,
+                "preview": 1024
+              },
+              "requests": 48833,
+              "hiddenChecks": 438,
+              "typeChecks": 281127,
+              "boostChecks": 2795
+            },
+            {
+              "clock": {
+                "decisions": 50109,
+                "medianMs": 22.928,
+                "p95Ms": 26.92,
+                "maxMs": 39.243,
+                "overBudget": 0
+              },
+              "effort": {
+                "forced": 859,
+                "searched": 48226,
+                "visits": 148150272,
+                "preview": 1024
+              },
+              "requests": 49085,
+              "hiddenChecks": 438,
+              "typeChecks": 281541,
+              "boostChecks": 2824
+            }
+          ],
+          "fallback": 0,
+          "unavailable": 0,
+          "verified": 1024,
+          "messages": 485011,
+          "simulations": [
+            3072,
+            3072
+          ],
+          "stats": {
+            "games": 1024,
+            "wins": 578,
+            "ties": 1,
+            "losses": 445,
+            "score": 0.564941,
+            "margin": 0.129883,
+            "score95": [
+              0.536621,
+              0.592773
+            ],
+            "margin95": [
+              0.073242,
+              0.185547
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "aheadPairs": 148,
+            "evenPairs": 282,
+            "behindPairs": 82
+          },
+          "boundary": {
+            "games": 1024,
+            "wins": 578,
+            "ties": 1,
+            "losses": 445,
+            "score": 0.564941,
+            "margin": 0.129883,
+            "score95": [
+              0.536621,
+              0.592773
+            ],
+            "margin95": [
+              0.073242,
+              0.185547
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "aheadPairs": 148,
+            "evenPairs": 282,
+            "behindPairs": 82
+          },
+          "files": [
+            "a005d79eade5ba84f472e1a9c004939f7eb8a2acc2978375531388f77439e14b",
+            "d62443b03038fb9d069f5a63f46f5b76aed2795594ffe1b9ac7f18f73f2c6d3a",
+            "eeb84b007e99394c2ab985bcea65856828d9e036a202a81051faabc690a4d95c"
+          ],
+          "brier": 0.15959935952125484,
+          "forecasts": 1024
+        },
+        "deliberate": {
+          "orderedLegs": "LWLWLWWLLLLWLLWLLWWLLWWLLLWWWLWWLLWLLLWLWLLWWLWLWWLLLLWLLWLWWLWLLWLWLLLWWLLLWWWWWWWLWLWLWWWWWWLWWWWLLWLWWWLLLWLWWLWWLWLLWWLWWWWLWLWLLLWWLLLWLLWWLWWLWWLWWWWWWLLLWWWWWLWWLLLLWLWLWLLWLWWLWWLLWLLWWLLWLWWLLWWWWLWLLLWWWLLWWLWLWWLLWWWLLWLWWLLLWLLWWLLWLLLLLLLWLLLLWWWLLWLLLWLWWLLWLLLLWLLLWWLWWWWLWLLLWLWLWLWLLWLWWLWLWLWLWWWWWWLLWWLWWWWLLWWLWWWLLLLWLWLLLWWLWLLWWLWLWWLLWLLWWWLWWLWWLLLWLWWLLWLWWLLLLWLWWLWWWLLWLWLWWLLWLWWLWLWWWLWWWLWLLLWLLWWLLLWLLWWWWLLLLWLLLWLWWLLWLWWWLLWLLWWWWWLLWWWLLLLWWWLWLWLLLLLWWWLWWLWLLWLWWLLLWLWWLLLWWWLLLLWWLLLWWWWWLWWLLWLLLWLLLWWWLWLWLLWWWLWWWWWWWLLWWLWLLWLLLWWLWWWLWLLLWLLWWWWWLLLWLWWLLLWLWWLLLWWWLWLWLLWLWLWLWWWLWWLWLWWLWLWLWWLWWWLLLWLLLWLWLLLWLLLWWLWLWLLWLLLLWLWWLWWWLWWLWLLLWWLWWLWWWLLLWLWLWLWLLLWWLLLLLLWLLLLWLLWWWLLWWWWWWLWWWWLLLWLLLWWWLLWWLWWWWLLLWLLLWLWLWLLLWLWLLLWWLLWWWLWWWWLLWLLWLWLWLWLWWLLLWLWLWWLLLWWWWLLLWLWLWWLWLLLWLLWWLWWLWLLWLWWWLWLLLLWWWLWLWWLLWWWWWWLLWWWLWLLLWWLLLWWWWWLLWWWLWLWLWLLLWWWWWWWLWWLWLLLLWWWWWLWWLWLWLWWLWLWLWLWLLWWWWWLWLWLWWLWLLLLWLWWWLLLWLWLLWLLWLWLLWWLWWLWWWWWLWWLLWLWLLLLW",
+          "late": [],
+          "checks": [
+            {
+              "clock": {
+                "decisions": 47940,
+                "medianMs": 31.639,
+                "p95Ms": 42.019,
+                "maxMs": 61.271,
+                "overBudget": 0
+              },
+              "effort": {
+                "forced": 756,
+                "searched": 46160,
+                "visits": 141803520,
+                "preview": 1024
+              },
+              "requests": 46916,
+              "hiddenChecks": 406,
+              "typeChecks": 269247,
+              "boostChecks": 2895
+            },
+            {
+              "clock": {
+                "decisions": 47903,
+                "medianMs": 22.905,
+                "p95Ms": 26.835,
+                "maxMs": 40.901,
+                "overBudget": 0
+              },
+              "effort": {
+                "forced": 773,
+                "searched": 46106,
+                "visits": 141637632,
+                "preview": 1024
+              },
+              "requests": 46879,
+              "hiddenChecks": 406,
+              "typeChecks": 268770,
+              "boostChecks": 2901
+            }
+          ],
+          "fallback": 0,
+          "unavailable": 0,
+          "verified": 1024,
+          "messages": 468871,
+          "simulations": [
+            3072,
+            3072
+          ],
+          "stats": {
+            "games": 1024,
+            "wins": 522,
+            "ties": 0,
+            "losses": 502,
+            "score": 0.509766,
+            "margin": 0.019531,
+            "score95": [
+              0.481445,
+              0.537109
+            ],
+            "margin95": [
+              -0.037109,
+              0.074219
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "aheadPairs": 114,
+            "evenPairs": 294,
+            "behindPairs": 104
+          },
+          "boundary": {
+            "games": 1024,
+            "wins": 522,
+            "ties": 0,
+            "losses": 502,
+            "score": 0.509766,
+            "margin": 0.019531,
+            "score95": [
+              0.481445,
+              0.537109
+            ],
+            "margin95": [
+              -0.037109,
+              0.074219
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "aheadPairs": 114,
+            "evenPairs": 294,
+            "behindPairs": 104
+          },
+          "files": [
+            "a005d79eade5ba84f472e1a9c004939f7eb8a2acc2978375531388f77439e14b",
+            "d62443b03038fb9d069f5a63f46f5b76aed2795594ffe1b9ac7f18f73f2c6d3a",
+            "6fadaca1055d31bfab59fc8908064bb22bcbb7a198a3e6d3ed74cf7dddcba2e8"
+          ],
+          "brier": 0.15139429073499716,
+          "forecasts": 1024
+        },
+        "hybrid": {
+          "orderedLegs": "WWLWLWWLLWLWLWWWWLWLLWWLLLWWWWLWLWWLWWWLWWLLLLLWWLLWLWWLLWLWWLLWWWLWWLLLWWWWWLWLWLLWWLWLWWLWWWLWLLWWWWWWLWLWLWWLWLLLLLLWLWLLLLWLLWLLLLLLLWLWWLWWLWWLLWWLLWWWWWWWLWLWWLWWWLLLWLWLWLWWWWWLLLLWWLLLLWLWLWWLLWLWLWWLLWWWWLLWLLWWLLLWWWLLLWLWWLWWWLLWWLWWWWLLLLLWWLWLWWWLLWWWLWLWWLLWLWWLLLWWWWLWLLWLWLLWWWWLWLWWWLLLLWWLLWLLLWLWLLWLWWLWWWWWLLWLWLWLWLLWWWWWLWLLLLLLWLWLWLLWWLWWWLWWWLLWWWLWLWWLLLLWLLLWLWLLWWWWWLWLLWLWWLWWWLWLLWWWWWWLWWWLWWWWLWWLLLLLLLWWWLWWLWWLWLLWWLWLLWLLWLWLLWWLLLWLLLLLWLWWWLLWWLLLLLLWWWLWWWLLWLLWLWLLWLWLLWLLLWWWLWWLWWLWWWLWLWLWWWWLLWLWWLWWLLWWLLWLWWWWLWLWWLWLWLLWLWWWLWLWWWWWWWWLLLLLWLWWLWLWWWWLWWWWWWWLWWLWWWLWLLWLWLWWWWWWLWWWWLWLLLLWLWLLLWLWLWWWLWLWLWLWLLWWLWWWLLLWLWWWWLWLLWLWLWWLLWLLLWLWWLWLLLLLLLWLWLWWWWWWLWLLWLWWLWLLLWWWWLLWLWWLLWLWWLWWLWWWLWLWLLLLLLLWWLLLWWLWLLWLWLLLWLWLWWWWLLLWWWWWWWLWWLWLWLLLLLLWWLLWLLWLLLLWLLLLWLWWWLWWWWWWWLLWWLLLLWWLWLLWWWWWLWLWLLWWWWWLLLWWWLLWLLWWWWLLWWLLLWWLLLLLLLLWLLLWLWWWWWWWLWLLWLWLLWLWLLLLLWWWLLWLWWLWLWLLLLWLLLWLLWWWWWLWLWWWWLWWWLLWLWWWLWLLLWLWWWLWWWWLWLLLWLWLWWWWWWLWWWLLWWLW",
+          "late": [],
+          "checks": [
+            {
+              "clock": {
+                "decisions": 48068,
+                "medianMs": 31.894,
+                "p95Ms": 42.019,
+                "maxMs": 64.619,
+                "overBudget": 0
+              },
+              "effort": {
+                "forced": 716,
+                "searched": 46328,
+                "visits": 142319616,
+                "preview": 1024
+              },
+              "requests": 47044,
+              "hiddenChecks": 372,
+              "typeChecks": 270309,
+              "boostChecks": 2794
+            },
+            {
+              "clock": {
+                "decisions": 48140,
+                "medianMs": 23.016,
+                "p95Ms": 26.956,
+                "maxMs": 43.562,
+                "overBudget": 0
+              },
+              "effort": {
+                "forced": 799,
+                "searched": 46317,
+                "visits": 142285824,
+                "preview": 1024
+              },
+              "requests": 47116,
+              "hiddenChecks": 372,
+              "typeChecks": 270177,
+              "boostChecks": 2848
+            }
+          ],
+          "fallback": 0,
+          "unavailable": 0,
+          "verified": 1024,
+          "messages": 471226,
+          "simulations": [
+            3072,
+            3072
+          ],
+          "stats": {
+            "games": 1024,
+            "wins": 543,
+            "ties": 0,
+            "losses": 481,
+            "score": 0.530273,
+            "margin": 0.060547,
+            "score95": [
+              0.501953,
+              0.557617
+            ],
+            "margin95": [
+              0.003906,
+              0.115234
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "aheadPairs": 123,
+            "evenPairs": 297,
+            "behindPairs": 92
+          },
+          "boundary": {
+            "games": 1024,
+            "wins": 543,
+            "ties": 0,
+            "losses": 481,
+            "score": 0.530273,
+            "margin": 0.060547,
+            "score95": [
+              0.501953,
+              0.557617
+            ],
+            "margin95": [
+              0.003906,
+              0.115234
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "aheadPairs": 123,
+            "evenPairs": 297,
+            "behindPairs": 92
+          },
+          "files": [
+            "a005d79eade5ba84f472e1a9c004939f7eb8a2acc2978375531388f77439e14b",
+            "d62443b03038fb9d069f5a63f46f5b76aed2795594ffe1b9ac7f18f73f2c6d3a",
+            "c6fa6e8e75b8d734f40ac6076283929a1674eaacf56da86026c1ab6cc12b2f0f"
+          ],
+          "brier": 0.15410570743560878,
+          "forecasts": 1024
+        },
+        "historical": {
+          "orderedLegs": "LWWWWLWWWLWWLWWLWLWLLWWLWLWLLWLWLWWLLLWLWWWLLLWLWWWWWWLWWLWLWLLWLLLWWWLWWLWLWLWLLWWWWLLLWLLWWLLWLWWLLWLLLWLLLWWLWLWWLWLLLLWWWWLLWWWWLWWWLWLWWLLWLWWLLWWWLWWWLWWWLWWWWLLWWLWLLWWWWLLWLLWLLLWWWWLWWWLWWLWLLWLLWWLWLWWLWLLWWLWWWLWLWWWLLWLWWLLLLLLWWWWWLWLLWWLWWLWLWLWLLWLLLWLWWWWWLWWWLWLWWLLWLWWLLWLWWLWLWLWWLLLLWLWLWLWWLWLWLLWLLWLWWWWWLLWLWWWLLWLWWWLWLWWWWWWLWLWWLLLWWLWWLLWWLLLWLWLWWLWWLWWWWLLLLWWLWWLLWLWWLWLWWWLWLLWWWLLWLLWLLWWWLWWLLWWLWLWLLWLWWLLLLWWLWWLLWWWLLWLWWLWLWWLLLWWLWWLLWLWWWWWLWLLLWLWLLLLWWLWWLWLWWWWLLLWLLWLWWWWLLWLWLWLWLLLWLWWLWWWLLWWWWWWWWWLWLWWWWLLLLLLWWLWWWWLLLWWLLWWLWLLLWWWLWLLWWWLWLWLWLWWLWLLLLLWLWWWLWWWWWWWLLLWWLWWWWWLWWWWLLWLWLWLLLLWLLLLWLWLWLWLWLWWWWWWLWLWLLWWWWLLLLWWWLWWLWLWLWWLWWLWLWLWWWWWLLLWWLLWWWLWWWLWWLWWLLWWLWLLLLWWWLLLWWWWWWWLLWWLWLWLWLWWWWWLWWLLWLWWLLWWWWLWLLWWWWLLWWWLLLWWWLLWLLLLWLWLLWLLLWWLWLLLWWLLWWLWWLLWWWWWWLLLWWLWWLWWLWLLWLWWWWLLWLLLWLLWWWWLLLLLWLWLWLWWLWWLLWWWWWLWLWWLLLWLLLLWLWLLWWWLWWLWLWLLWWLLLLWWLWWLLWWLWWWWWLWWWLLLWWWLWWLLWLWLWWWWWLWLWWWWLLWLLLWLWWLLWLLWLLWLLWLWLWWLWLLWWWWWLLWLW",
+          "late": [],
+          "checks": [
+            {
+              "clock": {
+                "decisions": 48763,
+                "medianMs": 31.701,
+                "p95Ms": 41.832,
+                "maxMs": 64.981,
+                "overBudget": 0
+              },
+              "effort": {
+                "forced": 695,
+                "searched": 47044,
+                "visits": 144519168,
+                "preview": 1024
+              },
+              "requests": 47739,
+              "hiddenChecks": 405,
+              "typeChecks": 274413,
+              "boostChecks": 2801
+            },
+            {
+              "clock": {
+                "decisions": 49125,
+                "medianMs": 22.939,
+                "p95Ms": 26.829,
+                "maxMs": 44.995,
+                "overBudget": 0
+              },
+              "effort": {
+                "forced": 815,
+                "searched": 47286,
+                "visits": 145262592,
+                "preview": 1024
+              },
+              "requests": 48101,
+              "hiddenChecks": 405,
+              "typeChecks": 275814,
+              "boostChecks": 2789
+            }
+          ],
+          "fallback": 0,
+          "unavailable": 0,
+          "verified": 1024,
+          "messages": 478207,
+          "simulations": [
+            3072,
+            3072
+          ],
+          "stats": {
+            "games": 1024,
+            "wins": 563,
+            "ties": 0,
+            "losses": 461,
+            "score": 0.549805,
+            "margin": 0.099609,
+            "score95": [
+              0.523438,
+              0.577148
+            ],
+            "margin95": [
+              0.046875,
+              0.154297
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "aheadPairs": 125,
+            "evenPairs": 313,
+            "behindPairs": 74
+          },
+          "boundary": {
+            "games": 1024,
+            "wins": 563,
+            "ties": 0,
+            "losses": 461,
+            "score": 0.549805,
+            "margin": 0.099609,
+            "score95": [
+              0.523438,
+              0.577148
+            ],
+            "margin95": [
+              0.046875,
+              0.154297
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "aheadPairs": 125,
+            "evenPairs": 313,
+            "behindPairs": 74
+          },
+          "files": [
+            "a005d79eade5ba84f472e1a9c004939f7eb8a2acc2978375531388f77439e14b",
+            "d62443b03038fb9d069f5a63f46f5b76aed2795594ffe1b9ac7f18f73f2c6d3a",
+            "aeb85ec2968e3f094d0295dc2cda87338a852b838b0ce657fa78b24ecfe3f335"
+          ],
+          "brier": 0.15110112461425884,
+          "forecasts": 1024
+        },
+        "pooled": {
+          "orderedLegs": "LWLWLWWLWLLLLWLLWLWLWWWLWLWWLLWLLWLWWWWLLLWLWLWWWWWLWWLWWWLWWLLWLLLWLLLWLLWWWLLWLWWWWLLLWLWWWLLLWLWWWWLWLLLLLWLLLWWWWWLWLWWWWWLLLLWWLLLWLWLWWLLLWWWLLWLLLWWWLWLLLWWWLWLLWLLLLWWLWLWWLWWLWLLWWWLWWWLWWWWLLWLWLWWWLWWWWLLWLLWLWWWLWLLLLWLWWWWLLLLWWWWWWWWLWLLWWLWLWLWLLWWWWLWWWWWLLWWWWWWWLWLWWLWLLWLWWWWLWLWLLWWLWWWLWLWWLLWWLWWWWWLWWWWLLWWWWWWLLLWWLWLWLWWLLLLLWLWWLLLWWLLLWWWWWLLWLLWLLWLWLLWWWLLLWWWLWWWWLWWLLWLWLWWWWWLLWLWWWWWWLWLLWWWWWWWLLWWLLWLLWLWWLLWLLWLWWWLWLWLWWLWLWWLLLWWWWLWLLLWWLWLLLWWLWWWWLWLWWLLWWWLWLWWLWLWWLLLWWWWLLWLLWLLWWLLWLWWLLWWLLWLWWWWLWLLWWWWLWWWLWLLWLLWLLLWWWWWLLWWWWLLWWLWLWLLWLWLWLWWWLWWWWWWWWLWLWWLWLWWWWLWLWLLWWLWLWWLLWWWLWWWWLWLWLLLLLWLWWLLWLWLLLWLWWWWLLWWWLWWWWLWLLWLWLWWWWWLWLLLWLLWWWLLLWWWLWLWLWWWWLWWLWLWWLWWWLWWWWWLWLWLLWWLWWWLLWWLWLLWWLLLWWWWWLLLLWLLWLWWLWLLWWLWWLWWWWLLWWLLLLWLWWLWLWWLWLWWWWLLLWWLLLWLWLWWLWLLLLLWWWLWWLWWWLWLLLWWLWLLWLWLLLWLWWLLLWLWLWWWWWWLLWWLWWLLLLWLLWWWWWWWLLWLLLLLWWWWLWLLWLWWLWLLWLWLWWLLWLLWLWLWWLWLWLWLWWWWWWLLLLWLWWWLLLWLWWLWWWWWWLWWWLWWWLWLWWLLLWWWWLWLLLLLWLWWWWLLWWWWLLWLW",
+          "late": [],
+          "checks": [
+            {
+              "clock": {
+                "decisions": 49325,
+                "medianMs": 31.872,
+                "p95Ms": 42.041,
+                "maxMs": 62.216,
+                "overBudget": 0
+              },
+              "effort": {
+                "forced": 732,
+                "searched": 47569,
+                "visits": 146131968,
+                "preview": 1024
+              },
+              "requests": 48301,
+              "hiddenChecks": 350,
+              "typeChecks": 278067,
+              "boostChecks": 2923
+            },
+            {
+              "clock": {
+                "decisions": 49666,
+                "medianMs": 23.053,
+                "p95Ms": 26.933,
+                "maxMs": 43.454,
+                "overBudget": 0
+              },
+              "effort": {
+                "forced": 841,
+                "searched": 47801,
+                "visits": 146844672,
+                "preview": 1024
+              },
+              "requests": 48642,
+              "hiddenChecks": 350,
+              "typeChecks": 279129,
+              "boostChecks": 2906
+            }
+          ],
+          "fallback": 0,
+          "unavailable": 0,
+          "verified": 1024,
+          "messages": 482703,
+          "simulations": [
+            3072,
+            3072
+          ],
+          "stats": {
+            "games": 1024,
+            "wins": 573,
+            "ties": 0,
+            "losses": 451,
+            "score": 0.55957,
+            "margin": 0.119141,
+            "score95": [
+              0.532227,
+              0.586914
+            ],
+            "margin95": [
+              0.064453,
+              0.173828
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "aheadPairs": 136,
+            "evenPairs": 301,
+            "behindPairs": 75
+          },
+          "boundary": {
+            "games": 1024,
+            "wins": 573,
+            "ties": 0,
+            "losses": 451,
+            "score": 0.55957,
+            "margin": 0.119141,
+            "score95": [
+              0.532227,
+              0.586914
+            ],
+            "margin95": [
+              0.064453,
+              0.173828
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "aheadPairs": 136,
+            "evenPairs": 301,
+            "behindPairs": 75
+          },
+          "files": [
+            "a005d79eade5ba84f472e1a9c004939f7eb8a2acc2978375531388f77439e14b",
+            "d62443b03038fb9d069f5a63f46f5b76aed2795594ffe1b9ac7f18f73f2c6d3a",
+            "e26eddc82f0f65e15c71b317cedb2e8014cb2a6632a983a9f987b8cf8c2bd0bd"
+          ],
+          "brier": 0.15380514934212292,
+          "forecasts": 1024
+        },
+        "effort": {
+          "orderedLegs": "LWLWLWWLWLLWLWWLLLWLLWWLLLWLWLWLLWWLWLWLLWLWWWWLLLLWWWWLWLLWWLWWWLLWWWLWWLWLWLLWWLLWWLWLWWWLWLLLLLWLWWLWWWLWLWWLLWWWWWWLWWWWLWLWLWLWWLWWWLWWWLWWWLWWLWLWLLWLWWLWWWLWWLWLWLWLLWWWWLLWLWWLLLLWWLLWLLLWLWWLLWWWLWWWLWWLLWLLWLWWWWLWWWWLWWWLWLWLWLLLLLWLWWLWWWLWWLWWLLWWLWWLWLWLWWWWLWWWWLLWWWLLWLLLWLLLLLWLWLWWLWWWWLWWWLLWLLLWLWLWLWLWLWWWLLLWWLWLWWLLLWLWLWWLLLLWWWWWWWWWLLWLLWLWWWLWWWWWWWLLLWWLWLWWWWLWWWWLLWLWLWLWWWLWLWWWLWWLWLWLWWWWLLLWLWLLWWWLLWWWWLLWLWWLLWLWWLLLLWLWLLWLLWLWWLWWWWWLWWWWLWLWLLLWLWWLLLLWLLWLWWLWLLLLWWWLLWWWLLWLWWWLLLLWWLWLLWWLLLLWLWLWLWWLWWWLWLLWWLWLWWLWWLWLLLLWLWLLLWWWWLLLLLWLWLLLLWLLLWLWWWLWWLLWLWLWLWLLWWWLWLWLLLWLLLLWWWLWWLLWLLWWLWLWWWLLLWLWLLLWLWLWWLWWWLWLLWLLWWLLLLLWLWLWLLWWWLLWLWLWWLLLWLWWWWWLWLLWWWLWWWWLLLWWWWLLLWLLWLLWLWWLLWLWWLLLLWWLLWLLLWWWWLLLLLLWWLWWLWWLWWWWWLWWLLLWWLLWLLLWWWWWWLWLWWWWLWWWWLLWWLLWLWWWWWWLWLLWWLWWLWLLWLWWWLLWLWWLWLLWLLWWWWWWWWWWWLWLWWWLLWWWLWLWWLWWLWLLLLLLWLWWLLLLLWWWLLWWWLLLWWLLWWWLWWLWLLWWLLWWWLLLLLLLLWLWWLLWWLLWLWWWWWLWLWLWWLWLLLLWWWWWWWLWLWLLWLWWLWWWLWLWWLWLLWWLLWLLWLWWWWLW",
+          "late": [],
+          "checks": [
+            {
+              "clock": {
+                "decisions": 49890,
+                "medianMs": 99.842,
+                "p95Ms": 117.28,
+                "maxMs": 183.891,
+                "overBudget": 0
+              },
+              "effort": {
+                "forced": 784,
+                "searched": 48082,
+                "visits": 590831616,
+                "preview": 1024
+              },
+              "requests": 48866,
+              "hiddenChecks": 489,
+              "typeChecks": 280878,
+              "boostChecks": 2838
+            },
+            {
+              "clock": {
+                "decisions": 49974,
+                "medianMs": 47.598,
+                "p95Ms": 55.787,
+                "maxMs": 80.468,
+                "overBudget": 0
+              },
+              "effort": {
+                "forced": 859,
+                "searched": 48091,
+                "visits": 295471104,
+                "preview": 1024
+              },
+              "requests": 48950,
+              "hiddenChecks": 489,
+              "typeChecks": 280842,
+              "boostChecks": 2857
+            }
+          ],
+          "fallback": 0,
+          "unavailable": 0,
+          "verified": 1024,
+          "messages": 485218,
+          "simulations": [
+            12288,
+            6144
+          ],
+          "stats": {
+            "games": 1024,
+            "wins": 552,
+            "ties": 0,
+            "losses": 472,
+            "score": 0.539063,
+            "margin": 0.078125,
+            "score95": [
+              0.512695,
+              0.566406
+            ],
+            "margin95": [
+              0.025391,
+              0.132813
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "aheadPairs": 118,
+            "evenPairs": 316,
+            "behindPairs": 78
+          },
+          "boundary": {
+            "games": 1024,
+            "wins": 552,
+            "ties": 0,
+            "losses": 472,
+            "score": 0.539063,
+            "margin": 0.078125,
+            "score95": [
+              0.512695,
+              0.566406
+            ],
+            "margin95": [
+              0.025391,
+              0.132813
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "aheadPairs": 118,
+            "evenPairs": 316,
+            "behindPairs": 78
+          },
+          "files": [
+            "a005d79eade5ba84f472e1a9c004939f7eb8a2acc2978375531388f77439e14b",
+            "d62443b03038fb9d069f5a63f46f5b76aed2795594ffe1b9ac7f18f73f2c6d3a",
+            "422c81a3539be1cde65283dbaaf550e9e4cabd582f55c3be74ed18c0662a0dfd"
+          ],
+          "brier": 0.16403570565777767,
+          "forecasts": 1024
+        }
+      },
+      "results": {
+        "breadth-to-deliberate": {
+          "full": {
+            "pairs": 512,
+            "gamesPerVersion": 1024,
+            "before": 0.564941,
+            "after": 0.509766,
+            "delta": -0.055176,
+            "delta95": [
+              -0.094727,
+              -0.015625
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "improved": 174,
+            "worsened": 230,
+            "same": 620,
+            "improvedPairs": 122,
+            "worsenedPairs": 152,
+            "evenPairs": 238
+          },
+          "boundary": {
+            "pairs": 512,
+            "gamesPerVersion": 1024,
+            "before": 0.564941,
+            "after": 0.509766,
+            "delta": -0.055176,
+            "delta95": [
+              -0.094727,
+              -0.015625
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "improved": 174,
+            "worsened": 230,
+            "same": 620,
+            "improvedPairs": 122,
+            "worsenedPairs": 152,
+            "evenPairs": 238
+          }
+        },
+        "compact-to-deliberate": {
+          "full": {
+            "pairs": 512,
+            "gamesPerVersion": 1024,
+            "before": 0.541992,
+            "after": 0.509766,
+            "delta": -0.032227,
+            "delta95": [
+              -0.068359,
+              0.003906
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "improved": 166,
+            "worsened": 199,
+            "same": 659,
+            "improvedPairs": 118,
+            "worsenedPairs": 148,
+            "evenPairs": 246
+          },
+          "boundary": {
+            "pairs": 512,
+            "gamesPerVersion": 1024,
+            "before": 0.541992,
+            "after": 0.509766,
+            "delta": -0.032227,
+            "delta95": [
+              -0.068359,
+              0.003906
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "improved": 166,
+            "worsened": 199,
+            "same": 659,
+            "improvedPairs": 118,
+            "worsenedPairs": 148,
+            "evenPairs": 246
+          }
+        },
+        "compact-to-breadth": {
+          "full": {
+            "pairs": 512,
+            "gamesPerVersion": 1024,
+            "before": 0.541992,
+            "after": 0.564941,
+            "delta": 0.022949,
+            "delta95": [
+              -0.012695,
+              0.058105
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "improved": 194,
+            "worsened": 171,
+            "same": 659,
+            "improvedPairs": 136,
+            "worsenedPairs": 119,
+            "evenPairs": 257
+          },
+          "boundary": {
+            "pairs": 512,
+            "gamesPerVersion": 1024,
+            "before": 0.541992,
+            "after": 0.564941,
+            "delta": 0.022949,
+            "delta95": [
+              -0.012695,
+              0.058105
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "improved": 194,
+            "worsened": 171,
+            "same": 659,
+            "improvedPairs": 136,
+            "worsenedPairs": 119,
+            "evenPairs": 257
+          }
+        },
+        "breadth-to-hybrid": {
+          "full": {
+            "pairs": 512,
+            "gamesPerVersion": 1024,
+            "before": 0.564941,
+            "after": 0.530273,
+            "delta": -0.034668,
+            "delta95": [
+              -0.072266,
+              0.00293
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "improved": 170,
+            "worsened": 205,
+            "same": 649,
+            "improvedPairs": 122,
+            "worsenedPairs": 145,
+            "evenPairs": 245
+          },
+          "boundary": {
+            "pairs": 512,
+            "gamesPerVersion": 1024,
+            "before": 0.564941,
+            "after": 0.530273,
+            "delta": -0.034668,
+            "delta95": [
+              -0.072266,
+              0.00293
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "improved": 170,
+            "worsened": 205,
+            "same": 649,
+            "improvedPairs": 122,
+            "worsenedPairs": 145,
+            "evenPairs": 245
+          }
+        },
+        "deliberate-to-hybrid": {
+          "full": {
+            "pairs": 512,
+            "gamesPerVersion": 1024,
+            "before": 0.509766,
+            "after": 0.530273,
+            "delta": 0.020508,
+            "delta95": [
+              -0.018555,
+              0.058594
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "improved": 200,
+            "worsened": 179,
+            "same": 645,
+            "improvedPairs": 140,
+            "worsenedPairs": 124,
+            "evenPairs": 248
+          },
+          "boundary": {
+            "pairs": 512,
+            "gamesPerVersion": 1024,
+            "before": 0.509766,
+            "after": 0.530273,
+            "delta": 0.020508,
+            "delta95": [
+              -0.018555,
+              0.058594
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "improved": 200,
+            "worsened": 179,
+            "same": 645,
+            "improvedPairs": 140,
+            "worsenedPairs": 124,
+            "evenPairs": 248
+          }
+        },
+        "historical-to-pooled": {
+          "full": {
+            "pairs": 512,
+            "gamesPerVersion": 1024,
+            "before": 0.549805,
+            "after": 0.55957,
+            "delta": 0.009766,
+            "delta95": [
+              -0.027344,
+              0.045898
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "improved": 180,
+            "worsened": 170,
+            "same": 674,
+            "improvedPairs": 127,
+            "worsenedPairs": 116,
+            "evenPairs": 269
+          },
+          "boundary": {
+            "pairs": 512,
+            "gamesPerVersion": 1024,
+            "before": 0.549805,
+            "after": 0.55957,
+            "delta": 0.009766,
+            "delta95": [
+              -0.027344,
+              0.045898
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "improved": 180,
+            "worsened": 170,
+            "same": 674,
+            "improvedPairs": 127,
+            "worsenedPairs": 116,
+            "evenPairs": 269
+          }
+        },
+        "hybrid-to-pooled": {
+          "full": {
+            "pairs": 512,
+            "gamesPerVersion": 1024,
+            "before": 0.530273,
+            "after": 0.55957,
+            "delta": 0.029297,
+            "delta95": [
+              -0.007813,
+              0.066406
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "improved": 203,
+            "worsened": 173,
+            "same": 648,
+            "improvedPairs": 149,
+            "worsenedPairs": 122,
+            "evenPairs": 241
+          },
+          "boundary": {
+            "pairs": 512,
+            "gamesPerVersion": 1024,
+            "before": 0.530273,
+            "after": 0.55957,
+            "delta": 0.029297,
+            "delta95": [
+              -0.007813,
+              0.066406
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "improved": 203,
+            "worsened": 173,
+            "same": 648,
+            "improvedPairs": 149,
+            "worsenedPairs": 122,
+            "evenPairs": 241
+          }
+        },
+        "control-to-prior": {
+          "full": {
+            "pairs": 512,
+            "gamesPerVersion": 1024,
+            "before": 0.5,
+            "after": 0.53125,
+            "delta": 0.03125,
+            "delta95": [
+              0.00293,
+              0.05957
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "improved": 223,
+            "worsened": 191,
+            "same": 610,
+            "improvedPairs": 125,
+            "worsenedPairs": 93,
+            "evenPairs": 294
+          },
+          "boundary": {
+            "pairs": 512,
+            "gamesPerVersion": 1024,
+            "before": 0.5,
+            "after": 0.53125,
+            "delta": 0.03125,
+            "delta95": [
+              0.00293,
+              0.05957
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "improved": 223,
+            "worsened": 191,
+            "same": 610,
+            "improvedPairs": 125,
+            "worsenedPairs": 93,
+            "evenPairs": 294
+          }
+        },
+        "control-to-effort": {
+          "full": {
+            "pairs": 512,
+            "gamesPerVersion": 1024,
+            "before": 0.5,
+            "after": 0.539063,
+            "delta": 0.039063,
+            "delta95": [
+              0.012695,
+              0.066406
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "improved": 212,
+            "worsened": 172,
+            "same": 640,
+            "improvedPairs": 118,
+            "worsenedPairs": 78,
+            "evenPairs": 316
+          },
+          "boundary": {
+            "pairs": 512,
+            "gamesPerVersion": 1024,
+            "before": 0.5,
+            "after": 0.539063,
+            "delta": 0.039063,
+            "delta95": [
+              0.012695,
+              0.066406
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "improved": 212,
+            "worsened": 172,
+            "same": 640,
+            "improvedPairs": 118,
+            "worsenedPairs": 78,
+            "evenPairs": 316
+          }
+        },
+        "prior-to-compact": {
+          "full": {
+            "pairs": 512,
+            "gamesPerVersion": 1024,
+            "before": 0.53125,
+            "after": 0.541992,
+            "delta": 0.010742,
+            "delta95": [
+              -0.026367,
+              0.047852
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "improved": 191,
+            "worsened": 180,
+            "same": 653,
+            "improvedPairs": 141,
+            "worsenedPairs": 136,
+            "evenPairs": 235
+          },
+          "boundary": {
+            "pairs": 512,
+            "gamesPerVersion": 1024,
+            "before": 0.53125,
+            "after": 0.541992,
+            "delta": 0.010742,
+            "delta95": [
+              -0.026367,
+              0.047852
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "improved": 191,
+            "worsened": 180,
+            "same": 653,
+            "improvedPairs": 141,
+            "worsenedPairs": 136,
+            "evenPairs": 235
+          }
+        },
+        "prior-to-breadth": {
+          "full": {
+            "pairs": 512,
+            "gamesPerVersion": 1024,
+            "before": 0.53125,
+            "after": 0.564941,
+            "delta": 0.033691,
+            "delta95": [
+              -0.006836,
+              0.075195
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "improved": 223,
+            "worsened": 189,
+            "same": 612,
+            "improvedPairs": 152,
+            "worsenedPairs": 131,
+            "evenPairs": 229
+          },
+          "boundary": {
+            "pairs": 512,
+            "gamesPerVersion": 1024,
+            "before": 0.53125,
+            "after": 0.564941,
+            "delta": 0.033691,
+            "delta95": [
+              -0.006836,
+              0.075195
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "improved": 223,
+            "worsened": 189,
+            "same": 612,
+            "improvedPairs": 152,
+            "worsenedPairs": 131,
+            "evenPairs": 229
+          }
+        },
+        "prior-to-deliberate": {
+          "full": {
+            "pairs": 512,
+            "gamesPerVersion": 1024,
+            "before": 0.53125,
+            "after": 0.509766,
+            "delta": -0.021484,
+            "delta95": [
+              -0.05957,
+              0.016602
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "improved": 182,
+            "worsened": 204,
+            "same": 638,
+            "improvedPairs": 128,
+            "worsenedPairs": 150,
+            "evenPairs": 234
+          },
+          "boundary": {
+            "pairs": 512,
+            "gamesPerVersion": 1024,
+            "before": 0.53125,
+            "after": 0.509766,
+            "delta": -0.021484,
+            "delta95": [
+              -0.05957,
+              0.016602
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "improved": 182,
+            "worsened": 204,
+            "same": 638,
+            "improvedPairs": 128,
+            "worsenedPairs": 150,
+            "evenPairs": 234
+          }
+        },
+        "prior-to-hybrid": {
+          "full": {
+            "pairs": 512,
+            "gamesPerVersion": 1024,
+            "before": 0.53125,
+            "after": 0.530273,
+            "delta": -0.000977,
+            "delta95": [
+              -0.038086,
+              0.037109
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "improved": 185,
+            "worsened": 186,
+            "same": 653,
+            "improvedPairs": 135,
+            "worsenedPairs": 142,
+            "evenPairs": 235
+          },
+          "boundary": {
+            "pairs": 512,
+            "gamesPerVersion": 1024,
+            "before": 0.53125,
+            "after": 0.530273,
+            "delta": -0.000977,
+            "delta95": [
+              -0.038086,
+              0.037109
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "improved": 185,
+            "worsened": 186,
+            "same": 653,
+            "improvedPairs": 135,
+            "worsenedPairs": 142,
+            "evenPairs": 235
+          }
+        },
+        "prior-to-historical": {
+          "full": {
+            "pairs": 512,
+            "gamesPerVersion": 1024,
+            "before": 0.53125,
+            "after": 0.549805,
+            "delta": 0.018555,
+            "delta95": [
+              -0.017578,
+              0.055664
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "improved": 186,
+            "worsened": 167,
+            "same": 671,
+            "improvedPairs": 138,
+            "worsenedPairs": 125,
+            "evenPairs": 249
+          },
+          "boundary": {
+            "pairs": 512,
+            "gamesPerVersion": 1024,
+            "before": 0.53125,
+            "after": 0.549805,
+            "delta": 0.018555,
+            "delta95": [
+              -0.017578,
+              0.055664
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "improved": 186,
+            "worsened": 167,
+            "same": 671,
+            "improvedPairs": 138,
+            "worsenedPairs": 125,
+            "evenPairs": 249
+          }
+        },
+        "prior-to-pooled": {
+          "full": {
+            "pairs": 512,
+            "gamesPerVersion": 1024,
+            "before": 0.53125,
+            "after": 0.55957,
+            "delta": 0.02832,
+            "delta95": [
+              -0.008789,
+              0.066406
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "improved": 200,
+            "worsened": 171,
+            "same": 653,
+            "improvedPairs": 137,
+            "worsenedPairs": 124,
+            "evenPairs": 251
+          },
+          "boundary": {
+            "pairs": 512,
+            "gamesPerVersion": 1024,
+            "before": 0.53125,
+            "after": 0.55957,
+            "delta": 0.02832,
+            "delta95": [
+              -0.008789,
+              0.066406
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "improved": 200,
+            "worsened": 171,
+            "same": 653,
+            "improvedPairs": 137,
+            "worsenedPairs": 124,
+            "evenPairs": 251
+          }
+        }
+      }
+    },
+    "guests": {
+      "seed": 280120000,
+      "pairs": 512,
+      "pool": "mixed",
+      "fixtures": [
+        280320000,
+        280320001,
+        280320002,
+        280320003,
+        280320004,
+        280320005,
+        280320006,
+        280320007,
+        280320008,
+        280320009,
+        280320010,
+        280320011,
+        280320012,
+        280320013,
+        280320014,
+        280320015,
+        280320016,
+        280320017,
+        280320018,
+        280320019,
+        280320020,
+        280320021,
+        280320022,
+        280320023,
+        280320024,
+        280320025,
+        280320026,
+        280320027,
+        280320028,
+        280320029,
+        280320030,
+        280320031,
+        280320032,
+        280320033,
+        280320034,
+        280320035,
+        280320036,
+        280320037,
+        280320038,
+        280320039,
+        280320040,
+        280320041,
+        280320042,
+        280320043,
+        280320044,
+        280320045,
+        280320046,
+        280320047,
+        280320048,
+        280320049,
+        280320050,
+        280320051,
+        280320052,
+        280320053,
+        280320054,
+        280320055,
+        280320056,
+        280320057,
+        280320058,
+        280320059,
+        280320060,
+        280320061,
+        280320062,
+        280320063,
+        280320064,
+        280320065,
+        280320066,
+        280320067,
+        280320068,
+        280320069,
+        280320070,
+        280320071,
+        280320072,
+        280320073,
+        280320074,
+        280320075,
+        280320076,
+        280320077,
+        280320078,
+        280320079,
+        280320080,
+        280320081,
+        280320082,
+        280320083,
+        280320084,
+        280320085,
+        280320086,
+        280320087,
+        280320088,
+        280320089,
+        280320090,
+        280320091,
+        280320092,
+        280320093,
+        280320094,
+        280320095,
+        280320096,
+        280320097,
+        280320098,
+        280320099,
+        280320100,
+        280320101,
+        280320102,
+        280320103,
+        280320104,
+        280320105,
+        280320106,
+        280320107,
+        280320108,
+        280320109,
+        280320110,
+        280320111,
+        280320112,
+        280320113,
+        280320114,
+        280320115,
+        280320116,
+        280320117,
+        280320118,
+        280320119,
+        280320120,
+        280320121,
+        280320122,
+        280320123,
+        280320124,
+        280320125,
+        280320126,
+        280320127,
+        280320128,
+        280320129,
+        280320130,
+        280320132,
+        280320133,
+        280320134,
+        280320135,
+        280320136,
+        280320137,
+        280320138,
+        280320139,
+        280320140,
+        280320141,
+        280320142,
+        280320143,
+        280320144,
+        280320145,
+        280320146,
+        280320147,
+        280320148,
+        280320149,
+        280320150,
+        280320151,
+        280320152,
+        280320153,
+        280320154,
+        280320155,
+        280320156,
+        280320157,
+        280320158,
+        280320159,
+        280320160,
+        280320161,
+        280320162,
+        280320163,
+        280320164,
+        280320165,
+        280320166,
+        280320167,
+        280320168,
+        280320169,
+        280320170,
+        280320171,
+        280320172,
+        280320173,
+        280320174,
+        280320175,
+        280320176,
+        280320177,
+        280320178,
+        280320179,
+        280320180,
+        280320181,
+        280320182,
+        280320183,
+        280320184,
+        280320185,
+        280320186,
+        280320187,
+        280320188,
+        280320189,
+        280320190,
+        280320191,
+        280320192,
+        280320193,
+        280320194,
+        280320195,
+        280320196,
+        280320197,
+        280320198,
+        280320199,
+        280320200,
+        280320201,
+        280320202,
+        280320203,
+        280320204,
+        280320205,
+        280320206,
+        280320207,
+        280320208,
+        280320209,
+        280320210,
+        280320211,
+        280320212,
+        280320213,
+        280320214,
+        280320215,
+        280320216,
+        280320217,
+        280320218,
+        280320219,
+        280320220,
+        280320221,
+        280320222,
+        280320223,
+        280320224,
+        280320225,
+        280320226,
+        280320227,
+        280320228,
+        280320229,
+        280320230,
+        280320231,
+        280320232,
+        280320233,
+        280320234,
+        280320235,
+        280320236,
+        280320237,
+        280320238,
+        280320239,
+        280320240,
+        280320241,
+        280320242,
+        280320243,
+        280320244,
+        280320245,
+        280320246,
+        280320247,
+        280320248,
+        280320249,
+        280320250,
+        280320251,
+        280320252,
+        280320253,
+        280320254,
+        280320255,
+        280320256,
+        280320257,
+        280320258,
+        280320259,
+        280320260,
+        280320261,
+        280320262,
+        280320263,
+        280320264,
+        280320265,
+        280320266,
+        280320267,
+        280320268,
+        280320269,
+        280320270,
+        280320271,
+        280320272,
+        280320273,
+        280320274,
+        280320275,
+        280320276,
+        280320277,
+        280320278,
+        280320279,
+        280320280,
+        280320281,
+        280320282,
+        280320283,
+        280320284,
+        280320285,
+        280320286,
+        280320287,
+        280320288,
+        280320289,
+        280320290,
+        280320291,
+        280320292,
+        280320293,
+        280320294,
+        280320295,
+        280320296,
+        280320297,
+        280320298,
+        280320299,
+        280320300,
+        280320301,
+        280320302,
+        280320303,
+        280320304,
+        280320305,
+        280320306,
+        280320307,
+        280320308,
+        280320309,
+        280320310,
+        280320311,
+        280320312,
+        280320313,
+        280320314,
+        280320316,
+        280320317,
+        280320318,
+        280320319,
+        280320320,
+        280320321,
+        280320322,
+        280320323,
+        280320325,
+        280320326,
+        280320327,
+        280320328,
+        280320329,
+        280320330,
+        280320331,
+        280320332,
+        280320333,
+        280320334,
+        280320335,
+        280320336,
+        280320337,
+        280320338,
+        280320339,
+        280320340,
+        280320341,
+        280320342,
+        280320343,
+        280320344,
+        280320345,
+        280320346,
+        280320347,
+        280320348,
+        280320349,
+        280320350,
+        280320351,
+        280320352,
+        280320353,
+        280320354,
+        280320355,
+        280320356,
+        280320357,
+        280320358,
+        280320359,
+        280320360,
+        280320361,
+        280320362,
+        280320363,
+        280320364,
+        280320365,
+        280320366,
+        280320367,
+        280320368,
+        280320369,
+        280320370,
+        280320371,
+        280320372,
+        280320373,
+        280320374,
+        280320375,
+        280320376,
+        280320377,
+        280320378,
+        280320379,
+        280320380,
+        280320381,
+        280320382,
+        280320383,
+        280320384,
+        280320385,
+        280320386,
+        280320387,
+        280320388,
+        280320389,
+        280320390,
+        280320391,
+        280320392,
+        280320393,
+        280320394,
+        280320395,
+        280320396,
+        280320397,
+        280320398,
+        280320399,
+        280320400,
+        280320401,
+        280320402,
+        280320403,
+        280320404,
+        280320405,
+        280320406,
+        280320407,
+        280320408,
+        280320409,
+        280320410,
+        280320411,
+        280320412,
+        280320413,
+        280320414,
+        280320415,
+        280320416,
+        280320417,
+        280320418,
+        280320419,
+        280320420,
+        280320421,
+        280320422,
+        280320423,
+        280320424,
+        280320425,
+        280320426,
+        280320427,
+        280320428,
+        280320429,
+        280320430,
+        280320431,
+        280320432,
+        280320433,
+        280320434,
+        280320435,
+        280320436,
+        280320437,
+        280320438,
+        280320439,
+        280320440,
+        280320441,
+        280320442,
+        280320443,
+        280320444,
+        280320445,
+        280320446,
+        280320447,
+        280320448,
+        280320449,
+        280320450,
+        280320451,
+        280320452,
+        280320453,
+        280320455,
+        280320456,
+        280320457,
+        280320458,
+        280320459,
+        280320460,
+        280320461,
+        280320462,
+        280320463,
+        280320464,
+        280320465,
+        280320466,
+        280320467,
+        280320468,
+        280320469,
+        280320470,
+        280320471,
+        280320472,
+        280320473,
+        280320474,
+        280320475,
+        280320476,
+        280320477,
+        280320478,
+        280320479,
+        280320480,
+        280320481,
+        280320482,
+        280320483,
+        280320484,
+        280320485,
+        280320486,
+        280320487,
+        280320488,
+        280320489,
+        280320490,
+        280320491,
+        280320492,
+        280320493,
+        280320494,
+        280320495,
+        280320496,
+        280320497,
+        280320498,
+        280320499,
+        280320500,
+        280320501,
+        280320502,
+        280320503,
+        280320504,
+        280320505,
+        280320506,
+        280320507,
+        280320508,
+        280320509,
+        280320510,
+        280320511,
+        280320512,
+        280320513,
+        280320514,
+        280320515
+      ],
+      "metrics": {
+        "control": {
+          "orderedLegs": "WLWLLWLWWLLWWLWLLWLWLWWLWLWLWLLWLWLWWLLWWLWLWLLWWLLWWLWLWLWLWLWLLWWLLWWLWLWLLWLWLWLWWLWLLWWLWLWLWLWLLWWLWLWLWLLWWLLWWLWLWLWLWLWLLWWLLWWLWLWLWLWLWLWLLWWLWLLWLWWLLWWLWLWLLWWLWLWLWLWLLWLWLWWLWLWLLWWLWLLWWLLWLWLWWLLWLWLWWLWLLWWLWLLWWLWLLWLWLWWLLWLWLWWLLWWLWLWLWLWLWLLWLWWLWLWLLWWLWLWLWLWLLWLWLWLWLWLWLWWLWLWLWLLWLWWLLWLWWLLWLWLWLWLWWLLWLWLWWLLWWLLWWLWLWLWLLWLWLWLWWLLWLWWLWLWLLWLWWLLWWLWLLWWLWLWLLWLWWLLWLWLWWLWLWLLWWLLWLWLWWLWLWLLWWLWLLWLWLWLWLWLWWLWLWLWLLWLWWLWLWLWLWLWLWLWLLWLWLWLWWLLWWLWLWLLWWLLWWLWLWLWLLWLWLWLWWLWLWLLWWLWLWLLWWLLWLWWLWLLWWLWLWLWLLWWLLWLWWLLWLWLWLWLWWLWLWLWLWLLWWLWLLWLWWLLWWLWLWLWLWLLWWLWLWLLWLWWLWLLWWLWLLWLWLWWLLWLWWLWLLWLWLWLWWLWLLWLWLWWLWLLWLWLWLWLWLWLWWLWLWLLWLWWLLWWLWLWLLWLWWLWLWLLWWLWLWLWLLWWLWLLWWLWLWLLWWLWLLWWLLWLWWLLWLWWLWLLWLWLWLWWLWLLWLWLWLWWLLWLWLWLWLWLWLWLWLWLWWLLWLWLWWLWLLWWLLWLWLWLWWLLWWLWLWLWLLWWLLWLWLWWLLWWLLWLWLWWLLWLWLWLWWLLWLWWLLWWLLWLWLWLWWLLWLWLWLWWLLWLWWLWLWLLWLWWLLWWLLWLWLWLWWLWLWLLWLWLWLWLWLWWLLWLWWLLWWLWLLWLWWLLWWLWLWLWLWLWLLWLWWLWLWLWLWLWLLWLWLWWLWLWLLWLWLWLWWLLWLWWLLWWL",
+          "late": [],
+          "checks": [
+            {
+              "clock": {
+                "decisions": 42632,
+                "medianMs": 22.844,
+                "p95Ms": 26.872,
+                "maxMs": 40.868,
+                "overBudget": 0
+              },
+              "effort": {
+                "forced": 788,
+                "searched": 40820,
+                "visits": 125399040,
+                "preview": 1024
+              },
+              "requests": 41608,
+              "hiddenChecks": 360,
+              "typeChecks": 237063,
+              "boostChecks": 1967
+            },
+            {
+              "clock": {
+                "decisions": 42632,
+                "medianMs": 22.848,
+                "p95Ms": 26.898,
+                "maxMs": 40.502,
+                "overBudget": 0
+              },
+              "effort": {
+                "forced": 788,
+                "searched": 40820,
+                "visits": 125399040,
+                "preview": 1024
+              },
+              "requests": 41608,
+              "hiddenChecks": 360,
+              "typeChecks": 237063,
+              "boostChecks": 1967
+            }
+          ],
+          "fallback": 0,
+          "unavailable": 0,
+          "verified": 1024,
+          "messages": 417908,
+          "simulations": [
+            3072,
+            3072
+          ],
+          "stats": {
+            "games": 1024,
+            "wins": 512,
+            "ties": 0,
+            "losses": 512,
+            "score": 0.5,
+            "margin": 0,
+            "score95": [
+              0.5,
+              0.5
+            ],
+            "margin95": [
+              0,
+              0
+            ],
+            "replicates": 10000,
+            "degenerate": true,
+            "aheadPairs": 0,
+            "evenPairs": 512,
+            "behindPairs": 0
+          },
+          "boundary": {
+            "games": 1024,
+            "wins": 512,
+            "ties": 0,
+            "losses": 512,
+            "score": 0.5,
+            "margin": 0,
+            "score95": [
+              0.5,
+              0.5
+            ],
+            "margin95": [
+              0,
+              0
+            ],
+            "replicates": 10000,
+            "degenerate": true,
+            "aheadPairs": 0,
+            "evenPairs": 512,
+            "behindPairs": 0
+          },
+          "files": [
+            "a005d79eade5ba84f472e1a9c004939f7eb8a2acc2978375531388f77439e14b",
+            "d62443b03038fb9d069f5a63f46f5b76aed2795594ffe1b9ac7f18f73f2c6d3a",
+            "422c81a3539be1cde65283dbaaf550e9e4cabd582f55c3be74ed18c0662a0dfd"
+          ],
+          "brier": 0.15037499029011875,
+          "forecasts": 1024
+        },
+        "prior": {
+          "orderedLegs": "LLWWLWLLWWLWWLLWWLLWLWWLWLLWLLLWLLLWWLWWLLWLLWWLWLLLLWLLLWLWWLLLLLLWWLWLWWLWWWWLWWLLWWWLLWLWWLWWWWWWLWWLWLWWLLWWWLWLWLWLWLWWWLWLLWWLLLWLLWWLWWWLLWLWWWLWWLLWWWWWWWWLWLWLLWWWWWWWLLWLLWWWLWLLWLWLLLWLWWLLWWLWWLLWWWWWLWLLLWWLLWWWWLWWLLWLWWWWLWWWWWLWWLLWLLWLWLWWLLLLWLWLLWWLWLLLLWWWWWLWLLLWWLWWWWWLWWLWLLWLWWWLWLLLWWWWLWLWWLWWLWWLLWLWWLLLLWLWWLWWWLLWLWLLWLLLLWLWWLWWLWWWWLWWLWLLWWLWLLLLWLWLWWWLWWWWLLLWWLLWWWWLLWLWWWLWLWLLLLLWLLWLWLLLLWWLLWWWLWWWLWLWLLWLLWLWWWWWWLWWWLWLWLLLWLWWLWLWLLLWLWLWWLWWWLWLWWWWLLWWWLWLLWLWLWLWWLWLWWLLWWWWWLWLLLLWLWWWWLWLLWWLLWWWLLLLWLLLWWLWWLLWWWLWWLLLWWWWWWLWWLWLLWLLLLLWWWWLWWWWWLWWLLWWLLLWLWLWLWWLWLWLWWLLWLLWLWWWLLWLLWLWWWLWLWWWWWLWLWWLWWLWLWLLWLLLLLLWLWWLWWLWLWLLLWWLWWWLLWWLWWWLLWLWWWLLLLLLLWWLLWWLLWWWWWWLWLWLWLLWWWWLLWWWLWWLLLWWLWLWWWLLWLLLWLWWLWWWLLLWWWLLWWLWWWLWLLWWLWLWWLLWWWWLLWLWLWLLLLWLWLLWLWLWWWWLWWWWLWWLWWWLLLLWLWLWLLWLLWWLLWWLWLLLLWWLLWLLLWWLWLLLWLLWLWWLLWLWLWWLWLLLWWWWWWWLLWLWLWLWLWLWWLWWLLLLLLWWWLWLLWWLLLWWWLWWWWLWLWWLWLWWWWLLWWWWLLWWWWWWWLWLWLLWWLWLLWLWLWLWWLWLWWLWLWLLWLLWLWWLLWWL",
+          "late": [],
+          "checks": [
+            {
+              "clock": {
+                "decisions": 44626,
+                "medianMs": 31.347,
+                "p95Ms": 41.9,
+                "maxMs": 54.997,
+                "overBudget": 0
+              },
+              "effort": {
+                "forced": 706,
+                "searched": 42896,
+                "visits": 131776512,
+                "preview": 1024
+              },
+              "requests": 43602,
+              "hiddenChecks": 480,
+              "typeChecks": 249405,
+              "boostChecks": 1987
+            },
+            {
+              "clock": {
+                "decisions": 44964,
+                "medianMs": 22.78,
+                "p95Ms": 26.854,
+                "maxMs": 53.137,
+                "overBudget": 0
+              },
+              "effort": {
+                "forced": 882,
+                "searched": 43058,
+                "visits": 132274176,
+                "preview": 1024
+              },
+              "requests": 43940,
+              "hiddenChecks": 480,
+              "typeChecks": 250707,
+              "boostChecks": 2010
+            }
+          ],
+          "fallback": 0,
+          "unavailable": 0,
+          "verified": 1024,
+          "messages": 436987,
+          "simulations": [
+            3072,
+            3072
+          ],
+          "stats": {
+            "games": 1024,
+            "wins": 552,
+            "ties": 0,
+            "losses": 472,
+            "score": 0.539063,
+            "margin": 0.078125,
+            "score95": [
+              0.511719,
+              0.566406
+            ],
+            "margin95": [
+              0.023438,
+              0.132813
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "aheadPairs": 120,
+            "evenPairs": 312,
+            "behindPairs": 80
+          },
+          "boundary": {
+            "games": 1024,
+            "wins": 552,
+            "ties": 0,
+            "losses": 472,
+            "score": 0.539063,
+            "margin": 0.078125,
+            "score95": [
+              0.511719,
+              0.566406
+            ],
+            "margin95": [
+              0.023438,
+              0.132813
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "aheadPairs": 120,
+            "evenPairs": 312,
+            "behindPairs": 80
+          },
+          "files": [
+            "a005d79eade5ba84f472e1a9c004939f7eb8a2acc2978375531388f77439e14b",
+            "d62443b03038fb9d069f5a63f46f5b76aed2795594ffe1b9ac7f18f73f2c6d3a",
+            "ef58107b5fb0700660a54556ced8373d35c6e63d154f4d9c287d66e1b6aae5d2"
+          ],
+          "brier": 0.15601678845054368,
+          "forecasts": 1024
+        },
+        "compact": {
+          "orderedLegs": "WLLWWWLWWLLWWLLLLWLWLWWLLWLLWLLWWWLWWLWLWWWLWWLWWLWWLWLLLWLLWLWLLWLLLLWWLWLWLLWWLWWWWWWLLWLWWLLWLWWLLLWLWWLWLLWWWLLLLLWLWWLWWLWLLWWLLWWLWWWLWLWWLWWLLWWWWLWWWLWLWWLLWLWLWWWLWLLLWWWLWLLWLLWWLLLWLLLLWLLWWWLWWWLWWLWWLLWLWWWLLWWLWWWLWLLWWWLWLWWWLLLWWLWWWWWLWWWLLLWWWWLLLWLWWLWLLWWLWWWWLLWLWLLWWLWLLWWWLWWLWLWLWWWWLWLWWWWWWLWWLWLWLWLWWLWWWLWLWLLLWLLWWWWLWLLLLLLLWWWWLWLWWWWLLWWLLLWWLLLWWWWWLLWLWWWLLLLWWLLWLLWLLWLLWLLWLWWLLLLWWLWWWLLLLLWWLWWWLWWWLWLWLLWLWLLWLLWLWWLLLLWWWLLLWWWLLLLWWLWWWLWWWWWWWLWLWWLLWLWLWLWLLWLLLLLLWLLWWLLLWLLWWWLWWLLWLWWLWLLWLWWLLWLWWWLWWLLWLWWLLWLWWWLWWLLWLWWLLWLWLLWLLWLLLWWWWWWLLWLLWLWLLWLWLLLWLWLWWLWWWLWLLWWWWWWLLWWWWWWLWLLWWLLWWLWWLWLWLLWWWLLWLWLLLWLLLWLWLWWLLLLWLWWLWLLLWWWWLWLLLLWLWLWWLWWLWWWWLWWLLLWLLWWWLLWLWLWWLWLWLWWLLLWWLWWLWWLWLWLLWLLWWLWLWLWWLWWLLWWWLWLLLWLWLLLWLWLLLWLWWLLWWLWWLWLWWWLWLWWLWLLWWLLWWWWLLWWWLWWLLWWLWLWWLWLWLLWLLWWLWWWLLWLWWWWWLWWWLWLWLWLLWLLLWLWLLWLLLWLWLLLWWLLLLWWLWWWWWLLWLWLWWLWWWLLWLLLWLLWLWWWLWWLLLLLWLWWLLWLLWLLWWLLLWLWWLLWWWWLWWLLWWWLWWWWLWWWWLWLWLWWWLLLWWLWWWWLWLWWLLWWL",
+          "late": [],
+          "checks": [
+            {
+              "clock": {
+                "decisions": 44283,
+                "medianMs": 31.427,
+                "p95Ms": 41.768,
+                "maxMs": 61.745,
+                "overBudget": 0
+              },
+              "effort": {
+                "forced": 811,
+                "searched": 42448,
+                "visits": 130400256,
+                "preview": 1024
+              },
+              "requests": 43259,
+              "hiddenChecks": 457,
+              "typeChecks": 247461,
+              "boostChecks": 2033
+            },
+            {
+              "clock": {
+                "decisions": 44429,
+                "medianMs": 22.872,
+                "p95Ms": 26.853,
+                "maxMs": 44.52,
+                "overBudget": 0
+              },
+              "effort": {
+                "forced": 848,
+                "searched": 42557,
+                "visits": 130735104,
+                "preview": 1024
+              },
+              "requests": 43405,
+              "hiddenChecks": 457,
+              "typeChecks": 247755,
+              "boostChecks": 2037
+            }
+          ],
+          "fallback": 0,
+          "unavailable": 0,
+          "verified": 1024,
+          "messages": 433921,
+          "simulations": [
+            3072,
+            3072
+          ],
+          "stats": {
+            "games": 1024,
+            "wins": 542,
+            "ties": 0,
+            "losses": 482,
+            "score": 0.529297,
+            "margin": 0.058594,
+            "score95": [
+              0.503906,
+              0.554688
+            ],
+            "margin95": [
+              0.007813,
+              0.109375
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "aheadPairs": 108,
+            "evenPairs": 326,
+            "behindPairs": 78
+          },
+          "boundary": {
+            "games": 1024,
+            "wins": 542,
+            "ties": 0,
+            "losses": 482,
+            "score": 0.529297,
+            "margin": 0.058594,
+            "score95": [
+              0.503906,
+              0.554688
+            ],
+            "margin95": [
+              0.007813,
+              0.109375
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "aheadPairs": 108,
+            "evenPairs": 326,
+            "behindPairs": 78
+          },
+          "files": [
+            "a005d79eade5ba84f472e1a9c004939f7eb8a2acc2978375531388f77439e14b",
+            "d62443b03038fb9d069f5a63f46f5b76aed2795594ffe1b9ac7f18f73f2c6d3a",
+            "93937f3127d924db8e5225a82de2f71a4f41962821e3c3c93ebc162c4d63b44a"
+          ],
+          "brier": 0.15595828994637864,
+          "forecasts": 1024
+        },
+        "breadth": {
+          "orderedLegs": "LWWWLLLWLWLWWLLLLWLWLWWLWLWLWWLWWLLWWLWWWWWLLWLWWWWWLWWLLWWWWLLLLLLLLWWLWLWWLLWLLWWLWWWLLWWWWLWLLLWLLWLWWWLWLLLLWLLWLLLLWLLLWWWLLLWLLWWLLWWLWLLLWWWLLWLWWLWWWWWLWWLLWLWLWWWWLWWWLLWLWLWWLWLWLLLWWWWWWLLWLWLWLWLWWWWWWWLLWLWLLWWLWWWLWWWWWLLWLWLLLWLWWWWWWLWLWLLLWLLLWLLWLWLWLLLWLWWLWWWWWLWWWLLWWLWWLWWWLLWLWLWLLWLLLWWLWLLWWLWWLWWLLWLWWLLWLWLWWLLLWLLWWWLLWLWLLWLWLWWWWLWLWLLLWLWLLWLLLLLWWLWWWLWLLWLLLWLWWLLWLWLLLLLWWWWWLWLWLWLLLWWLWLWLWLWLLLWWLWLWLWLWLLWLWLLWLWWWLWWLWWLLWLLLWWWWWLWWWWLLWLLWWLWWLLLLWLWLWLLLWLWLLWLWWWLLLWLLWLLLWLLLLLLLWWLWLWWLWLLWLWLWLWWWWWLLLLLWWWWLLWLWLWLWWLWWLWWLWWLWLLWLWWLWLWWLWLWLLWWWWLLWLWLWLWLWLWLWWWWLLLWLLWLWLWWLLLWWWWWLWWLWLWLWWWWWLWLLWWWWWWWWLLLLLLLWLWWWWWWWLLLWLWLLLWLLWWWWLLLLLWWLLWWLLWWWWWWWLWWLLLWLWWWWWLWLWLWLLWWWLLLLLWLLLWWLWLWLLWWWWLLWWWWLLLWWWWWLLWWWWWWLLLLWLWWLWWLLWWLWLLLWWWWLWWWLLLWWLWWLLLLWLWLLLLWLLWWWLWWLWWWLWLWWLWWLLLWLLWLLWWWLWLLWWWWLLWWWLLWLLWWLWLWWWLLLLWWLWWLWWLLLLLWLLLWLWLLWWWLLLWLWWLWLWLWLWWLWWLLLLWWWWWLWLWLWLWLWWWLLWLLLWLWWWLLLWLLWLWLWWLLWWLWWWLWLLWWLLLLLLLWLWWWWLLLLLWWWLWWLLWWL",
+          "late": [],
+          "checks": [
+            {
+              "clock": {
+                "decisions": 44420,
+                "medianMs": 31.46,
+                "p95Ms": 41.749,
+                "maxMs": 66.182,
+                "overBudget": 0
+              },
+              "effort": {
+                "forced": 802,
+                "searched": 42594,
+                "visits": 130848768,
+                "preview": 1024
+              },
+              "requests": 43396,
+              "hiddenChecks": 413,
+              "typeChecks": 248142,
+              "boostChecks": 2191
+            },
+            {
+              "clock": {
+                "decisions": 44464,
+                "medianMs": 22.852,
+                "p95Ms": 26.813,
+                "maxMs": 44.298,
+                "overBudget": 0
+              },
+              "effort": {
+                "forced": 848,
+                "searched": 42592,
+                "visits": 130842624,
+                "preview": 1024
+              },
+              "requests": 43440,
+              "hiddenChecks": 413,
+              "typeChecks": 248121,
+              "boostChecks": 2168
+            }
+          ],
+          "fallback": 0,
+          "unavailable": 0,
+          "verified": 1024,
+          "messages": 434009,
+          "simulations": [
+            3072,
+            3072
+          ],
+          "stats": {
+            "games": 1024,
+            "wins": 530,
+            "ties": 0,
+            "losses": 494,
+            "score": 0.517578,
+            "margin": 0.035156,
+            "score95": [
+              0.490234,
+              0.544922
+            ],
+            "margin95": [
+              -0.019531,
+              0.089844
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "aheadPairs": 108,
+            "evenPairs": 314,
+            "behindPairs": 90
+          },
+          "boundary": {
+            "games": 1024,
+            "wins": 530,
+            "ties": 0,
+            "losses": 494,
+            "score": 0.517578,
+            "margin": 0.035156,
+            "score95": [
+              0.490234,
+              0.544922
+            ],
+            "margin95": [
+              -0.019531,
+              0.089844
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "aheadPairs": 108,
+            "evenPairs": 314,
+            "behindPairs": 90
+          },
+          "files": [
+            "a005d79eade5ba84f472e1a9c004939f7eb8a2acc2978375531388f77439e14b",
+            "d62443b03038fb9d069f5a63f46f5b76aed2795594ffe1b9ac7f18f73f2c6d3a",
+            "eeb84b007e99394c2ab985bcea65856828d9e036a202a81051faabc690a4d95c"
+          ],
+          "brier": 0.158013678376536,
+          "forecasts": 1024
+        },
+        "deliberate": {
+          "orderedLegs": "WLWWWWWWLWLLWWWLLWLWWLWWLLLLWLLWWLLWLLWWLWWLLWWWLLLLLWLLLWWWWLLLLWLWLWWWLWLWLLWWLWLWWWWLLWWWWLWLLWWLLWWLLWLLLLWLWLWLWLLLWWLLWLWLLLWLLWLLLLLLWLWLWLLWLWWWWLLWLLLLWWWLWLWLLWWWLWLLLLWLLLLWLLWLWLWLLWWWWLLWWLLLWLLWLWLLWWWLWWWLLWLLWLLWWLLWLWWWWLWLLWLWLLWWLLWLLLWLLLLWWWWWLWLLWLLWWWWLWLLLLLWWWLLLWLWWWWWLLWWLWLWLWLWLWWLWWLLLWWLWLWWWLWLWWLLWLWWWLWLLWLLWWLWWWLWWWWLWLLWWWLWWWLWLWWLLWWLWWLWWWLWLWLWLWWWLWWLWWLLLWLWLWLWWWWLWLWWLLLLLWLWWWLLLWLLLLLWWLLLWLWLWLLWLLWLWLWWWWLWLLLWLWLLWWLLWLWWLWWLWWWWWLLWWWWWLWWLWWLWLWLWLLWLWLWLLWWWLWLWWWWLWWLLWLWWLLWWLWLWLLWLLLWLLWWWWLWLWWWWWLWWWWWLLWLLWLLWLWLLWLLWLLWLWLLWWWLWLLWWLLLWWLWLWLWLWLLWWWWWWWLWLLLLWWLWWLWLWLLWLLWLLWLLWLWWLWWWLWLLLWLWLLWLLLLLWLWWLWWWLWWLWWWWWLLLLLWWLLLLWWLWLLWWLLWWWWWWLLWWLLLLLLWWLWLWLWLLLLWWWLLWLWWLWLWWLLWWLLLLWWLLWWWWWLWWWLWWLLWLWWWLLLLLWLWLLWWLLLWLWWWWWWLLLWWLWLWLLLWWLWWLLWWLWLWWLWWWWWWWLWWWLLLWWLWLLWLLLLWWLLWWWWLLWLWWLLWWWLWWWWWWLWLLWLLWWLWWLLLLWWLLWWLWLLWLWLWWWWWLLLWLWLLLWWLLWWWWWWWWLWWLLLWLLWLLWLWLWLWLWWLLWWLLLWWWWLLLWLWWWWLLLWLLWWWWWLWWWWLWWLLWLWWLWWWWLWLLLWWWLLLLL",
+          "late": [],
+          "checks": [
+            {
+              "clock": {
+                "decisions": 44859,
+                "medianMs": 31.366,
+                "p95Ms": 42.027,
+                "maxMs": 62.521,
+                "overBudget": 0
+              },
+              "effort": {
+                "forced": 776,
+                "searched": 43059,
+                "visits": 132277248,
+                "preview": 1024
+              },
+              "requests": 43835,
+              "hiddenChecks": 537,
+              "typeChecks": 250566,
+              "boostChecks": 1981
+            },
+            {
+              "clock": {
+                "decisions": 44822,
+                "medianMs": 22.831,
+                "p95Ms": 26.854,
+                "maxMs": 47.603,
+                "overBudget": 0
+              },
+              "effort": {
+                "forced": 874,
+                "searched": 42924,
+                "visits": 131862528,
+                "preview": 1024
+              },
+              "requests": 43798,
+              "hiddenChecks": 537,
+              "typeChecks": 250143,
+              "boostChecks": 1985
+            }
+          ],
+          "fallback": 0,
+          "unavailable": 0,
+          "verified": 1024,
+          "messages": 437488,
+          "simulations": [
+            3072,
+            3072
+          ],
+          "stats": {
+            "games": 1024,
+            "wins": 530,
+            "ties": 0,
+            "losses": 494,
+            "score": 0.517578,
+            "margin": 0.035156,
+            "score95": [
+              0.490234,
+              0.544922
+            ],
+            "margin95": [
+              -0.019531,
+              0.089844
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "aheadPairs": 112,
+            "evenPairs": 306,
+            "behindPairs": 94
+          },
+          "boundary": {
+            "games": 1024,
+            "wins": 530,
+            "ties": 0,
+            "losses": 494,
+            "score": 0.517578,
+            "margin": 0.035156,
+            "score95": [
+              0.490234,
+              0.544922
+            ],
+            "margin95": [
+              -0.019531,
+              0.089844
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "aheadPairs": 112,
+            "evenPairs": 306,
+            "behindPairs": 94
+          },
+          "files": [
+            "a005d79eade5ba84f472e1a9c004939f7eb8a2acc2978375531388f77439e14b",
+            "d62443b03038fb9d069f5a63f46f5b76aed2795594ffe1b9ac7f18f73f2c6d3a",
+            "6fadaca1055d31bfab59fc8908064bb22bcbb7a198a3e6d3ed74cf7dddcba2e8"
+          ],
+          "brier": 0.15777742716315485,
+          "forecasts": 1024
+        },
+        "hybrid": {
+          "orderedLegs": "WLLWLWWLWLLWWWLLWWLWWWWLWLLLWLLWWWLWWLWWWWWLLWWWWLLLLLWWLWWWWLLLLWWLLLWLWWLWWLWLLLLWLWWLLLLWWLLWLWWWWWWLWLWLLLLLWLLLLLWLWLLLWLWLWLLLLWWLLWWWWLLLWLWWWWWLWWWWWWWLWWLWWLWLLLWLWWWWLLWLWLLWLWWWWWWWLWWLLWLWLLLWWWLWWWLWWLWLWLWLLWWLWLWWWLLWWWLWWLWWLWLLWLWWWWWLWWWLLLLLWLWWLWWWWLLWLWWLWWWLLLWLLLLWWLLLLWLWLLWLWLWLWWWWWWLWLWLWWLLWLLLWLWLLWLLLWLLLLLWWLWLWWWLWWLLLLWLWLWLWLWLLLWWWWLLWWWLWLLWLWLWWLWWLWLLLLWLWWLWWWLLLLLLLWLLWLWLWWLLLLWLWWLLLWLWWLLWWLWWWLWWWLWWLLWWWLWWWLWLLWLWWWLLLWLWLLWLWWWWWWLWWWLWLWWWLLWLWWLWWWLWWLWLWWWWWLWWLWWLWLLLLWLLWWLWLWWLLWLLWWWWWLWWWLWWWLLLWWWWLLLWWWWWWWLLWLWWWWLLWLLWLWWWLLWWLLWLWLWLLLWWWLWLWWLWWLWWWLLWWLLLLWWLWWLWLLWLWLWWLWWLWWWLLLWWLLWLWLLLWLLLWLWWWWLLWWWWWWWLLLWLWWLLWLWWLWWWLWLWLWLWLLWWWLLLWWWLLLWWLWWWLWWWLLLWLLLWLLWWWWLWLLLWWLWWLWLWLWWLWWLWWLWLWWLWWWWWWLLLWWWWLWWLWLWLWLWWWLWLLWWLWWLWLLWLLLWLWLWWLLWLWLWLLLLWLLWWLLWWLLWLLWWLWLWWWWWLWLWLLLWWLLLLLLWWLLWWLLWLWLWLLWLLWWWWLLWLLLWWWLLLLLWWLLWLWLWWWWLWLLWLWLLWLLLWLLWWWWWWLLWLLWWLWWLLWLWLWWWWWWLLWWLLWWWLLLLLWWWLLWLLWWLWWLLWLWWWWLWWLWLWLWWLWWLWLWWLWLWWLLWWW",
+          "late": [],
+          "checks": [
+            {
+              "clock": {
+                "decisions": 44110,
+                "medianMs": 31.526,
+                "p95Ms": 41.907,
+                "maxMs": 60.256,
+                "overBudget": 0
+              },
+              "effort": {
+                "forced": 699,
+                "searched": 42387,
+                "visits": 130212864,
+                "preview": 1024
+              },
+              "requests": 43086,
+              "hiddenChecks": 402,
+              "typeChecks": 246504,
+              "boostChecks": 2210
+            },
+            {
+              "clock": {
+                "decisions": 44254,
+                "medianMs": 22.935,
+                "p95Ms": 26.866,
+                "maxMs": 40.417,
+                "overBudget": 0
+              },
+              "effort": {
+                "forced": 837,
+                "searched": 42393,
+                "visits": 130231296,
+                "preview": 1024
+              },
+              "requests": 43230,
+              "hiddenChecks": 402,
+              "typeChecks": 246783,
+              "boostChecks": 2204
+            }
+          ],
+          "fallback": 0,
+          "unavailable": 0,
+          "verified": 1024,
+          "messages": 430492,
+          "simulations": [
+            3072,
+            3072
+          ],
+          "stats": {
+            "games": 1024,
+            "wins": 548,
+            "ties": 0,
+            "losses": 476,
+            "score": 0.535156,
+            "margin": 0.070313,
+            "score95": [
+              0.507813,
+              0.5625
+            ],
+            "margin95": [
+              0.015625,
+              0.125
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "aheadPairs": 117,
+            "evenPairs": 314,
+            "behindPairs": 81
+          },
+          "boundary": {
+            "games": 1024,
+            "wins": 548,
+            "ties": 0,
+            "losses": 476,
+            "score": 0.535156,
+            "margin": 0.070313,
+            "score95": [
+              0.507813,
+              0.5625
+            ],
+            "margin95": [
+              0.015625,
+              0.125
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "aheadPairs": 117,
+            "evenPairs": 314,
+            "behindPairs": 81
+          },
+          "files": [
+            "a005d79eade5ba84f472e1a9c004939f7eb8a2acc2978375531388f77439e14b",
+            "d62443b03038fb9d069f5a63f46f5b76aed2795594ffe1b9ac7f18f73f2c6d3a",
+            "c6fa6e8e75b8d734f40ac6076283929a1674eaacf56da86026c1ab6cc12b2f0f"
+          ],
+          "brier": 0.1562584865933234,
+          "forecasts": 1024
+        },
+        "historical": {
+          "orderedLegs": "WLLWWWWWWLLWWLWLWLLWLLWLLWLLWLLWLLWLWLWWWLLWWWWWWLLLLWWLLWWWWLWLLWLLLLWWWWLWWLWLLWLLWWWLLLLWWLLLLLLLWWWLLWLWLLLLWLWLWLWLWLWWWLWLLWWLWWWLLLWLWLWLWWLWLWWWWLLLLWWLLWWLWLWLLWWLWLWWLLWLLWLWLWLWWLLLLWWLWLLWLLLWLLLWWLWWLLLLLLWLLWWLWLLLLWWWLWLWWLWWLLLWWLWWWWWLWLWLLWLLWLLLLWLLLLWWLWWLLWWWWLLLLLLLLWWWLWLWLWWLWLWLLWWLWWLWWLLWWWLWLWWWLWWLWLLLLWWWLWLWWLLLLWLLLWWWLWLWLWLWWLLWWLWWLLLWLWLLWLLLWWWWWWWLLWLLWWLWWWWWWWWWLLLWWLLWLWWWWWLLLLWLWLLLWLWWLWLWLWWWLWLWWLWLLWLWWWLWLWWLLLLLWLWWWLLWLWLWLLLWLLLWLLWWWLWWLLLWWLWWWLWLLWWLLWWWLWWLWWLLWLLLLLLWLLWLWLWWLLLLWWWLWWWWWLLWWWLWLWLLWLWWWLLWWLLLLWWLWWLWWLLLWWLWLLWLWLWLWWWWLLLWLWWWLLWWLWWWLLWLLLWLLWLWWLWWWWLLLLWLWWLWWWLWLWWWLWLWLLWWWLLLLWWWLLLLLWLWLWWLWWLWWLWWLWLLWLWLLLWLWWWLLLLWWLLWLLWWLWWLLLLLWWWLWLWLWWWLLWLLWLLLLLWWLWWLWWWWLWWWWWWWWWLWWWLWWWWWWLLWWWWLWWLLLWLWLWWLLLLWLWLWWLWLLWLWWWLLLWLLLLLWLWLLWLWLLWWWWWWLLWWLWLLWLWWWLWWWLWWLLWWLWLLLLLWLLWLLLWWLWLLLLWWLLWLLLWLWLLLLWWLLLLWLWWWWLWLWLWWWLWLWWLWWWLLLWLLLLLWWLLWWLLLWWLLWWWLWLWLWLWLWWLLWWWWWWLLWLLLWWLLWWWWWLWWLLLWWLLLWWLWLWLWWWWLLWLWLLWWLLWWW",
+          "late": [],
+          "checks": [
+            {
+              "clock": {
+                "decisions": 44244,
+                "medianMs": 31.565,
+                "p95Ms": 41.846,
+                "maxMs": 66.299,
+                "overBudget": 0
+              },
+              "effort": {
+                "forced": 742,
+                "searched": 42478,
+                "visits": 130492416,
+                "preview": 1024
+              },
+              "requests": 43220,
+              "hiddenChecks": 435,
+              "typeChecks": 247077,
+              "boostChecks": 2040
+            },
+            {
+              "clock": {
+                "decisions": 44383,
+                "medianMs": 22.919,
+                "p95Ms": 26.943,
+                "maxMs": 49.059,
+                "overBudget": 0
+              },
+              "effort": {
+                "forced": 786,
+                "searched": 42573,
+                "visits": 130784256,
+                "preview": 1024
+              },
+              "requests": 43359,
+              "hiddenChecks": 435,
+              "typeChecks": 247746,
+              "boostChecks": 2031
+            }
+          ],
+          "fallback": 0,
+          "unavailable": 0,
+          "verified": 1024,
+          "messages": 432213,
+          "simulations": [
+            3072,
+            3072
+          ],
+          "stats": {
+            "games": 1024,
+            "wins": 518,
+            "ties": 0,
+            "losses": 506,
+            "score": 0.505859,
+            "margin": 0.011719,
+            "score95": [
+              0.478516,
+              0.53418
+            ],
+            "margin95": [
+              -0.042969,
+              0.068359
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "aheadPairs": 107,
+            "evenPairs": 304,
+            "behindPairs": 101
+          },
+          "boundary": {
+            "games": 1024,
+            "wins": 518,
+            "ties": 0,
+            "losses": 506,
+            "score": 0.505859,
+            "margin": 0.011719,
+            "score95": [
+              0.478516,
+              0.53418
+            ],
+            "margin95": [
+              -0.042969,
+              0.068359
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "aheadPairs": 107,
+            "evenPairs": 304,
+            "behindPairs": 101
+          },
+          "files": [
+            "a005d79eade5ba84f472e1a9c004939f7eb8a2acc2978375531388f77439e14b",
+            "d62443b03038fb9d069f5a63f46f5b76aed2795594ffe1b9ac7f18f73f2c6d3a",
+            "aeb85ec2968e3f094d0295dc2cda87338a852b838b0ce657fa78b24ecfe3f335"
+          ],
+          "brier": 0.15784840714146833,
+          "forecasts": 1024
+        },
+        "pooled": {
+          "orderedLegs": "WLWWLWLLLLLWLWLWWWLWLLLWWLLWWLLWWWWWWLLWLWWLWWWWWLLWLWWLLWWLWLLWLWWLLLWLLLLWWLLLLWLWLWWLLWLWWLLWWLWWLWLLLWLWLLLLWLLLWLWLWLWLWLWLWWWLLWWWLLWLWLWLWWWWWLWWWLLWWWWLLWWLWLWLLWWLLWWWLLWLWLLWWWLWLLWWLWWLLLLWLLWWWWWWWLLWLWLLWWWLLWWLLWWWWLWWWLWWWLWLWWLLWLWWWLLLWLWLWLLLWLWWWWWWWLWLLWWLWLWLLLWLWLWLWLLLWWWLLWWLWLWLLLLLLWLWWWLWWLLWWWLWLWLWWLWWWWLLWLWWWLLWLWWLWLWWLWLWWLLWLLLLLLWLLWLLLWWWLLLWWLWLWWWLWWWWWWLWWWWLWWWWWLLLWLLWWWWWWLLLLWLLWLLLWLWLLWWWLWLWLWLWLWWLWLLWWWWWLLWLWLLWWWWWWLLWLWLWWLLWWLLWWLWWWLWWLWLWWLWLWLWWLWLLLWWWWWWLWLLLWWLLWWLLLWLWWWWWWLWLLWLLLWWWWWWLWWLLLWLWLWLWWWWWWLLWLWWWWLLLLLWLLLLLLLLWWLWLLWLLLLWWLWLWWLLWLWLWWLWWWLWLLWLWWLWLWWLWLLWLLLWWWLLWLWWLWWWWLLLWLLWWLWWWLLWLLWLLLWWLWWLWLLWLLLLLWWWLLLLLLLWLLWWLLWLWLLWLLLWLLWLLWWLWWLWWWLWLLLWWWWLLLLLWLWWLLLLLLLWWWWLWWWWWWWWWLWWLWWLWWWLLLWLWLWLLLLLWWWLWLWLWWLLLLWLWLLLWLWWLWLLWWLLWWWLLWWWLWWWWWWLLWLWWLWLLWLLWLWWLWWLLWWLWWWWLLWWLLWLLLLWLLLLWWLWWLWLWWLWLLLWLLLWWWWWLLWLLWWLWLWLWLLWWLLWWWWLLWWWLLWWWLLLWWWLWWLWWWWWLWWLWWLLWLLLWWLWWWWLWWLLWWWWWWLWLLWLWLLLLWLWWWWLLWLLWWWLWLWWWWWWL",
+          "late": [],
+          "checks": [
+            {
+              "clock": {
+                "decisions": 44518,
+                "medianMs": 31.487,
+                "p95Ms": 41.861,
+                "maxMs": 56.218,
+                "overBudget": 0
+              },
+              "effort": {
+                "forced": 738,
+                "searched": 42756,
+                "visits": 131346432,
+                "preview": 1024
+              },
+              "requests": 43494,
+              "hiddenChecks": 406,
+              "typeChecks": 248844,
+              "boostChecks": 2076
+            },
+            {
+              "clock": {
+                "decisions": 44656,
+                "medianMs": 22.924,
+                "p95Ms": 26.856,
+                "maxMs": 44.148,
+                "overBudget": 0
+              },
+              "effort": {
+                "forced": 840,
+                "searched": 42792,
+                "visits": 131457024,
+                "preview": 1024
+              },
+              "requests": 43632,
+              "hiddenChecks": 406,
+              "typeChecks": 249204,
+              "boostChecks": 2060
+            }
+          ],
+          "fallback": 0,
+          "unavailable": 0,
+          "verified": 1024,
+          "messages": 435526,
+          "simulations": [
+            3072,
+            3072
+          ],
+          "stats": {
+            "games": 1024,
+            "wins": 540,
+            "ties": 0,
+            "losses": 484,
+            "score": 0.527344,
+            "margin": 0.054688,
+            "score95": [
+              0.5,
+              0.554688
+            ],
+            "margin95": [
+              0,
+              0.109375
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "aheadPairs": 119,
+            "evenPairs": 302,
+            "behindPairs": 91
+          },
+          "boundary": {
+            "games": 1024,
+            "wins": 540,
+            "ties": 0,
+            "losses": 484,
+            "score": 0.527344,
+            "margin": 0.054688,
+            "score95": [
+              0.5,
+              0.554688
+            ],
+            "margin95": [
+              0,
+              0.109375
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "aheadPairs": 119,
+            "evenPairs": 302,
+            "behindPairs": 91
+          },
+          "files": [
+            "a005d79eade5ba84f472e1a9c004939f7eb8a2acc2978375531388f77439e14b",
+            "d62443b03038fb9d069f5a63f46f5b76aed2795594ffe1b9ac7f18f73f2c6d3a",
+            "e26eddc82f0f65e15c71b317cedb2e8014cb2a6632a983a9f987b8cf8c2bd0bd"
+          ],
+          "brier": 0.15563005863349139,
+          "forecasts": 1024
+        },
+        "effort": {
+          "orderedLegs": "WLLWLWLLWLWLWLLWLWLWWWWLLWWLWLLLLLLWLWLLLWWLWWLLLWLWWLWLLWWLWLWLLWWLWWWLLWLWWWWLWLLLLWWLLWLWWLWWWLWLWLWLWLLWLWLWWLLLWLWLLLWWWLWLLWWLLLWLLWLLWLWLLWWWLWWWWLLLLWWLLWWLWLWLLWWLLLWWLWWLLWLWLLWLLWWWLWLLWLWWLLLWWWLWWLLWWWWWWLWLLWWLLWWLLLLLLWWWLLLLLLWLWLLLLWLWWLLLWWLWWLWLLWWWWWLWLWWLWLLWWLWWWLLWWLLWWWLLLLWLWLWLWLWLLWLLLWLWWLWLLWWLWLLWWWLWLWLWWWLWWLLWLWWWWLWWWWLWLWLLLWWWWWWLWLLWLWLWWWWWWLLLLWWLLWWLWLLWWLWLWWWLLWWWWWLWLLWLWLLLWLLWWLLWWLWWWWWWLWLWLWWWWWWLWLLWLWWWWLLLLLWWWLLWWLLWLWLLLWWLLLWLWWLLWLWWWWLWWLLLWLWLLWLWLWWWWWWLWLWLWLWLLLLWWLLLWWWLWLWWLWWWWLWLWWLLLLLWWLWLLWWLWLLLWLLWWWWLLLWWWLWLLWWWLWWLLLWLLWLWWWWLLLWWLWLWWWLWLLLWLWWLLWWLLWWLLWLWWWWLLWLWWWLWLLLWLLLLLLWLWWWLLWLLWLWLLWLWLLWLLWLWLWWLLLLWWWWLLWLWWWWLLWLLLWLWWWWLLLLWLWLWLLWWWLWLLLWWLWWLLLWLWWLWLWLLWLWLLLLLLLWLLLLWWWLWLWWLWLLWLWLLLWLWLWWLLWWLLWLWLLWWWLLWWWLWLWLWLWLLWLLWLWLLWWWWLWWWLWWLLWWLWLLWLWWWWLLWLWLLLWWWWLWLWWLLLWWWLWLWLWLWWLLWLLWLWWWWWWWLWLWWWWWLLWLLLWLWLWLLLWLWWLLWWWLLLWWLLLWLLWWWWWLLWLLWLWWWLWWLLLLWWWLWLWLLLLLWWLWLWWWWLLWWWLWLWLWLWWLWLWWWWLWWWWLWLWWWLWWLLWWW",
+          "late": [],
+          "checks": [
+            {
+              "clock": {
+                "decisions": 44404,
+                "medianMs": 98.319,
+                "p95Ms": 116.232,
+                "maxMs": 176.017,
+                "overBudget": 0
+              },
+              "effort": {
+                "forced": 783,
+                "searched": 42597,
+                "visits": 523431936,
+                "preview": 1024
+              },
+              "requests": 43380,
+              "hiddenChecks": 416,
+              "typeChecks": 247839,
+              "boostChecks": 2176
+            },
+            {
+              "clock": {
+                "decisions": 44406,
+                "medianMs": 46.941,
+                "p95Ms": 55.329,
+                "maxMs": 77.978,
+                "overBudget": 0
+              },
+              "effort": {
+                "forced": 799,
+                "searched": 42583,
+                "visits": 261629952,
+                "preview": 1024
+              },
+              "requests": 43382,
+              "hiddenChecks": 416,
+              "typeChecks": 247584,
+              "boostChecks": 2210
+            }
+          ],
+          "fallback": 0,
+          "unavailable": 0,
+          "verified": 1024,
+          "messages": 432529,
+          "simulations": [
+            12288,
+            6144
+          ],
+          "stats": {
+            "games": 1024,
+            "wins": 527,
+            "ties": 0,
+            "losses": 497,
+            "score": 0.514648,
+            "margin": 0.029297,
+            "score95": [
+              0.489258,
+              0.540039
+            ],
+            "margin95": [
+              -0.021484,
+              0.080078
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "aheadPairs": 92,
+            "evenPairs": 343,
+            "behindPairs": 77
+          },
+          "boundary": {
+            "games": 1024,
+            "wins": 527,
+            "ties": 0,
+            "losses": 497,
+            "score": 0.514648,
+            "margin": 0.029297,
+            "score95": [
+              0.489258,
+              0.540039
+            ],
+            "margin95": [
+              -0.021484,
+              0.080078
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "aheadPairs": 92,
+            "evenPairs": 343,
+            "behindPairs": 77
+          },
+          "files": [
+            "a005d79eade5ba84f472e1a9c004939f7eb8a2acc2978375531388f77439e14b",
+            "d62443b03038fb9d069f5a63f46f5b76aed2795594ffe1b9ac7f18f73f2c6d3a",
+            "422c81a3539be1cde65283dbaaf550e9e4cabd582f55c3be74ed18c0662a0dfd"
+          ],
+          "brier": 0.15717552700715182,
+          "forecasts": 1024
+        }
+      },
+      "results": {
+        "breadth-to-deliberate": {
+          "full": {
+            "pairs": 512,
+            "gamesPerVersion": 1024,
+            "before": 0.517578,
+            "after": 0.517578,
+            "delta": 0,
+            "delta95": [
+              -0.035156,
+              0.035156
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "improved": 179,
+            "worsened": 179,
+            "same": 666,
+            "improvedPairs": 129,
+            "worsenedPairs": 126,
+            "evenPairs": 257
+          },
+          "boundary": {
+            "pairs": 512,
+            "gamesPerVersion": 1024,
+            "before": 0.517578,
+            "after": 0.517578,
+            "delta": 0,
+            "delta95": [
+              -0.035156,
+              0.035156
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "improved": 179,
+            "worsened": 179,
+            "same": 666,
+            "improvedPairs": 129,
+            "worsenedPairs": 126,
+            "evenPairs": 257
+          }
+        },
+        "compact-to-deliberate": {
+          "full": {
+            "pairs": 512,
+            "gamesPerVersion": 1024,
+            "before": 0.529297,
+            "after": 0.517578,
+            "delta": -0.011719,
+            "delta95": [
+              -0.045898,
+              0.022461
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "improved": 172,
+            "worsened": 184,
+            "same": 668,
+            "improvedPairs": 121,
+            "worsenedPairs": 133,
+            "evenPairs": 258
+          },
+          "boundary": {
+            "pairs": 512,
+            "gamesPerVersion": 1024,
+            "before": 0.529297,
+            "after": 0.517578,
+            "delta": -0.011719,
+            "delta95": [
+              -0.045898,
+              0.022461
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "improved": 172,
+            "worsened": 184,
+            "same": 668,
+            "improvedPairs": 121,
+            "worsenedPairs": 133,
+            "evenPairs": 258
+          }
+        },
+        "compact-to-breadth": {
+          "full": {
+            "pairs": 512,
+            "gamesPerVersion": 1024,
+            "before": 0.529297,
+            "after": 0.517578,
+            "delta": -0.011719,
+            "delta95": [
+              -0.046875,
+              0.022461
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "improved": 158,
+            "worsened": 170,
+            "same": 696,
+            "improvedPairs": 112,
+            "worsenedPairs": 122,
+            "evenPairs": 278
+          },
+          "boundary": {
+            "pairs": 512,
+            "gamesPerVersion": 1024,
+            "before": 0.529297,
+            "after": 0.517578,
+            "delta": -0.011719,
+            "delta95": [
+              -0.046875,
+              0.022461
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "improved": 158,
+            "worsened": 170,
+            "same": 696,
+            "improvedPairs": 112,
+            "worsenedPairs": 122,
+            "evenPairs": 278
+          }
+        },
+        "breadth-to-hybrid": {
+          "full": {
+            "pairs": 512,
+            "gamesPerVersion": 1024,
+            "before": 0.517578,
+            "after": 0.535156,
+            "delta": 0.017578,
+            "delta95": [
+              -0.018555,
+              0.052734
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "improved": 192,
+            "worsened": 174,
+            "same": 658,
+            "improvedPairs": 129,
+            "worsenedPairs": 120,
+            "evenPairs": 263
+          },
+          "boundary": {
+            "pairs": 512,
+            "gamesPerVersion": 1024,
+            "before": 0.517578,
+            "after": 0.535156,
+            "delta": 0.017578,
+            "delta95": [
+              -0.018555,
+              0.052734
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "improved": 192,
+            "worsened": 174,
+            "same": 658,
+            "improvedPairs": 129,
+            "worsenedPairs": 120,
+            "evenPairs": 263
+          }
+        },
+        "deliberate-to-hybrid": {
+          "full": {
+            "pairs": 512,
+            "gamesPerVersion": 1024,
+            "before": 0.517578,
+            "after": 0.535156,
+            "delta": 0.017578,
+            "delta95": [
+              -0.018555,
+              0.053711
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "improved": 196,
+            "worsened": 178,
+            "same": 650,
+            "improvedPairs": 139,
+            "worsenedPairs": 134,
+            "evenPairs": 239
+          },
+          "boundary": {
+            "pairs": 512,
+            "gamesPerVersion": 1024,
+            "before": 0.517578,
+            "after": 0.535156,
+            "delta": 0.017578,
+            "delta95": [
+              -0.018555,
+              0.053711
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "improved": 196,
+            "worsened": 178,
+            "same": 650,
+            "improvedPairs": 139,
+            "worsenedPairs": 134,
+            "evenPairs": 239
+          }
+        },
+        "historical-to-pooled": {
+          "full": {
+            "pairs": 512,
+            "gamesPerVersion": 1024,
+            "before": 0.505859,
+            "after": 0.527344,
+            "delta": 0.021484,
+            "delta95": [
+              -0.015625,
+              0.056641
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "improved": 193,
+            "worsened": 171,
+            "same": 660,
+            "improvedPairs": 134,
+            "worsenedPairs": 118,
+            "evenPairs": 260
+          },
+          "boundary": {
+            "pairs": 512,
+            "gamesPerVersion": 1024,
+            "before": 0.505859,
+            "after": 0.527344,
+            "delta": 0.021484,
+            "delta95": [
+              -0.015625,
+              0.056641
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "improved": 193,
+            "worsened": 171,
+            "same": 660,
+            "improvedPairs": 134,
+            "worsenedPairs": 118,
+            "evenPairs": 260
+          }
+        },
+        "hybrid-to-pooled": {
+          "full": {
+            "pairs": 512,
+            "gamesPerVersion": 1024,
+            "before": 0.535156,
+            "after": 0.527344,
+            "delta": -0.007813,
+            "delta95": [
+              -0.043945,
+              0.027344
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "improved": 171,
+            "worsened": 179,
+            "same": 674,
+            "improvedPairs": 124,
+            "worsenedPairs": 129,
+            "evenPairs": 259
+          },
+          "boundary": {
+            "pairs": 512,
+            "gamesPerVersion": 1024,
+            "before": 0.535156,
+            "after": 0.527344,
+            "delta": -0.007813,
+            "delta95": [
+              -0.043945,
+              0.027344
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "improved": 171,
+            "worsened": 179,
+            "same": 674,
+            "improvedPairs": 124,
+            "worsenedPairs": 129,
+            "evenPairs": 259
+          }
+        },
+        "control-to-prior": {
+          "full": {
+            "pairs": 512,
+            "gamesPerVersion": 1024,
+            "before": 0.5,
+            "after": 0.539063,
+            "delta": 0.039063,
+            "delta95": [
+              0.011719,
+              0.066406
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "improved": 209,
+            "worsened": 169,
+            "same": 646,
+            "improvedPairs": 120,
+            "worsenedPairs": 80,
+            "evenPairs": 312
+          },
+          "boundary": {
+            "pairs": 512,
+            "gamesPerVersion": 1024,
+            "before": 0.5,
+            "after": 0.539063,
+            "delta": 0.039063,
+            "delta95": [
+              0.011719,
+              0.066406
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "improved": 209,
+            "worsened": 169,
+            "same": 646,
+            "improvedPairs": 120,
+            "worsenedPairs": 80,
+            "evenPairs": 312
+          }
+        },
+        "control-to-effort": {
+          "full": {
+            "pairs": 512,
+            "gamesPerVersion": 1024,
+            "before": 0.5,
+            "after": 0.514648,
+            "delta": 0.014648,
+            "delta95": [
+              -0.010742,
+              0.040039
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "improved": 206,
+            "worsened": 191,
+            "same": 627,
+            "improvedPairs": 92,
+            "worsenedPairs": 77,
+            "evenPairs": 343
+          },
+          "boundary": {
+            "pairs": 512,
+            "gamesPerVersion": 1024,
+            "before": 0.5,
+            "after": 0.514648,
+            "delta": 0.014648,
+            "delta95": [
+              -0.010742,
+              0.040039
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "improved": 206,
+            "worsened": 191,
+            "same": 627,
+            "improvedPairs": 92,
+            "worsenedPairs": 77,
+            "evenPairs": 343
+          }
+        },
+        "prior-to-compact": {
+          "full": {
+            "pairs": 512,
+            "gamesPerVersion": 1024,
+            "before": 0.539063,
+            "after": 0.529297,
+            "delta": -0.009766,
+            "delta95": [
+              -0.045898,
+              0.026367
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "improved": 174,
+            "worsened": 184,
+            "same": 666,
+            "improvedPairs": 117,
+            "worsenedPairs": 127,
+            "evenPairs": 268
+          },
+          "boundary": {
+            "pairs": 512,
+            "gamesPerVersion": 1024,
+            "before": 0.539063,
+            "after": 0.529297,
+            "delta": -0.009766,
+            "delta95": [
+              -0.045898,
+              0.026367
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "improved": 174,
+            "worsened": 184,
+            "same": 666,
+            "improvedPairs": 117,
+            "worsenedPairs": 127,
+            "evenPairs": 268
+          }
+        },
+        "prior-to-breadth": {
+          "full": {
+            "pairs": 512,
+            "gamesPerVersion": 1024,
+            "before": 0.539063,
+            "after": 0.517578,
+            "delta": -0.021484,
+            "delta95": [
+              -0.05957,
+              0.015625
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "improved": 181,
+            "worsened": 203,
+            "same": 640,
+            "improvedPairs": 117,
+            "worsenedPairs": 137,
+            "evenPairs": 258
+          },
+          "boundary": {
+            "pairs": 512,
+            "gamesPerVersion": 1024,
+            "before": 0.539063,
+            "after": 0.517578,
+            "delta": -0.021484,
+            "delta95": [
+              -0.05957,
+              0.015625
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "improved": 181,
+            "worsened": 203,
+            "same": 640,
+            "improvedPairs": 117,
+            "worsenedPairs": 137,
+            "evenPairs": 258
+          }
+        },
+        "prior-to-deliberate": {
+          "full": {
+            "pairs": 512,
+            "gamesPerVersion": 1024,
+            "before": 0.539063,
+            "after": 0.517578,
+            "delta": -0.021484,
+            "delta95": [
+              -0.058594,
+              0.014648
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "improved": 172,
+            "worsened": 194,
+            "same": 658,
+            "improvedPairs": 123,
+            "worsenedPairs": 144,
+            "evenPairs": 245
+          },
+          "boundary": {
+            "pairs": 512,
+            "gamesPerVersion": 1024,
+            "before": 0.539063,
+            "after": 0.517578,
+            "delta": -0.021484,
+            "delta95": [
+              -0.058594,
+              0.014648
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "improved": 172,
+            "worsened": 194,
+            "same": 658,
+            "improvedPairs": 123,
+            "worsenedPairs": 144,
+            "evenPairs": 245
+          }
+        },
+        "prior-to-hybrid": {
+          "full": {
+            "pairs": 512,
+            "gamesPerVersion": 1024,
+            "before": 0.539063,
+            "after": 0.535156,
+            "delta": -0.003906,
+            "delta95": [
+              -0.039063,
+              0.03125
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "improved": 183,
+            "worsened": 187,
+            "same": 654,
+            "improvedPairs": 122,
+            "worsenedPairs": 124,
+            "evenPairs": 266
+          },
+          "boundary": {
+            "pairs": 512,
+            "gamesPerVersion": 1024,
+            "before": 0.539063,
+            "after": 0.535156,
+            "delta": -0.003906,
+            "delta95": [
+              -0.039063,
+              0.03125
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "improved": 183,
+            "worsened": 187,
+            "same": 654,
+            "improvedPairs": 122,
+            "worsenedPairs": 124,
+            "evenPairs": 266
+          }
+        },
+        "prior-to-historical": {
+          "full": {
+            "pairs": 512,
+            "gamesPerVersion": 1024,
+            "before": 0.539063,
+            "after": 0.505859,
+            "delta": -0.033203,
+            "delta95": [
+              -0.068359,
+              0.001953
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "improved": 151,
+            "worsened": 185,
+            "same": 688,
+            "improvedPairs": 106,
+            "worsenedPairs": 139,
+            "evenPairs": 267
+          },
+          "boundary": {
+            "pairs": 512,
+            "gamesPerVersion": 1024,
+            "before": 0.539063,
+            "after": 0.505859,
+            "delta": -0.033203,
+            "delta95": [
+              -0.068359,
+              0.001953
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "improved": 151,
+            "worsened": 185,
+            "same": 688,
+            "improvedPairs": 106,
+            "worsenedPairs": 139,
+            "evenPairs": 267
+          }
+        },
+        "prior-to-pooled": {
+          "full": {
+            "pairs": 512,
+            "gamesPerVersion": 1024,
+            "before": 0.539063,
+            "after": 0.527344,
+            "delta": -0.011719,
+            "delta95": [
+              -0.047852,
+              0.022461
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "improved": 169,
+            "worsened": 181,
+            "same": 674,
+            "improvedPairs": 127,
+            "worsenedPairs": 137,
+            "evenPairs": 248
+          },
+          "boundary": {
+            "pairs": 512,
+            "gamesPerVersion": 1024,
+            "before": 0.539063,
+            "after": 0.527344,
+            "delta": -0.011719,
+            "delta95": [
+              -0.047852,
+              0.022461
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "improved": 169,
+            "worsened": 181,
+            "same": 674,
+            "improvedPairs": 127,
+            "worsenedPairs": 137,
+            "evenPairs": 248
+          }
+        }
+      }
+    }
+  },
+  "eligibility": {
+    "panels": [
+      {
+        "id": "ordinary",
+        "raw": 0.55957,
+        "strict": 0.55957,
+        "difference": {
+          "pairs": 512,
+          "gamesPerVersion": 1024,
+          "before": 0.53125,
+          "after": 0.55957,
+          "delta": 0.02832,
+          "delta95": [
+            -0.008789,
+            0.066406
+          ],
+          "replicates": 10000,
+          "degenerate": false,
+          "improved": 200,
+          "worsened": 171,
+          "same": 653,
+          "improvedPairs": 137,
+          "worsenedPairs": 124,
+          "evenPairs": 251
+        },
+        "stressed": {
+          "pairs": 512,
+          "gamesPerVersion": 1024,
+          "before": 0.53125,
+          "after": 0.55957,
+          "delta": 0.02832,
+          "delta95": [
+            -0.008789,
+            0.066406
+          ],
+          "replicates": 10000,
+          "degenerate": false,
+          "improved": 200,
+          "worsened": 171,
+          "same": 653,
+          "improvedPairs": 137,
+          "worsenedPairs": 124,
+          "evenPairs": 251
+        }
+      },
+      {
+        "id": "guests",
+        "raw": 0.527344,
+        "strict": 0.527344,
+        "difference": {
+          "pairs": 512,
+          "gamesPerVersion": 1024,
+          "before": 0.539063,
+          "after": 0.527344,
+          "delta": -0.011719,
+          "delta95": [
+            -0.047852,
+            0.022461
+          ],
+          "replicates": 10000,
+          "degenerate": false,
+          "improved": 169,
+          "worsened": 181,
+          "same": 674,
+          "improvedPairs": 127,
+          "worsenedPairs": 137,
+          "evenPairs": 248
+        },
+        "stressed": {
+          "pairs": 512,
+          "gamesPerVersion": 1024,
+          "before": 0.539063,
+          "after": 0.527344,
+          "delta": -0.011719,
+          "delta95": [
+            -0.047852,
+            0.022461
+          ],
+          "replicates": 10000,
+          "degenerate": false,
+          "improved": 169,
+          "worsened": 181,
+          "same": 674,
+          "improvedPairs": 127,
+          "worsenedPairs": 137,
+          "evenPairs": 248
+        }
+      }
+    ],
+    "both": true,
+    "mean": 0.0083005,
+    "sensitivity": 0.0083005,
+    "permitted": true
+  }
+}

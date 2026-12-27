@@ -57,6 +57,10 @@ In [Gen 9 OU](benchmarks/stage-6/#search-after-ou-preview), search won **1,773 o
 
 [Training quality and search depth](docs/ou-teacher.md#does-extra-search-make-better-training-data) compares fewer deeply searched games with a wider range of matchups. On 767 unseen local games, extra depth alone gave no clear advantage. Combining screened games from distinct matchups improved outcome prediction. That measure alone cannot establish better play.
 
+**[Does it win more often?](docs/ou-teacher-play.md)** At similar training search cost, 4,092 ordinary games produced a 56.49% score against guided search on extended teams. The model trained on 2,044 deeply searched games scored 50.98%. On mixed teams, both scored 51.76%. Each figure covers 512 matchups played in both seats. These development results leave the default unchanged.
+
+**[Equal-clock check](docs/ou-teacher-direct.md)** · The 8,188-game model **cleared both direct blocks** with scores of 53.700% and 53.400% against the guided player at 50 ms. The result permits a separate regression study. Assess longer clocks, the independent opponents and every unresolved failure before any change to the default.
+
 The [OU reasoning experiment](benchmarks/research/reasoning/) tests mixed strategies, opponent forecasts, win conditions and replay alternatives. The control led in several local screens. The prototype remains off by default. No training volume, lineup changes or diagnostic games count as evidence of better decisions.
 
 The [experiment register](benchmarks/research/) links to each branch and its local test. It covers transformer policies, simultaneous search, opponent modeling, hidden sets, Tera timing, unusual EV spreads, population training, learned dynamics and team building. The checkpoints in the first comparison account for **1,413,731 local training games**, including 590 cut short at the turn limit. The shared starting run counts once. A candidate needs two independently positive 1,000-pair comparisons and a regression review before release.
@@ -66,6 +70,7 @@ The [experiment register](benchmarks/research/) links to each branch and its loc
 ## How it works
 
 - **Local training data** can come from complete, fixed-budget OU games. TypeScript checks the legal menu at every step, a separate Rust observer checks battle outcomes and public events, and PyTorch trains the optional evaluator. The [reproduction guide](docs/ou-teacher.md#run-the-local-study) includes checksums, restart rules and result checks.
+- **Training checkpoints** include AdamW moments, optimizer steps and input digests. The depth study used PyTorch on Apple’s Metal Performance Shaders backend. The playing tests used one CPU thread per player. The [comparison tests](test/teacher-play.test.ts) rebuild every score and paired interval from the published seat outcomes.
 
 - **TypeScript and Node.js** run the pinned Showdown simulator, split private messages between players, enforce legal choices and verify replays. No account is required.
 - **Rust and Rayon** sample plausible teams and explore simultaneous decisions through a pinned Pikapro build. The Monte Carlo search tests both sides' moves, switches and Tera options under different damage rolls, then combines results across hidden teams. The [search guide](docs/search.md) covers the algorithm, build, time controls and debugging.
@@ -74,7 +79,7 @@ The [experiment register](benchmarks/research/) links to each branch and its loc
 
 ### Limitations
 
-Self-play labels inherit the players’ strategic mistakes. Quality checks detect corrupt or incomplete examples and some repetitive play. They cannot certify that every choice was good. Controlled local wins do not predict a ladder rank.
+Self-play labels inherit the players’ strategic mistakes. Quality checks detect corrupt or incomplete examples and some repetitive play. They cannot certify that every choice was good. Controlled local wins do not predict a ladder rank. Teams, initialization, the opponent and the decision budget can change which training approach looks strongest. The two team pools are reported separately.
 
 Guided OU search uses observed turns to adjust opponent forecasts and spends more time on promising replies. Its hidden sets can miss rare combinations. Deeper simulations may assume too much information about the opposing set. The percentages are estimates and show [calibration error](docs/ou-guided-field.md).
 
