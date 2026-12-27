@@ -31,7 +31,7 @@ npm ci
 npm test
 npm run engine:build
 npm run engine:test
-npm run mac:build -- --current --out runs/mac --search engine/target/release/search --hybrid engine/target/release/hybrid
+npm run mac:build -- --out runs/mac --search engine/target/release/search --hybrid engine/target/release/hybrid
 ```
 
 To check the installer in an isolated temporary home, run `node scripts/check-install.mjs runs/mac`. Append the path to an earlier ZIP to exercise upgrade and recovery. This never opens the app or registers a browser.
@@ -40,7 +40,7 @@ On macOS, [Brave looks for native helpers in Chrome's folder](https://github.com
 
 Firefox uses [Mozilla's native messaging protocol](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/Native_messaging) and a [separate registration directory](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/Native_manifests#macos). Its add-on ID is `battle-studio@gavincouch.local`. Use the Firefox manifest for Firefox and the Extension folder for the other browsers. Both builds request only active tab access, script injection and native messaging.
 
-The `--current` flag verifies the simulator and OU tables and dates the app's [data status](formats.md#keeping-rules-and-estimates-current). If you need an offline build after installing the dependencies, omit `--current`. The practice room then labels the data as an offline pin. AI calculations run on the Mac in both modes. Website battles still use Showdown’s own connection.
+This recipe builds the pinned app used for offline checks. Its Gen 9 OU hybrid selects guided search with set inference. The [separate upstream comparison](ou-guided-field.md) validates that configuration on the tested OU revision only. For a dated all-format check add `--current` after `--`. Changed upstream inputs can block that build. The `--current` flag verifies the simulator and OU tables and dates the app's [data status](formats.md#keeping-rules-and-estimates-current). If you need an offline build after installing the dependencies, omit `--current`. The practice room then labels the data as an offline pin. AI calculations run on the Mac in both modes. Website battles still use Showdown’s own connection.
 
 The build includes the [Gen 9 OU policy](ou-learning.md), the [Random Battle policy](learning.md) and a separate search binary for use if a model check fails. Each battle selects its policy automatically. Install Rust with Cargo and a C linker before building and adjust the binary paths if you set `CARGO_TARGET_DIR`. No Python installation or cloud AI service is needed to play. To build just the tactical player, omit the two engine steps and both binary flags. The tactical player makes the same calculation at each strength. The [format list](formats.md) shows which strategies are available in each ruleset.
 

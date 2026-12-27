@@ -1,0 +1,675 @@
+{
+  "developmentOnly": true,
+  "trainingCredit": 0,
+  "compare": {
+    "games": 96,
+    "eligible": 3025,
+    "common": 3020,
+    "differ": 402,
+    "failures": 0,
+    "metrics": [
+      "archivedForecast",
+      "controlAllocation",
+      "guidedPrior",
+      "guidedAllocation"
+    ],
+    "groups": [
+      "move",
+      "tera",
+      "switch"
+    ],
+    "totals": [
+      {
+        "n": 3020,
+        "brier": 0.39737256661769593,
+        "predicted": [
+          0.5357177963336717,
+          0.0978139221865958,
+          0.36646828147973254
+        ],
+        "actual": [
+          0.7748344370860927,
+          0.023509933774834436,
+          0.20165562913907284
+        ]
+      },
+      {
+        "n": 3020,
+        "brier": 0.258523219784364,
+        "predicted": [
+          0.68583984375,
+          0.07977545529801325,
+          0.23438470095198677
+        ],
+        "actual": [
+          0.7748344370860927,
+          0.023509933774834436,
+          0.20165562913907284
+        ]
+      },
+      {
+        "n": 3020,
+        "brier": 0.265246908546012,
+        "predicted": [
+          0.7407149117059063,
+          0.038462676231686845,
+          0.2208224120624062
+        ],
+        "actual": [
+          0.7748344370860927,
+          0.023509933774834436,
+          0.20165562913907284
+        ]
+      },
+      {
+        "n": 3020,
+        "brier": 0.22943437146824716,
+        "predicted": [
+          0.7656359944122516,
+          0.043208363514072846,
+          0.1911556420736755
+        ],
+        "actual": [
+          0.7748344370860927,
+          0.023509933774834436,
+          0.20165562913907284
+        ]
+      }
+    ]
+  },
+  "fixed": {
+    "games": 96,
+    "eligible": 4456,
+    "common": 4456,
+    "differ": 0,
+    "failures": 0
+  },
+  "time": {
+    "original": {
+      "n": 9,
+      "ms": 44.243500000000495,
+      "nodes": 0,
+      "startup": 9.03112499999952,
+      "late": 9,
+      "fallbacks": 9
+    },
+    "v4-paired": {
+      "n": 9,
+      "ms": 36.257666999999856,
+      "nodes": 3666,
+      "startup": 52.24579199999971,
+      "late": 0,
+      "fallbacks": 0
+    },
+    "v4-guided": {
+      "n": 9,
+      "ms": 38.44200000000001,
+      "nodes": 15166,
+      "startup": 83.51608299999862,
+      "late": 0,
+      "fallbacks": 0
+    }
+  },
+  "tests": [
+    {
+      "id": "recall1",
+      "flags": [
+        [
+          "--ou-recall",
+          "--focus-replies",
+          "--ou-beliefs"
+        ],
+        []
+      ],
+      "seed": 260110000,
+      "pool": "mixed",
+      "budgetMs": 25,
+      "workers": 20,
+      "wins": 146,
+      "losses": 142,
+      "ties": 0,
+      "unavailable": 0,
+      "score": 0.506944,
+      "score95": [
+        0.458333,
+        0.559028
+      ],
+      "verifiedReplays": 288,
+      "fallbacks": [
+        0,
+        0
+      ],
+      "over": [
+        20,
+        20
+      ],
+      "scores": "WW WW LW WW LL LW LW LW WL LW LW LW LW LL LW LW WL LL LW WW WL LW WL LW LL LW WL WL WL WL WL LL LL WW WL LW WL LW WL LW WL WL LL LL WW LW LW LL LW LW LW WL LW WL WW WL LL WL WW WW WW WW LW LW WW WL WW WL LW WW LL WL LW WW WW WW WL WW LL WL WL LW LL WL LW LW LW WL LW LL WL LW WL LL WL WW WL LW LW WW WW LL LL WW LL LW LL WW WL LW LW LL LW LW LL LL WL LW WL WL WW LW LL WW LL LW WL WL WL LW LW LL WW LW LW LL WW WL LL WW LW WL WL WW"
+    },
+    {
+      "id": "guided2",
+      "flags": [
+        [
+          "--ou-guided",
+          "--ou-beliefs"
+        ],
+        []
+      ],
+      "seed": 260110000,
+      "pool": "mixed",
+      "budgetMs": 25,
+      "workers": 20,
+      "wins": 162,
+      "losses": 126,
+      "ties": 0,
+      "unavailable": 0,
+      "score": 0.5625,
+      "score95": [
+        0.510417,
+        0.611111
+      ],
+      "verifiedReplays": 288,
+      "fallbacks": [
+        0,
+        0
+      ],
+      "over": [
+        0,
+        0
+      ],
+      "scores": "LL WW WW WW LW LW LW LW LW LW LW WW WL WL LL LW WW LL LL WW LL LW LW LW LW LL WW WW WL WW WL WW LW LL LL WL WW WW WL WL WL LW WL WL WW WW LW LW WL WW LW WL LW WL WL WW LW LW LL WW LW LW WL LW WW WL WL WL LW LL WL WW LW WL LL WW WL LW WW WL WL LL WW WW WW WW WW LW WW WL WL LW WL WW WL WL LL LW LW LL LW WL LW WW WL WW LL LW WL WW LW WL LW LW WL WL WL LW WL LL WW LW WL WW WW LL WL WL WL LW LW LL WW WW WW WL LW LL LW LW WW WL LW LL"
+    },
+    {
+      "id": "guided3",
+      "flags": [
+        [
+          "--ou-guided"
+        ],
+        []
+      ],
+      "seed": 260120000,
+      "pool": "mixed",
+      "budgetMs": 50,
+      "workers": 22,
+      "wins": 184,
+      "losses": 152,
+      "ties": 0,
+      "unavailable": 0,
+      "score": 0.547619,
+      "score95": [
+        0.502976,
+        0.595238
+      ],
+      "verifiedReplays": 336,
+      "fallbacks": [
+        0,
+        0
+      ],
+      "over": [
+        98,
+        81
+      ],
+      "scores": "WW LW WL LW WL WL WW WW LW WL WW WW LL WW LW LL LW LW LW LL WW LW WW LW WL LL LW LW WW WW LW WL LW WW WL LW LL LW WL WL LW LW WL LW WL WL LL LW WL LW WW LW WW WL WW LW LL WL LL WW LW WL WW WL LL LL LW WW WL LW LW WW LW LL LW WL WL WL LW LW LW WL LW LW LW LL LW WW WL WW WL LW LW LW LL LL LL LW WW WL WW WW LL LW WL LL LW LL LL LW WL LW WW WW WL LW LW WL WW WW LL LW LL LW LW LW WW LW WW WL WL WW WL LW WL WW WL WL WW WL WL LL WL LL WL WW WL WW WW WW LW WL LW WW WW WW WL LL LW WL WL WL LW WW LL LW WL WW"
+    },
+    {
+      "id": "diff3",
+      "flags": [
+        [
+          "--ou-guided",
+          "--ou-beliefs"
+        ],
+        [
+          "--focus-replies"
+        ]
+      ],
+      "seed": 260130000,
+      "pool": "mixed",
+      "budgetMs": 50,
+      "workers": 19,
+      "wins": 165,
+      "losses": 155,
+      "ties": 0,
+      "unavailable": 0,
+      "score": 0.515625,
+      "score95": [
+        0.465625,
+        0.565625
+      ],
+      "verifiedReplays": 320,
+      "fallbacks": [
+        0,
+        0
+      ],
+      "over": [
+        47,
+        46
+      ],
+      "scores": "LL LL WL WL LW WL LW LW WW LW LW LL WL LW LW LW LL WL WL LL LW LL LW WL WW WW LW WW LW WW WL WL LL LW WL LW LL WW LW WL WW WW WL WL WW LW LW LW LW LW WL WL WL WW WW WW WL WW LW WW LL LW LW LL WL LL WW LL WL WL WW LW WW LW WL WW LL LW LW WL WW WL WW WL WL LW LW LL LW WW WW WL LL LW LW WL WL LW WL LW LW WW LL LW WW LW WW WL WL WW LW WL WL WW WW LL LW WW LW LW LL LW LW LL WL WL LL LL LL WW LL LL WL WL LL WL LW LW LL WW WW WL LW WL WL WW LW LL LW LL LL LW LW WW LW LW WL LW WW LL"
+    }
+  ],
+  "screen": [
+    {
+      "style": "conventional",
+      "control": {
+        "seed": 251140000,
+        "pool": "extended",
+        "budgetMs": 40,
+        "workers": 5,
+        "wins": 6,
+        "losses": 6,
+        "ties": 0,
+        "unavailable": 0,
+        "score": 0.5,
+        "score95": [
+          0.5,
+          0.5
+        ],
+        "verifiedReplays": 12,
+        "fallbacks": [
+          0,
+          0
+        ],
+        "over": [
+          0,
+          1
+        ],
+        "scores": "WL WL LW LW LW WL"
+      },
+      "guided": {
+        "seed": 251140000,
+        "pool": "extended",
+        "budgetMs": 40,
+        "workers": 5,
+        "wins": 6,
+        "losses": 6,
+        "ties": 0,
+        "unavailable": 0,
+        "score": 0.5,
+        "score95": [
+          0.25,
+          0.75
+        ],
+        "verifiedReplays": 12,
+        "fallbacks": [
+          0,
+          0
+        ],
+        "over": [
+          10,
+          5
+        ],
+        "scores": "WL WL LW LW WW LL"
+      }
+    },
+    {
+      "style": "deceptive",
+      "control": {
+        "seed": 251141000,
+        "pool": "extended",
+        "budgetMs": 40,
+        "workers": 5,
+        "wins": 6,
+        "losses": 6,
+        "ties": 0,
+        "unavailable": 0,
+        "score": 0.5,
+        "score95": [
+          0.166667,
+          0.833333
+        ],
+        "verifiedReplays": 12,
+        "fallbacks": [
+          0,
+          0
+        ],
+        "over": [
+          0,
+          0
+        ],
+        "scores": "WW LW LW LL LL WW"
+      },
+      "guided": {
+        "seed": 251141000,
+        "pool": "extended",
+        "budgetMs": 40,
+        "workers": 5,
+        "wins": 9,
+        "losses": 3,
+        "ties": 0,
+        "unavailable": 0,
+        "score": 0.75,
+        "score95": [
+          0.583333,
+          0.916667
+        ],
+        "verifiedReplays": 12,
+        "fallbacks": [
+          0,
+          0
+        ],
+        "over": [
+          0,
+          8
+        ],
+        "scores": "WW LW WL WW WL WW"
+      }
+    },
+    {
+      "style": "noisy",
+      "control": {
+        "seed": 251142000,
+        "pool": "extended",
+        "budgetMs": 40,
+        "workers": 5,
+        "wins": 8,
+        "losses": 4,
+        "ties": 0,
+        "unavailable": 0,
+        "score": 0.666667,
+        "score95": [
+          0.5,
+          0.833333
+        ],
+        "verifiedReplays": 12,
+        "fallbacks": [
+          0,
+          0
+        ],
+        "over": [
+          0,
+          1
+        ],
+        "scores": "LW WL WW LW WL WW"
+      },
+      "guided": {
+        "seed": 251142000,
+        "pool": "extended",
+        "budgetMs": 40,
+        "workers": 5,
+        "wins": 8,
+        "losses": 4,
+        "ties": 0,
+        "unavailable": 0,
+        "score": 0.666667,
+        "score95": [
+          0.5,
+          0.833333
+        ],
+        "verifiedReplays": 12,
+        "fallbacks": [
+          0,
+          0
+        ],
+        "over": [
+          0,
+          5
+        ],
+        "scores": "WW WW LW LW WL LW"
+      }
+    },
+    {
+      "style": "desperate",
+      "control": {
+        "seed": 251143000,
+        "pool": "extended",
+        "budgetMs": 40,
+        "workers": 5,
+        "wins": 9,
+        "losses": 3,
+        "ties": 0,
+        "unavailable": 0,
+        "score": 0.75,
+        "score95": [
+          0.583333,
+          0.916667
+        ],
+        "verifiedReplays": 12,
+        "fallbacks": [
+          0,
+          0
+        ],
+        "over": [
+          0,
+          0
+        ],
+        "scores": "WW LW LW WW WW WL"
+      },
+      "guided": {
+        "seed": 251143000,
+        "pool": "extended",
+        "budgetMs": 40,
+        "workers": 5,
+        "wins": 5,
+        "losses": 7,
+        "ties": 0,
+        "unavailable": 0,
+        "score": 0.416667,
+        "score95": [
+          0.083333,
+          0.75
+        ],
+        "verifiedReplays": 12,
+        "fallbacks": [
+          0,
+          0
+        ],
+        "over": [
+          1,
+          7
+        ],
+        "scores": "LL WW LL WW WL LL"
+      }
+    },
+    {
+      "style": "adaptive",
+      "control": {
+        "seed": 251144000,
+        "pool": "extended",
+        "budgetMs": 40,
+        "workers": 5,
+        "wins": 7,
+        "losses": 5,
+        "ties": 0,
+        "unavailable": 0,
+        "score": 0.583333,
+        "score95": [
+          0.25,
+          0.916667
+        ],
+        "verifiedReplays": 12,
+        "fallbacks": [
+          0,
+          0
+        ],
+        "over": [
+          1,
+          0
+        ],
+        "scores": "LW LL LL WW WW WW"
+      },
+      "guided": {
+        "seed": 251144000,
+        "pool": "extended",
+        "budgetMs": 40,
+        "workers": 5,
+        "wins": 5,
+        "losses": 7,
+        "ties": 0,
+        "unavailable": 0,
+        "score": 0.416667,
+        "score95": [
+          0.166667,
+          0.666667
+        ],
+        "verifiedReplays": 12,
+        "fallbacks": [
+          0,
+          0
+        ],
+        "over": [
+          0,
+          1
+        ],
+        "scores": "LW WW LL LL LW WL"
+      }
+    },
+    {
+      "style": "stall",
+      "control": {
+        "seed": 251145000,
+        "pool": "extended",
+        "budgetMs": 40,
+        "workers": 5,
+        "wins": 7,
+        "losses": 5,
+        "ties": 0,
+        "unavailable": 0,
+        "score": 0.583333,
+        "score95": [
+          0.5,
+          0.75
+        ],
+        "verifiedReplays": 12,
+        "fallbacks": [
+          0,
+          0
+        ],
+        "over": [
+          0,
+          2
+        ],
+        "scores": "LW WL WL LW WW LW"
+      },
+      "guided": {
+        "seed": 251145000,
+        "pool": "extended",
+        "budgetMs": 40,
+        "workers": 5,
+        "wins": 7,
+        "losses": 5,
+        "ties": 0,
+        "unavailable": 0,
+        "score": 0.583333,
+        "score95": [
+          0.333333,
+          0.833333
+        ],
+        "verifiedReplays": 12,
+        "fallbacks": [
+          0,
+          0
+        ],
+        "over": [
+          1,
+          1
+        ],
+        "scores": "LW WL WL LL WW WW"
+      }
+    },
+    {
+      "style": "trap",
+      "control": {
+        "seed": 251146000,
+        "pool": "extended",
+        "budgetMs": 40,
+        "workers": 5,
+        "wins": 5,
+        "losses": 7,
+        "ties": 0,
+        "unavailable": 0,
+        "score": 0.416667,
+        "score95": [
+          0.166667,
+          0.666667
+        ],
+        "verifiedReplays": 12,
+        "fallbacks": [
+          0,
+          0
+        ],
+        "over": [
+          1,
+          2
+        ],
+        "scores": "LW WW LL WL LW LL"
+      },
+      "guided": {
+        "seed": 251146000,
+        "pool": "extended",
+        "budgetMs": 40,
+        "workers": 5,
+        "wins": 8,
+        "losses": 4,
+        "ties": 0,
+        "unavailable": 0,
+        "score": 0.666667,
+        "score95": [
+          0.5,
+          0.833333
+        ],
+        "verifiedReplays": 12,
+        "fallbacks": [
+          0,
+          0
+        ],
+        "over": [
+          0,
+          1
+        ],
+        "scores": "WW LW WL LW LW WW"
+      }
+    },
+    {
+      "style": "conservative",
+      "control": {
+        "seed": 251147000,
+        "pool": "extended",
+        "budgetMs": 40,
+        "workers": 5,
+        "wins": 9,
+        "losses": 3,
+        "ties": 0,
+        "unavailable": 0,
+        "score": 0.75,
+        "score95": [
+          0.583333,
+          0.916667
+        ],
+        "verifiedReplays": 12,
+        "fallbacks": [
+          0,
+          0
+        ],
+        "over": [
+          0,
+          4
+        ],
+        "scores": "WL LW LW WW WW WW"
+      },
+      "guided": {
+        "seed": 251147000,
+        "pool": "extended",
+        "budgetMs": 40,
+        "workers": 5,
+        "wins": 4,
+        "losses": 8,
+        "ties": 0,
+        "unavailable": 0,
+        "score": 0.333333,
+        "score95": [
+          0.166667,
+          0.5
+        ],
+        "verifiedReplays": 12,
+        "fallbacks": [
+          0,
+          0
+        ],
+        "over": [
+          0,
+          0
+        ],
+        "scores": "WL LL WL LL WL WL"
+      }
+    }
+  ]
+}

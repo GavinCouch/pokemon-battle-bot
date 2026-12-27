@@ -110,7 +110,7 @@ struct UsageBucket {
 // The usage table contains aggregate frequencies, not a measured joint
 // distribution. Its hypotheses are a fallback for species and clues the
 // Battle Factory sample cannot explain. Never use it for Random Battles.
-fn ou_usage() -> &'static [Option<Entry>] {
+pub(crate) fn ou_usage() -> &'static [Option<Entry>] {
     static USAGE: OnceLock<Vec<Option<Entry>>> = OnceLock::new();
     USAGE.get_or_init(|| {
         let bytes = include_bytes!("../../models/ou-usage.json.gz");
@@ -136,6 +136,32 @@ fn ou_usage() -> &'static [Option<Entry>] {
             });
         }
         entries
+    })
+}
+
+// A set's presence in a different format is not OU evidence. Use these
+// level-100 proposals only for an otherwise empty species bucket. A separate
+// pinned Showdown check validates each proposal before it can be enabled.
+pub fn reserve() -> &'static [Vec<(PokemonSet, u32)>] {
+    static TABLE: OnceLock<Vec<Vec<(PokemonSet, u32)>>> = OnceLock::new();
+    TABLE.get_or_init(|| {
+        let db = priors();
+        let mut rows = vec![Vec::new(); db.entries.len()];
+        let flags = include_str!("../ou-reserve.mask")
+            .lines()
+            .collect::<Vec<_>>();
+        assert_eq!(db.ids.len(), flags.len());
+        for (&id, mask) in db.ids.iter().zip(flags) {
+            let sets = &db.entries[id.index()].as_ref().unwrap().sets;
+            assert_eq!(sets.len(), mask.len());
+            for ((set, n), bit) in sets.iter().zip(mask.bytes()) {
+                if bit == b'1' {
+                    rows[id.index()]
+                        .push((set.clone().with_level(100).with_nature(Nature::Serious), *n));
+                }
+            }
+        }
+        rows
     })
 }
 
@@ -265,12 +291,27 @@ impl Evidence {
     // In that case relax the fewest clues, retaining all observed moves in
     // the live position. Never silently replace a fact with a prediction.
     pub fn candidates(&self) -> impl Iterator<Item = &'static (PokemonSet, u32)> + '_ {
-        let sets = self.bucket().map_or(&[][..], |e| &e.sets);
-        let best = if self.level == 0
-            && self.item.is_none()
-            && self.ability.is_none()
-            && self.tera.is_none()
-            && self.moves.iter().all(Option::is_none)
+        self.proposals(false)
+    }
+
+    pub(crate) fn proposals(
+        &self,
+        reserve_enabled: bool,
+    ) -> impl Iterator<Item = &'static (PokemonSet, u32)> + '_ {
+        let bucket = self.bucket();
+        let backup = reserve_enabled && self.ou && self.level == 100 && bucket.is_none();
+        let sets = if backup {
+            reserve()[self.species.index()].as_slice()
+        } else {
+            bucket.map_or(&[][..], |e| &e.sets)
+        };
+        // An out-of-format proposal must fit all revealed facts.
+        let best = if backup
+            || self.level == 0
+                && self.item.is_none()
+                && self.ability.is_none()
+                && self.tera.is_none()
+                && self.moves.iter().all(Option::is_none)
         {
             0
         } else {
@@ -350,6 +391,32 @@ mod tests {
             let entry = ou_priors().entries[id.index()].as_ref().unwrap();
             assert!(std::ptr::eq(proof.bucket().unwrap(), entry));
         }
+    }
+
+    #[test]
+    fn reserve_only_fills_empty_buckets_with_compatible_sets() {
+        let mut e = Evidence {
+            species: DEX.species_by_name("Mudsdale").unwrap(),
+            ou: true,
+            level: 100,
+            ..Default::default()
+        };
+        assert!(e.mode().is_none());
+        let (sample, _) = e.proposals(true).next().unwrap();
+        assert_eq!(sample.level, 100);
+        assert!(sample.moves.len() > 1);
+        e.moves[0] = DEX.move_by_name("Splash");
+        assert!(e.proposals(true).next().is_none());
+        let seen = Evidence {
+            species: DEX.species_by_name("Kingambit").unwrap(),
+            ou: true,
+            level: 100,
+            ..Default::default()
+        };
+        assert!(std::ptr::eq(
+            seen.mode().unwrap(),
+            &seen.proposals(true).next().unwrap().0
+        ));
     }
 
     #[test]

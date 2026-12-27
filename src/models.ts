@@ -43,19 +43,31 @@ export function hybridCommand(binary: string, dir = modelDir) {
     '--stratified', '--illusion', '--reply-weight', '0.72', '--focus-replies'];
 }
 
-// Use the dedicated OU actor. Transfer the separately evaluated leaf
-// network explicitly. Its header must still declare Random Battle.
-export function ouCommand(binary: string, dir = join(root, 'models')) {
+type NativePlayer = 'policy' | 'hybrid' | 'search';
+
+function nativeBinary(name: NativePlayer, platform = process.platform) {
+  const target = process.env.CARGO_TARGET_DIR || join(root, 'engine', 'target');
+  return join(target, 'release', name + (platform === 'win32' ? '.exe' : ''));
+}
+
+// Frozen OU control for paired comparisons and independent research flags.
+// The actor is OU-specific. Only the value network transfers from Random Battle.
+export function ouBaselineCommand(binary = nativeBinary('hybrid'), dir = join(root, 'models')) {
   return [binary, '--ou-transfer', '--ou-policy', checkpoint('ouPolicy', join(dir, 'ou')),
     '--value', checkpoint('value', join(dir, 'random')), '--stratified', '--reply-weight', '0.72'];
 }
 
-export function nativeCommand(name: 'policy' | 'hybrid' | 'search', format: string = FORMAT,
-    platform = process.platform) {
+export function guidedOUCommand(binary = nativeBinary('hybrid'), dir?: string) {
+  return [...ouBaselineCommand(binary, dir), '--ou-guided', '--ou-beliefs'];
+}
+
+// Both native and bundled selection use this one binding. Reproductions
+// name their exact variant so a default change cannot alter either arm.
+export const ouCommand = guidedOUCommand;
+
+export function nativeCommand(name: NativePlayer, format: string = FORMAT, platform = process.platform) {
   assert(format === FORMAT || format === 'gen9ou', 'Unsupported native format ' + format);
-  const target = process.env.CARGO_TARGET_DIR || join(root, 'engine', 'target');
-  const ext = platform === 'win32' ? '.exe' : '';
-  const binary = join(target, 'release', name + ext);
+  const binary = nativeBinary(name, platform);
   if (format === 'gen9ou' && name === 'hybrid') return ouCommand(binary);
   if (format === 'gen9ou' && name === 'policy') return [binary, checkpoint('ouPolicy'), '--ou'];
   if (name === 'policy') return [binary, checkpoint('standalone')];

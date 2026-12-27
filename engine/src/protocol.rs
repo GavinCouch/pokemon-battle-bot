@@ -152,6 +152,9 @@ fn run_inner(
                     .map_err(|e| e.to_string())?;
                     if format == "gen9ou" {
                         ou_priors();
+                        // Decode before ready. A newly seen form or item can require
+                        // the larger fallback table even late in a timed game.
+                        crate::priors::ou_usage();
                     } else {
                         priors();
                     }

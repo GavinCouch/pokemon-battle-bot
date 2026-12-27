@@ -1,0 +1,166 @@
+{
+  "baseline": "f7410d75d3703452d7533c0ccd8e4a8d42e43734",
+  "drawDigest": "f27fb08773904efd8d18c84f50c2061d377c31ee6a0b210f697dea8dce04ae90",
+  "summary": {
+    "format": "gen9ou",
+    "seed": 112010000,
+    "pool": "extended",
+    "pairs": 1000,
+    "budgetMs": 50,
+    "cpu": "Apple M3 Ultra",
+    "workers": 5,
+    "node": "v26.10.0",
+    "revision": "fffbaec21d70695badea6bdf6b6c2d2747c56954",
+    "verifiedReplays": 2000,
+    "turns": 75566,
+    "unavailable": 0,
+    "games": 2000,
+    "wins": 1131,
+    "ties": 0,
+    "losses": 869,
+    "score": 0.5655,
+    "margin": 0.131,
+    "score95": [
+      0.546,
+      0.585
+    ],
+    "margin95": [
+      0.092,
+      0.17
+    ],
+    "replicates": 10000,
+    "degenerate": false,
+    "aheadPairs": 270,
+    "evenPairs": 591,
+    "behindPairs": 139,
+    "playerA": {
+      "decisions": 87681,
+      "medianMs": 48.634,
+      "p95Ms": 60.861,
+      "maxMs": 208.983,
+      "overBudget": 30225,
+      "fallbacks": 0,
+      "nodes": 1145314380
+    },
+    "playerB": {
+      "decisions": 88379,
+      "medianMs": 48.632,
+      "p95Ms": 60.924,
+      "maxMs": 212.817,
+      "overBudget": 30501,
+      "fallbacks": 0,
+      "nodes": 1118935887
+    }
+  },
+  "checks": {
+    "publicEvents": 863642,
+    "mismatches": 0,
+    "requests": [
+      85681,
+      86379
+    ],
+    "duplicateInputSequences": [
+      112010807,
+      112010828
+    ],
+    "brier": 0.16597,
+    "predictionCount": 84376,
+    "seatDeltas": [
+      0.071,
+      0.06
+    ],
+    "minLeaveOut": 0.061111,
+    "rejections": 0,
+    "repeatedTeams": 0,
+    "exactOverlap": 0,
+    "speciesOverlap": 67,
+    "candidate": {
+      "games": 2000,
+      "requests": 85681,
+      "typeChecks": 490965,
+      "boostChecks": 5740,
+      "hiddenChecks": 387
+    },
+    "reference": {
+      "games": 2000,
+      "requests": 86379,
+      "typeChecks": 492816,
+      "boostChecks": 5715,
+      "hiddenChecks": 387
+    },
+    "sensitivity": {
+      "games": 1996,
+      "wins": 1129,
+      "ties": 0,
+      "losses": 867,
+      "score": 0.565631,
+      "margin": 0.131263,
+      "score95": [
+        0.546593,
+        0.58517
+      ],
+      "margin95": [
+        0.093186,
+        0.170341
+      ],
+      "replicates": 10000,
+      "degenerate": false,
+      "aheadPairs": 270,
+      "evenPairs": 589,
+      "behindPairs": 139
+    }
+  },
+  "scores": [
+    "LL LW WL WW WW WL WW LW LW LW LW WW WL WW LW WL WW LW WW LW WW LW LL WL WL",
+    "WW LW WL WL WL WW LW LL WL WL LL LL WW LL WL LW WL LW WL LW WL LW WL LW LW",
+    "WL WW WW LL WW WL LW WW LL WW WW WL WW LW LL WL LW LW LL WL WL WW WL WW WW",
+    "WL LW LW WL LL LL WW WL LW WW LW LL WL LL WW LL WL WW WW WW LL LW WL LW WW",
+    "WL LW LW WL LW LW WL WW WW LW WL LL WL WW WL WL WL WL LW WL WW LW LW WL LL",
+    "WW WL WL WL WL LL WL WW LL WL LW LW WL WW LW WL WL WL LW LL WL LW LW WL WL",
+    "WL LL LW WL WL WL WL LW LL WL WW WL WL LW LW WL WW WL LW LL LL LW WL WL WL",
+    "LW WW WL WL WW LW LW WL LW LL LL WW LW WL WL LW WL LL LW LL LW LW LW WL LW",
+    "WL WW LW WL WL WL LW WL LW WL WL LW LW LL LW WL LW WW WW WW WW WW WW WW LW",
+    "WL WL LW WL WW LW LW WW LL WL LW LW WL WL LW WW LW WW LW WW WW WL LL WW LL",
+    "WL WW WL WW WW LW LL WW WL LW LW WL LW LW WL WL WW LW WL WL WL LW LW LL WW",
+    "LL WW LW WL WW LW WL WL LW WL LL LL WW WL WW WL WL WL WL LW WW WW LL LW WW",
+    "WL LL LL LW LW WW WW LW WL LW LW WL LL WL LW WL WW LW WL WW WW WW WL LW WL",
+    "WL WL WW LL WL WW LW WW LW WW WW WW WL WW LW LW LL LL LW LW LW WW WW WW WW",
+    "WW WW LW LL WW WW WL WL WL WW WL LL LL WL LL LW LL WL LW WL WL WL LW LW LL",
+    "WL WW WL WL LL LL LW LW WW WL LW LL LW WL WW WL LL LL WL LW LW LW WW LL LW",
+    "WW WW WW LL WL LW WL LW WW WL WW LL WW LL LW LW WL LW LL LW WW WL WL LW WW",
+    "LW LW LW WL WW LW WL WL WW WL WL WL LW LL WW LW LW WW WL WW WW WL WW WL WW",
+    "LW LW WL WW LL WW WW WW WW LW WL LL LW WL WL LW LL LL LW LW WW WL LW WL WL",
+    "LL WL WL WW LW WW WW WW WL LW WW LW LL LW LW WL LW WL WW WW LW WW LW WW LW",
+    "WL LW WL LW LL LL WL WL LW WW WW WW WL WL WW LW LL WW WW WL WW WL LW WW LW",
+    "LW WL WL WW WW LL LL LL WW LL WW WW LL LW WL LL WL WW WL WW LW WL LL WL WL",
+    "LL WW LW LW LL WL LL WW LW WW LW WL LW WW LL WL LW WL LW WL WL WL WL LL LW",
+    "LW WW WL WW LW WW LW WL LW WW WW WW LW LW LW WL LW LW WL WW WL LL WW WL LL",
+    "WW WL WW LW LW LW LW WL WL LW LL WL WW WL WL WW LL WL WW LL WW WL WL WL WL",
+    "LW WW WW WL WL LW WL LW WW WW LL WL WL LL WL LW WL WW WW WW LW WL LW LW LW",
+    "WL WW WW LL WW WL LL WW WL LW LL LW LW LW LW LW WL WW LW LW LW WL LW LW LW",
+    "WL WW LW WW WL LW WL WL LL LW LW WL WL WW LL WW WW WL LW WW WW LW WW LL LW",
+    "WL LL WW WW LW WW WW LL WL LW WW WW LW LW WL LL WW LW WW LW LW LW LL LW LL",
+    "WW WW LW LW WW WL LW WL LW LW WL LW LW LW WW WL WL WW WW WL LL LW WW WL WL",
+    "WL LL LW LL WW LL LW WW LW WW WL WL LW WL LW WW LW WL LW WL LL WW WW WL LW",
+    "WW LW WW LW LW LW LW WL WL WW LL LL LW WW LL WW WW LW LL WW LL WL WL LW LL",
+    "LW WW LL LW WW LW WL LW WL LW LW LL WW LL LW WL WW WW WW LL WW LW WW LW WW",
+    "LL WW LL LW WL WW LW WW WL WW LL LL WW LL WW WL WL WW WW WW WL WL LW WW WL",
+    "WL WW LW WW LW WL WL WL LL LW LW WW LL WL LW WW WW LW WW LW LL WW WL LL WW",
+    "WL WL LW LW LW WW WL LL WW WW WL WL LL WL WL WW WL WL LL WL WL WL WW LL WW",
+    "LW LW WL LW LW WL WL WL WL WW LL WW WW WL WW LW WW WW WL LW LL WL WL WL LW",
+    "WL WW LL WL WL WL WW WW WW LW WW LW WW WW WL WL WL LW WW LL WW WW LL LL LW",
+    "WL WW WW LW LW WW WL WW LL WL LW WL LW WW LL LW LW LW WL WW WW WL LW LL WW",
+    "WL LW WL LW WL LW WL LW LW WW LW LW LW LL WW WW WW WL WW WW WL WW LW LW LW"
+  ],
+  "comparison": {
+    "candidateFlag": "--focus-replies",
+    "worlds": 8,
+    "threads": 1,
+    "sha256": {
+      "policy": "d62443b03038fb9d069f5a63f46f5b76aed2795594ffe1b9ac7f18f73f2c6d3a",
+      "value": "422c81a3539be1cde65283dbaaf550e9e4cabd582f55c3be74ed18c0662a0dfd",
+      "playerA": "53054ce8c8c099680394c21e784ec09a47706217aada23842470ea2ac7259edb",
+      "playerB": "53054ce8c8c099680394c21e784ec09a47706217aada23842470ea2ac7259edb"
+    }
+  }
+}

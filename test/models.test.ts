@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { FORMATS } from '../src/formats';
 import { bundledEngine, limits, settingsFor, engineMode } from '../src/companion/engine';
-import { checkpoint, hybridCommand, nativeCommand, ouCommand } from '../src/models';
+import { checkpoint, guidedOUCommand, hybridCommand, nativeCommand, ouBaselineCommand, ouCommand } from '../src/models';
 
 test('bind automatic model selection to the evaluated bytes and current rules', () => {
   const command = nativeCommand('hybrid');
@@ -71,11 +71,17 @@ test('Mac settings select a verified engine for every format and budget', () => 
   }
 });
 
-test('OU uses its own actor and the evaluated transfer value with explicit format checks', () => {
+test('OU hybrid defaults to the evaluated guided pair of flags and preserves its frozen control', () => {
+  const control = ouBaselineCommand();
+  assert.deepEqual(control.slice(1), ['--ou-transfer', '--ou-policy', checkpoint('ouPolicy'),
+    '--value', checkpoint('value'), '--stratified', '--reply-weight', '0.72']);
   const command = nativeCommand('hybrid', 'gen9ou');
   assert.deepEqual(command, ouCommand(command[0]));
-  assert.deepEqual(command.slice(1), ['--ou-transfer', '--ou-policy', checkpoint('ouPolicy'),
-    '--value', checkpoint('value'), '--stratified', '--reply-weight', '0.72']);
+  assert.deepEqual(command, guidedOUCommand());
+  assert.deepEqual(command, [...control, '--ou-guided', '--ou-beliefs']);
+  assert.deepEqual(nativeCommand('hybrid', 'gen9ou', 'win32'),
+    guidedOUCommand(join(dirname(command[0]), 'hybrid.exe')));
+  assert.equal(nativeCommand('search', 'gen9ou').length, 1);
   assert.deepEqual(nativeCommand('policy', 'gen9ou').slice(1), [checkpoint('ouPolicy'), '--ou']);
   assert.throws(() => nativeCommand('hybrid', 'gen9doublesou'), /Unsupported native/);
   const bundle = { search: '/base', title: 'Guided search', hybrid: ['random'], ou: command };
@@ -102,6 +108,15 @@ test('an actor failure disables guidance only in the affected format', t => {
     return ['gen9ou', 'gen9randombattle', 'gen9championsrandombattle'].map(f => engineMode(bundle, f));
   };
   assert.deepEqual(engines(), ['Guided search', 'Guided search', 'Tactical']);
+  const packaged = bundledEngine(dir);
+  const candidate = guidedOUCommand(join(dir, 'bin/hybrid'), join(dir, 'models'));
+  assert.deepEqual(packaged?.ou, candidate);
+  for (const preset of ['eco', 'balanced', 'maximum'] as const) {
+    const { threads, worlds, budgetMs } = limits(preset);
+    assert.deepEqual(settingsFor(packaged, 'gen9ou', preset), {
+      name: 'hybrid', budgetMs, command: [...candidate, '--threads', String(threads), '--worlds', String(worlds)],
+    });
+  }
   const broken = readFileSync(ou);
   broken[broken.length - 1] ^= 1;
   writeFileSync(ou, broken);

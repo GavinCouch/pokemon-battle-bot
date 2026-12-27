@@ -5,7 +5,12 @@ mod habits;
 pub fn attack_samples(history: &[String], foe: SideId, worlds: usize) -> usize {
     habits::count(history, foe, worlds)
 }
+mod decision;
+mod lines;
 mod matrix;
+mod plan;
+mod read_model;
+mod reasoning;
 use crate::{
     evaluate::{self, Evaluation},
     protocol::{self, Position},
@@ -20,6 +25,7 @@ use std::{
     time::{Duration, Instant},
 };
 
+#[derive(Clone)]
 pub struct Options {
     pub nodes: usize,
     pub worlds: usize,
@@ -31,6 +37,13 @@ pub struct Options {
     pub hints: bool,
     pub speed: bool,
     pub matrix: bool,
+    pub reasoning: bool,
+    pub lines: bool,
+    pub guided: bool,
+    pub average: bool,
+    pub adaptive: bool,
+    pub refine: bool,
+    pub contextual: bool,
     pub stratified: bool,
     pub composition: bool,
     pub illusion: bool,
@@ -49,6 +62,13 @@ impl Default for Options {
             hints: false,
             speed: false,
             matrix: false,
+            reasoning: false,
+            lines: false,
+            guided: false,
+            average: false,
+            adaptive: false,
+            refine: false,
+            contextual: false,
             stratified: false,
             composition: false,
             illusion: false,
@@ -62,6 +82,23 @@ impl Options {
         let mut o = Self::default();
         let mut args = args.iter();
         while let Some(flag) = args.next() {
+            if flag == "--ou-guided" {
+                o.guided = true;
+                o.focus_replies = true;
+                o.stratified = true;
+                o.hints = true;
+                continue;
+            }
+            if flag == "--ou-beliefs" {
+                o.refine = true;
+                o.hints = true;
+                o.speed = true;
+                continue;
+            }
+            if flag == "--ou-adaptive" {
+                o.adaptive = true;
+                continue;
+            }
             if flag == "--habits" {
                 o.habits = true;
                 continue;
@@ -78,6 +115,21 @@ impl Options {
             if flag == "--stratified" {
                 o.hints = true;
                 o.stratified = true;
+                continue;
+            }
+            if matches!(
+                flag.as_str(),
+                "--reasoning" | "--reasoning-static" | "--ou-lines" | "--ou-average"
+            ) {
+                if o.reasoning {
+                    return Err("Choose one reasoning configuration".into());
+                }
+                o.reasoning = true;
+                o.average = flag == "--ou-average";
+                o.lines = o.average || flag == "--ou-lines";
+                o.contextual = flag != "--reasoning-static";
+                o.stratified = true;
+                o.hints = true;
                 continue;
             }
             if flag == "--matrix" {
@@ -126,6 +178,12 @@ impl Options {
             || o.nodes > 10_000_000
         {
             return Err("Invalid search configuration".into());
+        }
+        if o.guided && (o.reasoning || o.matrix || o.habits || o.adaptive) {
+            return Err("Use guided OU independently of other search modes".into());
+        }
+        if o.reasoning && (o.matrix || o.habits) {
+            return Err("Reasoning needs unmodified root trials and full reply masks".into());
         }
         Ok(o)
     }
@@ -324,6 +382,7 @@ struct Summary {
     terminals: usize,
     depth: usize,
     analysis: Option<Value>,
+    evidence: Option<Box<reasoning::Evidence>>,
 }
 
 // Detailed inspection stays opt-in. Every field here is from the sampled
@@ -358,6 +417,37 @@ fn inspect(b: &Battle, root: &Node) -> Value {
     json!({"sides":sides, "visits":root.visits, "estimate":root.mean()})
 }
 
+// Use the trained projected reply logits as the starting point. The previous
+// rectangular search overpredicted switches and spending Tera. Correct the
+// prior odds softly, then adapt using completed opposing decisions only.
+// This influences exploration. It cannot eliminate a move or modify its payoff.
+fn guide_replies(node: &mut Node, names: &[Option<&str>; 4], reads: &read_model::Reads) {
+    let legal = node.mask[1];
+    if legal & 0x55 == 0 || legal.is_power_of_two() {
+        return;
+    }
+    let mut sum = 0.;
+    for i in indices(legal) {
+        let name = names.get(i / 2).copied().flatten();
+        let class = if i >= 8 {
+            0.70
+        } else if i % 2 == 1 {
+            0.40
+        } else {
+            1.
+        };
+        // Public pressure only. A leaf evaluation sees our private team.
+        let adjustment = reads.multiplier(i, name, f32::NAN);
+        let prior = &mut node.stats[1][i].prior;
+        *prior *= class * adjustment;
+        sum += *prior;
+    }
+    for i in indices(legal) {
+        node.stats[1][i].prior /= sum;
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
 fn simulate(
     b: &Battle,
     mask: Legal,
@@ -366,6 +456,7 @@ fn simulate(
     opt: &Options,
     (limit, deadline): (usize, Option<Instant>),
     (predictable, observation): (bool, Option<&ViewCtx<'_>>),
+    reads: Option<&read_model::Reads>,
 ) -> Option<Summary> {
     let choices_for = |b: &Battle| {
         let mut pair = choices(b);
@@ -381,13 +472,31 @@ fn simulate(
     }
     let mut nodes = Vec::with_capacity(limit.clamp(16, 2048));
     nodes.push(Node::new(legal, scorer.evaluate(b, observation)));
+    if let Some(reads) = reads {
+        guide_replies(&mut nodes[0], &reply_names(b, legal[1]), reads);
+    }
+    let mut evidence = opt
+        .reasoning
+        .then(|| Box::new(reasoning::Evidence::new(&nodes[0])));
     let mut solver = (opt.matrix && legal.iter().all(|actions| !actions.is_power_of_two()))
         .then(|| matrix::Matrix::new(&nodes[0]));
     let mut children: HashMap<Edge, usize> = HashMap::with_capacity(limit.min(2048));
     let mut faints = [[0; 2]; N];
     let mut edges = 0;
     let mut terminals = 0;
-    let mut path = Vec::with_capacity(opt.depth);
+    let depth_limit = if opt.contextual
+        && b.state()
+            .sides
+            .iter()
+            .map(|s| usize::from(s.pokemon_left()))
+            .sum::<usize>()
+            <= 3
+    {
+        (opt.depth * 2).min(64)
+    } else {
+        opt.depth
+    };
+    let mut path = Vec::with_capacity(depth_limit);
     let mut depth = 0;
     let mut i = 0;
     while i < limit {
@@ -400,7 +509,7 @@ fn simulate(
         let result = loop {
             let node = &nodes[n];
             let exploration = opt.exploration * ((node.visits + 1) as f32).sqrt();
-            let pair = if let Some(game) = solver.as_ref().filter(|_| n == 0) {
+            let mut pair = if let Some(game) = solver.as_ref().filter(|_| n == 0) {
                 game.select(node, rng)
             } else {
                 [
@@ -411,6 +520,11 @@ fn simulate(
                     node.select(1, exploration, n == 0 && !opt.focus_replies),
                 ]
             };
+            if n == 0
+                && let Some(table) = &evidence
+            {
+                table.widen(&mut pair, i);
+            }
             path.push((n, pair));
             if !play(&mut state, pair) {
                 return None;
@@ -439,7 +553,7 @@ fn simulate(
             }
             let key = edge(n, pair, mask, &state);
             if let Some(&id) = children.get(&key) {
-                if path.len() >= opt.depth {
+                if path.len() >= depth_limit {
                     break nodes[id].value;
                 }
                 n = id;
@@ -458,6 +572,9 @@ fn simulate(
         for &(idx, pair) in path.iter().rev() {
             nodes[idx].record(pair, result);
         }
+        if let Some(table) = &mut evidence {
+            table.record(path[0].1, result);
+        }
         if let Some(game) = &mut solver {
             game.update(&nodes[0], path[0].1, result);
         }
@@ -467,6 +584,7 @@ fn simulate(
         game.finish(&mut nodes[0]);
     }
     Some(Summary {
+        evidence,
         analysis: opt.inspect.then(|| inspect(b, &nodes[0])),
         reply_names: reply_names(b, legal[1]),
         root: nodes.swap_remove(0),
@@ -621,6 +739,11 @@ fn pick(samples: &[Summary], legal: Legal, inspect: bool) -> Option<Value> {
 }
 
 pub fn search(pos: Position<'_>, opt: &Options, scorer: &dyn Scorer) -> Result<Value, String> {
+    if (opt.reasoning || opt.adaptive || opt.refine || opt.guided)
+        && pos.channel.tables().format != "gen9ou"
+    {
+        return Err("Experimental reasoning requires Gen 9 OU".into());
+    }
     if pos.legal.len() == 1 {
         return Ok(json!({"action":pos.legal[0],"reason":"Only legal choice","nodes":0}));
     }
@@ -670,10 +793,17 @@ pub fn consider(pos: &Information<'_, '_>, opt: &Options, scorer: &dyn Scorer) -
         .map(|p| crate::illusion::projected(pos.ctx, p));
     let ctx = inferred.as_ref().unwrap_or(pos.ctx);
     let mask = pos.mask;
+    let routes = (opt.contextual || opt.adaptive || opt.guided).then(|| plan::identify(ctx, mask));
+    let reads = opt
+        .contextual
+        .then(|| read_model::Reads::from_history(pos.history, ctx.view.me.foe()));
+    let adjustment = opt
+        .guided
+        .then(|| read_model::Reads::from_history(pos.history, ctx.view.me.foe()));
     let activations = sample::activations(pos.history, ctx.view.me);
-    let mut clues = opt
-        .hints
-        .then(|| crate::evidence::Posterior::from_view(ctx, pos.history, true));
+    let mut clues = opt.hints.then(|| {
+        crate::evidence::Posterior::with_reserve(ctx, pos.history, true, opt.refine, opt.guided)
+    });
     if opt.speed
         && let Some(prior) = clues.as_mut()
     {
@@ -701,8 +831,64 @@ pub fn consider(pos: &Information<'_, '_>, opt: &Options, scorer: &dyn Scorer) -
         }
         crate::evidence::strata(pos.seed, worlds)
     });
-    let available = Duration::from_micros((pos.budget_ms * 1000).saturating_sub(1800).max(250));
+    let clock = if opt.adaptive {
+        pos.budget_ms.min(3000)
+    } else {
+        pos.budget_ms
+    };
+    let available = Duration::from_micros((clock * 1000).saturating_sub(1800).max(250));
     let end = pos.start + available;
+    // Leave room inside the same clock for the root solver.
+    let end = if opt.reasoning {
+        pos.start + available.mul_f64(0.94)
+    } else {
+        end
+    };
+    if opt.lines {
+        let panel = lines::run(
+            pos,
+            ctx,
+            opt,
+            scorer,
+            routes.as_ref()?,
+            reads.as_ref()?,
+            worlds,
+            end,
+            |w, rng| {
+                let draw = clues.as_ref().map(|posterior| crate::evidence::Draw {
+                    posterior,
+                    roster: None,
+                    strata: plan.as_ref().map(|samples| &samples[w]),
+                });
+                let mut b = sample::draw(ctx, rng, pos.mid_turn, activations, draw).ok()?;
+                if pos.mid_turn {
+                    sample::pivot(&mut b, ctx, rng);
+                }
+                Some(b)
+            },
+        );
+        let mut out = match panel {
+            Some(value) => value,
+            // If no sampled world supported the full legal menu, a partial
+            // rectangle would be misleading. Use the existing search on the
+            // remaining clock and flag this case in the audit.
+            None if opt.nodes == 0 && Instant::now() < end => {
+                let mut base = opt.clone();
+                base.reasoning = false;
+                base.contextual = false;
+                base.lines = false;
+                base.average = false;
+                let mut result = consider(pos, &base, scorer)?;
+                result["pairedLines"] = json!({"sweeps":0,"inconsistent":true});
+                result["fallback"] = json!(true);
+                result["reason"] = json!("No complete reply table. Standard search fallback.");
+                result
+            }
+            None => return None,
+        };
+        out["plan"] = routes?.describe();
+        return Some(out);
+    }
     let habitual = if opt.habits {
         attack_samples(pos.history, ctx.view.me.foe(), worlds)
     } else {
@@ -710,7 +896,7 @@ pub fn consider(pos: &Information<'_, '_>, opt: &Options, scorer: &dyn Scorer) -
     };
     let threads = opt.threads.min(worlds);
     let run = |lane: usize| {
-        let mut output = vec![];
+        let mut output: Vec<(usize, Summary)> = vec![];
         for w in (lane..worlds).step_by(threads) {
             let left = (worlds - w).div_ceil(threads);
             let now = Instant::now();
@@ -720,7 +906,16 @@ pub fn consider(pos: &Information<'_, '_>, opt: &Options, scorer: &dyn Scorer) -
                 }
                 (
                     usize::MAX,
-                    Some(now + end.saturating_duration_since(now) / left as u32),
+                    Some({
+                        let slice = end.saturating_duration_since(now) / left as u32;
+                        if routes.as_ref().is_some_and(|r| !r.pivotal)
+                            && reasoning::settled(&output, mask)
+                        {
+                            now + slice.mul_f32(0.65)
+                        } else {
+                            now + slice
+                        }
+                    }),
                 )
             } else {
                 (
@@ -747,7 +942,10 @@ pub fn consider(pos: &Information<'_, '_>, opt: &Options, scorer: &dyn Scorer) -
                 continue;
             }
             let predictable = ((w + 1) * habitual / worlds) != (w * habitual / worlds);
-            if let Some(summary) = simulate(
+            let profile = reads.as_ref().map(|r| {
+                reasoning::forecast(&b, ctx, r, seed, pos.history, pos.mid_turn, deadline)
+            });
+            if let Some(mut summary) = simulate(
                 &b,
                 mask,
                 &mut rng,
@@ -755,7 +953,11 @@ pub fn consider(pos: &Information<'_, '_>, opt: &Options, scorer: &dyn Scorer) -
                 opt,
                 (limit, deadline),
                 (predictable, Some(ctx)),
+                adjustment.as_ref(),
             ) {
+                if let (Some(e), Some(profile)) = (&mut summary.evidence, profile) {
+                    e.profile = Some(profile);
+                }
                 output.push((w, summary));
             }
         }
@@ -768,7 +970,41 @@ pub fn consider(pos: &Information<'_, '_>, opt: &Options, scorer: &dyn Scorer) -
     };
     items.sort_by_key(|(i, _)| *i);
     let samples: Vec<_> = items.into_iter().map(|(_, s)| s).collect();
-    let mut result = pick(&samples, mask, opt.inspect)?;
+    let mut result = pick(&samples, mask, opt.inspect || opt.reasoning)?;
+    if opt.reasoning {
+        if !opt.inspect {
+            result.as_object_mut()?.remove("samples");
+        }
+        reasoning::decide(
+            &samples,
+            mask,
+            reads.as_ref(),
+            pos.seed,
+            &mut result,
+            opt.inspect,
+        );
+        if let Some(plan) = &routes {
+            result["plan"] = plan.describe();
+        }
+    }
+    if let Some(reads) = adjustment {
+        result["plan"] = routes.as_ref()?.describe();
+        // Allocation evidence before search. Visits are separately recorded
+        // and neither quantity is a calibrated opponent forecast.
+        let mut prior = [0.; 4];
+        for w in &samples {
+            for i in indices(w.root.mask[1]) {
+                let group = match i {
+                    0..=7 => i % 2,
+                    8..=13 => 2,
+                    _ => 3,
+                };
+                prior[group] += w.root.stats[1][i].prior / samples.len() as f32;
+            }
+        }
+        result["guided"] = json!({"observations":reads.turns(),"calibrated":false,
+        "prior":{"move":prior[0],"tera":prior[1],"switch":prior[2],"other":prior[3]}});
+    }
     if opt.habits {
         result["habitWorlds"] = json!(habitual);
     }
@@ -798,6 +1034,59 @@ mod tests {
             gen9::{moves as m, species::MEW},
         },
     };
+
+    #[test]
+    fn guided_search_is_opt_in_and_keeps_both_models() {
+        let args = vec!["--ou-guided".to_string(), "--ou-beliefs".to_string()];
+        let o = Options::parse(&args).unwrap();
+        assert!(o.guided && o.focus_replies && o.hints && o.refine && o.stratified && o.speed);
+        assert!(!o.reasoning && !o.lines && !o.adaptive && !Options::default().guided);
+        for conflict in [
+            "--matrix",
+            "--ou-lines",
+            "--ou-average",
+            "--ou-adaptive",
+            "--habits",
+            "--reasoning",
+        ] {
+            let mut flags = args.clone();
+            flags.push(conflict.to_string());
+            assert!(Options::parse(&flags).is_err());
+            flags.reverse();
+            assert!(Options::parse(&flags).is_err());
+        }
+    }
+
+    #[test]
+    fn guided_priors_retain_every_available_response() {
+        let names = [Some("Tackle"), None, None, None];
+        let reads = read_model::Reads::default();
+        for mask in [1, 1 << PASS, (1 << 10) | (1 << 11), 3 | (1 << 9)] {
+            let mut node = Node::new(
+                [5, mask],
+                Evaluation {
+                    logits: [[0.; N]; 2],
+                    value: 0.8,
+                },
+            );
+            let old = node.clone();
+            guide_replies(&mut node, &names, &reads);
+            let priors = |x: &Node, k: usize| x.stats[k].map(|a| a.prior);
+            let p = priors(&node, 1);
+            assert_eq!(node.mask, old.mask);
+            assert_eq!(priors(&node, 0), priors(&old, 0));
+            assert_eq!((node.value, node.visits), (old.value, old.visits));
+            assert!((p.iter().sum::<f32>() - 1.).abs() < 1e-6);
+            for (i, x) in p.iter().enumerate() {
+                assert_eq!(*x > 0., mask & (1 << i) != 0);
+            }
+            if mask == 3 | (1 << 9) {
+                assert!(p[0] > p[9] && p[9] > p[1]);
+            } else {
+                assert_eq!(p, priors(&old, 1));
+            }
+        }
+    }
 
     fn duel(foe_move: MoveId, spa: u16) -> Battle {
         let our = PokemonSet::new(MEW).with_moves(&[m::HIGH_JUMP_KICK, m::BRICK_BREAK]);
@@ -851,6 +1140,7 @@ mod tests {
                         &Options::default(),
                         (800, None),
                         (false, None),
+                        None,
                     )
                     .unwrap(),
                 );
@@ -858,6 +1148,54 @@ mod tests {
             let decision = pick(&runs, 5, true).unwrap();
             assert_eq!(decision["action"], desired, "{decision}");
             assert!(decision["terminal"].as_u64().unwrap() > 6_000);
+        }
+    }
+
+    #[test]
+    fn reasoning_conserves_rollout_counts_and_races_only_when_needed() {
+        let opt = Options::parse(&["--reasoning".into()]).unwrap();
+        for (id, spa, desired) in [
+            (m::DARK_PULSE, 120, "move 2"),
+            (m::HURRICANE, 280, "move 1"),
+        ] {
+            let b = duel(id, spa);
+            let mut rng = BattleRng::new(Seed::fast(310));
+            let runs: Vec<_> = (0..4)
+                .map(|_| {
+                    simulate(
+                        &b,
+                        5,
+                        &mut rng,
+                        &Heuristic,
+                        &opt,
+                        (800, None),
+                        (false, None),
+                        None,
+                    )
+                    .unwrap()
+                })
+                .collect();
+            let mut out = pick(&runs, 5, true).unwrap();
+            reasoning::decide(&runs, 5, None, 42, &mut out, true);
+            assert_eq!(out["action"], desired);
+            let r = &out["reasoning"];
+            assert_eq!(r["status"], "estimated");
+            assert_eq!(r["calibrated"], false);
+            assert_eq!(r["trust"], 0.);
+            let mut total = 0;
+            for world in r["tables"].as_array().unwrap() {
+                for col in world["counts"].as_array().unwrap() {
+                    total += col
+                        .as_array()
+                        .unwrap()
+                        .iter()
+                        .map(|n| n.as_u64().unwrap())
+                        .sum::<u64>();
+                }
+            }
+            assert_eq!(total, 3200);
+            assert_eq!(total, out["simulations"].as_u64().unwrap());
+            assert!(out["terminal"].as_u64().unwrap() > 3000);
         }
     }
 
@@ -875,6 +1213,7 @@ mod tests {
                     &Options::default(),
                     (1024, None),
                     (false, None),
+                    None,
                 )
                 .unwrap()
             })
@@ -908,6 +1247,7 @@ mod tests {
             &Options::default(),
             (2, None),
             (false, None),
+            None,
         )
         .unwrap();
         assert_eq!(first.reply_names[0], Some("Dark Pulse"));

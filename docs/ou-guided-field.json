@@ -1,0 +1,2588 @@
+{
+  "source": "e94f4f496a8be0ef8f9890adeb453f160a502671",
+  "base": "f0e4583f803258eec6ac9cca482adb588ff3c98f",
+  "modelRevision": "fffbaec21d70695badea6bdf6b6c2d2747c56954",
+  "simulator": {
+    "revision": "3d8b6ce765e3545403a6f0e69b916681716b59ee",
+    "integrity": "sha512-ZUOhL3as0eJIcQnCclBYvNaKpbszWPmTGshsBADbxH+gMUss0YA/HnmmzJlVQOqkw6OHGWivsKAFR+5o0D0VOw=="
+  },
+  "engineSHA256": "64db468317bb747545c49ac078f0be83687457b6d06e9336e827c4f0fa2b0681",
+  "hardware": "Apple M3 Ultra",
+  "trainingCredit": 0,
+  "priorRosters": 23728,
+  "series": [
+    {
+      "id": "extended",
+      "pool": "extended",
+      "seed": 261010000,
+      "pairs": 1000,
+      "teamsSHA256": "728a70509607dcc4bc164334a0de4ad92320510098c5feaf169e7786b3330b3c",
+      "budgetMs": 50,
+      "workers": 19,
+      "opponent": "base",
+      "guided": {
+        "wins": 1100,
+        "ties": 0,
+        "losses": 900,
+        "score": 0.55,
+        "score95": [
+          0.5305,
+          0.5685
+        ],
+        "verifiedReplays": 2000,
+        "unavailable": 0,
+        "messages": 891885,
+        "rejections": 0,
+        "mismatches": 0,
+        "requests": [
+          88880,
+          89275
+        ],
+        "hiddenChecks": [
+          454,
+          454
+        ],
+        "wallSeconds": 494.503,
+        "playerA": {
+          "name": "search",
+          "decisions": 90880,
+          "medianMs": 48.378,
+          "p95Ms": 48.442,
+          "maxMs": 52.816,
+          "overBudget": 1,
+          "fallbacks": 0,
+          "nodes": 1693758525
+        },
+        "playerB": {
+          "name": "search-reference",
+          "decisions": 91275,
+          "medianMs": 48.349,
+          "p95Ms": 48.404,
+          "maxMs": 49.109,
+          "overBudget": 0,
+          "fallbacks": 0,
+          "nodes": 1663083105
+        },
+        "brier": [
+          0.16432,
+          0.16613
+        ],
+        "bySeat": [
+          561,
+          539
+        ],
+        "outcomes": "WW LL WL LW WW LW LW LW WL WW WL LL WL WL LW LL LW WL WW LW LW WW WW WW WL LW WW LW LL WL LW LW WL LW LW LW WL WL WW LW LW WW LW LL WL WW LL WL WL WL WW WL WL LW LL WW WL LW WL LW WW WL WL LL LL LL WW LL LW WL WL WL LW WW LL LW WL WL WL WW WW LL WL WW WW LW WW LW LW WW WL LW LW WL LW WW WL LL WL LL LW WL LL LW WL LW LL WW WL WW WW WW WW LL LL WW LW WW LL LL WL LW LW LL WW LW WW WL WL LL WW WW WW WL WL WL LL WL LL WW WW LL WL LW WW WW LW WL WW WL WW WL WL WL LW LL WW WL LW WW WW WL WL LW WW LW LW WW WW WW LL LL LL LW WL LL WL LW WW LW LW LL LW LW LW WW WW LL WL LW WW LW WL WL WL WW LW LW WW WL LL LW LL LL WW WW WL LL WW LW WL LL LW LL WL WL WL LW LW LL LW WW LW WW LW WW WW WL LL WL LW WL WL WL WL LW LL WW WW LW WW LW LW WL WW LL LW LL LL WL WW LL LW WL LL WW WW LW WW WW WL WL WL WL WW WL LL LW LL WL WW LL WL WW WL WL LW LW WW WL LW LW LW WL WL WW WW WL LW WL LW LW LL LW LW LL LL LL WW WL WL WW WL WL WW WL LL LL WW WW WL LW WL LW LW WW LL LW LW LL LW LL WL WW LL LW LW WL LW LW WW LW LW LW LW WL WL LW WW WL LL WW WL WL WL LL LW WL WL WL WL LW LW WL LW WW LW LW WW WL WL WW LW WL WL LW WW WL LW LW LW LL LW WW LW WL WL WL LW WL WL WL LL WL LW LW LW LW WW LW WL WW WL WL WL WW WL LW LW WL LW LW LW WW LW WL LW LW WW WW LW WW LW WL WL WL WL WL WL WL WW WL LW LL LL LL WL WW LW WL LW WW LW WL LW LW LW LL WL WL LL LL WW LW WW WW WL LW WW WW LW WW WL WW LW WW LW WW WW LW WL WL LW LL LL LW LW LW LW WW WW WL WL LW WL LW LW LW WW LW WW WW LW LL LW LL WW WL WL WL LL WW LW WW WL WL LW LW WW WL LW WL LW WW LW LW WW WW LW WL WW WW WL WL WW WL WW WL WW WL WL WL WL LW WL LW LW WL WL WW LW WL LW WL WL WL WW WL LL WL LW LL WL LW WL WL WW WW WW WW WW WW WW WL WW LL WW WL LW WL WL WW LL WL LW LW LW WW LW LW LW WL LL LW WL WL WW WW WW LL LL WL WW LL WL LW WL LW WW WW WW WW WL LW WW LW LW WL WL WL WW LW LL WL LW LW WW LW WW WL WL WW LL LW LL WL WL LW WL LW LW WW LL WW LL WW WL LW WL WL WL LW LL WL WL WL WW WL WW WL LW WW WL LW LW WW LW WL LW WL WW WL WL LW LW WL LW WW LW WW LW WW LW WL WL WW WW WL LW WL WL LW WL WW WW WW WW LL LW LL WL WW WL WL WW WW WW WW LW WL LL LW WL LW WL LL WL WL LL WL LL LW WL LL LL LL LW LW WL WL LW LL LW WW WW LW LW WL LW LW LL LL LW WW LL WW LL LW WL WL WL WL LW WL WW WW LL LL WW LW WW WL LL WW LW LL LW WL WL LW WL LL LW WL LW WW WW LL LW LW WL LW WL LW LW WL WW LW LL LW LW WL LW LW LL WL WW WL WW WL LW LW WL WW LL LW LW LW WL WW WL WL LW LW LW LW LW LW LW WW LW WL WL LL WW LL LW LW LL WW LW WW LW WL LW WL LL LW LL LW WW LW LL WW WL WW WL WL WL WL LL LW WW WW WL LL WW LW WW WL LW WL WW LW LW WW WL WW LL WL WL LW LW WL WL LL LL LW LL LL WL WW LW WL WW LW WL LW WL LL LL LW WW LL WL LL WL WL WL LL WL LW LW LW WW WL WW LW WL LL WL WL WW LW LW LW WW WW WW LW WW LL LL WW WW LW WL WW WL LW WW LL WL WW WL WL WL WW WL LW LL LL LW LL WL WL WW WL WW WL LL WL LW LL WL LW WW LL WL LW LW WW WW LW WW WW WL LW WW LW WL WL WL WL WL WL WL WL WW LW LL WL WW WW WL WW LL LW WL WL WW WL LW WW WL WL LL LW WW WL WW WW WW LL LW WW LW WL WW WL WL WL WL LW WL WW WL LW LW WW",
+        "fallbackGames": [
+          0,
+          0
+        ],
+        "opponentFallbacksAsLosses": 0.55,
+        "latePairs": 1,
+        "exclusions": {
+          "late": [
+            213
+          ],
+          "identical": [
+            191,
+            376,
+            520,
+            765,
+            865
+          ],
+          "fallback": []
+        },
+        "sensitivity": {
+          "late": {
+            "pairs": 999,
+            "score": 0.550551,
+            "score95": [
+              0.531031,
+              0.56957
+            ]
+          },
+          "identical": {
+            "pairs": 995,
+            "score": 0.550251,
+            "score95": [
+              0.531156,
+              0.569347
+            ]
+          }
+        },
+        "tiers": {},
+        "calibration": [
+          {
+            "from": 0,
+            "n": 5830,
+            "mean": 0.04203,
+            "achieved": 0.01527
+          },
+          {
+            "from": 0.1,
+            "n": 5153,
+            "mean": 0.15169,
+            "achieved": 0.0914
+          },
+          {
+            "from": 0.2,
+            "n": 6403,
+            "mean": 0.25218,
+            "achieved": 0.20381
+          },
+          {
+            "from": 0.3,
+            "n": 8735,
+            "mean": 0.35297,
+            "achieved": 0.31368
+          },
+          {
+            "from": 0.4,
+            "n": 13534,
+            "mean": 0.45419,
+            "achieved": 0.46919
+          },
+          {
+            "from": 0.5,
+            "n": 15432,
+            "mean": 0.54722,
+            "achieved": 0.59441
+          },
+          {
+            "from": 0.6,
+            "n": 10714,
+            "mean": 0.64718,
+            "achieved": 0.71775
+          },
+          {
+            "from": 0.7,
+            "n": 7805,
+            "mean": 0.74747,
+            "achieved": 0.84817
+          },
+          {
+            "from": 0.8,
+            "n": 6236,
+            "mean": 0.84919,
+            "achieved": 0.92704
+          },
+          {
+            "from": 0.9,
+            "n": 7574,
+            "mean": 0.95935,
+            "achieved": 0.98983
+          }
+        ]
+      }
+    },
+    {
+      "id": "mixed",
+      "pool": "mixed",
+      "seed": 261020000,
+      "pairs": 1000,
+      "teamsSHA256": "3536e9c4c295571ca66dd6d3b241c9b2af1ef0799ade61760cf20d3a6069acee",
+      "budgetMs": 50,
+      "workers": 19,
+      "opponent": "base",
+      "guided": {
+        "wins": 1079,
+        "ties": 0,
+        "losses": 921,
+        "score": 0.5395,
+        "score95": [
+          0.521,
+          0.559
+        ],
+        "verifiedReplays": 2000,
+        "unavailable": 0,
+        "messages": 845441,
+        "rejections": 0,
+        "mismatches": 0,
+        "requests": [
+          83956,
+          84567
+        ],
+        "hiddenChecks": [
+          396,
+          396
+        ],
+        "wallSeconds": 460.709,
+        "playerA": {
+          "name": "search",
+          "decisions": 85956,
+          "medianMs": 48.376,
+          "p95Ms": 48.438,
+          "maxMs": 49.583,
+          "overBudget": 0,
+          "fallbacks": 0,
+          "nodes": 1588115503
+        },
+        "playerB": {
+          "name": "search-reference",
+          "decisions": 86567,
+          "medianMs": 48.347,
+          "p95Ms": 48.401,
+          "maxMs": 52.839,
+          "overBudget": 3,
+          "fallbacks": 0,
+          "nodes": 1569478946
+        },
+        "brier": [
+          0.16392,
+          0.16621
+        ],
+        "bySeat": [
+          539,
+          540
+        ],
+        "outcomes": "LW LW WW LW WL LL LW LW WL WL WL LL LL WW LW WL LW LW LL WL WW LW LW WL WL LW WW WW LW LW WL LW LW WW LW WL WL WW LW WW LW WL WL WL WL WL WL WL WL WL LW WW LW WW LW LW WL WW LW WW LW LW LW LL LW WL WL LW WL LW WW WW WL LW WL WL WL WL WL WW LL LW LW LL WL WL WW LW WL WL LL LL WL WL LL WL LW WL LW WL WW WL LW LL WL LW WL LW WW WL WL LL LW WL LL WW WW LL LW LW LW WL WL LW LW WL LL WW LL LL WL WL WL LW LW WW WL WW LW LW WL LW LW WL WL WL LL WL LW WW WW WW LW LW LW WL WL WW WL LW WW WL WW WL WL LW LW WL WL WL LW LL LW LW LW WW WL LL WW WW WL LW LW WW LW LL LW LL WL LL WW LW LW WL WL WL WW WL WL WL LW WL LL WL LL LW WW LW LL WL LW WW WW WL LW WL LW WL WL LW LL WL LW LL LL WL WL WL LW LL LW LL LL WL WW LL WW LW LW WW WW WL LW WL WL LW WW WW LW WL WL WL WW WL WW LW WL WW LW WL LW LW WW WL LL WW LW WW WW WW WL LL WW WL LL LW LL LW LW LW LW WL LL LW LL LL WW LW LW WW LW LL WW LW LL WL LW WL LW LW WW WL WL WW WW WW LL WL LW LW LW LL WW WW LL LW LW LL WL WW WW LW WW WW LW WW LW WW WL WL WL LW WW LL WW WL WW LW LW WW LW LW WL LW WL LW LW LW WW LW LW LL WL LL LW WW LW WW LL WW LL LW WW WL LW LL WW WL WL LW LL LW LL WL LL WL WL WL LL LW LL WW WW WL LL LW WL LW WW WL WW LW WW LW WW LW WL LL LW WW LW LW LW WL WL WW WW WW LW LL WL LW WL WL LL LW LW LL LW WL WL LL LW LL LL LL LL WW WW WL WW LL WL WL LL WL WL WL WW WW WL LW LW WW LW WW LW LL LW LW WL LW LW LW LW LW WW LW LW WL WL WL WW WW WW WL WW WL WL LW WL WL LW LW WL LW WW WW WL WL LW WL WW WL LW LW WW LW LW WL LL LW LL WL LW WL WL LW LL LL WL WL WW LW LW LL LW WW LW WW WL LW LL WW WL WL WL WW WL LW WW WL WW WL WL LL LL LW LW WL WL LL LW LL WL WW WL LW WW LW LW LL WW LW LW WW WW WW WW LW WL LL WL WL WW WL LL WW WW LW LW WL LW WW LL LL WL LW WW LW LW WL WL WW LL WW LL LW LL LW WW WW LL LL LL WL WW LW WW WL LW LL WL LL LW WL WW LL WL LL LL LW WL LW WL WW LW WL WW WL LW LL LW WL LW WW LL WW WL WW WW LL LW WL WL WL WL LW LW WL WL LW WL WW LW WL WL LW LW WW LL WL LW LW WL WL LL WW LL WL WW WL WW WL WL WW LL WL WW WL LW WL WL WL LW LW WW WW LW LW WL WW WW WL WL WL WL LW LW WW LL LW WL WL WL LW LW LW WW LW WL WW LW WW LW LL LW WL LW WW WW LL WW LW WL WW LW WW LL LL WL WW LW LL WL WL WW WW WW WW WW WL LW WL LL WL WL WW WW LW LL WW WL WL LW LL LL WL LW WL WW WW WW WW WL LW LL LW LW LL WL LW LW LW LL WW WW WL WW LW WW LW LW LW LW LW LW WL WW WW WL LW LW WL LL LW WW WL WW WL WL WW LW LW LL LL LW LW WL WL WL WW LW WL WW WW WW LW WW LL LW WW WL WW LW WL WW WW LW WL WL WW LL WW WW WL WL LW WW LL WL LW WL WL LW WL WL LL LW WW WL WW LW WL LL WW WW LW LL LL WL WL LW LW WW LW WL WW WL WL LL LW WL WL WL WL WW WW LW LL LL WW WW LW WW LL WL LL LW WL LW WW LW WL WW LW WL WW LL WL LW LL WL LW LW WW WL LL WW WW WL WW LL LW WL LW LL LW WW WW LW LW WW LL WL WL WW WL WL LL LL WW LW WW WL LW WW WL LW WL WL LW LL LW WW LW WW LW WL WL LW WL WL LW LW LW LW LL LW LW WW LW WL LL LW LL LW WW WL WW LW WW WL LW WL WL LL LW LW WL WL LW LL WL WW WW WW WW LL WL LW LW WL WW WL LW LW WL WL WL LW LW LL WW WL WL LL LL WL LW LL WW WL LW WL LL WL WW LW WL",
+        "fallbackGames": [
+          0,
+          0
+        ],
+        "opponentFallbacksAsLosses": 0.5395,
+        "latePairs": 3,
+        "exclusions": {
+          "late": [
+            322,
+            490,
+            525
+          ],
+          "identical": [
+            0,
+            140,
+            144,
+            375,
+            389,
+            410,
+            416,
+            530,
+            710
+          ],
+          "fallback": []
+        },
+        "sensitivity": {
+          "late": {
+            "pairs": 997,
+            "score": 0.54012,
+            "score95": [
+              0.521063,
+              0.559178
+            ]
+          },
+          "identical": {
+            "pairs": 991,
+            "score": 0.539859,
+            "score95": [
+              0.520686,
+              0.559031
+            ]
+          }
+        },
+        "tiers": {
+          "NU": {
+            "pairs": 167,
+            "score": 0.51497,
+            "score95": [
+              0.47006,
+              0.562874
+            ]
+          },
+          "PU": {
+            "pairs": 167,
+            "score": 0.568862,
+            "score95": [
+              0.523952,
+              0.613772
+            ]
+          },
+          "UU": {
+            "pairs": 334,
+            "score": 0.534431,
+            "score95": [
+              0.501497,
+              0.565868
+            ]
+          },
+          "RU": {
+            "pairs": 332,
+            "score": 0.542169,
+            "score95": [
+              0.50753,
+              0.575301
+            ]
+          }
+        },
+        "calibration": [
+          {
+            "from": 0,
+            "n": 6137,
+            "mean": 0.04338,
+            "achieved": 0.01613
+          },
+          {
+            "from": 0.1,
+            "n": 5070,
+            "mean": 0.14984,
+            "achieved": 0.07692
+          },
+          {
+            "from": 0.2,
+            "n": 5680,
+            "mean": 0.25176,
+            "achieved": 0.18257
+          },
+          {
+            "from": 0.3,
+            "n": 7929,
+            "mean": 0.35358,
+            "achieved": 0.30054
+          },
+          {
+            "from": 0.4,
+            "n": 12495,
+            "mean": 0.45442,
+            "achieved": 0.44882
+          },
+          {
+            "from": 0.5,
+            "n": 13355,
+            "mean": 0.547,
+            "achieved": 0.55612
+          },
+          {
+            "from": 0.6,
+            "n": 9634,
+            "mean": 0.64696,
+            "achieved": 0.67417
+          },
+          {
+            "from": 0.7,
+            "n": 7764,
+            "mean": 0.74888,
+            "achieved": 0.78555
+          },
+          {
+            "from": 0.8,
+            "n": 6368,
+            "mean": 0.84902,
+            "achieved": 0.90437
+          },
+          {
+            "from": 0.9,
+            "n": 8058,
+            "mean": 0.95882,
+            "achieved": 0.98263
+          }
+        ]
+      }
+    },
+    {
+      "id": "focused",
+      "pool": "mixed",
+      "seed": 261030000,
+      "pairs": 128,
+      "teamsSHA256": "789423f63401bdf7df779a3dfcabb700488b22f862389599c7a86ecdacb0abee",
+      "budgetMs": 120,
+      "workers": 18,
+      "opponent": "focus",
+      "control": {
+        "wins": 127,
+        "ties": 0,
+        "losses": 129,
+        "score": 0.496094,
+        "score95": [
+          0.449219,
+          0.542969
+        ],
+        "verifiedReplays": 256,
+        "unavailable": 0,
+        "messages": 108978,
+        "rejections": 0,
+        "mismatches": 0,
+        "requests": [
+          10903,
+          10912
+        ],
+        "hiddenChecks": [
+          444,
+          444
+        ],
+        "wallSeconds": 202.068,
+        "playerA": {
+          "name": "search",
+          "decisions": 11159,
+          "medianMs": 118.386,
+          "p95Ms": 118.448,
+          "maxMs": 122.178,
+          "overBudget": 1,
+          "fallbacks": 0,
+          "nodes": 546106032
+        },
+        "playerB": {
+          "name": "search-reference",
+          "decisions": 11168,
+          "medianMs": 118.386,
+          "p95Ms": 118.444,
+          "maxMs": 118.689,
+          "overBudget": 0,
+          "fallbacks": 0,
+          "nodes": 555489218
+        },
+        "brier": [
+          0.16863,
+          0.17265
+        ],
+        "bySeat": [
+          67,
+          60
+        ],
+        "outcomes": "WL LW WL LW LW WW WL LW LW LW WL LW WL LW WL WW WW WL WW WW WL LL WW LW WL WL LL LL LW WL WL LW LL WL WW WL WL WL LL WW LW LL WL WW WW LW WL LL WL WL LW WW LW WW LW LL WL LW WL LW LW LL LL WL LL LW LW WL LW WW WW WL WW WL WL LW WL LL LW WL LL WW LL LW LW WL LW WL LL WL LL WL WL LW WL LW WL WL WL LL LW WL WL WW WL WL LW LL LW LW LL WW WL LW WL LW WW LW LW LL LW WW WL LL WL WL LW LW",
+        "fallbackGames": [
+          0,
+          0
+        ],
+        "opponentFallbacksAsLosses": 0.496094,
+        "latePairs": 1
+      },
+      "guided": {
+        "wins": 139,
+        "ties": 0,
+        "losses": 117,
+        "score": 0.542969,
+        "score95": [
+          0.492188,
+          0.59375
+        ],
+        "verifiedReplays": 256,
+        "unavailable": 0,
+        "messages": 107617,
+        "rejections": 0,
+        "mismatches": 0,
+        "requests": [
+          10839,
+          10847
+        ],
+        "hiddenChecks": [
+          586,
+          586
+        ],
+        "wallSeconds": 194.741,
+        "playerA": {
+          "name": "search",
+          "decisions": 11095,
+          "medianMs": 118.415,
+          "p95Ms": 118.48,
+          "maxMs": 119.047,
+          "overBudget": 0,
+          "fallbacks": 0,
+          "nodes": 548979527
+        },
+        "playerB": {
+          "name": "search-reference",
+          "decisions": 11103,
+          "medianMs": 118.386,
+          "p95Ms": 118.444,
+          "maxMs": 122.065,
+          "overBudget": 1,
+          "fallbacks": 0,
+          "nodes": 550795117
+        },
+        "brier": [
+          0.15977,
+          0.16091
+        ],
+        "bySeat": [
+          74,
+          65
+        ],
+        "outcomes": "WL LW LL LW LL WL LL LW LW WL WL LW WL LW WW LW WW WL LL LL WL WL WL LW WL WW WL WL WW WL WL LW LL WW WW WL LL WL LL WW WW WW LL WL WL LW WL LL WL WW LW WW LW WW LW WL WW LL WL LW WL WL LW LL LL LW LW LW LW LW WW WL WW WL WL WL WL LW LW WL LL WW LW LW LW WW LW WW WL WW WL LW WW WW LW LW WL WL WW LL LW LL WL LW WL WL WW WL WW LW WW WW WL WL LW WL WL WL WL LW LW WW WW LW WL WL LW LL",
+        "fallbackGames": [
+          0,
+          0
+        ],
+        "opponentFallbacksAsLosses": 0.542969,
+        "latePairs": 1
+      },
+      "comparison": {
+        "delta": 0.046875,
+        "delta95": [
+          -0.015625,
+          0.105469
+        ],
+        "improvedPairs": 31,
+        "worsenedPairs": 19,
+        "evenPairs": 78
+      }
+    },
+    {
+      "id": "balanced",
+      "pool": "extended",
+      "seed": 261040000,
+      "pairs": 8,
+      "teamsSHA256": "5b4d916d157761f079bfb61cf2063846c6d13c2accfbc567af097a99a7c65a6a",
+      "budgetMs": 750,
+      "workers": 5,
+      "opponent": "focus",
+      "guided": {
+        "wins": 7,
+        "ties": 0,
+        "losses": 9,
+        "score": 0.4375,
+        "score95": [
+          0.25,
+          0.625
+        ],
+        "verifiedReplays": 16,
+        "unavailable": 0,
+        "messages": 8419,
+        "rejections": 0,
+        "mismatches": 0,
+        "requests": [
+          864,
+          837
+        ],
+        "hiddenChecks": [
+          627,
+          627
+        ],
+        "wallSeconds": 464.385,
+        "playerA": {
+          "name": "search",
+          "decisions": 880,
+          "medianMs": 748.639,
+          "p95Ms": 748.813,
+          "maxMs": 750.118,
+          "overBudget": 1,
+          "fallbacks": 0,
+          "nodes": 1257340707
+        },
+        "playerB": {
+          "name": "search-reference",
+          "decisions": 853,
+          "medianMs": 748.603,
+          "p95Ms": 748.765,
+          "maxMs": 750.021,
+          "overBudget": 2,
+          "fallbacks": 0,
+          "nodes": 1220364308
+        },
+        "brier": [
+          0.2125,
+          0.21484
+        ],
+        "bySeat": [
+          5,
+          2
+        ],
+        "outcomes": "LL WL WL WL WW LL LW WL",
+        "fallbackGames": [
+          0,
+          0
+        ],
+        "opponentFallbacksAsLosses": 0.4375,
+        "latePairs": 1
+      },
+      "control": {
+        "wins": 8,
+        "ties": 0,
+        "losses": 8,
+        "score": 0.5,
+        "score95": [
+          0.3125,
+          0.6875
+        ],
+        "verifiedReplays": 16,
+        "unavailable": 0,
+        "messages": 7811,
+        "rejections": 0,
+        "mismatches": 0,
+        "requests": [
+          772,
+          788
+        ],
+        "hiddenChecks": [
+          555,
+          555
+        ],
+        "wallSeconds": 385.647,
+        "playerA": {
+          "name": "search",
+          "decisions": 788,
+          "medianMs": 748.597,
+          "p95Ms": 748.778,
+          "maxMs": 749.09,
+          "overBudget": 0,
+          "fallbacks": 0,
+          "nodes": 1103868036
+        },
+        "playerB": {
+          "name": "search-reference",
+          "decisions": 804,
+          "medianMs": 748.597,
+          "p95Ms": 748.78,
+          "maxMs": 749.927,
+          "overBudget": 0,
+          "fallbacks": 0,
+          "nodes": 1138549847
+        },
+        "brier": [
+          0.20183,
+          0.20444
+        ],
+        "bySeat": [
+          3,
+          5
+        ],
+        "outcomes": "LW WW LL WL LW LW LW WL",
+        "fallbackGames": [
+          0,
+          0
+        ],
+        "opponentFallbacksAsLosses": 0.5,
+        "latePairs": 0
+      },
+      "comparison": {
+        "delta": -0.0625,
+        "delta95": [
+          -0.3125,
+          0.1875
+        ],
+        "improvedPairs": 2,
+        "worsenedPairs": 3,
+        "evenPairs": 3
+      }
+    },
+    {
+      "id": "kakuna",
+      "pool": "extended",
+      "seed": 261050000,
+      "pairs": 64,
+      "teamsSHA256": "4f51acc533a8eb2a426982931b63e5fffc5aa8eb7e520a804f1f340b34191116",
+      "budgetMs": 50,
+      "workers": 6,
+      "opponent": "Kakuna",
+      "control": {
+        "wins": 85,
+        "ties": 0,
+        "losses": 43,
+        "score": 0.664063,
+        "score95": [
+          0.585938,
+          0.742188
+        ],
+        "verifiedReplays": 128,
+        "unavailable": 0,
+        "messages": 52020,
+        "rejections": 0,
+        "mismatches": 0,
+        "requests": [
+          5005,
+          5234
+        ],
+        "hiddenChecks": [
+          420,
+          420
+        ],
+        "wallSeconds": 89.245,
+        "playerA": {
+          "name": "search",
+          "decisions": 5133,
+          "medianMs": 48.434,
+          "p95Ms": 48.532,
+          "maxMs": 49.863,
+          "overBudget": 0,
+          "fallbacks": 0,
+          "nodes": 90743254
+        },
+        "playerB": {
+          "name": "kakuna-strict",
+          "decisions": 5362,
+          "medianMs": 27.965,
+          "p95Ms": 32.884,
+          "maxMs": 146.367,
+          "overBudget": 18,
+          "fallbacks": 0,
+          "nodes": 0
+        },
+        "brier": [
+          0.1556,
+          null
+        ],
+        "bySeat": [
+          47,
+          38
+        ],
+        "outcomes": "WW WL WW WW LW WL WL LL LW WW LL WL WL WW WW WW WL WW WW WL WL WL LW LL LW WW WW WW WW WL LW WW LL LW WL WW WL LW WL WL WW WL LW WW LW WW WW WW WL WW WW WW WL LW WL WL WL LW WW LW LL WL WW WW",
+        "fallbackGames": [
+          0,
+          0
+        ],
+        "opponentFallbacksAsLosses": 0.664063,
+        "latePairs": 12
+      },
+      "guided": {
+        "wins": 91,
+        "ties": 0,
+        "losses": 37,
+        "score": 0.710938,
+        "score95": [
+          0.632813,
+          0.789063
+        ],
+        "verifiedReplays": 128,
+        "unavailable": 0,
+        "messages": 52331,
+        "rejections": 0,
+        "mismatches": 0,
+        "requests": [
+          5047,
+          5328
+        ],
+        "hiddenChecks": [
+          425,
+          425
+        ],
+        "wallSeconds": 80.344,
+        "playerA": {
+          "name": "search",
+          "decisions": 5175,
+          "medianMs": 48.469,
+          "p95Ms": 48.572,
+          "maxMs": 49.286,
+          "overBudget": 0,
+          "fallbacks": 0,
+          "nodes": 92533054
+        },
+        "playerB": {
+          "name": "kakuna-strict",
+          "decisions": 5456,
+          "medianMs": 28.075,
+          "p95Ms": 32.603,
+          "maxMs": 145.582,
+          "overBudget": 12,
+          "fallbacks": 0,
+          "nodes": 0
+        },
+        "brier": [
+          0.1499,
+          null
+        ],
+        "bySeat": [
+          43,
+          48
+        ],
+        "outcomes": "WW LW WL WW LW WL WW LL LW LW WW WL LW WW WW WW WL WW LW WL WW WL LW WL LW WW LW WW LW WL WW WW LL WW LL WW LL WL WL WW LL WW LW WW WW WW WW WW WW WW WW WW WW LW WW WW WW LL WW LW WW LW WW LW",
+        "fallbackGames": [
+          0,
+          0
+        ],
+        "opponentFallbacksAsLosses": 0.710938,
+        "latePairs": 12
+      },
+      "comparison": {
+        "delta": 0.046875,
+        "delta95": [
+          -0.039063,
+          0.132813
+        ],
+        "improvedPairs": 15,
+        "worsenedPairs": 10,
+        "evenPairs": 39
+      }
+    },
+    {
+      "id": "alakazam",
+      "pool": "mixed",
+      "seed": 261060000,
+      "pairs": 64,
+      "teamsSHA256": "b5cf67fcb07d69473a3e9c1726216900c87d29f5bc1e7a9089915f3abef03237",
+      "budgetMs": 50,
+      "workers": 6,
+      "opponent": "Alakazam",
+      "guided": {
+        "wins": 96,
+        "ties": 0,
+        "losses": 32,
+        "score": 0.75,
+        "score95": [
+          0.671875,
+          0.820313
+        ],
+        "verifiedReplays": 128,
+        "unavailable": 0,
+        "messages": 53245,
+        "rejections": 0,
+        "mismatches": 0,
+        "requests": [
+          5210,
+          5452
+        ],
+        "hiddenChecks": [
+          515,
+          515
+        ],
+        "wallSeconds": 66.425,
+        "playerA": {
+          "name": "search",
+          "decisions": 5338,
+          "medianMs": 48.452,
+          "p95Ms": 48.547,
+          "maxMs": 48.719,
+          "overBudget": 0,
+          "fallbacks": 0,
+          "nodes": 91746045
+        },
+        "playerB": {
+          "name": "alakazam-strict",
+          "decisions": 5580,
+          "medianMs": 16.58,
+          "p95Ms": 19.272,
+          "maxMs": 125.933,
+          "overBudget": 6,
+          "fallbacks": 0,
+          "nodes": 0
+        },
+        "brier": [
+          0.15166,
+          null
+        ],
+        "bySeat": [
+          49,
+          47
+        ],
+        "outcomes": "WL WW WW WW WL LL WW WW WW WL LW WW WL LW LW LL LW WL WW WW WL WW WW LW WW WW WL WL WL WW WW WL WW WW LW WW WW WL WW WW LW LW WW WW WL WW LW WW WL WW WW WW LW WW LL WW WW LW WW WL LW WW WW WW",
+        "fallbackGames": [
+          0,
+          0
+        ],
+        "opponentFallbacksAsLosses": 0.75,
+        "latePairs": 6
+      },
+      "control": {
+        "wins": 98,
+        "ties": 0,
+        "losses": 30,
+        "score": 0.765625,
+        "score95": [
+          0.695313,
+          0.835938
+        ],
+        "verifiedReplays": 128,
+        "unavailable": 0,
+        "messages": 53125,
+        "rejections": 0,
+        "mismatches": 0,
+        "requests": [
+          5170,
+          5408
+        ],
+        "hiddenChecks": [
+          404,
+          404
+        ],
+        "wallSeconds": 73.211,
+        "playerA": {
+          "name": "search",
+          "decisions": 5298,
+          "medianMs": 48.42,
+          "p95Ms": 48.511,
+          "maxMs": 48.765,
+          "overBudget": 0,
+          "fallbacks": 0,
+          "nodes": 89174811
+        },
+        "playerB": {
+          "name": "alakazam-strict",
+          "decisions": 5536,
+          "medianMs": 16.482,
+          "p95Ms": 19.223,
+          "maxMs": 129.383,
+          "overBudget": 6,
+          "fallbacks": 2,
+          "nodes": 0
+        },
+        "brier": [
+          0.13254,
+          null
+        ],
+        "bySeat": [
+          48,
+          50
+        ],
+        "outcomes": "WW WW WW WW WW LW LL WW WL LL WW WW WW WW LW LW LW LW LW WW WW WW WW LW LW WW WL WW WL WW LW WW WW LW WW WW WL WL WW WW WW LW WL WW WL WL LW LW WW WW WW WW WW LW WW WW WW WL WW WL WL WL WW WW",
+        "fallbackGames": [
+          0,
+          2
+        ],
+        "opponentFallbacksAsLosses": 0.757813,
+        "latePairs": 6
+      },
+      "comparison": {
+        "delta": -0.015625,
+        "delta95": [
+          -0.101563,
+          0.078125
+        ],
+        "improvedPairs": 13,
+        "worsenedPairs": 15,
+        "evenPairs": 36
+      }
+    },
+    {
+      "id": "fouler",
+      "pool": "extended",
+      "seed": 261070000,
+      "pairs": 32,
+      "teamsSHA256": "d4f8550d37dfb5ff0a440887f386447343ae90310eb368afbd762eb783949456",
+      "budgetMs": 120,
+      "workers": 4,
+      "opponent": "Fouler",
+      "control": {
+        "wins": 58,
+        "ties": 0,
+        "losses": 6,
+        "score": 0.90625,
+        "score95": [
+          0.828125,
+          0.96875
+        ],
+        "verifiedReplays": 64,
+        "unavailable": 0,
+        "messages": 21231,
+        "rejections": 0,
+        "mismatches": 0,
+        "requests": [
+          1981,
+          2153
+        ],
+        "hiddenChecks": [
+          338,
+          338
+        ],
+        "wallSeconds": 200.302,
+        "playerA": {
+          "name": "search",
+          "decisions": 2045,
+          "medianMs": 118.407,
+          "p95Ms": 118.464,
+          "maxMs": 118.539,
+          "overBudget": 0,
+          "fallbacks": 0,
+          "nodes": 92933299
+        },
+        "playerB": {
+          "name": "fouler",
+          "decisions": 2217,
+          "medianMs": 166.449,
+          "p95Ms": 515.61,
+          "maxMs": 1061.565,
+          "overBudget": 2028,
+          "fallbacks": 24,
+          "nodes": 0
+        },
+        "brier": [
+          0.12552,
+          null
+        ],
+        "bySeat": [
+          30,
+          28
+        ],
+        "outcomes": "WL WW WW WW WW WW WW WW LW WW WW WW WW WW WW WL WW WW WW WW LW WW WW WL WW WW WW WW WW WL WW WW",
+        "fallbackGames": [
+          0,
+          24
+        ],
+        "opponentFallbacksAsLosses": 0.578125,
+        "latePairs": 32
+      },
+      "guided": {
+        "wins": 60,
+        "ties": 0,
+        "losses": 4,
+        "score": 0.9375,
+        "score95": [
+          0.875,
+          0.984375
+        ],
+        "verifiedReplays": 64,
+        "unavailable": 0,
+        "messages": 22202,
+        "rejections": 0,
+        "mismatches": 0,
+        "requests": [
+          2084,
+          2242
+        ],
+        "hiddenChecks": [
+          390,
+          390
+        ],
+        "wallSeconds": 201.82,
+        "playerA": {
+          "name": "search",
+          "decisions": 2148,
+          "medianMs": 118.432,
+          "p95Ms": 118.491,
+          "maxMs": 118.621,
+          "overBudget": 0,
+          "fallbacks": 0,
+          "nodes": 101962543
+        },
+        "playerB": {
+          "name": "fouler",
+          "decisions": 2306,
+          "medianMs": 167.097,
+          "p95Ms": 507.894,
+          "maxMs": 1089.557,
+          "overBudget": 2112,
+          "fallbacks": 25,
+          "nodes": 0
+        },
+        "brier": [
+          0.12127,
+          null
+        ],
+        "bySeat": [
+          31,
+          29
+        ],
+        "outcomes": "WL WW WW WW WW WW WW WW LW WW WW WW WW WL WW WL WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW",
+        "fallbackGames": [
+          0,
+          25
+        ],
+        "opponentFallbacksAsLosses": 0.5625,
+        "latePairs": 32
+      },
+      "comparison": {
+        "delta": 0.03125,
+        "delta95": [
+          -0.03125,
+          0.09375
+        ],
+        "improvedPairs": 3,
+        "worsenedPairs": 1,
+        "evenPairs": 28
+      }
+    },
+    {
+      "id": "second",
+      "pool": "mixed",
+      "seed": 261080000,
+      "pairs": 24,
+      "teamsSHA256": "30f45c23b84efb44536dd188d5ab4254b07bf48afbaefb87169eb1b9bfcc9b72",
+      "budgetMs": 1000,
+      "workers": 12,
+      "opponent": "Kakuna",
+      "control": {
+        "wins": 36,
+        "ties": 0,
+        "losses": 12,
+        "score": 0.75,
+        "score95": [
+          0.625,
+          0.875
+        ],
+        "verifiedReplays": 48,
+        "unavailable": 0,
+        "messages": 19856,
+        "rejections": 0,
+        "mismatches": 0,
+        "requests": [
+          1897,
+          1983
+        ],
+        "hiddenChecks": [
+          527,
+          527
+        ],
+        "wallSeconds": 216.521,
+        "playerA": {
+          "name": "search",
+          "decisions": 1945,
+          "medianMs": 998.515,
+          "p95Ms": 998.655,
+          "maxMs": 1000.768,
+          "overBudget": 4,
+          "fallbacks": 0,
+          "nodes": 904589154
+        },
+        "playerB": {
+          "name": "kakuna-strict",
+          "decisions": 2031,
+          "medianMs": 26.501,
+          "p95Ms": 31.416,
+          "maxMs": 134.113,
+          "overBudget": 0,
+          "fallbacks": 3,
+          "nodes": 0
+        },
+        "brier": [
+          0.14356,
+          null
+        ],
+        "bySeat": [
+          16,
+          20
+        ],
+        "outcomes": "LW WW WW WW WW WL WW LW WL WW WW WW WW LL WW WW LL WW LW WW LW WW LW LW",
+        "fallbackGames": [
+          0,
+          1
+        ],
+        "opponentFallbacksAsLosses": 0.75,
+        "latePairs": 4
+      },
+      "guided": {
+        "wins": 37,
+        "ties": 0,
+        "losses": 11,
+        "score": 0.770833,
+        "score95": [
+          0.666667,
+          0.875
+        ],
+        "verifiedReplays": 48,
+        "unavailable": 0,
+        "messages": 18505,
+        "rejections": 0,
+        "mismatches": 0,
+        "requests": [
+          1812,
+          1881
+        ],
+        "hiddenChecks": [
+          501,
+          501
+        ],
+        "wallSeconds": 220.427,
+        "playerA": {
+          "name": "search",
+          "decisions": 1860,
+          "medianMs": 998.54,
+          "p95Ms": 998.685,
+          "maxMs": 1001.349,
+          "overBudget": 4,
+          "fallbacks": 0,
+          "nodes": 881468855
+        },
+        "playerB": {
+          "name": "kakuna-strict",
+          "decisions": 1929,
+          "medianMs": 26.522,
+          "p95Ms": 31.222,
+          "maxMs": 136.877,
+          "overBudget": 0,
+          "fallbacks": 1,
+          "nodes": 0
+        },
+        "brier": [
+          0.15492,
+          null
+        ],
+        "bySeat": [
+          17,
+          20
+        ],
+        "outcomes": "LW WW WW WW WW LW WW WW WL WL WL WW WL LW WW WW LW LW WW WW LW WW LW WW",
+        "fallbackGames": [
+          0,
+          1
+        ],
+        "opponentFallbacksAsLosses": 0.75,
+        "latePairs": 4
+      },
+      "comparison": {
+        "delta": 0.020833,
+        "delta95": [
+          -0.104167,
+          0.145833
+        ],
+        "improvedPairs": 5,
+        "worsenedPairs": 4,
+        "evenPairs": 15
+      }
+    },
+    {
+      "id": "conservative",
+      "pool": "mixed",
+      "seed": 261090000,
+      "pairs": 12,
+      "teamsSHA256": "8697673ed1522c07d258fcbef175c12c25a8715ce79e703c8798eea7f111b93e",
+      "budgetMs": 50,
+      "workers": 12,
+      "opponent": "stress",
+      "guided": {
+        "wins": 11,
+        "ties": 0,
+        "losses": 13,
+        "score": 0.458333,
+        "score95": [
+          0.291667,
+          0.625
+        ],
+        "verifiedReplays": 24,
+        "unavailable": 0,
+        "messages": 11823,
+        "rejections": 0,
+        "mismatches": 0,
+        "requests": [
+          1193,
+          1207
+        ],
+        "hiddenChecks": [
+          543,
+          543
+        ],
+        "wallSeconds": 18.113,
+        "playerA": {
+          "name": "search",
+          "decisions": 1217,
+          "medianMs": 48.404,
+          "p95Ms": 48.455,
+          "maxMs": 48.606,
+          "overBudget": 0,
+          "fallbacks": 0,
+          "nodes": 20889028
+        },
+        "playerB": {
+          "name": "search-reference",
+          "decisions": 1231,
+          "medianMs": 48.64,
+          "p95Ms": 48.747,
+          "maxMs": 49.052,
+          "overBudget": 0,
+          "fallbacks": 0,
+          "nodes": 21028135
+        },
+        "brier": [
+          0.14837,
+          0.14734
+        ],
+        "bySeat": [
+          6,
+          5
+        ],
+        "outcomes": "WL LW WL LW WL LL WL LW LL WW LL WW",
+        "fallbackGames": [
+          0,
+          0
+        ],
+        "opponentFallbacksAsLosses": 0.458333,
+        "latePairs": 0
+      },
+      "control": {
+        "wins": 14,
+        "ties": 0,
+        "losses": 10,
+        "score": 0.583333,
+        "score95": [
+          0.5,
+          0.708333
+        ],
+        "verifiedReplays": 24,
+        "unavailable": 0,
+        "messages": 11049,
+        "rejections": 0,
+        "mismatches": 0,
+        "requests": [
+          1093,
+          1122
+        ],
+        "hiddenChecks": [
+          554,
+          554
+        ],
+        "wallSeconds": 17.292,
+        "playerA": {
+          "name": "search",
+          "decisions": 1117,
+          "medianMs": 48.376,
+          "p95Ms": 48.426,
+          "maxMs": 48.555,
+          "overBudget": 0,
+          "fallbacks": 0,
+          "nodes": 19168567
+        },
+        "playerB": {
+          "name": "search-reference",
+          "decisions": 1146,
+          "medianMs": 48.638,
+          "p95Ms": 48.746,
+          "maxMs": 49.042,
+          "overBudget": 0,
+          "fallbacks": 0,
+          "nodes": 19698087
+        },
+        "brier": [
+          0.13651,
+          0.14439
+        ],
+        "bySeat": [
+          7,
+          7
+        ],
+        "outcomes": "WL LW LW WL WL WW WL WL LW WW LW LW",
+        "fallbackGames": [
+          0,
+          0
+        ],
+        "opponentFallbacksAsLosses": 0.583333,
+        "latePairs": 0
+      },
+      "comparison": {
+        "delta": -0.125,
+        "delta95": [
+          -0.333333,
+          0.083333
+        ],
+        "improvedPairs": 1,
+        "worsenedPairs": 3,
+        "evenPairs": 8
+      }
+    },
+    {
+      "id": "desperate",
+      "pool": "mixed",
+      "seed": 261091000,
+      "pairs": 12,
+      "teamsSHA256": "8cd76b1683f7e925e4aac3d310f9fb7350876d71cf758806527fb9b535ab5e1b",
+      "budgetMs": 50,
+      "workers": 12,
+      "opponent": "stress",
+      "control": {
+        "wins": 9,
+        "ties": 0,
+        "losses": 15,
+        "score": 0.375,
+        "score95": [
+          0.166667,
+          0.583333
+        ],
+        "verifiedReplays": 24,
+        "unavailable": 0,
+        "messages": 10181,
+        "rejections": 0,
+        "mismatches": 0,
+        "requests": [
+          1010,
+          997
+        ],
+        "hiddenChecks": [
+          478,
+          478
+        ],
+        "wallSeconds": 16.132,
+        "playerA": {
+          "name": "search",
+          "decisions": 1034,
+          "medianMs": 48.373,
+          "p95Ms": 48.428,
+          "maxMs": 48.552,
+          "overBudget": 0,
+          "fallbacks": 0,
+          "nodes": 19763379
+        },
+        "playerB": {
+          "name": "search-reference",
+          "decisions": 1021,
+          "medianMs": 48.636,
+          "p95Ms": 48.756,
+          "maxMs": 49.073,
+          "overBudget": 0,
+          "fallbacks": 0,
+          "nodes": 19557930
+        },
+        "brier": [
+          0.17775,
+          0.17689
+        ],
+        "bySeat": [
+          5,
+          4
+        ],
+        "outcomes": "LL LW LL LL LL WL LW LL WW WL WW WL",
+        "fallbackGames": [
+          0,
+          0
+        ],
+        "opponentFallbacksAsLosses": 0.375,
+        "latePairs": 0
+      },
+      "guided": {
+        "wins": 8,
+        "ties": 0,
+        "losses": 16,
+        "score": 0.333333,
+        "score95": [
+          0.166667,
+          0.5
+        ],
+        "verifiedReplays": 24,
+        "unavailable": 0,
+        "messages": 9887,
+        "rejections": 0,
+        "mismatches": 0,
+        "requests": [
+          993,
+          957
+        ],
+        "hiddenChecks": [
+          400,
+          400
+        ],
+        "wallSeconds": 19.317,
+        "playerA": {
+          "name": "search",
+          "decisions": 1017,
+          "medianMs": 48.403,
+          "p95Ms": 48.466,
+          "maxMs": 48.55,
+          "overBudget": 0,
+          "fallbacks": 0,
+          "nodes": 18624496
+        },
+        "playerB": {
+          "name": "search-reference",
+          "decisions": 981,
+          "medianMs": 48.641,
+          "p95Ms": 48.773,
+          "maxMs": 49.585,
+          "overBudget": 0,
+          "fallbacks": 0,
+          "nodes": 17282125
+        },
+        "brier": [
+          0.15822,
+          0.14143
+        ],
+        "bySeat": [
+          5,
+          3
+        ],
+        "outcomes": "LL LW LL WW WL LL LW LL LL WL WL WL",
+        "fallbackGames": [
+          0,
+          0
+        ],
+        "opponentFallbacksAsLosses": 0.333333,
+        "latePairs": 0
+      },
+      "comparison": {
+        "delta": -0.041667,
+        "delta95": [
+          -0.291667,
+          0.208333
+        ],
+        "improvedPairs": 2,
+        "worsenedPairs": 3,
+        "evenPairs": 7
+      }
+    },
+    {
+      "id": "deceptive",
+      "pool": "mixed",
+      "seed": 261092000,
+      "pairs": 12,
+      "teamsSHA256": "3d3da020293dc0d3d32eb23a175b0f9b40d6132be5b24fbf935051cd90dd97e0",
+      "budgetMs": 50,
+      "workers": 12,
+      "opponent": "stress",
+      "guided": {
+        "wins": 15,
+        "ties": 0,
+        "losses": 9,
+        "score": 0.625,
+        "score95": [
+          0.458333,
+          0.791667
+        ],
+        "verifiedReplays": 24,
+        "unavailable": 0,
+        "messages": 9573,
+        "rejections": 0,
+        "mismatches": 0,
+        "requests": [
+          964,
+          987
+        ],
+        "hiddenChecks": [
+          442,
+          442
+        ],
+        "wallSeconds": 14.518,
+        "playerA": {
+          "name": "search",
+          "decisions": 988,
+          "medianMs": 48.401,
+          "p95Ms": 48.451,
+          "maxMs": 48.581,
+          "overBudget": 0,
+          "fallbacks": 0,
+          "nodes": 18357373
+        },
+        "playerB": {
+          "name": "search-reference",
+          "decisions": 1011,
+          "medianMs": 48.635,
+          "p95Ms": 48.747,
+          "maxMs": 49.09,
+          "overBudget": 0,
+          "fallbacks": 0,
+          "nodes": 18432787
+        },
+        "brier": [
+          0.15696,
+          0.15542
+        ],
+        "bySeat": [
+          5,
+          10
+        ],
+        "outcomes": "LW LW WW LL LW LW LW LW WW WL WW WW",
+        "fallbackGames": [
+          0,
+          0
+        ],
+        "opponentFallbacksAsLosses": 0.625,
+        "latePairs": 0
+      },
+      "control": {
+        "wins": 16,
+        "ties": 0,
+        "losses": 8,
+        "score": 0.666667,
+        "score95": [
+          0.458333,
+          0.875
+        ],
+        "verifiedReplays": 24,
+        "unavailable": 0,
+        "messages": 9616,
+        "rejections": 0,
+        "mismatches": 0,
+        "requests": [
+          967,
+          981
+        ],
+        "hiddenChecks": [
+          450,
+          450
+        ],
+        "wallSeconds": 13.343,
+        "playerA": {
+          "name": "search",
+          "decisions": 991,
+          "medianMs": 48.374,
+          "p95Ms": 48.421,
+          "maxMs": 48.554,
+          "overBudget": 0,
+          "fallbacks": 0,
+          "nodes": 18243194
+        },
+        "playerB": {
+          "name": "search-reference",
+          "decisions": 1005,
+          "medianMs": 48.637,
+          "p95Ms": 48.735,
+          "maxMs": 49.044,
+          "overBudget": 0,
+          "fallbacks": 0,
+          "nodes": 18362164
+        },
+        "brier": [
+          0.16566,
+          0.18083
+        ],
+        "bySeat": [
+          7,
+          9
+        ],
+        "outcomes": "LW LW WW WL WW WW LL WW LW WW WW LL",
+        "fallbackGames": [
+          0,
+          0
+        ],
+        "opponentFallbacksAsLosses": 0.666667,
+        "latePairs": 0
+      },
+      "comparison": {
+        "delta": -0.041667,
+        "delta95": [
+          -0.291667,
+          0.25
+        ],
+        "improvedPairs": 3,
+        "worsenedPairs": 5,
+        "evenPairs": 4
+      }
+    },
+    {
+      "id": "adaptive",
+      "pool": "mixed",
+      "seed": 261093000,
+      "pairs": 12,
+      "teamsSHA256": "5b0f13b029b9abb5d0e110702b9c1c34a82492c62685fd0254c255989ae6c4c1",
+      "budgetMs": 50,
+      "workers": 12,
+      "opponent": "stress",
+      "control": {
+        "wins": 8,
+        "ties": 0,
+        "losses": 16,
+        "score": 0.333333,
+        "score95": [
+          0.125,
+          0.541667
+        ],
+        "verifiedReplays": 24,
+        "unavailable": 0,
+        "messages": 9377,
+        "rejections": 0,
+        "mismatches": 0,
+        "requests": [
+          914,
+          914
+        ],
+        "hiddenChecks": [
+          406,
+          406
+        ],
+        "wallSeconds": 13.594,
+        "playerA": {
+          "name": "search",
+          "decisions": 938,
+          "medianMs": 48.374,
+          "p95Ms": 48.426,
+          "maxMs": 48.562,
+          "overBudget": 0,
+          "fallbacks": 0,
+          "nodes": 17153307
+        },
+        "playerB": {
+          "name": "search-reference",
+          "decisions": 938,
+          "medianMs": 48.634,
+          "p95Ms": 48.738,
+          "maxMs": 49.07,
+          "overBudget": 0,
+          "fallbacks": 0,
+          "nodes": 17080274
+        },
+        "brier": [
+          0.17724,
+          0.17876
+        ],
+        "bySeat": [
+          5,
+          3
+        ],
+        "outcomes": "LL LL LL WW LL LL WL LL LW WW WL WL",
+        "fallbackGames": [
+          0,
+          0
+        ],
+        "opponentFallbacksAsLosses": 0.333333,
+        "latePairs": 0
+      },
+      "guided": {
+        "wins": 13,
+        "ties": 0,
+        "losses": 11,
+        "score": 0.541667,
+        "score95": [
+          0.333333,
+          0.75
+        ],
+        "verifiedReplays": 24,
+        "unavailable": 0,
+        "messages": 9980,
+        "rejections": 0,
+        "mismatches": 0,
+        "requests": [
+          997,
+          986
+        ],
+        "hiddenChecks": [
+          442,
+          442
+        ],
+        "wallSeconds": 13.361,
+        "playerA": {
+          "name": "search",
+          "decisions": 1021,
+          "medianMs": 48.401,
+          "p95Ms": 48.458,
+          "maxMs": 48.578,
+          "overBudget": 0,
+          "fallbacks": 0,
+          "nodes": 18346447
+        },
+        "playerB": {
+          "name": "search-reference",
+          "decisions": 1010,
+          "medianMs": 48.636,
+          "p95Ms": 48.745,
+          "maxMs": 49.037,
+          "overBudget": 0,
+          "fallbacks": 0,
+          "nodes": 17780227
+        },
+        "brier": [
+          0.18748,
+          0.19209
+        ],
+        "bySeat": [
+          6,
+          7
+        ],
+        "outcomes": "LL WL LL WW LW LW LL LW WW WL WW WW",
+        "fallbackGames": [
+          0,
+          0
+        ],
+        "opponentFallbacksAsLosses": 0.541667,
+        "latePairs": 0
+      },
+      "comparison": {
+        "delta": 0.208333,
+        "delta95": [
+          0,
+          0.416667
+        ],
+        "improvedPairs": 7,
+        "worsenedPairs": 2,
+        "evenPairs": 3
+      }
+    },
+    {
+      "id": "noisy",
+      "pool": "mixed",
+      "seed": 261094000,
+      "pairs": 12,
+      "teamsSHA256": "efcf451a2260c520f2af02d2a928d185f382985b46a660e2db7dccb84b5f3eb7",
+      "budgetMs": 50,
+      "workers": 12,
+      "opponent": "stress",
+      "guided": {
+        "wins": 15,
+        "ties": 0,
+        "losses": 9,
+        "score": 0.625,
+        "score95": [
+          0.458333,
+          0.791667
+        ],
+        "verifiedReplays": 24,
+        "unavailable": 0,
+        "messages": 11248,
+        "rejections": 0,
+        "mismatches": 0,
+        "requests": [
+          1093,
+          1129
+        ],
+        "hiddenChecks": [
+          468,
+          468
+        ],
+        "wallSeconds": 16.573,
+        "playerA": {
+          "name": "search",
+          "decisions": 1117,
+          "medianMs": 48.405,
+          "p95Ms": 48.46,
+          "maxMs": 48.634,
+          "overBudget": 0,
+          "fallbacks": 0,
+          "nodes": 20339394
+        },
+        "playerB": {
+          "name": "search-reference",
+          "decisions": 1153,
+          "medianMs": 48.643,
+          "p95Ms": 48.759,
+          "maxMs": 49.077,
+          "overBudget": 0,
+          "fallbacks": 0,
+          "nodes": 20296858
+        },
+        "brier": [
+          0.12861,
+          0.1314
+        ],
+        "bySeat": [
+          9,
+          6
+        ],
+        "outcomes": "LL WW LW WW WL WL WL WL LW WW WW WL",
+        "fallbackGames": [
+          0,
+          0
+        ],
+        "opponentFallbacksAsLosses": 0.625,
+        "latePairs": 0
+      },
+      "control": {
+        "wins": 14,
+        "ties": 0,
+        "losses": 10,
+        "score": 0.583333,
+        "score95": [
+          0.416667,
+          0.75
+        ],
+        "verifiedReplays": 24,
+        "unavailable": 0,
+        "messages": 10640,
+        "rejections": 0,
+        "mismatches": 0,
+        "requests": [
+          1067,
+          1069
+        ],
+        "hiddenChecks": [
+          458,
+          458
+        ],
+        "wallSeconds": 13.668,
+        "playerA": {
+          "name": "search",
+          "decisions": 1091,
+          "medianMs": 48.376,
+          "p95Ms": 48.423,
+          "maxMs": 48.553,
+          "overBudget": 0,
+          "fallbacks": 0,
+          "nodes": 19463920
+        },
+        "playerB": {
+          "name": "search-reference",
+          "decisions": 1093,
+          "medianMs": 48.641,
+          "p95Ms": 48.755,
+          "maxMs": 49.092,
+          "overBudget": 0,
+          "fallbacks": 0,
+          "nodes": 19477893
+        },
+        "brier": [
+          0.17398,
+          0.16621
+        ],
+        "bySeat": [
+          7,
+          7
+        ],
+        "outcomes": "LW WL LW WW WL LL WL WW LW LW WW WL",
+        "fallbackGames": [
+          0,
+          0
+        ],
+        "opponentFallbacksAsLosses": 0.583333,
+        "latePairs": 0
+      },
+      "comparison": {
+        "delta": 0.041667,
+        "delta95": [
+          -0.125,
+          0.208333
+        ],
+        "improvedPairs": 3,
+        "worsenedPairs": 2,
+        "evenPairs": 7
+      }
+    },
+    {
+      "id": "trap",
+      "pool": "mixed",
+      "seed": 261095000,
+      "pairs": 12,
+      "teamsSHA256": "a6949042dff4eb297024a34dd0a2d106cfe6e8eee0600388c2bff22672975f6c",
+      "budgetMs": 50,
+      "workers": 12,
+      "opponent": "stress",
+      "control": {
+        "wins": 11,
+        "ties": 0,
+        "losses": 13,
+        "score": 0.458333,
+        "score95": [
+          0.333333,
+          0.583333
+        ],
+        "verifiedReplays": 24,
+        "unavailable": 0,
+        "messages": 10181,
+        "rejections": 0,
+        "mismatches": 0,
+        "requests": [
+          983,
+          993
+        ],
+        "hiddenChecks": [
+          505,
+          505
+        ],
+        "wallSeconds": 12.191,
+        "playerA": {
+          "name": "search",
+          "decisions": 1007,
+          "medianMs": 48.376,
+          "p95Ms": 48.422,
+          "maxMs": 48.552,
+          "overBudget": 0,
+          "fallbacks": 0,
+          "nodes": 18508234
+        },
+        "playerB": {
+          "name": "search-reference",
+          "decisions": 1017,
+          "medianMs": 48.638,
+          "p95Ms": 48.749,
+          "maxMs": 49.048,
+          "overBudget": 0,
+          "fallbacks": 0,
+          "nodes": 18656699
+        },
+        "brier": [
+          0.16233,
+          0.17145
+        ],
+        "bySeat": [
+          8,
+          3
+        ],
+        "outcomes": "LL LW WL LL WL WL WL WL WL LW WW WL",
+        "fallbackGames": [
+          0,
+          0
+        ],
+        "opponentFallbacksAsLosses": 0.458333,
+        "latePairs": 0
+      },
+      "guided": {
+        "wins": 13,
+        "ties": 0,
+        "losses": 11,
+        "score": 0.541667,
+        "score95": [
+          0.416667,
+          0.666667
+        ],
+        "verifiedReplays": 24,
+        "unavailable": 0,
+        "messages": 10708,
+        "rejections": 0,
+        "mismatches": 0,
+        "requests": [
+          1057,
+          1052
+        ],
+        "hiddenChecks": [
+          475,
+          475
+        ],
+        "wallSeconds": 15.135,
+        "playerA": {
+          "name": "search",
+          "decisions": 1081,
+          "medianMs": 48.404,
+          "p95Ms": 48.449,
+          "maxMs": 48.642,
+          "overBudget": 0,
+          "fallbacks": 0,
+          "nodes": 19612977
+        },
+        "playerB": {
+          "name": "search-reference",
+          "decisions": 1076,
+          "medianMs": 48.637,
+          "p95Ms": 48.742,
+          "maxMs": 49.281,
+          "overBudget": 0,
+          "fallbacks": 0,
+          "nodes": 18960146
+        },
+        "brier": [
+          0.18057,
+          0.18789
+        ],
+        "bySeat": [
+          8,
+          5
+        ],
+        "outcomes": "LL LW WL LW WL WL LW WW WW WL WL WL",
+        "fallbackGames": [
+          0,
+          0
+        ],
+        "opponentFallbacksAsLosses": 0.541667,
+        "latePairs": 0
+      },
+      "comparison": {
+        "delta": 0.083333,
+        "delta95": [
+          -0.083333,
+          0.25
+        ],
+        "improvedPairs": 3,
+        "worsenedPairs": 1,
+        "evenPairs": 8
+      }
+    },
+    {
+      "id": "stall",
+      "pool": "mixed",
+      "seed": 261096000,
+      "pairs": 12,
+      "teamsSHA256": "468852bc44630c278045f93183e13b29d0b69fcf9ad6b344a80c23f76c4424b3",
+      "budgetMs": 50,
+      "workers": 12,
+      "opponent": "stress",
+      "guided": {
+        "wins": 10,
+        "ties": 0,
+        "losses": 14,
+        "score": 0.416667,
+        "score95": [
+          0.208333,
+          0.625
+        ],
+        "verifiedReplays": 24,
+        "unavailable": 0,
+        "messages": 12550,
+        "rejections": 0,
+        "mismatches": 0,
+        "requests": [
+          1278,
+          1277
+        ],
+        "hiddenChecks": [
+          426,
+          426
+        ],
+        "wallSeconds": 23.265,
+        "playerA": {
+          "name": "search",
+          "decisions": 1302,
+          "medianMs": 48.402,
+          "p95Ms": 48.452,
+          "maxMs": 48.583,
+          "overBudget": 0,
+          "fallbacks": 0,
+          "nodes": 24134035
+        },
+        "playerB": {
+          "name": "search-reference",
+          "decisions": 1301,
+          "medianMs": 48.643,
+          "p95Ms": 48.764,
+          "maxMs": 49.051,
+          "overBudget": 0,
+          "fallbacks": 0,
+          "nodes": 24658324
+        },
+        "brier": [
+          0.21333,
+          0.2134
+        ],
+        "bySeat": [
+          3,
+          7
+        ],
+        "outcomes": "LL LL LL LW LW LW WW LL WW WL LW LW",
+        "fallbackGames": [
+          0,
+          0
+        ],
+        "opponentFallbacksAsLosses": 0.416667,
+        "latePairs": 0
+      },
+      "control": {
+        "wins": 11,
+        "ties": 0,
+        "losses": 13,
+        "score": 0.458333,
+        "score95": [
+          0.25,
+          0.666667
+        ],
+        "verifiedReplays": 24,
+        "unavailable": 0,
+        "messages": 11640,
+        "rejections": 0,
+        "mismatches": 0,
+        "requests": [
+          1188,
+          1174
+        ],
+        "hiddenChecks": [
+          357,
+          357
+        ],
+        "wallSeconds": 26.019,
+        "playerA": {
+          "name": "search",
+          "decisions": 1212,
+          "medianMs": 48.376,
+          "p95Ms": 48.433,
+          "maxMs": 48.551,
+          "overBudget": 0,
+          "fallbacks": 0,
+          "nodes": 21953315
+        },
+        "playerB": {
+          "name": "search-reference",
+          "decisions": 1198,
+          "medianMs": 48.644,
+          "p95Ms": 48.782,
+          "maxMs": 49.111,
+          "overBudget": 0,
+          "fallbacks": 0,
+          "nodes": 21464834
+        },
+        "brier": [
+          0.18272,
+          0.18527
+        ],
+        "bySeat": [
+          6,
+          5
+        ],
+        "outcomes": "LL LL LL LW WL LL WW WL LW WL WW WW",
+        "fallbackGames": [
+          0,
+          0
+        ],
+        "opponentFallbacksAsLosses": 0.458333,
+        "latePairs": 0
+      },
+      "comparison": {
+        "delta": -0.041667,
+        "delta95": [
+          -0.208333,
+          0.125
+        ],
+        "improvedPairs": 2,
+        "worsenedPairs": 3,
+        "evenPairs": 7
+      }
+    },
+    {
+      "id": "foul",
+      "pool": "extended",
+      "seed": 261170000,
+      "pairs": 16,
+      "teamsSHA256": "4f104a9c9598689a60d864b65751085992b03ca428dfefd1c64a9e22a68a3e42",
+      "budgetMs": 1000,
+      "workers": 16,
+      "opponent": "Foul",
+      "control": {
+        "wins": 24,
+        "ties": 0,
+        "losses": 8,
+        "score": 0.75,
+        "score95": [
+          0.625,
+          0.875
+        ],
+        "verifiedReplays": 32,
+        "unavailable": 0,
+        "messages": 14405,
+        "rejections": 0,
+        "mismatches": 0,
+        "requests": [
+          1416,
+          1454
+        ],
+        "hiddenChecks": [
+          477,
+          477
+        ],
+        "wallSeconds": 333.076,
+        "playerA": {
+          "name": "search",
+          "decisions": 1448,
+          "medianMs": 998.509,
+          "p95Ms": 998.631,
+          "maxMs": 1000.064,
+          "overBudget": 2,
+          "fallbacks": 0,
+          "nodes": 673824209
+        },
+        "playerB": {
+          "name": "foul",
+          "decisions": 1486,
+          "medianMs": 1017.514,
+          "p95Ms": 1069.715,
+          "maxMs": 1094.481,
+          "overBudget": 1270,
+          "fallbacks": 0,
+          "nodes": 0
+        },
+        "brier": [
+          0.1793,
+          null
+        ],
+        "bySeat": [
+          11,
+          13
+        ],
+        "outcomes": "WL WW WW WW WW WW LW WL LW LW LW WW WL LW WW WW",
+        "fallbackGames": [
+          0,
+          0
+        ],
+        "opponentFallbacksAsLosses": 0.75,
+        "latePairs": 16
+      },
+      "guided": {
+        "wins": 22,
+        "ties": 0,
+        "losses": 10,
+        "score": 0.6875,
+        "score95": [
+          0.5625,
+          0.8125
+        ],
+        "verifiedReplays": 32,
+        "unavailable": 0,
+        "messages": 12584,
+        "rejections": 0,
+        "mismatches": 0,
+        "requests": [
+          1238,
+          1251
+        ],
+        "hiddenChecks": [
+          402,
+          402
+        ],
+        "wallSeconds": 238.038,
+        "playerA": {
+          "name": "search",
+          "decisions": 1270,
+          "medianMs": 998.533,
+          "p95Ms": 998.666,
+          "maxMs": 1001.176,
+          "overBudget": 1,
+          "fallbacks": 0,
+          "nodes": 603018073
+        },
+        "playerB": {
+          "name": "foul",
+          "decisions": 1283,
+          "medianMs": 1016.126,
+          "p95Ms": 1066.494,
+          "maxMs": 1090.716,
+          "overBudget": 1064,
+          "fallbacks": 0,
+          "nodes": 0
+        },
+        "brier": [
+          0.13744,
+          null
+        ],
+        "bySeat": [
+          9,
+          13
+        ],
+        "outcomes": "WW WL WW WW LW WL LW WL LW WW LW WW LW LW WW LW",
+        "fallbackGames": [
+          0,
+          0
+        ],
+        "opponentFallbacksAsLosses": 0.6875,
+        "latePairs": 16
+      },
+      "comparison": {
+        "delta": -0.0625,
+        "delta95": [
+          -0.21875,
+          0.09375
+        ],
+        "improvedPairs": 2,
+        "worsenedPairs": 4,
+        "evenPairs": 10
+      }
+    },
+    {
+      "id": "safeRepeat",
+      "pool": "mixed",
+      "seed": 261180000,
+      "pairs": 128,
+      "teamsSHA256": "88128954d501b469be44887cf6c26a878606489070035d036c7aa1dde436994e",
+      "budgetMs": 50,
+      "workers": 19,
+      "opponent": "stress",
+      "control": {
+        "wins": 147,
+        "ties": 0,
+        "losses": 109,
+        "score": 0.574219,
+        "score95": [
+          0.519531,
+          0.628906
+        ],
+        "verifiedReplays": 256,
+        "unavailable": 0,
+        "messages": 114798,
+        "rejections": 0,
+        "mismatches": 0,
+        "requests": [
+          11359,
+          11492
+        ],
+        "hiddenChecks": [
+          355,
+          355
+        ],
+        "wallSeconds": 78.333,
+        "playerA": {
+          "name": "search",
+          "decisions": 11615,
+          "medianMs": 48.375,
+          "p95Ms": 48.445,
+          "maxMs": 48.91,
+          "overBudget": 0,
+          "fallbacks": 0,
+          "nodes": 203679435
+        },
+        "playerB": {
+          "name": "search-reference",
+          "decisions": 11748,
+          "medianMs": 48.628,
+          "p95Ms": 48.808,
+          "maxMs": 49.739,
+          "overBudget": 0,
+          "fallbacks": 0,
+          "nodes": 206432538
+        },
+        "brier": [
+          0.1592,
+          0.16083
+        ],
+        "bySeat": [
+          80,
+          67
+        ],
+        "outcomes": "LW WL WL WL WL WW LL LL WL WW LW WL WL LW LL WW LW LL LL WW LW LW WL WL LW LW WW WW WW WL WW LL WL LW WW WW WL WW LW LL LW WW LL WL LW WL WL WL LW WW LW WW LW WL WL LW LW WW WW LW WL WL WW WL LW WL WL LL WL WW WW LW WL WW LW WL LW WW LW WW WW WW WW WL LL LW LL WL WW LL WL LW WW WW WW WW LW WL WL WL LW LW WL LL WL WL WW WL WL WW WW LL WL WL LL WL WL LW WW WL LL LW LW WW WL WW LL WL",
+        "fallbackGames": [
+          0,
+          0
+        ],
+        "opponentFallbacksAsLosses": 0.574219,
+        "latePairs": 0
+      },
+      "guided": {
+        "wins": 150,
+        "ties": 0,
+        "losses": 106,
+        "score": 0.585938,
+        "score95": [
+          0.535156,
+          0.636719
+        ],
+        "verifiedReplays": 256,
+        "unavailable": 0,
+        "messages": 114368,
+        "rejections": 0,
+        "mismatches": 0,
+        "requests": [
+          11304,
+          11485
+        ],
+        "hiddenChecks": [
+          368,
+          368
+        ],
+        "wallSeconds": 70.042,
+        "playerA": {
+          "name": "search",
+          "decisions": 11560,
+          "medianMs": 48.408,
+          "p95Ms": 48.49,
+          "maxMs": 49.065,
+          "overBudget": 0,
+          "fallbacks": 0,
+          "nodes": 206135386
+        },
+        "playerB": {
+          "name": "search-reference",
+          "decisions": 11741,
+          "medianMs": 48.632,
+          "p95Ms": 48.816,
+          "maxMs": 49.673,
+          "overBudget": 0,
+          "fallbacks": 0,
+          "nodes": 205625358
+        },
+        "brier": [
+          0.15691,
+          0.15825
+        ],
+        "bySeat": [
+          79,
+          71
+        ],
+        "outcomes": "LW WW WW WW WL LW LW WW WW LL WW WL WL LW WL WW WW LW WW WW LW WW WW WL LW LW WW WL WL WL WW LL WL LW LW WW LL WW LW WW WL WW WW WL WW WL WL WL LW LW LW WL LW WL LL LW LL WL LW LW WL WW WL WL LW WL WW WW WL WW LW LW WW WW LW LL LW LL LW WL LL WL WL LW LW LW WL LW WW WL WL LW LL LW WW WW WL WL WL WL WL LW WL WW LL WL WW LL WL WW WL WL WL LL LL WL WL LW LW LL WW LW WW WW WL LW WW WL",
+        "fallbackGames": [
+          0,
+          0
+        ],
+        "opponentFallbacksAsLosses": 0.585938,
+        "latePairs": 0
+      },
+      "comparison": {
+        "delta": 0.011719,
+        "delta95": [
+          -0.0625,
+          0.085938
+        ],
+        "improvedPairs": 28,
+        "worsenedPairs": 29,
+        "evenPairs": 71
+      }
+    },
+    {
+      "id": "riskRepeat",
+      "pool": "mixed",
+      "seed": 261190000,
+      "pairs": 128,
+      "teamsSHA256": "79f86eaaec1027babe585f16453ffcb6c00db4d8782f140bfd6a9c7d9415af9e",
+      "budgetMs": 50,
+      "workers": 19,
+      "opponent": "stress",
+      "guided": {
+        "wins": 140,
+        "ties": 0,
+        "losses": 116,
+        "score": 0.546875,
+        "score95": [
+          0.496094,
+          0.597656
+        ],
+        "verifiedReplays": 256,
+        "unavailable": 0,
+        "messages": 105798,
+        "rejections": 0,
+        "mismatches": 0,
+        "requests": [
+          10479,
+          10503
+        ],
+        "hiddenChecks": [
+          411,
+          411
+        ],
+        "wallSeconds": 72.932,
+        "playerA": {
+          "name": "search",
+          "decisions": 10735,
+          "medianMs": 48.403,
+          "p95Ms": 48.489,
+          "maxMs": 50.064,
+          "overBudget": 1,
+          "fallbacks": 0,
+          "nodes": 196558371
+        },
+        "playerB": {
+          "name": "search-reference",
+          "decisions": 10759,
+          "medianMs": 48.626,
+          "p95Ms": 48.808,
+          "maxMs": 49.588,
+          "overBudget": 0,
+          "fallbacks": 0,
+          "nodes": 193193009
+        },
+        "brier": [
+          0.15174,
+          0.15315
+        ],
+        "bySeat": [
+          69,
+          71
+        ],
+        "outcomes": "WL WL LW WL WL WL LW WL WW LW WW WL LW LW LW WW WL LL LW LW WL LL WL LW LW WW WW WL WW WL WW WL LW WW WL WW WL WW LW LL WL LL LW WL WW LW LL LL WW LL WL LW LW WW LW LL WW LW LW LW WW LW WW WL WL WW WL LL WL WL WW LW LW WW WW LW LW WW WL LW LW LW WW WL WL LW WL LW WW LW WL WL LW LW WW LL LW LL WL WL WL WL LW WW WW LL LW LW LW LW WW LW WL WW LL WL LL WL LW WL WL LW WL WL LL WW LL LL",
+        "fallbackGames": [
+          0,
+          0
+        ],
+        "opponentFallbacksAsLosses": 0.546875,
+        "latePairs": 1
+      },
+      "control": {
+        "wins": 128,
+        "ties": 0,
+        "losses": 128,
+        "score": 0.5,
+        "score95": [
+          0.445313,
+          0.550781
+        ],
+        "verifiedReplays": 256,
+        "unavailable": 0,
+        "messages": 103015,
+        "rejections": 0,
+        "mismatches": 0,
+        "requests": [
+          10236,
+          10192
+        ],
+        "hiddenChecks": [
+          360,
+          360
+        ],
+        "wallSeconds": 64.847,
+        "playerA": {
+          "name": "search",
+          "decisions": 10492,
+          "medianMs": 48.367,
+          "p95Ms": 48.439,
+          "maxMs": 63.222,
+          "overBudget": 3,
+          "fallbacks": 0,
+          "nodes": 189734035
+        },
+        "playerB": {
+          "name": "search-reference",
+          "decisions": 10448,
+          "medianMs": 48.609,
+          "p95Ms": 48.796,
+          "maxMs": 65.009,
+          "overBudget": 3,
+          "fallbacks": 0,
+          "nodes": 188462335
+        },
+        "brier": [
+          0.15145,
+          0.1516
+        ],
+        "bySeat": [
+          65,
+          63
+        ],
+        "outcomes": "WW WL LW WL WL WL WW LW WL LL LW WL LL WL LW WL LL LL LL LW LL LL WL LW LL WL LW LL LW WL WW WL LW WL WW WL LL LL LW LW WL LW WW WL LW LW WW LW WW LW WL LW LL WL LW LW WL WW WW LW WL WW LL WL WL LW WL WL LL LL WL LW WW LW WW LW LW LL WW LW LW LW WL WL WL LL WL LW WL WW LL LL LL LW WW WL LW WW WW WL LW WW LL WW WL WL WW LW LL WW LW WL WL WW LW LL WL LL LW WL WL LW WW WL WW LW LL WW",
+        "fallbackGames": [
+          0,
+          0
+        ],
+        "opponentFallbacksAsLosses": 0.5,
+        "latePairs": 6
+      },
+      "comparison": {
+        "delta": 0.046875,
+        "delta95": [
+          -0.023438,
+          0.117188
+        ],
+        "improvedPairs": 42,
+        "worsenedPairs": 29,
+        "evenPairs": 57
+      }
+    }
+  ]
+}

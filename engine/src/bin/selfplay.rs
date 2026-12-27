@@ -28,7 +28,7 @@ use std::{
     env,
     error::Error,
     fs::File,
-    io::{BufWriter, Write},
+    io::{BufWriter, Seek, Write},
     path::Path,
     time::Instant,
 };
@@ -290,6 +290,26 @@ fn floats(dst: &mut impl Write, row: &[f32]) -> std::io::Result<()> {
     Ok(())
 }
 
+fn write_header(out: &mut BufWriter<File>, meta: serde_json::Value) -> std::io::Result<()> {
+    let line = meta.to_string();
+    if line.len() > 1023 {
+        return Err(std::io::Error::other("training header too long"));
+    }
+    out.rewind()?;
+    writeln!(out, "{line:1023}")?;
+    out.flush()
+}
+
+impl Trial {
+    fn usable(&self, demos: bool) -> bool {
+        self.cuts == 0
+            && self.fallback == 0
+            && self.rejected == 0
+            && !self.states.is_empty()
+            && (!demos || !self.examples.is_empty())
+    }
+}
+
 fn main() -> Result<(), Box<dyn Error>> {
     let mut a: Vec<_> = env::args().skip(1).collect();
     let ou_pool = if let Some(i) = a.iter().position(|a| a == "--ou-pool") {
@@ -373,13 +393,9 @@ fn main() -> Result<(), Box<dyn Error>> {
     };
     let stream = |path: &str, columns: usize| -> std::io::Result<_> {
         let mut out = BufWriter::with_capacity(1 << 20, File::create_new(path)?);
-        writeln!(
-            out,
-            "{}",
-            json!({"revision":REVISION,"format":format_id,"columns":columns,
-            "games":count,"seed":cfg.seed,"stride":cfg.stride,"nodes":cfg.options.nodes,
-            "worlds":cfg.options.worlds,"dtype":"<f4", "value_guide":cfg.critic.is_some(),
-             "schema":"matchups-v2"})
+        write_header(
+            &mut out,
+            json!({"quality_version":1,"sealed":false,"columns":columns}),
         )?;
         Ok(out)
     };
@@ -388,18 +404,23 @@ fn main() -> Result<(), Box<dyn Error>> {
     let start = Instant::now();
     let (mut states, mut examples, mut turns, mut cuts, mut fallbacks, mut rejected) =
         (0, 0, 0, 0, 0, 0);
+    let mut usable = 0usize;
     for begin in (0..count).step_by(256) {
         let end = count.min(begin + 256);
         let games: Vec<_> = (begin..end)
             .into_par_iter()
             .map(|i| play(&cfg, i))
             .collect();
-        for (i, game) in games.into_iter().enumerate() {
-            let outcome = [(begin + i) as f32, game.score];
+        for game in games {
             turns += game.turns;
             cuts += game.cuts;
             fallbacks += game.fallback;
             rejected += game.rejected;
+            if !game.usable(cfg.demonstrations) {
+                continue;
+            }
+            let outcome = [usable as f32, game.score];
+            usable += 1;
             for x in game.states {
                 floats(&mut values, &outcome)?;
                 floats(&mut values, &x[0])?;
@@ -418,8 +439,8 @@ fn main() -> Result<(), Box<dyn Error>> {
             let seconds = start.elapsed().as_secs_f32();
             println!(
                 "{}",
-                json!({"games":end,"states":states,"examples":examples,"turns":turns,"cuts":cuts,
-                "fallbacks":fallbacks,"rejected":rejected,"seconds":seconds,"gamesPerSecond":end as f32/seconds})
+                json!({"attempted":end,"completed":end-cuts,"discarded":end-cuts-usable,"games":usable,"states":states,"examples":examples,"turns":turns,"cuts":cuts,
+                "fallbacks":fallbacks,"rejected":rejected,"seconds":seconds,"gamesPerSecond":usable as f32/seconds})
             );
         }
     }
@@ -427,6 +448,21 @@ fn main() -> Result<(), Box<dyn Error>> {
     if let Some(log) = &mut demos {
         log.flush()?;
     }
+    if usable < 2 {
+        return Err("Not enough eligible complete games".into());
+    }
+    let meta = |columns: usize, schema: &str| {
+        json!({"quality_version":1,"sealed":true,
+        "attempted":count,"completed":count-cuts,"games":usable,"discarded":count-cuts-usable,
+        "cuts":cuts,"fallbacks":fallbacks,"rejected":rejected,"states":states,"examples":examples,
+        "revision":REVISION,"format":format_id,"columns":columns,"seed":cfg.seed,
+        "stride":cfg.stride,"nodes":cfg.options.nodes,"worlds":cfg.options.worlds,"dtype":"<f4",
+        "value_guide":cfg.critic.is_some(),"schema":schema})
+    };
+    if let Some(log) = &mut demos {
+        write_header(log, meta(WIDTH + 19, "demos-v1"))?;
+    }
+    write_header(&mut values, meta(2 * value::SIDE + 2, "matchups-v2"))?;
     Ok(())
 }
 
@@ -434,6 +470,31 @@ fn main() -> Result<(), Box<dyn Error>> {
 mod tests {
     use super::*;
 
+    #[test]
+    fn no_partial_examples() {
+        let mut t = Trial {
+            states: vec![[[0.; value::SIDE]; 2]],
+            examples: vec![vec![0.]],
+            score: 0.,
+            turns: 1,
+            cuts: 0,
+            fallback: 0,
+            rejected: 0,
+        };
+        assert!(t.usable(true));
+        t.cuts = 1;
+        assert!(!t.usable(false));
+        t.cuts = 0;
+        t.fallback = 1;
+        assert!(!t.usable(false));
+        t.fallback = 0;
+        t.rejected = 1;
+        assert!(!t.usable(false));
+        t.rejected = 0;
+        t.examples.clear();
+        assert!(!t.usable(true));
+        assert!(t.usable(false));
+    }
     #[test]
     fn last_standing_revival_chooses_a_fainted_teammate() {
         let revival = 0b111111000000000;

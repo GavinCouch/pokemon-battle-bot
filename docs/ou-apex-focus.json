@@ -1,0 +1,256 @@
+{
+  "format": "gen9ou",
+  "revision": "fffbaec21d70695badea6bdf6b6c2d2747c56954",
+  "budgetMs": 50,
+  "workers": 18,
+  "trainingCredit": 0,
+  "a": {
+    "engine": "0749056b8f7fd36a3f2d4909cf63424d3739aa07da7590f448af96bcba8add83",
+    "args": [
+      "--ou-transfer",
+      "--ou-policy",
+      "sha256:d62443b03038fb9d069f5a63f46f5b76aed2795594ffe1b9ac7f18f73f2c6d3a",
+      "--value",
+      "sha256:422c81a3539be1cde65283dbaaf550e9e4cabd582f55c3be74ed18c0662a0dfd",
+      "--stratified",
+      "--reply-weight",
+      "0.72",
+      "--focus-replies",
+      "--worlds",
+      "8",
+      "--threads",
+      "1"
+    ]
+  },
+  "b": {
+    "engine": "0749056b8f7fd36a3f2d4909cf63424d3739aa07da7590f448af96bcba8add83",
+    "args": [
+      "--ou-transfer",
+      "--ou-policy",
+      "sha256:d62443b03038fb9d069f5a63f46f5b76aed2795594ffe1b9ac7f18f73f2c6d3a",
+      "--value",
+      "sha256:422c81a3539be1cde65283dbaaf550e9e4cabd582f55c3be74ed18c0662a0dfd",
+      "--stratified",
+      "--reply-weight",
+      "0.72",
+      "--worlds",
+      "8",
+      "--threads",
+      "1"
+    ]
+  },
+  "blocks": [
+    {
+      "pool": "extended",
+      "seed": 251010000,
+      "sha256": "52088c658c2d16ed759baedc462ba1ee413e320cc0df51f54720af29e9b4ffbb",
+      "duplicatePairs": 0,
+      "duplicateTeams": 0,
+      "duplicateSpecies": 4,
+      "wins": 1086,
+      "ties": 0,
+      "losses": 914,
+      "score": 0.543,
+      "score95": [
+        0.5235,
+        0.563
+      ],
+      "playerA": {
+        "name": "search",
+        "decisions": 89485,
+        "medianMs": 48.349,
+        "p95Ms": 48.436,
+        "maxMs": 53.821,
+        "overBudget": 24,
+        "fallbacks": 0,
+        "nodes": 1654375656
+      },
+      "playerB": {
+        "name": "search-reference",
+        "decisions": 89989,
+        "medianMs": 48.348,
+        "p95Ms": 48.434,
+        "maxMs": 51.976,
+        "overBudget": 24,
+        "fallbacks": 0,
+        "nodes": 1621204171
+      },
+      "calibration": [
+        {
+          "decisionsWithEstimates": 86047,
+          "brier": 0.16585,
+          "teraOrders": 1821
+        },
+        {
+          "decisionsWithEstimates": 86320,
+          "brier": 0.16532,
+          "teraOrders": 1823
+        }
+      ],
+      "verifiedReplays": 2000,
+      "unavailable": 0,
+      "turns": 76979,
+      "wallSeconds": 562.321,
+      "parityMessages": 876945,
+      "parityMismatches": 0,
+      "requests": [
+        87485,
+        87989
+      ],
+      "typeChecks": [
+        500823,
+        502191
+      ],
+      "boostChecks": [
+        6276,
+        6314
+      ],
+      "hiddenChecks": [
+        603,
+        603
+      ],
+      "pairs": "WW WL LW WL WL LW LW LW WW LL LW LL LL WL LW WW LW WL LL WW LL WW WL LW WW LW WW WW LW LW WL WL WW WL WL WL LW LW WW LW LL LW LW WW LW LL WW WL WW WL WW WW WL LL LL WW WL LW LW LL LW WL LL LW WL LW WL WW LL LW LL WL WW LW LW WL WL WW WW WL LW LW WL WW LW LL LW LW LW LW WL WW LW LW LL WL WW WW LW LW LL WW LW LW LW LW WL WW LL LW LW WL LL LL WL LL WL LW WW LW LL WW LW WL LL LW WW LW WL WW WW WW LW LW LW WW LW WW WL WW WL WL LL LW LW LW WW LL WL LW WL WL LW WL LW LW WL WL WL LW LW LL WW LL WW WL LW WL LW LW WL LW WL WL LL WW LW LL LW WL WL WL WL WW LW LL WW LW WW WW WW WW LW WW LL LW WL WW LW LL LL LW WL LW WW WW LW LW WW WL LL LW LW LW LW LL WL WW WL WL WW WL WW LL WW WL LW WW WL WL LL WW LW WW WW WW LW WL WW WL WW WL LL LW WW LL WL LW LW LW LW LW LW LW LW LL WW LW WL LW WW WW LW WW LW LW WL LW LL WL LW LW LW LW WL WW WL WL WW LL WL LL WL LL WL LW LL WL WW LW WL WW WL LW LW LW LW LL LW LW WL LW WW LW LL WL LL LL LW WL LW WW WL WL LW LL LW LL WL LL LL WW WL LW WL WL LW WL LW LW WL WL WL LL WW LL WL LL WW WW WL LL LW LW LW LW WW LL WW WL WL WL WW WW LL LL LW WW LL WL WW WL LW WL LW WL LL LW LL WL LW LW WL WW LL WW WW LL WW LW WW WL LW WW WW LW LL LW LL WL WL LW LW WW WL WL WL WL WW WL LW WW WL LW LL WL WW WW LW WW WW LL LL WL LW WW LL WW WL WL WL LW LW LW LW LW LW LW LW LL LW LL LW LW WW LW WL LL WL WW LW LW LW LL WL WW WL LW LL WW LL WL LW LW LW LL WL WL LW LL WL WW LL WL LL WW LW WW LW WL WW WL WL WL WL LL LW LL WW WL WL WL LW LW WL WW LW LL LL WL WW WL LW LL WL WL WW LL LW WW WW LL WW WL LW LL WL LL LL LW LL LW LW LW LL WW WW WL WW LW LW WW WW LW LW WL WW LL LW WL LW LW WL LW LW WL WL LW WW WW WL WW WW WW WW WL LW LL WW LW WL LL LW WW LW LW WW LL WW LW WL LL WL WW WL WL WL LW LW WW LW WW WL WL WW LW LW WW LW WW WL LW LL WL LW LW WL LL LW WW WL LL WL WL WL WL LW LW LW WW WL LL WL LL WL WW LL LW LL LW LL LW LW LW WW LW LW WW WL LW LL WW LW LW WL WL WL WW WW LW WW WW LL WW LW LW LW WL WW WW LW WW LL WL WL WW LW WL LL WW WW WW WL LW WW LW WW WL LL LW WL WW LW WL WW LL WL WW LL LW LL LW LW LW LW LW WL WL WW LL WL LW LW LL LW LW LL LL WL WW WW WL LL WL LW WW WL LL WW WW WL WW WL LL WL WW WL WL LL WL WW LW WL LW WW WL LL WW WW LW WW WL WL LW LW WW WW WL WL WW LW LW WL WW WL WW WW LL WW WW LW LW WW WW LL WL LW LL LW LL WW WL WL WL WL LW LW WL LW LW WL LL WW WL LW LW WW WW WW LW WW WW WL WL WW WW WW LW LW LW LW LW WW LW WL LW LW LW WL LW LW WW WL LL LL WW WW WL LW WL WL LW WW WL LL WL WW WL WL LW LW WL WL LW LW WL WW WL WL LW WW WL WL WW WL WW LW LW WW WL WL WL LW WL WL LW WW WL LL WW LW WL WW WW WL WW WL WL WW LW WL WL LW WL LW WL LW LW LW LL LW WW LW LW LW LW LL LW WW WW WW WW WW LW LW LW WL WW LW LW LW WW LL WW WL WW WL LW LL LW WL WW WW WL LL LL WW LW WW WL WW WL WL LW WW LL WL WL LL LL LW LW WW WL LW WW LL LW WW LW LL LL LL WW LL LW LW LW WL WW WL WW WL LW WL LL WW WL LL LW LW LL WL WW LL WL WL LL WL WL LW WL WW WL WW WW WW WL WW WL LW WL LW WL WW LL LW WW WW LW LW LW WL WL LL LW WW WL WL WW WL LW LL LL WW LW LW WL LW WL LW WL WL LL LL WL WL LL WL LW",
+      "stability": {
+        "p1": 0.023,
+        "p2": 0.063,
+        "minLeaveOut": 0.036111,
+        "identicalOrders": [
+          251010251,
+          251010594,
+          251010722,
+          251010827
+        ],
+        "sensitivity": [
+          0.523594,
+          0.562751
+        ],
+        "subgroups": []
+      }
+    },
+    {
+      "pool": "mixed",
+      "seed": 251020000,
+      "sha256": "4c328bfa6653b3f3953b68cb35b8d4f393149c13746b910f360045290273cb1b",
+      "duplicatePairs": 0,
+      "duplicateTeams": 0,
+      "duplicateSpecies": 0,
+      "wins": 1033,
+      "ties": 1,
+      "losses": 966,
+      "score": 0.51675,
+      "score95": [
+        0.498,
+        0.53625
+      ],
+      "playerA": {
+        "name": "search",
+        "decisions": 88356,
+        "medianMs": 48.383,
+        "p95Ms": 48.684,
+        "maxMs": 101.205,
+        "overBudget": 1090,
+        "fallbacks": 0,
+        "nodes": 1528029395
+      },
+      "playerB": {
+        "name": "search-reference",
+        "decisions": 88447,
+        "medianMs": 48.382,
+        "p95Ms": 48.673,
+        "maxMs": 88.202,
+        "overBudget": 1087,
+        "fallbacks": 0,
+        "nodes": 1493437260
+      },
+      "calibration": [
+        {
+          "decisionsWithEstimates": 84773,
+          "brier": 0.16542,
+          "teraOrders": 1743
+        },
+        {
+          "decisionsWithEstimates": 84788,
+          "brier": 0.16533,
+          "teraOrders": 1741
+        }
+      ],
+      "verifiedReplays": 2000,
+      "unavailable": 0,
+      "turns": 75950,
+      "wallSeconds": 636.716,
+      "parityMessages": 861913,
+      "parityMismatches": 0,
+      "requests": [
+        86356,
+        86447
+      ],
+      "typeChecks": [
+        494091,
+        493806
+      ],
+      "boostChecks": [
+        4065,
+        4040
+      ],
+      "hiddenChecks": [
+        482,
+        482
+      ],
+      "pairs": "WL WL WW WL WL WL WL LL WL LW WL LW LW WW WL LL LW WL LW LW WW LL LW WW WW LL LW WW LL LL LW WW WL WL LL LW LW WL WL WL LL WL WL WL WL WL LL WL WL LW LL LW WL LL WW WW WW WL WL LW LL LW WL WL WW LW WW LL LL WL LW LL LW LW LW WL WW LW LW LL LL WL WW WL WL WW WL WL WL WW LL LL WW LL WL LW WL WL LL LW WL LW WL LL LW WW WW WL LW LL LW LW WL LL WW LL WL LL LL WW LL WL WL LW WL WW LW WL WW WW LW LW WW LW LW WW LW LW WL LL LW WL WL WL LW LL WL WL WL WL LL WW LL LL LW WW LL WL WL LW WL LL LW LL LW WL WL LL WW WL WW LL LW WW WW WW WW WL WL LL LW LL LL WL LL WW WW WL WL LW WL LW LL WL LL WL WL LW LL WW LW LW WL LW LW LW WW LW LL LW WW WW WW WL WL LL LL WL LL LL LW WL WW LW LW WW WW LW WL WW LW LW LW LW WL LW LL WW WL WL WL WW LW WW LW LW LW LL WL LL LW WL LW LL WW LW LW LW LW LL LW LW WW WW LW LL WL WW LW WL WL LW WL LL LW WL LW LL WL WL WL WL LW WW WW LW WW WL LW LW WW WW LW WL WW WL WW LL WL LL LW WL LW WL LW LL WW WL LW LW LL LW LW WL WL WW LW WL LW LL WL LW LW LW LW LL WW LL LW WW LL LW LL WW WW LL LW LW WL WL WL LL WL WL WL WL LW WW WW WL WW LW LW WL WL LW LL WW WW LW LW LW WL LW WL WL LW LW WW WL WW WL LL LW LW LW LL WL LW WL WL LL WL WW LW LW LL LW WL LW LL LL WW WL LW WL LW WL WW LL WL WW WL WL WL WW LW LW WL WW WL LW WL LW LW WL LW LL LW WW WL WL WW LW LL WL WL WL WL WW LW WW WL LW WT LW WL WL WW WW WL LW LL WW WL LW WW LW LW WW LW LW LW WW WW LL LW LW WW WW WW LL WL WW LW LW WW LL WL WW LL WL LW LL LW LW WW WL LW LW WW LW LL WW WW WL WL LW WW WL LW WL LL WL WL LL LL LL LW LW LW WW LL LW LL LL WL LW LL LW WL WW WW LL WW LW WW LW LW WL WW LW WW LL LW LW LW LW WL WL WL WW LW WL WW WW WL WL WL WW LL WW LL LL LW WL LL WW WW LW LL WL WL LL WW LL LW LW LW LW LW WL WW WL WW WW LL WL LW WL WW WW WL WL LL LL LW LW LW WW WW LW LW LW LL LW WL WL WW LL WL WL WW WL WL LW WL LW WL LL WL WL WW WL LW WL WL LW WW LW WL WL LW LL LL LW WL LW WL LW WL LW LL WL WL LL WW WW WW LW WW LL LW LW LW LW WL LW LW WL LL WL WL LW WL LL WL WL WW LL LW WL WW LW WW LL WL WW WL WL LW LW WL LW WL WL WW LL WW WW WL WW WL LW WL LW LW LW WL LL WL LL WL WW LW WW WL WW LL WL LW WW LL WW LW LW LW WW LW LW LL WL LW LL LL LW WW LW LW LW LL WW LW LW LW WW LW LL LW WL WW WW LW LW LW LW WL WW LL WW WL WW WL LL LW LW LW WL WL LL LW WW WW LL LW LW WW LW WW WL WL WW LW WL WW WL WL WL WW WL LW LW WL WL LW WL WL WW WL LW WL WL LL WW LW LL LW WW WW LW LL LW WW LW LW WL WW WL WW LW WL LL LL WL LW LL WL LL LW LW LW WW LL WW WL LW WL WL WL LL WL WW WL LW WW LW WL WW LW WW WL LW WL LL LL WL LL LW LW LW WL LW LL LL WW LW LW LW WW LW WW LW LW WL WL WL LW LW WL LW LW LL LL WW WL LL WL LW LL WL WW LW WL WL WL WW WW WL LL LW WW LL WL LL WW LW LL LW LW WW LL WW LL WL WL LL LW LW WL LW WL LW WL LL WL WL WL WL LL WL LW WL WL LW WW WL WW LW WW WL WW WL WL WW LW WL LW WL WL WW WL WL LW LL WW WW WL LW WL LL LW WL WW WL LL WL WW WL WL LW LW LW WL WL LL WL WL LL WL WL WW LL WL WW LL WL WL LW WL WL LW WL LW LW LL WL LW LW LW WW LW WW WW WW LL WL LW WW WL LL LW WL WW WW LW WW WL WL LW LL WW LL LW LW WL WL WL LW LW WL",
+      "stability": {
+        "p1": 0.019,
+        "p2": 0.0145,
+        "minLeaveOut": 0.011667,
+        "identicalOrders": [
+          251020019,
+          251020303,
+          251020318,
+          251020670,
+          251020822
+        ],
+        "sensitivity": [
+          0.49799,
+          0.536181
+        ],
+        "subgroups": [
+          {
+            "tier": "UU",
+            "pairs": 334,
+            "score": 0.516467,
+            "score95": [
+              0.483533,
+              0.550898
+            ]
+          },
+          {
+            "tier": "RU",
+            "pairs": 334,
+            "score": 0.532186,
+            "score95": [
+              0.5,
+              0.564371
+            ]
+          },
+          {
+            "tier": "NU",
+            "pairs": 166,
+            "score": 0.509036,
+            "score95": [
+              0.463855,
+              0.557229
+            ]
+          },
+          {
+            "tier": "PU",
+            "pairs": 166,
+            "score": 0.493976,
+            "score95": [
+              0.448795,
+              0.539157
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

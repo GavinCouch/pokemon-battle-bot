@@ -424,7 +424,6 @@ fn restore_mon(
     c.trapped_by = (side.foe(), 0);
     if let Some((_, _, id)) = active.partial_trap {
         c.partially_trapped_move = id;
-        c.partially_trapped_by = (side.foe(), 0);
         c.partially_trapped = remaining(d.partial_trap_turns, 5);
         c.bound_divisor = 8;
     }
@@ -693,6 +692,42 @@ pub(crate) fn foe_order<'a, 'b>(ctx: &'a ViewCtx<'b>) -> Vec<&'a MonRef<'b>> {
     foes
 }
 
+/// Partial traps follow their user. A switch or a late residual KO can
+/// replace that user before Showdown announces the end of Magma Storm.
+/// Keep the old identity until the next residual removes the volatile.
+/// Leech Seed is a different mechanic and still follows the active slot.
+fn bind_trap(
+    ctx: &ViewCtx<'_>,
+    target: &MonRef<'_>,
+    p: &mut PokemonState,
+    teams: [&[&MonRef<'_>]; 2],
+) {
+    if !p.volatiles.has(V::PARTIALLY_TRAPPED) {
+        return;
+    }
+    let key = target
+        .active
+        .and_then(|active| active.partial_trap)
+        .and_then(|(source, row, _)| {
+            let k = usize::from(source != ctx.view.me);
+            let pos = teams[k].iter().position(|m| {
+                if m.own {
+                    ctx.view.own_row(m.row) == Some(row)
+                } else {
+                    m.row == row
+                }
+            })?;
+            Some((SideId::BOTH[k], pos as u8))
+        });
+    if let Some(source) = key {
+        p.volatile_counters.partially_trapped_by = source;
+    } else {
+        // Incomplete histories cannot justify binding a different Pokémon.
+        // A known trapping restriction in our own request still applies.
+        p.volatiles.clear(V::PARTIALLY_TRAPPED);
+    }
+}
+
 /// Construct an independent sample with our own side consistently at P1.
 pub fn draw(
     ctx: &ViewCtx<'_>,
@@ -792,6 +827,7 @@ pub fn draw(
                 let s = &mut state.sides[k];
                 for (j, mon) in team.iter().enumerate() {
                     restore_mon(mon, &mut s.team[j], side, rng, activations[k]);
+                    bind_trap(ctx, mon, &mut s.team[j], [&own, &foes]);
                 }
                 s.total_fainted = known.fainted;
                 if known.tera_used {

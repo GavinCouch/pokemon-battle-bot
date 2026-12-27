@@ -74,6 +74,9 @@ fn main() -> Result<(), Box<dyn Error>> {
     let blend = weight(&mut args, "--blend", 0.65)?;
     let options = Options::parse(&args)?;
     search::configure(&options)?;
+    if options.guided {
+        battle_engine::priors::reserve();
+    }
     let decide = |pos: protocol::Position<'_>| {
         let prediction = policy
             .as_ref()

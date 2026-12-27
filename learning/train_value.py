@@ -32,6 +32,47 @@ class Value(nn.Module):
         return 2. * (x[:, 0, 0] - x[:, 1, 0]) + y[:, 0] - y[:, 1]
 
 
+def quality_header(meta):
+    """Check accounting before training. Historical logs remain readable for audits."""
+    fields = ("games", "completed", "cuts", "attempted", "discarded", "states", "examples")
+    if (meta.get("quality_version") != 1 or meta.get("sealed") is not True
+            or any(type(meta.get(k)) is not int or meta[k] < 0 for k in fields)
+            or meta["completed"] + meta["cuts"] != meta["attempted"]
+            or meta["games"] + meta["discarded"] != meta["completed"]
+            or meta["games"] < 2):
+        raise ValueError("Expected a sealed corpus of completed games with valid accounting")
+
+
+def validate_corpus(meta, rows):
+    """Scan bounded chunks, including the holdout and labels spanning chunk boundaries."""
+    demos = meta["columns"] > 387
+    if len(rows) != meta["examples" if demos else "states"]:
+        raise ValueError("Row count differs from sealed corpus")
+    if not demos and (meta.get("schema"), meta["columns"]) not in {
+            ("matchups-v2", 386)}:
+        raise ValueError("Wrong matchup encoding")
+    if rows[0, 0] != 0 or rows[-1, 0] != meta["games"] - 1:
+        raise ValueError("Missing game IDs")
+    for start in range(0, len(rows), 4096):
+        x = rows[max(0, start - 1):start + 4096]
+        if not np.isfinite(x).all():
+            raise ValueError("Nonfinite training data")
+        step = np.diff(x[:, 0])
+        if (not np.isin(step, [0, 1]).all() or not np.isin(x[:, 1], [-1, 0, 1]).all()
+                or np.any((step == 0) & (np.diff(x[:, 1]) != 0))):
+            raise ValueError("Invalid game IDs or inconsistent outcome")
+        if demos and meta.get("schema") != "demos-v1":
+            raise ValueError("Wrong demonstration encoding")
+        if demos:
+            valid = x[:, 4:18]
+            action = x[:, 2]
+            if (not np.isin(valid, [0, 1]).all() or not np.isin(action, np.arange(14)).all()
+                    or not valid[np.arange(len(x)), action.astype(int)].all()
+                    or not np.isin(x[:, -1], [-1, 1]).all()
+                    or np.any((x[:, 3] < 0) | (x[:, 3] > 1))):
+                raise ValueError("Invalid teacher action, mask, seat or probability")
+
+
 class Data:
     """Read near-contiguous blocks without loading a large corpus into RAM."""
     def __init__(self, filename, columns, fmt='gen9randombattle'):
@@ -39,10 +80,15 @@ class Data:
             header = stream.readline()
         meta = json.loads(header)
         self.meta = meta
+        checked = "quality_version" in meta or fmt == "gen9ou"
+        if checked:
+            quality_header(meta)
         if (meta["revision"] != REVISION or meta["format"] != fmt
                 or meta["columns"] != columns or meta["dtype"] != "<f4"):
             raise ValueError("Wrong ruleset or incompatible dataset")
         self.rows = np.memmap(filename, dtype="<f4", mode="r", offset=len(header)).reshape(-1, columns)
+        if checked:
+            validate_corpus(meta, self.rows)
         if self.rows[-1, 0] < meta["games"] - 2:
             raise ValueError("Truncated data")
         self.split = int(np.searchsorted(self.rows[:, 0], math.floor(meta["games"] * .95)))
