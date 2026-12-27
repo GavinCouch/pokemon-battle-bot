@@ -21,6 +21,10 @@ Keep the 1800+ floor for the current action forecast. [Matched training controls
 
 [Teammate context](docs/ou-expert.md#can-teammates-predict-a-hidden-move) improved the probability estimates on exposed development games. Keep this forecast experimental. Test whether a change to the forecast reaches the simulated replies and improves the final choice. Check the effect of sampling noise separately before spending new human test data.
 
+The [opening intervention](docs/ou-openings.md) found no reliable advantage from copying recorded orders. Preserve all original and recovered outcomes. Assess whether a reply changes the ranking of our legal alternatives across independent chance draws. A signed interaction averaged across both seats cancels by construction. Test decisions in new positions before using any rule learned from this work.
+
+Keep the [switch transfer sample](docs/ou-switch-transfer.md) closed. Only 21 games passed its overlap checks. Seek more independent, authorized examples for future transfer tests. Retain the 1,800+ training floor until a matched comparison supports a different choice.
+
 Prioritize quality at the decision level. Retain only unambiguous labels available from a legal player view. Preserve disagreement between plausible hidden sets, and evaluate alternatives using the same opposing order before sampling new responses. Count games and training decisions separately. Keep team evolution independent from play experiments. Require a fresh test set for the next model selection cycle.
 
 ## December 27 guided search

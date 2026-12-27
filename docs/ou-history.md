@@ -2,6 +2,8 @@
 
 The clearest signal concerned **switches**. Knowing the most recent visible choice of each player improved both measures of switch prediction compared with using the current board alone. Keeping a longer history gave no clear extra benefit. The separate test for predicting which move accompanies Tera also fell short. Both experiments stay offline.
 
+The subsequent [switch transfer check](ou-switch-transfer.md) found no reliable improvement in the small group that remained after excluding prior accounts and lineups.
+
 ## What a prediction means
 
 These are follow-ups on the same [development sample](ou-forecast.md). Both pregame ratings were at least 1800. We trained on 78,769 screened choices from 1,415 battles and evaluated 8,448 choices from 144 later battles. We reused the original five training folds and three seeds. The closed replay groups stayed closed. Uploaded battles and unambiguous visible actions are a selected sample. An action that a player took can be a mistake.

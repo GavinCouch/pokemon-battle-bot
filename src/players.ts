@@ -189,8 +189,10 @@ export function knownTrap({ request, events }: PlayerView) {
   return false;
 }
 
-export function chooseAction(policy: Policy, view: PlayerView, rng: PRNG, format = FORMAT): string {
+export function chooseAction(policy: Policy, view: PlayerView, rng: PRNG, format = FORMAT,
+    allowed?: readonly string[]): string {
   let options = actions(view.request);
+  if (allowed && view.request.forceSwitch) options = options.filter(row => allowed.includes(combine(row)));
   if (knownTrap(view)) options = options.filter(([option]) => option.move);
   if (!options.length) throw new Error('No action available for this request');
   if (policy === 'random' || view.request.forceSwitch || view.request.teamPreview) {

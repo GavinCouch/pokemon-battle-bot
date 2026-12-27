@@ -3,8 +3,8 @@
 import unittest
 from collections import Counter
 from test_expert import sample
-from expert_replays import extract, extract_transfer_check, Reject
-from replay_transfer import header, independent
+from expert_replays import extract, extract_switch_check, extract_transfer_check, Reject
+from replay_transfer import switch_header, header, independent
 
 
 class Transfer(unittest.TestCase):
@@ -29,6 +29,25 @@ class Transfer(unittest.TestCase):
             extract_transfer_check(
                 dict(row, uploadtime=1_764_547_200, log=row["log"].replace("|1800", "|1749")), dex
             )
+
+    def test_switch_window_is_disjoint(self):
+        dex, row = sample()
+        for month in ("2025-08", "2025-09", "2025-12", "2026-02"):
+            self.assertEqual(switch_header(month, (1900,1800)), "protected")
+            self.assertEqual(switch_header(month, (1699,1810)), "outside")
+        for date, eligible in [(1_764_547_200, True), (1_769_904_000, False)]:
+            r = dict(row, uploadtime=date, log=row["log"].replace("|1800", "|1799"))
+            with self.assertRaises(Reject):
+                extract(r,dex)
+            first, second = ((extract_switch_check, extract_transfer_check) if eligible
+                             else (extract_transfer_check, extract_switch_check))
+            self.assertEqual(first(r,dex)["ratings"][0],1799)
+            with self.assertRaises(Reject):
+                second(r,dex)
+        self.assertEqual(switch_header("2025-09", (1700, 1843)), "candidate")
+        self.assertEqual(switch_header("2025-12", (1799, 1799)), "candidate")
+        self.assertEqual(switch_header("2026-01", (1799, 1799)), "protected")
+        self.assertEqual(switch_header("2025-08", (1777, 1800)), "outside")
 
     def test_greedy_and_exclusions(self):
         data = [

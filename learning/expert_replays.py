@@ -133,7 +133,12 @@ def extract_transfer_check(row, dex):
     return _extract_game(row, dex, evaluation_band=True)
 
 
-def _extract_game(row, dex, *, evaluation_band):
+def extract_switch_check(row, dex):
+    """A second evaluation window, disjoint from the 2026 replay checks."""
+    return _extract_game(row, dex, evaluation_band=True, window=("2025-09", "2025-12"))
+
+
+def _extract_game(row, dex, *, evaluation_band, window=("2026-01", "2026-05")):
     if row['formatid'] != 'gen9ou' or not re.fullmatch(r'gen9ou-[1-9][0-9]{1,15}', row['id']):
         raise Reject('wrongFormat')
     month = datetime.fromtimestamp(row['uploadtime'], timezone.utc).strftime('%Y-%m')
@@ -155,7 +160,7 @@ def _extract_game(row, dex, *, evaluation_band):
         raise Reject('invalidPregame')
     names, ratings = zip(players['p1'], players['p2'])
     if evaluation_band:
-        if not ('2026-01' <= month <= '2026-05' and 1700 <= min(ratings) < 1800 and max(ratings) < 3000):
+        if not (window[0] <= month <= window[1] and 1700 <= min(ratings) < 1800 and max(ratings) < 3000):
             raise Reject('outsideEvaluationBand')
     elif min(ratings) < 1800 or max(ratings) >= 3000:
         raise Reject('rating')

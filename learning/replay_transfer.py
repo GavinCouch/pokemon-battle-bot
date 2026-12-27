@@ -23,6 +23,7 @@ from expert_replays import (
     clean,
     species,
     extract_transfer_check,
+    extract_switch_check,
     Reject,
     SOURCE,
     VERSION,
@@ -90,7 +91,16 @@ def independent(records, latest, accounts, previews, reserved, report):
             yield r
 
 
-def public_window(source, dex, counts):
+def switch_header(month, ratings):
+    """Decide access using the header alone, before reading any actions."""
+    if min(ratings) >= 1800 or (month >= "2026-01" and min(ratings) >= 1700):
+        return "protected"
+    if "2025-09" <= month <= "2025-12" and min(ratings) >= 1700 and max(ratings) < 3000:
+        return "candidate"
+    return "outside"
+
+
+def public_window(source, dex, counts, *, switches=False):
     import pyarrow.compute as pc
     import pyarrow.parquet as pq
 
@@ -121,25 +131,29 @@ def public_window(source, dex, counts):
                 month = datetime.fromtimestamp(seconds, timezone.utc).strftime("%Y-%m")
                 if not "2024-01" <= month <= "2026-05":
                     continue
-                if month < "2026-01":
+                if month < ("2025-09" if switches else "2026-01"):
                     latest = max(latest, number)
                 info = header(prefix, dex)
                 if not info:
                     continue
                 users, squads, ratings = info
-                if min(ratings) >= 1800:
+                cohort = switch_header(month, ratings) if switches else None
+                if cohort == "outside":
+                    continue
+                if min(ratings) >= 1800 or cohort == "protected":
                     accounts.update(users)
                     previews.update(squads)
                     reserved.add(number)
                     counts["protected"] += 1
                     continue
-                if month < "2026-01" or min(ratings) < 1700 or max(ratings) >= 3000:
+                if not switches and (month < "2026-01" or min(ratings) < 1700 or max(ratings) >= 3000):
                     continue
                 # Read the rest only after ruling out any member of the
                 # original population by the two pregame ratings.
                 counts["candidates"] += 1
                 try:
-                    game = extract_transfer_check(rows.slice(i, 1).to_pylist()[0], dex)
+                    extractor = extract_switch_check if switches else extract_transfer_check
+                    game = extractor(rows.slice(i, 1).to_pylist()[0], dex)
                 except Reject as err:
                     counts[str(err)] += 1
                     continue
@@ -156,7 +170,7 @@ def public_window(source, dex, counts):
     return list(independent(possible, latest, accounts, previews, reserved, counts))
 
 
-def encode(args):
+def encode(args, *, switches=False):
     require(
         digest(args.dex) == "2e6407429c5c5281efab89746ee3d91345bae7df102ff114103690e38b8e0ba0",
         "Different replay vocabulary",
@@ -165,7 +179,7 @@ def encode(args):
     require(dex["revision"] == PIN, "Unexpected simulator")
     args.out.mkdir(mode=0o700, parents=True, exist_ok=False)
     counts = Counter()
-    cases = public_window(args.source, dex, counts)
+    cases = public_window(args.source, dex, counts, switches=switches)
     n = len(cases)
     require(
         n >= 2
@@ -198,7 +212,7 @@ def encode(args):
     rows = np.frombuffer(native.stdout, dtype="<f4").reshape(-1, COLUMNS)
     check_rows(rows, sidecar, stats)
     record = dict(
-        version="transfer-v1",
+        version="switch-transfer-v1" if switches else "transfer-v1",
         scope="evaluation-only",
         counts=counts,
         stats=stats,
@@ -222,4 +236,6 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser()
     for k in ("source", "dex", "encoder", "out"):
         p.add_argument(k, type=Path)
-    encode(p.parse_args())
+    p.add_argument("--switch-transfer", action="store_true")
+    args = p.parse_args()
+    encode(args, switches=args.switch_transfer)

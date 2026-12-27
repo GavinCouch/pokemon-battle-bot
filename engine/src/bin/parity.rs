@@ -11,6 +11,9 @@ struct Game {
     teams: [String; 2],
     seed: [u16; 4],
     inputs: Vec<(String, String)>,
+    // A diagnostic may reseed after both leads, before either regular
+    // order. Ordinary recorded games continue the original chance stream.
+    opening_seed: Option<[u16; 4]>,
 }
 
 fn replay(game: Game) -> Result<Vec<String>, String> {
@@ -25,8 +28,26 @@ fn replay(game: Game) -> Result<Vec<String>, String> {
         BattleOptions::new(Seed::ShowdownGen5(game.seed)),
     )
     .map_err(|e| format!("{e:?}"))?;
+    if game.opening_seed.is_some()
+        && (game.format != "gen9ou"
+            || game.inputs.len() < 4
+            || game.inputs[0] != ("p1".into(), "team 1".into())
+            || game.inputs[1] != ("p2".into(), "team 1".into())
+            || game.inputs[2].0 != "p1"
+            || game.inputs[3].0 != "p2")
+    {
+        return Err("Expected a simultaneous OU opening".into());
+    }
     let mut unavailable = 0;
-    for (name, cmd) in game.inputs {
+    for (index, (name, cmd)) in game.inputs.into_iter().enumerate() {
+        if index == 2
+            && let Some(seed) = game.opening_seed
+        {
+            if sim.turn() != 1 {
+                return Err("Expected turn one after preview".into());
+            }
+            sim = sim.fork(Seed::ShowdownGen5(seed));
+        }
         let side = if name == "p1" { SideId::P1 } else { SideId::P2 };
         let action = match parse_choice_for(&sim, side, &cmd, &[]) {
             Ok(a) => a,
