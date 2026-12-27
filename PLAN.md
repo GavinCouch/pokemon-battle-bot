@@ -7,6 +7,12 @@
 
 The product is a companion for **[play.pokemonshowdown.com](https://play.pokemonshowdown.com/)**. Select a battle in the website you already use. The extension asks an engine on your Mac for a recommendation and, only when requested, submits a legal choice through the selected room. You can leave Terminal closed. Website analysis needs no local web server.
 
+## December 27 training quality
+
+[Checked local trajectories](docs/ou-teacher.md) gave the outcome model two positive short-clock direct blocks. Keep the model experimental while evaluating long clocks and strong independent opponents. Record fallback, clock, state and legality failures even in a winning block. Recheck the simulator, usage, teams and main branch before a new claim. A change of baseline requires fresh direct tests.
+
+Keep training, opponent forecasting and move selection separate. Use high-rated examples with reliable provenance for visible decision prediction. Include unusual lines and adversarial opponents in independent tests. Evaluate spending or conserving Tera and the last reliable check against each side’s win condition. Preserve failed learning targets, compare equal search budgets across unfamiliar teams and separate lineup effects. A lower prediction loss alone does not justify a player update.
+
 ## December 27 guided search
 
 [Gen 9 OU guided search](docs/ou-guided-field.md) passed both 1,000-pair direct comparisons on the upstream test revision and the isolated companion checks. The native OU hybrid now defaults to `--ou-guided --ou-beliefs`. The earlier command remains available as `ouBaselineCommand()`. Keep other research modes explicit. Preserve the original production pin and separate model provenance from subsequent simulator tests.

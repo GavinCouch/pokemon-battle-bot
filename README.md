@@ -17,6 +17,8 @@ All automated tests, training and benchmarks use local simulations. **Local prac
 
 ## Measured results
 
+**[Learning from checked Gen 9 OU games](docs/ou-teacher.md)** · A local model trained to predict final outcomes scored **52.40%** and **53.38%** against the guided player in separate 1,000-pair tests at 50 ms. The paired intervals stayed above even after counting games with a late choice as losses. The earlier model missed that standard. The new evaluator is experimental and the default player is unchanged.
+
 **[Gen 9 OU guided search](docs/ou-guided-field.md)** is now the default for the native OU hybrid and the packaged companion. It beat the previous policy in two fresh 1,000-pair comparisons on Showdown revision `3d8b6ce7`. The scores were **55.00% [53.05–56.85%]** on extended teams and **53.95% [52.10–55.90%]** on mixed teams. Both paired intervals remained positive after excluding pairs with late decisions. The [original pinned study](docs/ou-guided.md) and the old policy remain reproducible.
 
 The 6,704 local test games included longer clocks, independent public opponents and seven simulated play styles. The smaller rival comparisons had wide intervals. Several public adapters exceeded their clocks or used fallback orders. These tests do not establish a general advantage over other bots. The installer keeps the original simulator and trained weights. [Review the limits and exact settings](docs/ou-guided-field.md#independent-rivals-and-longer-clocks).
@@ -53,6 +55,8 @@ In [Gen 9 OU](benchmarks/stage-6/#search-after-ou-preview), search won **1,773 o
 
 ### Current Gen 9 OU experiments
 
+[Training quality and search depth](docs/ou-teacher.md#does-extra-search-make-better-training-data) compares fewer deeply searched games with a wider range of matchups. On 767 unseen local games, extra depth alone gave no clear advantage. Combining screened games from distinct matchups improved outcome prediction. That measure alone cannot establish better play.
+
 The [OU reasoning experiment](benchmarks/research/reasoning/) tests mixed strategies, opponent forecasts, win conditions and replay alternatives. The control led in several local screens. The prototype remains off by default. No training volume, lineup changes or diagnostic games count as evidence of better decisions.
 
 The [experiment register](benchmarks/research/) links to each branch and its local test. It covers transformer policies, simultaneous search, opponent modeling, hidden sets, Tera timing, unusual EV spreads, population training, learned dynamics and team building. The checkpoints in the first comparison account for **1,413,731 local training games**, including 590 cut short at the turn limit. The shared starting run counts once. A candidate needs two independently positive 1,000-pair comparisons and a regression review before release.
@@ -61,12 +65,16 @@ The [experiment register](benchmarks/research/) links to each branch and its loc
 
 ## How it works
 
+- **Local training data** can come from complete, fixed-budget OU games. TypeScript checks the legal menu at every step, a separate Rust observer checks battle outcomes and public events, and PyTorch trains the optional evaluator. The [reproduction guide](docs/ou-teacher.md#run-the-local-study) includes checksums, restart rules and result checks.
+
 - **TypeScript and Node.js** run the pinned Showdown simulator, split private messages between players, enforce legal choices and verify replays. No account is required.
 - **Rust and Rayon** sample plausible teams and explore simultaneous decisions through a pinned Pikapro build. The Monte Carlo search tests both sides' moves, switches and Tera options under different damage rolls, then combines results across hidden teams. The [search guide](docs/search.md) covers the algorithm, build, time controls and debugging.
 - **Python, PyTorch and NumPy** train on local self-play. A policy network ranks choices and forecasts the opponent's next action category. A second model estimates the chance of winning from sampled positions. The [reply predictor](benchmarks/stage-5/replies/) also estimates exact moves, Tera and switches from the opponent’s perspective using sampled sets. The [learning guide](docs/learning.md) covers PPO, search guidance, model verification and training. Rust runs the [Gen 9 OU](docs/ou-learning.md) and [Random Battle](models/random/) models directly.
 - **Swift and a Manifest V3 extension** connect a selected browser tab to the engine using native messaging. Showdown handles the match. A separate loopback HTTP and WebSocket service starts only for local practice.
 
 ### Limitations
+
+Self-play labels inherit the players’ strategic mistakes. Quality checks detect corrupt or incomplete examples and some repetitive play. They cannot certify that every choice was good. Controlled local wins do not predict a ladder rank.
 
 Guided OU search uses observed turns to adjust opponent forecasts and spends more time on promising replies. Its hidden sets can miss rare combinations. Deeper simulations may assume too much information about the opposing set. The percentages are estimates and show [calibration error](docs/ou-guided-field.md).
 

@@ -16,6 +16,7 @@ import { pairedStats, timing } from './statistics';
 
 interface Config {
   pool?: OUPool;
+  fixtureSeeds?: number[];
   format: string;
   a: Settings;
   b: Settings;
@@ -98,12 +99,35 @@ function save(path: string, value: unknown) {
   publish(path, JSON.stringify(value, null, 2) + '\n');
 }
 
+// Select a held-out pair of lineups independently from the battle and player
+// RNG streams. Keep the exact, ordered selection in the run identity so a
+// resumed game cannot silently switch teams. The players see neither seed.
+export function parseFixtureSeeds(text: string, pairs: number, pool?: OUPool): number[] {
+  assert(pool, 'Fixture seeds require an explicit OU team pool');
+  const seeds: unknown = JSON.parse(text);
+  assert(Array.isArray(seeds) && seeds.length === pairs, 'Expected one fixture seed per pair');
+  let previous = -1;
+  for (const seed of seeds) {
+    assert(Number.isSafeInteger(seed) && seed > previous, 'Use strictly increasing fixture seeds');
+    testFixture(seed, pool);
+    previous = seed;
+  }
+  return seeds;
+}
+
+function lineup(config: Config, seed: number) {
+  if (!config.fixtureSeeds) return testFixture(seed, config.pool);
+  const fixtureSeed = config.fixtureSeeds[seed - config.seed];
+  assert(fixtureSeed !== undefined && config.pool, 'Missing registered fixture');
+  return testFixture(fixtureSeed, config.pool);
+}
+
 function prepare(config: Config, current: string | null) {
   const file = join(config.dir, 'run.json');
   const inputs = benchmarkInputs(config.format, config.a, config.b);
   const identity = createHash('sha256').update(JSON.stringify({
     format: config.format, revision: REVISION, seed: config.seed, pairs: config.pairs,
-    inputs, pool: config.pool, a: config.a, b: config.b, trace: config.trace, keep: config.keep,
+    inputs, pool: config.pool, fixtureSeeds: config.fixtureSeeds, a: config.a, b: config.b, trace: config.trace, keep: config.keep,
     node: process.version, cpu: cpus()[0]?.model,
   })).digest('hex');
   if (config.resume) {
@@ -132,7 +156,7 @@ async function runGame(config: Config, seed: number, swap: boolean,
     const log: Replay = read('.json.gz');
     assert.equal(log.seed, seed);
     assert.equal(log.format, config.format);
-    if (config.format === 'gen9ou') assert.deepEqual(log.fixture, testFixture(seed, config.pool));
+    if (config.format === 'gen9ou') assert.deepEqual(log.fixture, lineup(config, seed));
     assert.deepEqual(log.players, players);
     replay(log);
     const trace: { side: Side; decision: Decision; ms: number }[] = read('.trace.json.gz');
@@ -156,7 +180,7 @@ async function runGame(config: Config, seed: number, swap: boolean,
   for (const s of ['p1', 'p2'] as const) {
     await bots[side[s]].start({ side: s, format: config.format, seed: stream(seed, s + '-bot') });
   }
-  const game = match(seed, players, config.format, config.pool ? testFixture(seed, config.pool) : undefined);
+  const game = match(seed, players, config.format, config.pool ? lineup(config, seed) : undefined);
   const trace: { side: Side; decision: Decision; ms: number }[] = [];
   let log: Replay;
   try {
@@ -238,7 +262,7 @@ export async function benchmark(args: string[]) {
     a: { type: 'string', default: 'damage' }, b: { type: 'string', default: 'random' },
     'a-command': { type: 'string' }, 'b-command': { type: 'string' },
     format: { type: 'string', default: FORMAT },
-    'ou-teams': { type: 'string' },
+    'ou-teams': { type: 'string' }, 'ou-fixture-seeds': { type: 'string' },
     budget: { type: 'string', default: '1000' },
     pairs: { type: 'string', default: '10' }, workers: { type: 'string', default: '1' },
     seed: { type: 'string', default: '1' }, out: { type: 'string' },
@@ -256,10 +280,12 @@ export async function benchmark(args: string[]) {
   if (teamPool !== undefined) {
     assert(v.format === 'gen9ou' && (teamPool === 'extended' || teamPool === 'mixed'),
       'Choose extended or mixed teams for Gen 9 OU only');
-    testFixture(seed + pairs - 1, teamPool);
+    if (v['ou-fixture-seeds'] === undefined) testFixture(seed + pairs - 1, teamPool);
   }
   const config: Config = {
     pool: teamPool,
+    fixtureSeeds: v['ou-fixture-seeds'] === undefined ? undefined :
+      parseFixtureSeeds(readFileSync(v['ou-fixture-seeds'], 'utf8'), pairs, teamPool),
     format: rules(v.format).format,
     a: { name: v.a, command: v['a-command'] && JSON.parse(v['a-command']), budgetMs },
     b: { name: v.b, command: v['b-command'] && JSON.parse(v['b-command']), budgetMs },
@@ -305,6 +331,7 @@ export async function benchmark(args: string[]) {
   assert.deepEqual(benchmarkInputs(config.format, config.a, config.b), inputs, 'Inputs changed during benchmark');
   const report = {
     inputs,
+    ...(config.fixtureSeeds && { fixtureSeeds: config.fixtureSeeds }),
     ...rules(config.format), revision: REVISION, checkedAt,
     ...(config.format === 'gen9ou' ? { usage: ouStats, pool: config.pool } : {}), seed, pairs, workers: config.workers, budgetMs,
     ...(config.resume && { restoredGames: chunks.reduce((n, c) => n + c.restored, 0),

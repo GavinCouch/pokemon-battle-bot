@@ -1,5 +1,7 @@
 # Compare local battle results
 
+[Training quality and playing strength](ou-teacher.md) records the two OU value model trials, schedule overlap, late choices, both-seat replay checks and a separate training depth comparison. The [pair scores](ou-teacher.json) and [learning curves](ou-depth.json) can be checked with `npm test`.
+
 [December 27 OU qualification](ou-guided-field.md) records two positive direct comparisons on a newer simulator, separate opponent regressions, clock exceptions and the selected-tab checks. The two direct scores were 55.00% and 53.95%.
 
 [Guided OU follow-up](ou-guided.md) documents the response bias, startup delay, fixed-position comparisons, independent paired blocks and remaining limitations.

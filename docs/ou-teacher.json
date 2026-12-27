@@ -1,0 +1,1113 @@
+{
+  "scope": "offline experimental direct comparisons only",
+  "defaultChanged": false,
+  "leagueCredit": 0,
+  "main": "d6bee60f6669bc38da39801d438232f429d75fd4",
+  "testRevision": "3d8b6ce765e3545403a6f0e69b916681716b59ee",
+  "trainingRevision": "fffbaec21d70695badea6bdf6b6c2d2747c56954",
+  "cpu": "Apple M3 Ultra",
+  "worlds": 8,
+  "threadsPerPlayer": 1,
+  "data": {
+    "train": {
+      "games": 4096,
+      "nodes": 6144,
+      "worlds": 8,
+      "seed": 27200000,
+      "completed": 4096,
+      "eligible": 4096,
+      "rejected": {},
+      "states": 208200,
+      "decisions": 366430,
+      "digest": "afa9223e042930a0c6be4492dac5f152b21c6a619e2c6b7ec61b55b72f2f0fa0",
+      "reviewed": {
+        "searched": 366430,
+        "forced": 6453,
+        "preview": 8192,
+        "games": 4096,
+        "turns": 164184,
+        "orders": 381075,
+        "events": 1864681,
+        "nodes": 2251345920
+      }
+    },
+    "val": {
+      "games": 512,
+      "nodes": 6144,
+      "worlds": 8,
+      "seed": 27300000,
+      "completed": 512,
+      "eligible": 512,
+      "rejected": {},
+      "states": 25532,
+      "decisions": 44828,
+      "digest": "77489d990f72a8b6d27d3d6d23312bc3d066a5c15c0c6315013c05c19430e4d3",
+      "reviewed": {
+        "searched": 44828,
+        "forced": 819,
+        "preview": 1024,
+        "games": 512,
+        "turns": 20053,
+        "orders": 46671,
+        "events": 227916,
+        "nodes": 275423232
+      }
+    }
+  },
+  "targets": {
+    "coverage": {
+      "meanCalibrationError": 0.03749631821321622,
+      "meanLateGap": 0.000727279755370199,
+      "fits": [
+        {
+          "seed": 271227,
+          "selectedEpoch": 5,
+          "nativeMaxError": 2.901000976662793e-07
+        },
+        {
+          "seed": 271228,
+          "selectedEpoch": 11,
+          "nativeMaxError": 3.4832572937126827e-07
+        },
+        {
+          "seed": 271229,
+          "selectedEpoch": 4,
+          "nativeMaxError": 2.4090393066500404e-07
+        }
+      ],
+      "standard": {
+        "brier": 0.15253468921119614,
+        "seeds": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "change": 0.0,
+        "paired95": [
+          0.0,
+          0.0
+        ]
+      },
+      "reconstructed": {
+        "brier": 0.1468398673305666,
+        "seeds": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "change": 0.0,
+        "paired95": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "balanced": {
+      "meanCalibrationError": 0.02581922163916815,
+      "meanLateGap": 0.0019946555018260557,
+      "fits": [
+        {
+          "seed": 271227,
+          "selectedEpoch": 5,
+          "nativeMaxError": 3.6140632631020964e-07
+        },
+        {
+          "seed": 271228,
+          "selectedEpoch": 5,
+          "nativeMaxError": 4.832175869943361e-07
+        },
+        {
+          "seed": 271229,
+          "selectedEpoch": 7,
+          "nativeMaxError": 3.2647863387746945e-07
+        }
+      ],
+      "standard": {
+        "brier": 0.15033823710625419,
+        "seeds": [
+          -0.0021879608629324183,
+          -0.002289553081304639,
+          -0.0021118423705888765
+        ],
+        "change": -0.0021964521049419794,
+        "paired95": [
+          -0.0032397896655085214,
+          -0.0011585377021373375
+        ]
+      },
+      "reconstructed": {
+        "brier": 0.1440860749862592,
+        "seeds": [
+          -0.0024595962183768722,
+          -0.0008592304164904231,
+          -0.004942550398054862
+        ],
+        "change": -0.0027537923443073857,
+        "paired95": [
+          -0.006000790504845016,
+          0.0007028371106148816
+        ]
+      }
+    },
+    "outcome": {
+      "meanCalibrationError": 0.015530328936297627,
+      "meanLateGap": 0.008534291695358168,
+      "fits": [
+        {
+          "seed": 271227,
+          "selectedEpoch": 3,
+          "nativeMaxError": 4.3583896636167907e-07
+        },
+        {
+          "seed": 271228,
+          "selectedEpoch": 4,
+          "nativeMaxError": 4.991871329546906e-07
+        },
+        {
+          "seed": 271229,
+          "selectedEpoch": 4,
+          "nativeMaxError": 4.063066864068432e-07
+        }
+      ],
+      "standard": {
+        "brier": 0.14932241354216538,
+        "seeds": [
+          -0.0031479173619203228,
+          -0.003165329607379878,
+          -0.003323580037792169
+        ],
+        "change": -0.003212275669030789,
+        "paired95": [
+          -0.005711012909226296,
+          -0.0007009116200354667
+        ]
+      },
+      "reconstructed": {
+        "brier": 0.14386653191165724,
+        "seeds": [
+          -0.0015612178537709339,
+          -0.0029376862482263888,
+          -0.004421102154730649
+        ],
+        "change": -0.002973335418909324,
+        "paired95": [
+          -0.00987645452074042,
+          0.0042209393292990715
+        ]
+      }
+    },
+    "consensus": {
+      "meanCalibrationError": 0.036384042627086444,
+      "meanLateGap": 0.0009456270369167704,
+      "fits": [
+        {
+          "seed": 271227,
+          "selectedEpoch": 5,
+          "nativeMaxError": 3.589451599006477e-07
+        },
+        {
+          "seed": 271228,
+          "selectedEpoch": 5,
+          "nativeMaxError": 3.302195358267923e-07
+        },
+        {
+          "seed": 271229,
+          "selectedEpoch": 4,
+          "nativeMaxError": 2.9999502182409543e-07
+        }
+      ],
+      "standard": {
+        "brier": 0.15246590107279492,
+        "seeds": [
+          -0.00014901171052719708,
+          -1.2854225497765123e-05,
+          -4.44984791787033e-05
+        ],
+        "change": -6.878813840122259e-05,
+        "paired95": [
+          -0.00028141051340857597,
+          0.0001368041848322392
+        ]
+      },
+      "reconstructed": {
+        "brier": 0.14703391533738377,
+        "seeds": [
+          -0.0003044378187963903,
+          0.001214954953652631,
+          -0.00032837311440458435
+        ],
+        "change": 0.00019404800681721655,
+        "paired95": [
+          -0.000534912120476958,
+          0.0010470726464173003
+        ]
+      }
+    },
+    "paired": {
+      "meanCalibrationError": 0.036601948676330605,
+      "meanLateGap": 0.0008069751045363208,
+      "fits": [
+        {
+          "seed": 271227,
+          "selectedEpoch": 5,
+          "nativeMaxError": 3.274672699116188e-07
+        },
+        {
+          "seed": 271228,
+          "selectedEpoch": 11,
+          "nativeMaxError": 3.9060867307316727e-07
+        },
+        {
+          "seed": 271229,
+          "selectedEpoch": 4,
+          "nativeMaxError": 3.2712289810277184e-07
+        }
+      ],
+      "standard": {
+        "brier": 0.1524479228694333,
+        "seeds": [
+          -0.0001649147703677022,
+          2.2533278801959217e-05,
+          -0.00011791753372284194
+        ],
+        "change": -8.676634176286217e-05,
+        "paired95": [
+          -0.00022753307207499967,
+          5.1228948611494435e-05
+        ]
+      },
+      "reconstructed": {
+        "brier": 0.14643759193609698,
+        "seeds": [
+          -0.00038932705637235944,
+          -0.0003953031009889587,
+          -0.0004221960260474076
+        ],
+        "change": -0.00040227539446957653,
+        "paired95": [
+          -0.0007116754238137443,
+          -9.386547536647888e-05
+        ]
+      }
+    }
+  },
+  "trials": [
+    {
+      "target": "coverage",
+      "model": "562e2ce245c2f60766bd749646de4317866eab3d490cd2dc552029ed506ee35a",
+      "protocol": "b7e7b08eaf9d122723edb792e957989cf9383aea643351cee70570e34ee152e5",
+      "comparisons": [
+        {
+          "pool": "extended",
+          "seed": 276110000,
+          "pairs": 1000,
+          "workers": 16,
+          "budgetMs": 50,
+          "wallSeconds": 621.06,
+          "turns": 81039,
+          "usage": {
+            "format": "gen9ou",
+            "month": "2026-11",
+            "cutoff": 1695
+          },
+          "verifiedReplays": 2000,
+          "unavailable": 0,
+          "scheduleDigest": null,
+          "stats": {
+            "games": 2000,
+            "wins": 1043,
+            "ties": 1,
+            "losses": 956,
+            "score": 0.52175,
+            "margin": 0.0435,
+            "score95": [
+              0.5015,
+              0.542
+            ],
+            "margin95": [
+              0.003,
+              0.084
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "aheadPairs": 231,
+            "evenPairs": 581,
+            "behindPairs": 188
+          },
+          "sensitivity": {
+            "games": 2000,
+            "wins": 1043,
+            "ties": 0,
+            "losses": 957,
+            "score": 0.5215,
+            "margin": 0.043,
+            "score95": [
+              0.5015,
+              0.5415
+            ],
+            "margin95": [
+              0.003,
+              0.083
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "aheadPairs": 231,
+            "evenPairs": 581,
+            "behindPairs": 188
+          },
+          "satisfiesScoreGate": true,
+          "measures": [
+            {
+              "name": "search",
+              "orders": 93638,
+              "forecasts": 90123,
+              "simulations": 513044084,
+              "late": 1,
+              "gamesWithForecast": 2000,
+              "gameBrier": 0.15729663260329257,
+              "gameBias": -0.009799665333124376
+            },
+            {
+              "name": "search-reference",
+              "orders": 93828,
+              "forecasts": 90159,
+              "simulations": 623799396,
+              "late": 2,
+              "gamesWithForecast": 2000,
+              "gameBrier": 0.16127846444317584,
+              "gameBias": 0.025943214452859995
+            }
+          ],
+          "affectedLegs": 2,
+          "maxLateMs": 52.2431660000002,
+          "fallbackGames": [
+            0,
+            0
+          ],
+          "referee": {
+            "games": 2000,
+            "messages": 914288,
+            "rejections": 0,
+            "mismatches": 0
+          },
+          "stateChecks": [
+            {
+              "games": 2000,
+              "requests": 91638,
+              "typeChecks": 525807,
+              "boostChecks": 6030,
+              "hiddenChecks": 4620
+            },
+            {
+              "games": 2000,
+              "requests": 91828,
+              "typeChecks": 526155,
+              "boostChecks": 6034,
+              "hiddenChecks": 4620
+            }
+          ],
+          "privateCheckSample": "First six pairs and each pair at offset 13 modulo 20",
+          "priorPreviewSensitivity": {
+            "excluded": 153,
+            "plain": {
+              "games": 1694,
+              "wins": 869,
+              "ties": 1,
+              "losses": 824,
+              "score": 0.513282,
+              "margin": 0.026564,
+              "score95": [
+                0.491145,
+                0.534534
+              ],
+              "margin95": [
+                -0.01771,
+                0.069067
+              ],
+              "replicates": 10000,
+              "degenerate": false,
+              "aheadPairs": 188,
+              "evenPairs": 493,
+              "behindPairs": 166
+            },
+            "stressed": {
+              "games": 1694,
+              "wins": 869,
+              "ties": 0,
+              "losses": 825,
+              "score": 0.512987,
+              "margin": 0.025974,
+              "score95": [
+                0.491145,
+                0.534238
+              ],
+              "margin95": [
+                -0.01771,
+                0.068477
+              ],
+              "replicates": 10000,
+              "degenerate": false,
+              "aheadPairs": 188,
+              "evenPairs": 493,
+              "behindPairs": 166
+            }
+          },
+          "orderedLegs": "LWWLLWLLWWLWWLLWLWWWWLLWWLLLWLWWLLLWWWLWWWWLWWWLWWWLLWWLLWLWLLWLWWLLWWLWLWLWWLLLLWWLWLLWLWWWWLWLLWWLLLWWWWWWWLWWLWLWWLLWLWWLWWLLWWWLWWWWWLLLWLWLLWLLWLLWLWLWWWWLWWLLLLWWWLWLLWLLLWWLWWLLLLWLWLWWWWLWLLWWWWWWWLWLLWLWLLWWWLLWWWLLLWWLWWLLLLWWLLLWLLLLLWLLWWLWLWLWLWWLLWLWWLWWLWWWWLLWWLLWLLLWLLLWLLLWWLLLLLLWWWWLLWLWLLLWWWWLWLWWWWLLWWWWLWWWWWLWLWLWWWWWLWLLLWLLWLLWWLWWWLWLLLLWLLLWLWWWLWWLLWWLWWWLWLLLWLWLWLLWLLWWWWWWWWWLWLLWLWWWLLWLLWWLWWLWLLLWLLLLLWLWWWLLLLWLWLWWLLWWWLLLLLWLWWWLLWWWWLLWWWLWWLWWLWWLLLWLWLLLWLWLLLLLWWWLWLLWLWWLWLWLWLLLWLLWLWLWLWWLWWWLWLWWLWWWLWLWLLLWLWLWWWWWWLLLLLLWWWLWLLLLLWLLWLLLLWWLWWWWWWLLLWLWLLLLWWLWWWLWWLLWLWWWLWLWWLWWWWLWWLWWLLLLLWWWLWWWWWWLLWLLWLWWWWLLWWLWLLLWLWLWLWLWLWLWLLWWLLWLLLLWWWLWWWLWWLWWLWWWLLLLWLWLLWWLLLLWLLLWWWLLWWWLLWWLWLWWLLLLWLLWLWLWLLLLLWWWWWWLLLLLLWWLWLWWWLLWLWLWLLLWWWLLWWLWWWWLWLWLLLLWWLWLLWWLLWLLLWWWWLLWWLLWLWWWWLLLLWLLWLWLWLWWLWWLLWLLLWWLWLWWLWWLWWLLLLLWLLLWLWWWWWWLWWLWLWLLWWLLLWWWLWWLWLWLLWWWLWWLLWLWWWLWLLLWLLWLLLWLWWWLLWLWWWWLWWWWLWWLLLWWLWLLLWWWWWWWWWLWWWWWWLLLLWWWLWWLLLLLLWLLLWWWWWLWLLWLWLWLWWWLWLWWLWWLLLLLLWLLWLLWLWLWWWWLWWWWLLLWWLWLLWWLLLWWWWWWWLLWWWWLWWWWLWLWLWLLLLWLLLWWWLWWWLWLWLLLWWLWLWLWWWLLLWLLLWWLLWLWWLWLWLLWWLLLWWWLWLWLWWLWWWWLWWLWWLWLLLLWWWLWWLLLWLLWWWLWWWWWLLWWLWWLLWLLLLWWLLLLLLLWWLWWLWLWWLLWLWLWLLWWLWWLWLLLWWWWWLWLWWLWWLWWWWWWLWWWWWWWWLWWLWLLWWLWLWWLWWWLWWLWLLLWWLLWWLWLWLLWWWWLWLLWWWLLWLWLWLLLLWLWWLWWLWLLLWWWLLWWWWWWWWLLLWWWLLLLWLWWWLLLLWWLWWWLWWWWLWLLWLLLLWWWLWLWLLWWWLLLLLWLWLLLWLWLWLLWLWWLLWWLWWLLLWLWLWLLWWWWWLLWWWWLWLLLLWWLLLLLWLWWLWWLLWLLLWLWLWWLWLWWLWWWLLWWWWLWLWWLLWLLLWLWWLWWWLWWWLLWWLWLLWWWLWLWWWLWLLWWWLWLWLLWWLLLLLWLWLLLWLLWWWLLWWWLWWWLLWLWLWLLWLWLWLLLWLLWLLWLWLWLWLWLWLWWWLLWLLWLLWLLLLWLLWWWLWLLWLLWDLWWWWLWLLLWLWLWLWLWLWWWWLLLWLWLWWWWWWLLWWWWWLLLLLLWLWLWLWLLLLLWWWLWWLLWLLLWWLWWWWWWLWLWWLWLWLWLLWLWWWLWLWWLLLLWLWLLWLLWWLWLLWLWLWLWLLWLWLWLLLLWWWLLWWLWWWWLLWWLLLWWWWWWWLLLWWWLWWWLWLLLWWLWWLLLWLWLLWLLWWWLLLLWLWWLWLWWWWLLLWWLWWWWWLWWWLWWLWWLLWWWWLLWLWWLWWWLLWLLLWLWLLLWLLLWLWLWWWLWLWLWLLWWLWWWWWWLLWWLLWWLLWLWLLLWWLLLWLLL",
+          "lateOrders": [
+            364,
+            1680,
+            1680
+          ],
+          "priorPairs": [
+            5,
+            8,
+            16,
+            21,
+            36,
+            37,
+            40,
+            48,
+            65,
+            66,
+            78,
+            83,
+            86,
+            87,
+            89,
+            92,
+            93,
+            94,
+            105,
+            109,
+            117,
+            124,
+            143,
+            144,
+            153,
+            156,
+            158,
+            169,
+            182,
+            187,
+            202,
+            209,
+            223,
+            226,
+            227,
+            241,
+            242,
+            243,
+            249,
+            250,
+            252,
+            254,
+            258,
+            270,
+            273,
+            274,
+            277,
+            293,
+            296,
+            306,
+            310,
+            314,
+            320,
+            321,
+            369,
+            373,
+            383,
+            386,
+            387,
+            394,
+            415,
+            426,
+            430,
+            436,
+            438,
+            441,
+            443,
+            453,
+            458,
+            461,
+            487,
+            495,
+            504,
+            535,
+            538,
+            539,
+            543,
+            546,
+            547,
+            557,
+            570,
+            573,
+            592,
+            597,
+            600,
+            601,
+            605,
+            612,
+            619,
+            625,
+            646,
+            658,
+            670,
+            674,
+            676,
+            677,
+            679,
+            687,
+            695,
+            696,
+            703,
+            705,
+            713,
+            731,
+            736,
+            738,
+            750,
+            759,
+            764,
+            766,
+            773,
+            775,
+            782,
+            783,
+            802,
+            806,
+            812,
+            814,
+            817,
+            822,
+            833,
+            841,
+            845,
+            848,
+            850,
+            859,
+            864,
+            867,
+            868,
+            869,
+            873,
+            876,
+            881,
+            888,
+            895,
+            897,
+            903,
+            904,
+            908,
+            919,
+            923,
+            927,
+            938,
+            951,
+            956,
+            959,
+            965,
+            966,
+            968,
+            969,
+            986,
+            987,
+            991
+          ]
+        },
+        {
+          "pool": "mixed",
+          "seed": 276120000,
+          "pairs": 1000,
+          "workers": 16,
+          "budgetMs": 50,
+          "wallSeconds": 618.978,
+          "turns": 78475,
+          "usage": {
+            "format": "gen9ou",
+            "month": "2026-11",
+            "cutoff": 1695
+          },
+          "verifiedReplays": 2000,
+          "unavailable": 0,
+          "scheduleDigest": null,
+          "stats": {
+            "games": 2000,
+            "wins": 1038,
+            "ties": 0,
+            "losses": 962,
+            "score": 0.519,
+            "margin": 0.038,
+            "score95": [
+              0.499,
+              0.5385
+            ],
+            "margin95": [
+              -0.002,
+              0.077
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "aheadPairs": 224,
+            "evenPairs": 590,
+            "behindPairs": 186
+          },
+          "sensitivity": {
+            "games": 2000,
+            "wins": 1038,
+            "ties": 0,
+            "losses": 962,
+            "score": 0.519,
+            "margin": 0.038,
+            "score95": [
+              0.499,
+              0.5385
+            ],
+            "margin95": [
+              -0.002,
+              0.077
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "aheadPairs": 224,
+            "evenPairs": 590,
+            "behindPairs": 186
+          },
+          "satisfiesScoreGate": false,
+          "measures": [
+            {
+              "name": "search",
+              "orders": 90905,
+              "forecasts": 87351,
+              "simulations": 492730412,
+              "late": 0,
+              "gamesWithForecast": 2000,
+              "gameBrier": 0.15278253353819354,
+              "gameBias": -0.0034407346346676743
+            },
+            {
+              "name": "search-reference",
+              "orders": 91077,
+              "forecasts": 87481,
+              "simulations": 600907620,
+              "late": 1,
+              "gamesWithForecast": 2000,
+              "gameBrier": 0.15558358157157015,
+              "gameBias": 0.027085232541783275
+            }
+          ],
+          "affectedLegs": 1,
+          "maxLateMs": 50.02720800001407,
+          "fallbackGames": [
+            0,
+            0
+          ],
+          "referee": {
+            "games": 2000,
+            "messages": 887125,
+            "rejections": 0,
+            "mismatches": 0
+          },
+          "stateChecks": [
+            {
+              "games": 2000,
+              "requests": 88905,
+              "typeChecks": 509445,
+              "boostChecks": 4098,
+              "hiddenChecks": 4124
+            },
+            {
+              "games": 2000,
+              "requests": 89077,
+              "typeChecks": 509952,
+              "boostChecks": 4117,
+              "hiddenChecks": 4124
+            }
+          ],
+          "privateCheckSample": "First six pairs and each pair at offset 13 modulo 20",
+          "priorPreviewSensitivity": {
+            "excluded": 0,
+            "plain": {
+              "games": 2000,
+              "wins": 1038,
+              "ties": 0,
+              "losses": 962,
+              "score": 0.519,
+              "margin": 0.038,
+              "score95": [
+                0.499,
+                0.5385
+              ],
+              "margin95": [
+                -0.002,
+                0.077
+              ],
+              "replicates": 10000,
+              "degenerate": false,
+              "aheadPairs": 224,
+              "evenPairs": 590,
+              "behindPairs": 186
+            },
+            "stressed": {
+              "games": 2000,
+              "wins": 1038,
+              "ties": 0,
+              "losses": 962,
+              "score": 0.519,
+              "margin": 0.038,
+              "score95": [
+                0.499,
+                0.5385
+              ],
+              "margin95": [
+                -0.002,
+                0.077
+              ],
+              "replicates": 10000,
+              "degenerate": false,
+              "aheadPairs": 224,
+              "evenPairs": 590,
+              "behindPairs": 186
+            }
+          },
+          "orderedLegs": "WWWLLWWWLLLLLWWWLLWLLLWLWLLWLWLLWLWWWLWLLLLLLWLLWLWLLLLWWWWWLLWWLWWLWLWLWLLWLWWWLLLWLWWLLLLLWWLLWLWLWWWWWLWWWWWLWWLLWLLLWLLLLLWWWLWLWWWLLWWLWLWWLWWLWWWWLLLLLWLWWWWWLLWWWLLLLLWLLLLLWLWWLLLWLWWLWWWWWWWWWLLLWWLLWLWLWWLLWWWLLLWLWWLWWLWLWLWLWLLWWWWWWLWWWLWWWLLWLWLWWLWWWLLLLWWWWWLLWWLWLWWLLWLWLLWLLWLLWWWWWLWLLWWLLLLWLWWWWLLWWLWLWWLLLWWWLLLWLLLLWWLLWWWLWLWLLLWWLLWLWLLLWLWLLWLWLWWLWWWWLWLLWLLWLWWWWWWLLWWWLWLWWLWLLLLLWLLWLLLLLWLWWLWLLWLLLLLLWWLLLLWWWLLWWWLLLWWWWLLLWWWWWLWLLWWLWLWLLWWLLWLWWLWLWLLWLWWLLLWLLLWLLLLWLLLLWWWLLWWWLWLWLLLLLWWLLWLWWWLLWLWLWWWWLLWWLWWLLWLWWLWLLWWLLLWLWWLWWLLWWLLWLLWLWLWLLLLWWWWWWLWWLLWLWLWLWWLWWWWWWLLWWLWLLWWLWWLLLWWWLWWWLLWLLWWLLWLWLWWWLWLLWWWWWLWWLWWLLLLLLWWWWLWLWWWWLWWLLLWWWLLWLLLLLWLLLWWLLWLWWLLWWLLWLWLLLLWWWLWLLWWLWLWWLLWLLLWWWLLWWLLWLLLWWWLWWLLLWLLWLWWWLLLWLWWWLWWLWLWWLWWWLWWWWLLWWLWLLWLWWLWWLLWLLLLWWWLWWLWWLWLLWLLWWWWWLLWWWLWWLWWLLLLWLLWWLLWLWWWWWLLWLWWLLWLWLLLLLWWLWLWLLLWWWLWLLLLWLWWLLWWLWWWWWLWWLWLWLLLLWWLWLWWLLLLWLWLWWLWLWLLWLLWWLWWLWWLWWLLWLWWWWLWLWLWWWLWLLLWLLWWLLLWLLWWWWLWLWWLWLLWWLWLLWLLWWLLWWWLLLWLLLWWLLWLWWWWWLWLWLLLLLWLWWLLWLLLLWLLWLWLWWWLWLWLWLLLWWLLWWLWWLWLWWLWLLWWWWWWWLWWLWWLWWLWLWLWLWLLLWWWWLWLLLWWLWWLWWWLWLLWLLWWWLWLWLWWWLWWWWWLLLWWWWLLWWWWWWWLLLWWLLWLLWWWLLLLLLWWLLWWLWWLWLWLWLWWLLWLWWLWLLLLWLLWWLLWLLWLLWLLWWWLLLWWWLWLWLWWLLLWLWWWLLWWLLWWLWLLLLLLWLWWWWLLLWWLLWLWLLLLWLWWLLLWLLWWLWLLWLWLWWLLWWWLLLLLWLLLWWLWWLWLWLLLWWLWLWLLLWLWWWLLWWLWLWWWWWLLLLWWLWLLLWWLWLWWWLWLLLWWLLLWLLLWLLLWLLLWWWWLLWLWWWLLWLWWLLWWWLWWLWWWWWWLWLWLLWWLWWLWWWLWLLLLWWLLLWWLLWLWWWWWWLLWWLLWWLWWWLWWLLWLWWLWLLLLWLLLWWWWWWLLWWWWLLWWLWLWWLWLWLLWWLWLLWWWLLLWLWLLWWLWLLWLLLWWWWWWWWWLLWWLLLLLLWLWWWWLLWWLWLWWLWWWWWLLWLLWLWLLWLLWLWLWLLWWWLLWLLWLWLLWLWLWLLLWLLLLWWLWLLLWLWWWLLWLLLWWLLWWLLWWWLWLLLLWWLWWLLWWWLLWWWLWLWWLWWWWWLWLLWLWLLWWWWLWWLLWWWLWWWLLLLWWWWWWLWLWLLWLWWLWLLLLLWWWWLWWLWLLWWLWLWLWLLWWWWWWWWLWWWWLLWLLLWWWLLWWLWLLWLWLWWWLLWLWWLWLWWWLLWWLWWWLWWLWWWLWLWLLWWLWWWLLWWLLWLWLWLWLWWWLLWLLWLWWLWLWWWWWLLLLWWLWLWLWLWLWWWLWWLLWLLLWLWWWWWLLLWWLWWLWWLWWLWLLWWWLWWWWLLLWWWWWLLWLWWLLW",
+          "lateOrders": [
+            1841
+          ],
+          "priorPairs": []
+        }
+      ]
+    },
+    {
+      "target": "outcome",
+      "model": "ef58107b5fb0700660a54556ced8373d35c6e63d154f4d9c287d66e1b6aae5d2",
+      "protocol": "80743c175377ec8c192ff9bc6c4720343c63600bdca61314e314151ea5fa29b9",
+      "comparisons": [
+        {
+          "pool": "extended",
+          "seed": 278510000,
+          "pairs": 1000,
+          "workers": 16,
+          "budgetMs": 50,
+          "wallSeconds": 595.204,
+          "turns": 81802,
+          "usage": {
+            "format": "gen9ou",
+            "month": "2026-11",
+            "cutoff": 1695
+          },
+          "verifiedReplays": 2000,
+          "unavailable": 0,
+          "scheduleDigest": "e2316b92cdcb22825b0ec07a48960d0b43d54e9f2a0c18ed84022b109b2fe97c",
+          "stats": {
+            "games": 2000,
+            "wins": 1048,
+            "ties": 0,
+            "losses": 952,
+            "score": 0.524,
+            "margin": 0.048,
+            "score95": [
+              0.5045,
+              0.5435
+            ],
+            "margin95": [
+              0.009,
+              0.087
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "aheadPairs": 224,
+            "evenPairs": 600,
+            "behindPairs": 176
+          },
+          "sensitivity": {
+            "games": 2000,
+            "wins": 1046,
+            "ties": 0,
+            "losses": 954,
+            "score": 0.523,
+            "margin": 0.046,
+            "score95": [
+              0.5035,
+              0.5425
+            ],
+            "margin95": [
+              0.007,
+              0.085
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "aheadPairs": 223,
+            "evenPairs": 600,
+            "behindPairs": 177
+          },
+          "satisfiesScoreGate": true,
+          "measures": [
+            {
+              "name": "search",
+              "orders": 94490,
+              "forecasts": 91076,
+              "simulations": 510952332,
+              "late": 2,
+              "gamesWithForecast": 2000,
+              "gameBrier": 0.15366729246524502,
+              "gameBias": -0.007380117705539835
+            },
+            {
+              "name": "search-reference",
+              "orders": 94670,
+              "forecasts": 91131,
+              "simulations": 623737764,
+              "late": 1,
+              "gamesWithForecast": 2000,
+              "gameBrier": 0.1585261620470359,
+              "gameBias": 0.029781648510877543
+            }
+          ],
+          "affectedLegs": 3,
+          "maxLateMs": 51.918250000002445,
+          "fallbackGames": [
+            0,
+            0
+          ],
+          "referee": {
+            "games": 2000,
+            "messages": 920476,
+            "rejections": 0,
+            "mismatches": 0
+          },
+          "stateChecks": [
+            {
+              "games": 2000,
+              "requests": 92490,
+              "typeChecks": 531018,
+              "boostChecks": 5644,
+              "hiddenChecks": 4389
+            },
+            {
+              "games": 2000,
+              "requests": 92670,
+              "typeChecks": 531432,
+              "boostChecks": 5715,
+              "hiddenChecks": 4389
+            }
+          ],
+          "privateCheckSample": "First six pairs and each pair at offset 13 modulo 20",
+          "priorPreviewSensitivity": {
+            "excluded": 0,
+            "plain": {
+              "games": 2000,
+              "wins": 1048,
+              "ties": 0,
+              "losses": 952,
+              "score": 0.524,
+              "margin": 0.048,
+              "score95": [
+                0.5045,
+                0.5435
+              ],
+              "margin95": [
+                0.009,
+                0.087
+              ],
+              "replicates": 10000,
+              "degenerate": false,
+              "aheadPairs": 224,
+              "evenPairs": 600,
+              "behindPairs": 176
+            },
+            "stressed": {
+              "games": 2000,
+              "wins": 1046,
+              "ties": 0,
+              "losses": 954,
+              "score": 0.523,
+              "margin": 0.046,
+              "score95": [
+                0.5035,
+                0.5425
+              ],
+              "margin95": [
+                0.007,
+                0.085
+              ],
+              "replicates": 10000,
+              "degenerate": false,
+              "aheadPairs": 223,
+              "evenPairs": 600,
+              "behindPairs": 177
+            }
+          },
+          "orderedLegs": "WWWWLLLWWWLWWWLLWLLLWLWLWLWLWWWLWLLWWLLLLWLWLWLWWLLWLLLLLLLWLWWWWWWLLLWLWWLWWWWLWLWLLLWLLWWWLLWLWWLLWWLWWWWWLLLLWWLWLWWLWLLLWLWWLWWWLLWLWWLLLWWLLLLWWLWLLLLLLWWLWLWLWLLWWWLWWLWWWWLLLWLWLWWLLLWLLWWWWWLWWLWLWLWLLWWWLWLLLLWLLWLWWLWLLLWLWLWWWLLWWLWLLWWLWLLWLWWLWWWLWLLWWWWLWLLWLWLLWWWLWLWWWLWLWWLLWLLWWWWWLWLWLLWLLLWLLLLWLWWLLLWLLWWWLWWLLWWWWLWLWWWWWLWLLLWWWLWLLLWLLWWWLWWLLLWWWWLLWLWWWWLWLWWLLLLWWLLLWLWLWLWWWLWWWLWLWWLLWWLLWWLWLWWLWLLLWLWLWLLLLWLLWWLLWLLWLWWLLWLLWLWWLLLWWWLWLLLLLWLWWLLWWWWWWWWWWLWLWLWWWWLWLWLLLLWLLLWWLWWLLWLLLLWWWLWWWLWWWWWWWLWLLLWLWWLWWLLLLLLWLWWWWLLLWLLWWLLLWLLWWLWLLLLLLWWLLWWWLLLWWLWWLWWLLWLWWWLLLWLWLWWWLWWLWLWLLLLLWLLWLWWLWWWWLLWLWLLLWWLWLWWLWLWLLLLLWLLWWWLWLWWLWWWWWWWLWWWLLWLLWLLWWLLWLLLWWLWWWLWWWLWLWWLLWWLLLLWLWLLWLWWWWWLWWLWLLWWLLLLWWWLWLWWLWWWWWWLWWWWLLLWLLWLWWLWLLLWWLLWLLWLWLWWWWWWWWLWLLWWWLWWLWLLLWLWLWWWLLWLWLWLLWLWWWLLLLLWLWLWLWWLLLLWLWLLWWWWLWLWWLLWWWWLWWWLWLLWLWWLWLWWWLLLWLWWWWLWLWWLWWLWWLWWWLWLWWLWLLWWLWLWWWLWWWWLWWLWLLWWWLLLWLWWLLWWLWWWLWWWLLWWLLLWWWLWLWWWLWWLWWWWLWLWLLWLWLWLWWWWLLLLWLLWLWLWLLLLWWLWWLWLLLWLWLLWLLWLWLWLLWLWWLWLLWLLLWLLLLWLLLLWWLLWWLLWLWWWLLLLLWWWLWLWLLWLWLLWLLLWLLWLWWLWLLLWLLLWWWLLLLLWLWLWLWWWWWLLWWWLWWLWLLWWWWLLWLLLLWWWLWWLLWWWLWWWWWWWWLWWLLLLLWWWWLWLWWLLWLWWWWLWWWLLWLWWLLLLLWLLWWWLLLWWWWLLWWLLWLLLWWLWLWWLWLWWWLWWLWLWWWLLWWWWLLWLLWWWLWLLWLLLWLLLLLWLLWLLLLWWLWLLWLWWLWLWWWWLLLWWWLWWLLWWWWLLLWWLWWLWLWWWWWWWWWLLLLWWLWLWLWLLLWLLWLLWLWLWLWLLLLWLWWWLWWLLLLWLLLWWLLWLWWLLWLWWWLLLLLWWLWWWWWLLWLWWWLLLWLWLLWWWLLLWLWWLWLWLWWLLWWWWLLLLWWWWWLWLLWLLLWLLWWWLWWWLWLWLLLLLWLWLWWWWWWWWLWWWLLWWWLWLWLWWWWLLLWWWLLWWLLWWLLWLWLWLLWWLWWLLWLWLWLLLWLWWLLWLWLWLLWLLLLWWLWLLLWLLLLWLWWLWWLWWWLWWWLLWWLLWLLWWWWLLWWWLLWWWWLWLWWWLWLWWLLWLWWLWWWWWLLWWWLLLWLWLWWLLWLWWWWWWWWWWWLWLLLWWWWWLWWWLLWWLLLWLWWLWLLWWLLLLWWWWLWWLWWWWWLLWLLWWLWWLWWLWLLWWWWLLWWLLLLWLLWLLLWLWWLWLWLWLWWWWWLWWWLWLWWWWLWLLWWLWLLWLWLLWLWLWLWWWWLWWLWLWLWWLLLWWLLWWLWWLWWWWWLLLWLLWWWLWLWWLWWLWWLWWLWLWLWLWWLLWWLWLLWLLWLWLLLLWLLWWLLLWLWWLWLLLLLLLWLWLWLLWLWLLWLLWLLWLWWWWWWLLWLWLWWLLWWLWWLWLLWWLLWWWLWLLL",
+          "lateOrders": [
+            379,
+            1506,
+            1597
+          ],
+          "priorPairs": []
+        },
+        {
+          "pool": "mixed",
+          "seed": 278520000,
+          "pairs": 1000,
+          "workers": 16,
+          "budgetMs": 50,
+          "wallSeconds": 659.887,
+          "turns": 78822,
+          "usage": {
+            "format": "gen9ou",
+            "month": "2026-11",
+            "cutoff": 1695
+          },
+          "verifiedReplays": 2000,
+          "unavailable": 0,
+          "scheduleDigest": "1c0d3de6af4a80cb39ee37ff2440c3e9acaf553b600fc6ab469fe3cd7fdce453",
+          "stats": {
+            "games": 2000,
+            "wins": 1067,
+            "ties": 1,
+            "losses": 932,
+            "score": 0.53375,
+            "margin": 0.0675,
+            "score95": [
+              0.51475,
+              0.55275
+            ],
+            "margin95": [
+              0.0295,
+              0.1055
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "aheadPairs": 229,
+            "evenPairs": 610,
+            "behindPairs": 161
+          },
+          "sensitivity": {
+            "games": 2000,
+            "wins": 1066,
+            "ties": 1,
+            "losses": 933,
+            "score": 0.53325,
+            "margin": 0.0665,
+            "score95": [
+              0.51425,
+              0.552
+            ],
+            "margin95": [
+              0.0285,
+              0.104
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "aheadPairs": 228,
+            "evenPairs": 611,
+            "behindPairs": 161
+          },
+          "satisfiesScoreGate": true,
+          "measures": [
+            {
+              "name": "search",
+              "orders": 91543,
+              "forecasts": 87962,
+              "simulations": 497600676,
+              "late": 2,
+              "gamesWithForecast": 2000,
+              "gameBrier": 0.15248874867180123,
+              "gameBias": -0.009692641538235514
+            },
+            {
+              "name": "search-reference",
+              "orders": 91654,
+              "forecasts": 87981,
+              "simulations": 605699692,
+              "late": 0,
+              "gamesWithForecast": 2000,
+              "gameBrier": 0.1588144426951863,
+              "gameBias": 0.04006857909447701
+            }
+          ],
+          "affectedLegs": 2,
+          "maxLateMs": 52.00200000000768,
+          "fallbackGames": [
+            0,
+            0
+          ],
+          "referee": {
+            "games": 2000,
+            "messages": 889193,
+            "rejections": 0,
+            "mismatches": 0
+          },
+          "stateChecks": [
+            {
+              "games": 2000,
+              "requests": 89543,
+              "typeChecks": 513432,
+              "boostChecks": 3935,
+              "hiddenChecks": 4264
+            },
+            {
+              "games": 2000,
+              "requests": 89654,
+              "typeChecks": 513186,
+              "boostChecks": 3940,
+              "hiddenChecks": 4264
+            }
+          ],
+          "privateCheckSample": "First six pairs and each pair at offset 13 modulo 20",
+          "priorPreviewSensitivity": {
+            "excluded": 0,
+            "plain": {
+              "games": 2000,
+              "wins": 1067,
+              "ties": 1,
+              "losses": 932,
+              "score": 0.53375,
+              "margin": 0.0675,
+              "score95": [
+                0.51475,
+                0.55275
+              ],
+              "margin95": [
+                0.0295,
+                0.1055
+              ],
+              "replicates": 10000,
+              "degenerate": false,
+              "aheadPairs": 229,
+              "evenPairs": 610,
+              "behindPairs": 161
+            },
+            "stressed": {
+              "games": 2000,
+              "wins": 1066,
+              "ties": 1,
+              "losses": 933,
+              "score": 0.53325,
+              "margin": 0.0665,
+              "score95": [
+                0.51425,
+                0.552
+              ],
+              "margin95": [
+                0.0285,
+                0.104
+              ],
+              "replicates": 10000,
+              "degenerate": false,
+              "aheadPairs": 228,
+              "evenPairs": 611,
+              "behindPairs": 161
+            }
+          },
+          "orderedLegs": "WLWWLWLWLWLLWLLWWLLWWWLWWLWWWLWLWLLWLWWDWLLWLLWLWLLLWLWLLLWWLLWLLWLWLLLWLLLLLWWWWWLLLWWWLLLWLWLWWWLWWWLWWLLWLLLLWWWLLLWLLWLWWLWLWLWLLLWLWWLWWWWLWLWWWLWLLLWLWLLWLWLWLLLWLWWLWLLWLWLWWLWLLWLWWWWWWLWLWLLLLLLLWWLLLWWWLWWLWWLLLWWWWLLWWWWWWLLWWWLLLWWLWWLWWLWWWWLWWLLLLWLWLWWLWWWWLLLWLWWWWLLWWLWLWLLWWLWWWLLWLWWLWLLWLWLLWLWLLLLLLLLWLWWLLLWLWLWLWWWWLLLWLWWLLWWLWWWLLWLWLLWLLWWLLWWLLLWLLLLWLWLWLLLWLWWWLLLWWLWLWWWWWWLLLLWLLWLWLWWLLWLWLWWWLLWLLWWLLWLLLLWLWLLWWLLWLWLWLWWWWLWLLWLLLLLWLLWWWLLWLWLWWWLWLLWLLWWLWWLLWLWWWWWLWLLWLLLWWWLLLWWLWLLWWLWWLLLWWLLLLLWWLLLWWLWWLWWLLLWWLLLWWLLWWLWLWWLLWLWLWLWWLWLLLWWWWWLLWLWWWWLWLLWWWWWLLWLWLWLWLWLLWLWLLLLLLWLLLWLWWLWLWWWLLWWWLWLWLWLWLWWLWWLWWWWLWLLWLWLWWWWWLWLWWWWLWLLLWWWWLLLWWWLLLLWLLLWWWLWLLLLLLLWLWLWLWWWLWLWWLWWLWWLWWLLWLWWWWLLLLLWWLLLLWLLLWLWLWWWLLWWWLWLWLWWWWLLLLLWWWWWLWWWLLWWWWWWLWWLWWWWWLWWLLLWWLWLLWLLWLWWWLLWLWLWWLLWLLWWLWLWLWLLLWLWWWLLWLWWWWLLWLWWWLWLWWLWLLLWLWWLLWLWLLLWLLWWLLLWWWLLWWLWLWWLWWLWWLWWWLWLWWLLWWWWWWLLLLWWLWWWWWLLWWLLWLWWWLWWWLLWLLWLWLWLLWLLLLWLLWLLWLWWWWLLWLWWLWLWLWLLLWWWWLWWLWLWLLLWWWLWLLWWLWWWWWLLLLWLLWLLWWWLWWLWWLWLLLWWWLWLWLWWLWWLWWWLWWLWWWLLWWLWLLLLLWLLWLLLLWWWLWLWLLLWLWLWWWLLWLWWLWWWLLLLWLWWWWWLWWLLWLWWWWLWWWLLWWLWWWWWWLLLWWWWWWWLWWLWWWWLWLWWLLWWWWWWLWLWWLWWWLWLLLLLWWWWLWWLWWWWLWWWWLLWLLWLWWLWWWWLWWWLWWLWWWLLWWLLWWWWLWWWLLLLLWLWLLLWLWWWLLWLLWLWWWWWWWLWWLWLWLWLWLWWLLWLWLLWWWLWLLWWLWLWLWLWWWWLWWLLWWLWWLWWLWLLLWLWLLWLWWWWLWWLLWLWLWLWLLLWWWLWWWLWWWWLWWWWLLWWWLWWWLWWWLLWLLWWWLLWLWWWWLLWLLLLWWWWLWLWLWLWLWWWLWLWLWLWWLWLWWWLWWLLLWWLWWLLWLWWLLLWWLWLLWLLLLWWWWLWLWLWWLWLWLWLWLWLWWWWLLWWLWLLLLWWWLWLLWLLWWLWWWLWWWLLLLLWLLWLLWLLWWWWWWWWLLLWLLWLLWWLWLWWLWLLLWWWLWLWLWLLWWWWWLWWLWLWLWWLLLLWLWWLLWLLWWWWWLLLWWWLLWLWWWLWWWWLLWLLWWWLWLWLLWWLWLWLWWLWWWWWLWWLLLWWLWLLWWWLLLLWLLWWWWLWLWLWLLLLLLWLWLWWWWWWLWWWWWLWWWLWWLWWLLLWWLWLWWLWWWLLLWWWLWWWWWWWLLLLLLWWLLWLWWLLWLWLWWLWLLLWWWLWLLLLLWLWLWLLLLWWWWLLWLWLWWLWWWLWWLLLLLWLWLLWLLLWLLWLWLWWWWLLLWLWWWLLWWLWLWWWLLWWLLLLWWWWLWWWWWLLWLLLWWWLLWLWWWLLWWLWWWWWLWWWLLLWLLWLWWLLWLWWWWWLWWLLLWWLWWLWLLLWLWLWLLLWL",
+          "lateOrders": [
+            918,
+            1101
+          ],
+          "priorPairs": []
+        }
+      ]
+    }
+  ]
+}
