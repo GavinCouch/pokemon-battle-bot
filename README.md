@@ -30,6 +30,7 @@ We trained a separate [opponent forecaster](docs/ou-expert.md) on 1,415 local Ge
 | Question | What the evidence supports |
 | --- | --- |
 | Should both players be rated 1,900 or higher? | The broader 1,800+ cohort predicted unfamiliar decisions better in [21 controlled fits](docs/ou-expert.md#how-much-should-we-filter-by-rating). |
+| Does repeating a smaller corpus change the answer? | [Match the exposure per decision](docs/ou-exposure.md) across 21 new fits. The full 1,415-game sample predicted later decisions better than the 255 games with two 1900+ players. |
 | What moves might a Pokémon carry? | [Species move pools](docs/ou-expert.md#what-does-a-species-usually-carry) reduced validation loss from 2.0004 to 1.9607. [Move pairs](docs/ou-expert.md#what-does-a-revealed-move-tell-us) improved top-choice accuracy for unfamiliar moves after a reveal from 31.37% to 32.63% on a separate 54-game sample. |
 | Will the opponent switch or use Tera? | [Calibrating probabilities](docs/ou-forecast.md) helped on 144 later games. [Recent choices](docs/ou-history.md) helped switch prediction in development. A separate [21-game transfer check](docs/ou-switch-transfer.md) was inconclusive. |
 | Did better predictions improve play? | [Teammate context](docs/ou-expert.md#can-teammates-predict-a-hidden-move) improved some forecasts. Its local battle comparisons did not establish a win-rate gain. |

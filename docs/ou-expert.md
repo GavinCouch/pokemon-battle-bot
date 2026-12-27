@@ -24,6 +24,8 @@ Across 310 local practice games the repair changed the five affected turns. The 
 
 ## How much should we filter by rating?
 
+A [follow-up experiment](ou-exposure.md) adjusts for how often the model sees each decision and tests a lineup-diverse selection at the same game count.
+
 Use the full set of qualifying 1800+ games for this opponent forecast. In 21 new fits with the corrected Encore labels, raising the floor to 1900 for both players increased prediction error even on the 1900+ validation subset. Validation had only 12 such games. Only 13 training games had both pregame ratings at least 2000, too few to isolate that cohort reliably.
 
 We used the same model and optimizer schedule for each filter. Three fixed initializations each received 1,600 batches of 768 decisions. The training examples came from distinct public positions in the original training fold, with repeated exposure during optimization. The player, lineup and time exclusions stayed fixed. No final test positions entered this experiment.

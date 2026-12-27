@@ -2,6 +2,8 @@
 
 [Controlled opening alternatives](ou-openings.md) tested 4,046 disagreements from 1,137 high-rated public games. Substituting the recorded order changed the simulated score by +0.04 percentage points [−1.61, +1.72]. All 16,196 continuations matched native replay. The analysis reports the original failed switch, recovery, unsupported orders and two quarantined conditions.
 
+[Training exposure](ou-exposure.md) compared all 1,415 games with 255 where both players were rated 1900+ and two equal-count controls. The strict subset changed joint prediction loss by +0.3567 [+0.3090, +0.4120] versus all games at similar exposure per decision. No player changes.
+
 [Switch prediction transfer](ou-switch-transfer.md) tested a development signal on 1,035 decisions in 21 separately screened games. All primary intervals included zero. Neither experiment changed the player.
 
 [High-rated OU replay study](ou-expert.md) separates held-out prediction from playing strength. It includes the selection filters, five training comparisons, paired battle outcomes and simulator checks. Across [21 additional fits](ou-expert.md#how-much-should-we-filter-by-rating), game-weighted validation loss rose from 1.996 to 2.753 when the minimum rating for both players increased from 1800 to 1900. The experimental forecast stays off in the companion. The [Encore correction](ou-expert.md#correction-to-the-replay-labels) removed 182 ambiguous training and validation labels. The historical test remains closed.

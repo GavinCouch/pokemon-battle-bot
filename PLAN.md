@@ -9,6 +9,8 @@ The product is a companion for **[play.pokemonshowdown.com](https://play.pokemon
 
 ## December 27 replay quality study
 
+[Matched training exposure](docs/ou-exposure.md) separates the rating filter from repeated learning on the same games. Require a held-out gain in play before using any new opponent forecast in the companion.
+
 [Forecasting high-rated decisions](docs/ou-expert.md) improved prediction on a later, player-disjoint and roster-disjoint test. Requiring 1900+ for the acting player or six opposing knockouts increased validation loss for the joint forecast. Preserve these comparisons. The updated reader filters same-turn Encore overrides. Validate later label changes against known local orders and reserve a fresh human evaluation before making another prediction claim. Keep replay forecasts separate from the action policy and outcome estimator. Score changes in local play under fixed teams, swapped seats and equal resources before considering them for release.
 
 Test [recent public choices](docs/ou-history.md) on the switch decision alone. Compare both players’ last observed actions with the same model using only the current board. Require held-out prediction gains, player-view parity and independent playing evidence before considering any change to the default.
