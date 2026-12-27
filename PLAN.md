@@ -7,6 +7,28 @@
 
 The product is a companion for **[play.pokemonshowdown.com](https://play.pokemonshowdown.com/)**. Select a battle in the website you already use. The extension asks an engine on your Mac for a recommendation and, only when requested, submits a legal choice through the selected room. You can leave Terminal closed. Website analysis needs no local web server.
 
+## December 27 replay quality study
+
+[Matched training exposure](docs/ou-exposure.md) separates the rating filter from repeated learning on the same games. Require a held-out gain in play before using any new opponent forecast in the companion.
+
+[Forecasting high-rated decisions](docs/ou-expert.md) improved prediction on a later, player-disjoint and roster-disjoint test. Requiring 1900+ for the acting player or six opposing knockouts increased validation loss for the joint forecast. Preserve these comparisons. The updated reader filters same-turn Encore overrides. Validate later label changes against known local orders and reserve a fresh human evaluation before making another prediction claim. Keep replay forecasts separate from the action policy and outcome estimator. Score changes in local play under fixed teams, swapped seats and equal resources before considering them for release.
+
+Test [recent public choices](docs/ou-history.md) on the switch decision alone. Compare both players’ last observed actions with the same model using only the current board. Require held-out prediction gains, player-view parity and independent playing evidence before considering any change to the default.
+
+Keep the 1800+ floor for the current action forecast. [Matched training controls](docs/ou-expert.md#how-much-should-we-filter-by-rating) showed early overfitting on the 255 games with both players rated at least 1900. Test whether a larger independent high-rated pool changes this result.
+
+[Move-pool smoothing](docs/ou-expert.md#what-does-a-species-usually-carry) reduced validation loss with and without retraining. Keep the repeated decisions and the current player. Compare the frozen prior with the refitted predictor on the same unfamiliar lineups. Check move legality, generalization and actual play before changing a default. Review rare and unusual responses separately.
+
+[Move pairs](docs/ou-expert.md#what-does-a-revealed-move-tell-us) improved a frozen forecast on an independent adjacent rating group. Keep the 54-game evaluation closed. Measure the search effect under equal clocks and on stronger opponents before considering any change to the player.
+
+[Teammate context](docs/ou-expert.md#can-teammates-predict-a-hidden-move) improved the probability estimates on exposed development games. Keep this forecast experimental. Test whether a change to the forecast reaches the simulated replies and improves the final choice. Check the effect of sampling noise separately before spending new human test data.
+
+The [opening intervention](docs/ou-openings.md) found no reliable advantage from copying recorded orders. Preserve all original and recovered outcomes. Assess whether a reply changes the ranking of our legal alternatives across independent chance draws. A signed interaction averaged across both seats cancels by construction. Test decisions in new positions before using any rule learned from this work.
+
+Keep the [switch transfer sample](docs/ou-switch-transfer.md) closed. Only 21 games passed its overlap checks. Seek more independent, authorized examples for future transfer tests. Retain the 1,800+ training floor until a matched comparison supports a different choice.
+
+Prioritize quality at the decision level. Retain only unambiguous labels available from a legal player view. Preserve disagreement between plausible hidden sets, and evaluate alternatives using the same opposing order before sampling new responses. Count games and training decisions separately. Keep team evolution independent from play experiments. Require a fresh test set for the next model selection cycle.
+
 ## December 27 guided search
 
 [Gen 9 OU guided search](docs/ou-guided-field.md) passed both 1,000-pair direct comparisons on the upstream test revision and the isolated companion checks. The native OU hybrid now defaults to `--ou-guided --ou-beliefs`. The earlier command remains available as `ouBaselineCommand()`. Keep other research modes explicit. Preserve the original production pin and separate model provenance from subsequent simulator tests.

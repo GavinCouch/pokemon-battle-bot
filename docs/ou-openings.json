@@ -1,0 +1,420 @@
+{
+  "credit": 0,
+  "enrollment": [
+    {
+      "source": 1415,
+      "accepted": 1348,
+      "missing1": 62,
+      "missing2": 5
+    },
+    {
+      "source": 144,
+      "accepted": 136,
+      "missing1": 8
+    }
+  ],
+  "draws": {
+    "tried": 5936,
+    "accepted": 4677,
+    "sources": 1305,
+    "excluded": {
+      "species": 456,
+      "different": 802,
+      "forcedBeforeTurnOne": 1
+    }
+  },
+  "mapping": {
+    "fallback": 0,
+    "skip": {
+      "move": 2358,
+      "tera": 187
+    },
+    "supported": 6809,
+    "same": 2760,
+    "selected": 3197,
+    "branches": 16196
+  },
+  "counts": {
+    "worlds": 4677,
+    "quarantined": 2,
+    "fallback": 0,
+    "branched": 3197,
+    "games": 16196,
+    "turns": 599469,
+    "searched": 1300567,
+    "forced": 25112,
+    "later": 1325679,
+    "orders": 1390463,
+    "events": 6794928,
+    "fallbacks": 0,
+    "unavailable": 4,
+    "ties": 4
+  },
+  "coverage": {
+    "all": {
+      "opportunities": 9354,
+      "supported": 6809,
+      "proposed": 6809,
+      "changed": 4049,
+      "opportunitiesGames": 1305,
+      "supportedGames": 1268,
+      "changedGames": 1137
+    },
+    "training": {
+      "opportunities": 8450,
+      "supported": 6156,
+      "proposed": 6156,
+      "changed": 3680,
+      "opportunitiesGames": 1182,
+      "supportedGames": 1147,
+      "changedGames": 1033
+    },
+    "p1": {
+      "opportunities": 4677,
+      "supported": 3379,
+      "proposed": 3379,
+      "changed": 2043,
+      "opportunitiesGames": 1305,
+      "supportedGames": 1113,
+      "changedGames": 846
+    },
+    "move": {
+      "proposed": 4783,
+      "changed": 2569,
+      "changedGames": 927
+    },
+    "p2": {
+      "opportunities": 4677,
+      "supported": 3430,
+      "proposed": 3430,
+      "changed": 2006,
+      "opportunitiesGames": 1305,
+      "supportedGames": 1116,
+      "changedGames": 836
+    },
+    "knockout": {
+      "opportunities": 4206,
+      "supported": 3084,
+      "proposed": 3084,
+      "changed": 1806,
+      "opportunitiesGames": 588,
+      "supportedGames": 575,
+      "changedGames": 511
+    },
+    "switch": {
+      "proposed": 2026,
+      "changed": 1480,
+      "changedGames": 472
+    },
+    "both1900": {
+      "opportunities": 1590,
+      "supported": 1142,
+      "proposed": 1142,
+      "changed": 730,
+      "opportunitiesGames": 223,
+      "supportedGames": 217,
+      "changedGames": 197
+    },
+    "validation": {
+      "opportunities": 904,
+      "supported": 653,
+      "proposed": 653,
+      "changed": 369,
+      "opportunitiesGames": 123,
+      "supportedGames": 121,
+      "changedGames": 104
+    }
+  },
+  "results": {
+    "all": {
+      "clusters": 1137,
+      "comparisons": 4046,
+      "means": [
+        0.500332432885203,
+        0.49997173011684864
+      ],
+      "change": 0.00036070276835448465,
+      "paired95": [
+        -0.016084019139757925,
+        0.01723143611006407
+      ],
+      "benefit": 398,
+      "cost": 404,
+      "equal": 335
+    },
+    "training": {
+      "clusters": 1033,
+      "comparisons": 3677,
+      "means": [
+        0.5028615221500022,
+        0.5003687825565847
+      ],
+      "change": 0.002492739593417234,
+      "paired95": [
+        -0.014850513414465494,
+        0.019628206679574045
+      ],
+      "benefit": 367,
+      "cost": 364,
+      "equal": 302
+    },
+    "p1": {
+      "clusters": 845,
+      "comparisons": 2041,
+      "means": [
+        0.4908777120315582,
+        0.49146942800788956
+      ],
+      "change": -0.0005917159763313599,
+      "paired95": [
+        -0.02480276134122288,
+        0.023348742603550292
+      ],
+      "benefit": 281,
+      "cost": 293,
+      "equal": 271
+    },
+    "move": {
+      "clusters": 927,
+      "comparisons": 2566,
+      "means": [
+        0.5039522011609389,
+        0.5061629937843527
+      ],
+      "change": -0.0022107926234139845,
+      "paired95": [
+        -0.02350498600195202,
+        0.019545304232804237
+      ],
+      "benefit": 321,
+      "cost": 320,
+      "equal": 286
+    },
+    "adverse": {
+      "clusters": 1137,
+      "comparisons": 4049,
+      "means": [
+        0.49978274071281964,
+        0.5005214222892322
+      ],
+      "change": -0.0007386815764124459,
+      "paired95": [
+        -0.017072967709511246,
+        0.016099070234954133
+      ],
+      "benefit": 397,
+      "cost": 406,
+      "equal": 334
+    },
+    "favorable": {
+      "clusters": 1137,
+      "comparisons": 4049,
+      "means": [
+        0.500662248188633,
+        0.4996419148134186
+      ],
+      "change": 0.0010203333752146421,
+      "paired95": [
+        -0.01556668027809188,
+        0.017869759601289944
+      ],
+      "benefit": 399,
+      "cost": 404,
+      "equal": 334
+    },
+    "includingAgreements": {
+      "clusters": 1268,
+      "comparisons": 6806,
+      "change": -0.0007255051074057377,
+      "paired95": [
+        -0.01020710694569626,
+        0.00872632895823944
+      ],
+      "benefit": 398,
+      "cost": 404,
+      "equal": 466
+    },
+    "observedReply": {
+      "clusters": 861,
+      "comparisons": 2925,
+      "means": [
+        0.5001749073613184,
+        0.4996577899452462
+      ],
+      "change": 0.0005171174160721191,
+      "paired95": [
+        -0.018722173828881146,
+        0.01927731458437033
+      ],
+      "benefit": 296,
+      "cost": 296,
+      "equal": 269
+    },
+    "sameSubsetBotReply": {
+      "clusters": 861,
+      "comparisons": 2925,
+      "means": [
+        0.5003816160610591,
+        0.49986449864498633
+      ],
+      "change": 0.0005171174160721191,
+      "paired95": [
+        -0.018722173828881146,
+        0.01927731458437033
+      ],
+      "benefit": 296,
+      "cost": 296,
+      "equal": 269
+    },
+    "interaction": {
+      "clusters": 861,
+      "comparisons": 2925,
+      "means": [
+        0.0005171174160721256,
+        0.0005171174160721256
+      ],
+      "change": 0.0,
+      "paired95": [
+        0.0,
+        0.0
+      ],
+      "benefit": 0,
+      "cost": 0,
+      "equal": 861
+    },
+    "changedReplyInteraction": {
+      "clusters": 471,
+      "comparisons": 1702,
+      "means": [
+        -0.0015481245576786985,
+        -0.0015481245576786985
+      ],
+      "change": 0.0,
+      "paired95": [
+        0.0,
+        0.0
+      ],
+      "benefit": 0,
+      "cost": 0,
+      "equal": 471
+    },
+    "p2": {
+      "clusters": 836,
+      "comparisons": 2005,
+      "means": [
+        0.5038875598086124,
+        0.5057067384370015
+      ],
+      "change": -0.0018191786283891555,
+      "paired95": [
+        -0.02506977671451355,
+        0.02138157894736842
+      ],
+      "benefit": 306,
+      "cost": 279,
+      "equal": 251
+    },
+    "knockout": {
+      "clusters": 511,
+      "comparisons": 1806,
+      "means": [
+        0.49783454477681516,
+        0.505577299412916
+      ],
+      "change": -0.007742754636101012,
+      "paired95": [
+        -0.03286625780449166,
+        0.017433195881092167
+      ],
+      "benefit": 179,
+      "cost": 185,
+      "equal": 147
+    },
+    "switch": {
+      "clusters": 472,
+      "comparisons": 1480,
+      "means": [
+        0.4786710552865213,
+        0.48853662227602923
+      ],
+      "change": -0.00986556698950767,
+      "paired95": [
+        -0.03609110169491526,
+        0.01573878253631961
+      ],
+      "benefit": 164,
+      "cost": 161,
+      "equal": 147
+    },
+    "both1900": {
+      "clusters": 197,
+      "comparisons": 730,
+      "means": [
+        0.49461868503746664,
+        0.4872552574329224
+      ],
+      "change": 0.007363427604544355,
+      "paired95": [
+        -0.029898023930384342,
+        0.045707260696156625
+      ],
+      "benefit": 74,
+      "cost": 67,
+      "equal": 56
+    },
+    "validation": {
+      "clusters": 104,
+      "comparisons": 369,
+      "means": [
+        0.4752117673992674,
+        0.49602793040293025
+      ],
+      "change": -0.020816163003663,
+      "paired95": [
+        -0.07759372138278386,
+        0.03513721955128204
+      ],
+      "benefit": 31,
+      "cost": 40,
+      "equal": 33
+    }
+  },
+  "native": {
+    "revision": "fffbaec21d70695badea6bdf6b6c2d2747c56954",
+    "worlds": 3197,
+    "games": 16196,
+    "orders": 1390463,
+    "messages": 6794928,
+    "rejected": 4,
+    "mismatches": 0,
+    "credit": 0
+  },
+  "protocol": {
+    "worlds": 4,
+    "draws": 2,
+    "propose": 4096,
+    "continuation": 1536,
+    "samples": 8,
+    "workersPerDecision": 1,
+    "bootstrap": 10000,
+    "bootstrapSeed": 202612272301
+  },
+  "recovery": {
+    "artifacts": 3182,
+    "covered": 16120,
+    "replicated": 168,
+    "replicaWorlds": 32,
+    "missing": 14,
+    "nNew": 68,
+    "recomputed": 8,
+    "saved": 16128,
+    "worlds": 3183,
+    "visibleEject": 204,
+    "changedMenus": 1,
+    "failedOrders": 1,
+    "identical": 7,
+    "changedActions": 0,
+    "changedEvents": 0,
+    "changedResults": 0
+  }
+}

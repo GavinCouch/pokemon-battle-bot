@@ -116,6 +116,7 @@ impl Agent<'_> {
                 budget_ms: 1000,
             };
             let guide = Guidance {
+                expert: None,
                 prediction: Some(prediction),
                 reply: None,
                 value: cfg.critic.as_ref(),

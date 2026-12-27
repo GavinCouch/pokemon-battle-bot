@@ -151,7 +151,7 @@ export function competitor({ name, command, budgetMs }: Settings): Competitor {
   let rng: PRNG;
   return {
     start(game) { rng = new PRNG(game.seed); format = game.format; },
-    decide({ view }) { return { action: chooseAction(policy, view, rng, format) }; },
+    decide({ view, legal }) { return { action: chooseAction(policy, view, rng, format, legal) }; },
     stop() {},
   };
 }

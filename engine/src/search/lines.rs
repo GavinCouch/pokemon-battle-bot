@@ -314,6 +314,7 @@ pub(super) fn run(
         e.paired = true;
         e.average = opt.average;
         samples.push(Summary {
+            expert_applied: [false; 2],
             root: c.root.clone(),
             faints: [[0; 2]; N],
             reply_names: reply_names(&c.battle, c.root.mask[1]),

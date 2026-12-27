@@ -141,7 +141,7 @@ function branch(log: Replay, side: Side, point: Pick<Window,"offset"|"view"> & {
           used = true;
         } else {
           orders = saved ? recorded(saved.inputs, offers, offset) : offers.map(o =>
-            chooseAction('damage', o.view, policy[o.side], 'gen9ou'));
+            chooseAction('damage', o.view, policy[o.side], 'gen9ou', o.legal));
         }
         offset += orders.length;
         batch = game.next(orders);

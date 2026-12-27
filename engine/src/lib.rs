@@ -1,5 +1,6 @@
 pub mod composition;
 pub mod evidence;
+pub mod expert;
 pub mod features;
 pub mod illusion;
 pub mod model;

@@ -13,13 +13,29 @@ Before a battle, [review a Gen 9 OU team](docs/mac.md#review-a-gen-9-ou-team) fr
 
 To track completed games, open **[Battle history](docs/website.md#battle-history)** before connecting. Recording is off by default. You can filter summaries by format and whether the AI sent orders.
 
-All automated tests, training and benchmarks use local simulations. **Local practice** is optional.
+All automated tests and benchmarks run in local simulations. Training also uses locally stored public replays for the experimental opponent model. **Local practice** is optional.
 
 ## Measured results
 
 **[Gen 9 OU guided search](docs/ou-guided-field.md)** is now the default for the native OU hybrid and the packaged companion. It beat the previous policy in two fresh 1,000-pair comparisons on Showdown revision `3d8b6ce7`. The scores were **55.00% [53.05–56.85%]** on extended teams and **53.95% [52.10–55.90%]** on mixed teams. Both paired intervals remained positive after excluding pairs with late decisions. The [original pinned study](docs/ou-guided.md) and the old policy remain reproducible.
 
 The 6,704 local test games included longer clocks, independent public opponents and seven simulated play styles. The smaller rival comparisons had wide intervals. Several public adapters exceeded their clocks or used fallback orders. These tests do not establish a general advantage over other bots. The installer keeps the original simulator and trained weights. [Review the limits and exact settings](docs/ou-guided-field.md#independent-rivals-and-longer-clocks).
+
+### What high-rated replays taught us
+
+**A strong player's recorded choice is a hypothesis worth testing.** In [1,137 high-rated games with comparable opening decisions](docs/ou-openings.md), replacing the guided choice with the recorded choice changed the simulated score by **+0.04 percentage points**. The paired 95% interval was −1.61 to +1.72. These are conditional simulations with plausible sets. The released player and weights are unchanged.
+
+We trained a separate [opponent forecaster](docs/ou-expert.md) on 1,415 local Gen 9 OU replays with both reported pregame ratings at least 1,800. We screen for identifiable decisions, separate players and rosters across splits, and remove ambiguous labels such as moves [forced by a faster Encore](docs/ou-expert.md#correction-to-the-replay-labels).
+
+| Question | What the evidence supports |
+| --- | --- |
+| Should both players be rated 1,900 or higher? | The broader 1,800+ cohort predicted unfamiliar decisions better in [21 controlled fits](docs/ou-expert.md#how-much-should-we-filter-by-rating). |
+| Does repeating a smaller corpus change the answer? | [Match the exposure per decision](docs/ou-exposure.md) across 21 new fits. The full 1,415-game sample predicted later decisions better than the 255 games with two 1900+ players. |
+| What moves might a Pokémon carry? | [Species move pools](docs/ou-expert.md#what-does-a-species-usually-carry) reduced validation loss from 2.0004 to 1.9607. [Move pairs](docs/ou-expert.md#what-does-a-revealed-move-tell-us) improved top-choice accuracy for unfamiliar moves after a reveal from 31.37% to 32.63% on a separate 54-game sample. |
+| Will the opponent switch or use Tera? | [Calibrating probabilities](docs/ou-forecast.md) helped on 144 later games. [Recent choices](docs/ou-history.md) helped switch prediction in development. A separate [21-game transfer check](docs/ou-switch-transfer.md) was inconclusive. |
+| Did better predictions improve play? | [Teammate context](docs/ou-expert.md#can-teammates-predict-a-hidden-move) improved some forecasts. Its local battle comparisons did not establish a win-rate gain. |
+
+### Earlier research
 
 **[December 25 OU research build](docs/ou-apex.md)** · The local experiments cover shared decisions across hidden sets, Tera timing, opponent forecasts, endgame bounds, team selection and filtered training data. The combined search regressed in a small adversarial screen. The combined solver stays experimental. The guided configuration keeps the V2 actor and the transferred value network.
 
@@ -64,9 +80,13 @@ The [experiment register](benchmarks/research/) links to each branch and its loc
 - **TypeScript and Node.js** run the pinned Showdown simulator, split private messages between players, enforce legal choices and verify replays. No account is required.
 - **Rust and Rayon** sample plausible teams and explore simultaneous decisions through a pinned Pikapro build. The Monte Carlo search tests both sides' moves, switches and Tera options under different damage rolls, then combines results across hidden teams. The [search guide](docs/search.md) covers the algorithm, build, time controls and debugging.
 - **Python, PyTorch and NumPy** train on local self-play. A policy network ranks choices and forecasts the opponent's next action category. A second model estimates the chance of winning from sampled positions. The [reply predictor](benchmarks/stage-5/replies/) also estimates exact moves, Tera and switches from the opponent’s perspective using sampled sets. The [learning guide](docs/learning.md) covers PPO, search guidance, model verification and training. Rust runs the [Gen 9 OU](docs/ou-learning.md) and [Random Battle](models/random/) models directly.
+- **Offline replay analysis** uses a Rust encoder for public observations, TypeScript for decisions and controlled branches, and NumPy for uncertainty estimates that group all alternatives from a source game together.
+
 - **Swift and a Manifest V3 extension** connect a selected browser tab to the engine using native messaging. Showdown handles the match. A separate loopback HTTP and WebSocket service starts only for local practice.
 
 ### Limitations
+
+Public uploads are a selected sample. Hidden moves, spreads, private knowledge and tactical goals can explain an unusual order. The opening experiment tests only supported actions under sampled sets. Rating, model size, prediction accuracy and training volume alone cannot establish a better player.
 
 Guided OU search uses observed turns to adjust opponent forecasts and spends more time on promising replies. Its hidden sets can miss rare combinations. Deeper simulations may assume too much information about the opposing set. The percentages are estimates and show [calibration error](docs/ou-guided-field.md).
 

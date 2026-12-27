@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
-import { Battle, PRNG, toID } from '#showdown';
+import { Battle, PRNG, Teams, toID } from '#showdown';
 import { extractChannelMessages } from '#showdown/battle';
 import type { ChoiceRequest } from '#showdown/side';
 import { FORMAT, REVISION } from './data';
-import { ouTeam, rules, testFixture, type Fixture } from './formats';
+import { ouTeam, rules, testFixture, validateOU, type Fixture } from './formats';
 import { chooseAction, legalChoices, type PlayerView } from './players';
+import { PendingSwitch } from './pending-switch';
 
 export type Side = 'p1' | 'p2';
 export type Players<T extends string = string> = Record<Side, T>;
@@ -89,20 +90,44 @@ export class PlayerChannels {
 export function* match(seed: number, players: Players, format = FORMAT, fixture?: Fixture,
     onPublic?: (events: readonly string[]) => void,
     chanceFork?: Readonly<{offset: number; draw: number}>): Generator<Offer[], Replay, readonly string[]> {
+  return yield* runMatch(seed, players, format, fixture, onPublic, chanceFork);
+}
+
+// Private diagnostic fixtures are validated on entry, kept out of player
+// messages and deliberately incompatible with the public replay format.
+export function* openingMatch(seed: number, packed: readonly [string, string],
+    onPublic: (events: readonly string[]) => void, draw: number): Generator<Offer[], Replay, readonly string[]> {
+  const teams = packed.map(s => {
+    const roster = Teams.unpack(s);
+    assert(roster, 'Invalid practice team');
+    const validated = validateOU(roster);
+    assert.equal(validated, s, 'Noncanonical practice team');
+    return validated;
+  });
+  const labels = { p1: 'opening', p2: 'opening' };
+  return yield* runMatch(seed, labels, 'gen9ou', undefined, onPublic, {offset: 2, draw}, teams);
+}
+
+function* runMatch(seed: number, players: Players, format: string, fixture?: Fixture,
+    onPublic?: (events: readonly string[]) => void,
+    chanceFork?: Readonly<{offset: number; draw: number}>, privateTeams?: readonly string[]
+): Generator<Offer[], Replay, readonly string[]> {
+  if (privateTeams) assert(privateTeams.length === 2 && format === 'gen9ou' && !fixture && chanceFork);
   if (chanceFork) assert(format === 'gen9ou' && Number.isSafeInteger(chanceFork.offset) && chanceFork.offset >= 2 &&
     Number.isSafeInteger(chanceFork.draw) && chanceFork.draw >= 0, 'Invalid diagnostic chance fork');
   let forked = false;
   assert(Number.isSafeInteger(seed) && seed >= 0, 'Invalid matchup seed');
   const { gen, mod } = rules(format);
   assert(!fixture || (format === 'gen9ou' && fixture.length === 2), 'Unexpected team fixture');
-  if (format === 'gen9ou') fixture ??= testFixture(seed);
+  if (format === 'gen9ou' && !privateTeams) fixture ??= testFixture(seed);
   const channels = new PlayerChannels();
   const battle = new Battle({
     formatid: toID(format), send: channels.receive, seed: stream(seed, 'battle'),
-    p1: { name: 'p1', seed: stream(seed, 'p1-team'), team: fixture ? ouTeam(fixture[0]) : undefined },
-    p2: { name: 'p2', seed: stream(seed, 'p2-team'), team: fixture ? ouTeam(fixture[1]) : undefined },
+    p1: { name: 'p1', seed: stream(seed, 'p1-team'), team: fixture ? ouTeam(fixture[0]) : privateTeams?.[0] },
+    p2: { name: 'p2', seed: stream(seed, 'p2-team'), team: fixture ? ouTeam(fixture[1]) : privateTeams?.[1] },
   });
   const inputs: Input[] = [];
+  const submitted = { p1: new PendingSwitch(), p2: new PendingSwitch() };
   let forcedSwitches = 0;
   try {
     battle.sendUpdates();
@@ -113,7 +138,8 @@ export function* match(seed: number, players: Players, format = FORMAT, fixture?
       // restriction can synchronously requeue just the affected player.
       const current = [...channels.pending];
       channels.pending.clear();
-      const options = current.map(([, request]) => legalChoices(request));
+      const cursors = current.map(([side]) => channels.events[side].length);
+      const options = current.map(([side, request]) => submitted[side].choices(request, channels.events[side]));
       const actions = yield current.map(([side, request], i) => ({
         side,
         view: { request: structuredClone(request), events: channels.events[side].slice() },
@@ -139,6 +165,8 @@ export function* match(seed: number, players: Players, format = FORMAT, fixture?
           const correction = channels.pending.get(side);
           assert(channels.unavailable === before + 1 && correction &&
             !legalChoices(correction).includes(action), 'Unresolved choice rejection');
+        } else {
+          submitted[side].submitted(request, action, cursors[i]);
         }
       }
       battle.sendUpdates();
@@ -148,6 +176,8 @@ export function* match(seed: number, players: Players, format = FORMAT, fixture?
     const winner = battle.winner;
     assert(winner === 'p1' || winner === 'p2' || winner === '', 'Missing result');
     return {
+      // Only the fixture commitment is recorded. Keep private teams separate.
+      ...(privateTeams && {opening: createHash('sha256').update(JSON.stringify(privateTeams)).digest('hex')}),
       // Preserve a marker so ordinary replay() fails closed on these records.
       ...(chanceFork && {chanceFork: {...chanceFork}}),
       version: 2, format, mod, gen, ...(fixture && { fixture }), revision: REVISION, seed, players, inputs,
@@ -176,7 +206,7 @@ export function play(seed: number, players: Players, recorded?: Input[], format 
         }
         const policy = players[side];
         assert(policy === 'random' || policy === 'damage', 'Unknown policy');
-        return chooseAction(policy, view, rng[side], format);
+        return chooseAction(policy, view, rng[side], format, legal);
       });
       batch = game.next(choices);
     }
@@ -188,6 +218,7 @@ export function play(seed: number, players: Players, recorded?: Input[], format 
 }
 
 export function replay(log: Replay): void {
+  assert(!('opening' in log), 'Private opening needs its practice teams');
   assert(log.version === 2 || (log.version === 1 && log.format === FORMAT), 'Unsupported recording');
   assert.equal(log.revision, REVISION, 'Recording needs a different Showdown revision');
   assert(Array.isArray(log.inputs), 'Missing recorded actions');

@@ -190,6 +190,9 @@ impl Options {
 }
 
 pub trait Scorer: Sync {
+    fn expert(&self) -> Option<&crate::expert::Advice> {
+        None
+    }
     fn evaluate(&self, b: &Battle, root: Option<&ViewCtx<'_>>) -> Evaluation;
 }
 pub struct Heuristic;
@@ -373,6 +376,7 @@ fn play(b: &mut Battle, pair: [usize; 2]) -> bool {
 
 #[derive(Clone)]
 struct Summary {
+    expert_applied: [bool; 2],
     root: Node,
     // One entry per legal root action. Each column counts trials with
     // at least one faint on our side or theirs before the next input.
@@ -474,6 +478,18 @@ fn simulate(
     nodes.push(Node::new(legal, scorer.evaluate(b, observation)));
     if let Some(reads) = reads {
         guide_replies(&mut nodes[0], &reply_names(b, legal[1]), reads);
+    }
+    let mut expert_applied = [false; 2];
+    if let Some(advice) = scorer.expert() {
+        for (k, &mask) in legal.iter().enumerate() {
+            if let Some((weight, prior)) = advice.project(b, k, mask) {
+                expert_applied[k] = true;
+                for i in indices(mask) {
+                    let p = &mut nodes[0].stats[k][i].prior;
+                    *p += weight * (prior[i] - *p);
+                }
+            }
+        }
     }
     let mut evidence = opt
         .reasoning
@@ -584,6 +600,7 @@ fn simulate(
         game.finish(&mut nodes[0]);
     }
     Some(Summary {
+        expert_applied,
         evidence,
         analysis: opt.inspect.then(|| inspect(b, &nodes[0])),
         reply_names: reply_names(b, legal[1]),
@@ -986,6 +1003,10 @@ pub fn consider(pos: &Information<'_, '_>, opt: &Options, scorer: &dyn Scorer) -
         if let Some(plan) = &routes {
             result["plan"] = plan.describe();
         }
+    }
+    if scorer.expert().is_some() {
+        let used = [0, 1].map(|k| samples.iter().filter(|w| w.expert_applied[k]).count());
+        result["expertWorlds"] = json!({"self":used[0],"rival":used[1]});
     }
     if let Some(reads) = adjustment {
         result["plan"] = routes.as_ref()?.describe();
