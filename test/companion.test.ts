@@ -30,11 +30,32 @@ test('native messages can span reads or share a single chunk without mixing requ
 });
 
 test('strength presets scale with the available cores and reserve interactive headroom', () => {
+  assert.deepEqual(limits(), limits('maximum'));
   assert.equal(limits('eco', 32).threads, 1);
   assert.equal(limits('balanced', 32).threads, 4);
   assert.equal(limits('maximum', 32).threads, 30);
   assert.equal(limits('maximum', 1).threads, 1);
   assert(limits('maximum').budgetMs > limits('balanced').budgetMs);
+});
+
+test('practice defaults to Maximum for omitted strengths and respects explicit settings', async t => {
+  const levels: string[] = [];
+  const factory: Factory = (format, side, seed, strength) => {
+    levels.push(strength);
+    return engineFactory()(format, side, seed, strength);
+  };
+  const room = new Room(FORMAT, 'p1', undefined, factory, () => {}, 35);
+  t.after(() => room.close());
+  room.setVisible(true);
+  const { request, view, legal, opponent } = room.snapshot();
+  assert.equal(opponent, 'maximum');
+  const proof = { view, legal };
+  const key = room.claim(request, proof);
+  for (const level of [undefined, 'balanced', 'eco'] as const) {
+    await room.suggest(key, request, proof, level, false);
+  }
+  assert.deepEqual(levels, ['maximum', 'balanced', 'eco']);
+  await assert.rejects(room.suggest(key, request, proof, '' as any, false), /Unknown strength/);
 });
 
 test('failed engine readiness never announces a local server', async () => {
@@ -125,6 +146,8 @@ test('loopback only, busy port recovery, browser isolation and shutdown', async 
     for (let i = 0; i < 100 && received.length < 2; i++) await delay(10);
     assert.equal(received.length, 2);
     const [hello, state] = received;
+    assert.equal(hello.defaultStrength, 'maximum');
+    assert.equal(state.opponent, 'maximum');
     return { ws, received, grant: { op: 'claim', tab: hello.tab, binding: hello.binding, room: state.room,
       request: state.request, seat: 'p1', proof: { view: state.view, legal: state.legal } } };
   }));

@@ -4,7 +4,7 @@ import { createServer, type Server } from 'node:http';
 import { join } from 'node:path';
 import { WebSocket, WebSocketServer } from 'ws';
 import { FORMAT, REVISION } from '../data';
-import { formats, root, verifyEngine, limits, presets, engineMode, type Bundle, type Factory } from './engine';
+import { formats, root, verifyEngine, limits, presets, defaultStrength, engineMode, type Bundle, type Factory } from './engine';
 import { Room, token } from './room';
 import { receipt } from '../freshness';
 
@@ -44,9 +44,9 @@ class Tab {
     });
     const tuning = presets.map(level => ({ level, ...limits(level) }));
     send(ws, { op: 'ready', tab: this.id, binding: this.binding,
-      formats: formats.map(f => ({ ...f, engine: engineMode(this.bundle, f.format) })), tuning,
+      formats: formats.map(f => ({ ...f, engine: engineMode(this.bundle, f.format) })), tuning, defaultStrength,
       engine: this.title, revision: REVISION, dataStatus });
-    if (!this.active) this.create(FORMAT, 'p1', 'eco');
+    if (!this.active) this.create(FORMAT, 'p1', defaultStrength);
     else this.select(this.active);
   }
 
@@ -84,7 +84,7 @@ class Tab {
       this.rooms.delete(room.id);
       room.close();
       if (this.active !== room) return this.publish();
-      if (!this.rooms.size) return this.create(FORMAT, 'p1', 'eco');
+      if (!this.rooms.size) return this.create(FORMAT, 'p1', defaultStrength);
       return this.select(this.rooms.values().next().value!);
     }
     case 'choose':

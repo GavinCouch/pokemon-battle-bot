@@ -13,8 +13,9 @@ export const root = dirname(findPackageJSON('./', __filename)!);
 export const formats = FORMATS.map(rules);
 export const presets = ['eco', 'balanced', 'maximum'] as const;
 export type Strength = typeof presets[number];
+export const defaultStrength: Strength = 'maximum';
 
-export function limits(level: Strength, cores = availableParallelism()) {
+export function limits(level: Strength = defaultStrength, cores = availableParallelism()) {
   const threads = Math.min(64, Math.max(1, cores - 2));
   switch (level) {
   case 'eco': return { threads: 1, worlds: 8, budgetMs: 120 };
@@ -39,7 +40,7 @@ export interface Bundle {
 }
 
 // Each supported ruleset has its own separately verified model command.
-export function settingsFor(bundle: Bundle | undefined, format: string, strength: Strength): Settings {
+export function settingsFor(bundle: Bundle | undefined, format: string, strength: Strength = defaultStrength): Settings {
   const { threads, worlds, budgetMs } = limits(strength);
   if (!bundle || (format !== FORMAT && format !== 'gen9ou')) return { name: 'tactical', budgetMs };
   const hybrid = format === FORMAT ? bundle.hybrid : bundle.ou;
@@ -48,7 +49,7 @@ export function settingsFor(bundle: Bundle | undefined, format: string, strength
 }
 
 export function engineMode(bundle: Bundle | undefined, format: string) {
-  const { name } = settingsFor(bundle, format, 'balanced');
+  const { name } = settingsFor(bundle, format);
   return name === 'hybrid' ? 'Guided search' : name === 'search' ? 'Search' : 'Tactical';
 }
 

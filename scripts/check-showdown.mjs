@@ -224,6 +224,9 @@ export async function checkShowdown({ ctx, page, values, popup, until, faults })
     console.log('Panel bounds', await panel.boundingBox(), 'focused', await page.evaluate(() => document.hasFocus()));
     console.log('Connected to website fixture without opening practice', await status.innerText());
     assert.equal(ctx.pages().length, 1);
+    assert.equal(await panel.locator('select').inputValue(), 'maximum');
+    assert.match(await panel.locator('.queue summary').innerText(), /Off/);
+    if (await panel.locator('select').isVisible()) await panel.locator('select').selectOption('balanced');
     await click('suggest');
     await until(async () => (await panel.locator('h3').innerText()).length > 0, 'Missing advice', 15000);
     console.log('Suggestion', await panel.locator('h3').innerText());

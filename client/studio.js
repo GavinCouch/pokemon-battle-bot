@@ -309,6 +309,7 @@ if (identity && location.hostname === '127.0.0.1') {
         opt.title = 'Up to ' + threads + (threads === 1 ? ' thread' : ' threads') + ' · ' + worlds + ' samples';
         by('opponent').add(opt);
       }
+      by('opponent').value = msg.defaultStrength;
       setupFormat();
     } else if (msg.op === 'state') render(msg);
     else if (msg.op === 'error') {

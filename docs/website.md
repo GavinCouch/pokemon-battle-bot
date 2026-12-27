@@ -7,18 +7,37 @@
 
 1. [Set up your browser and Mac helper once](mac.md). You can quit the setup app.
 2. On [play.pokemonshowdown.com](https://play.pokemonshowdown.com/), select your own battle room. Open the extension and choose **Connect to battle**. The browser launches the helper on demand. Analysis needs neither a local Showdown server nor a hosted AI account.
-3. Confirm the format and side in the panel. **Guided search** automatically uses the [Gen 9 OU policy](ou-learning.md) in OU and the [Random Battle policy](learning.md) in that format. Other formats use tactical scoring. Drag it by its title or minimize it. The first connection leaves all play controls off. Opening a different tab does not transfer control.
+3. Confirm the format and side in the panel. **Guided search** automatically uses the [Gen 9 OU policy](ou-learning.md) in OU and the [Random Battle policy](learning.md) in that format. Timed search starts at **Maximum** (3 seconds per decision). Select **Balanced** (750 ms) or **Eco** (120 ms) when your clock or CPU is tight. Other formats use tactical scoring. Drag the panel by its title or minimize it. The first connection leaves all play controls off. Opening a different tab does not transfer control.
 
 | Control | Effect |
 | --- | --- |
 | **Suggest** | Show a decision without submitting it. In search formats you may see up to three choices and simulated replies. |
 | **Suggest each turn** | Update the recommendation when a new request becomes playable. You submit the moves. |
 | **Play one turn** | Send one decision through the selected room, then pause. A forced replacement may be its own decision on the same turn. An unchanged position and budget reuse the displayed recommendation. |
-| **Autoplay** | Keep deciding for this seat while this room stays selected and focused. This is opt-in for each connection. |
-| **Pause** | Cancel pending analysis and turn off automatic decisions. Escape, changing tabs or clicking outside the panel while it is playing also pause it. |
+| **Autoplay** | Keep deciding for this seat while this room stays selected and focused. It starts off on a normal connection. See the separate queue control below. |
+| **Auto queue next** | Request one search using the displayed Showdown Home selection after a verified result. Starts off. Confirming also starts Autoplay in this battle unless you clear **Start Autoplay too**. |
+| **Pause** | Cancel pending analysis, a pending queue and automatic decisions. Escape, changing tabs or clicking outside the panel while it is playing also pause it. |
 | **Stop** | Remove the panel, release the seat and stop its engine. **Release control** in the toolbar has the same effect. |
 
 After a manual or partial choice, finish or cancel the decision in Showdown. Reconnect after a reload, disconnect or room change. If an order is uncertain, check Showdown before doing anything else. The extension does not automatically repeat an order on the same request. It cannot undo a decision already submitted. If Showdown reveals a hidden trap, it can issue a new numbered request on the same turn. Autoplay can handle that fresh request. **Play one turn** stays paused until you ask again.
+
+### Auto queue next
+
+1. On Showdown Home, select a searchable format and a team, or choose a format with a random team. Leave the site's matchmaking and privacy settings as you want them.
+2. Connect to your active two-player battle. Open **Auto queue next**. Check the displayed format and team carefully. They come from Home and can differ from the battle in progress. Use **Confirm & queue once** only if this bot account is registered and authorized to queue in that format.
+3. **Start Autoplay too** is checked by default. Confirming can send a move immediately for your current seat. Clear the box before confirming to request only the next search. If Autoplay is already running, queueing leaves it running without repeating its decision.
+4. Keep this battle tab in focus. At a verified win, loss or tie, the extension rechecks the player, match result, client, selection and search status. It opens Home in the same tab and uses Showdown’s **Battle!** button once. Showdown validates the team and handles matchmaking. The Battle Studio panel stays open while you wait. Use **Cancel** on Home to stop a search already in progress.
+5. With Autoplay selected, Battle Studio can play one matching new game. The old engine seat closes first. The new seat gets fresh advice, the selected thinking time and its own history. Auto queue resets to off. To search again after that game, enable it again.
+
+Showdown reports the account’s current searches and games without a unique search identifier. Automatic connection requires an observed search for that format within 30 seconds, then a single new matching ladder room in the same focused document within five minutes. The extension checks the account, ordinary rated marker, locked player names and opening request. A tournament, changed account, wrong format, partial choice or other interruption blocks automatic play. Avoid running concurrent searches or games for the account elsewhere.
+
+An instant pairing can arrive before the search acknowledgment. An unrated game can also lack the required ladder marker. If the panel offers **Connect & Autoplay** or **Connect to next battle**, verify the room and seat before clicking. You can use the toolbar to reconnect manually when the client cannot establish continuity.
+
+**Cancel queue & Autoplay** stops both when you started them together. **Cancel auto queue** disarms only the search when you started Autoplay separately or chose queue only. Pause, Escape, Stop, a manual click or keypress outside the panel, losing focus and changing tabs also disarm it. After the search starts, use **Cancel** on Home. Queue permission expires with the connection. An unavailable or changed selection, another game or search, an unloaded team, an ambiguous result or an interruption can prevent a search. The extension never retries a search automatically. Pause and Stop prevent a new automatic connection. They cannot retract a search Showdown already accepted.
+
+The Home format, team selector and displayed team label stay in the browser. The helper receives no queue requests. Confirmation covers the team selector and name. Changes to moves or spreads under the same name and selector can go undetected. Disarm before editing a team. Queueing works with battle history off. Registration and authorization are your responsibility. Never use this feature in tournaments.
+
+### Reading a recommendation
 
 ![An example recommendation and simulated replies in a local test using the official client](showdown-panel.png)
 
@@ -52,7 +71,7 @@ Turn off recording to keep earlier summaries without adding new ones. **Clear hi
 
 ## What runs where
 
-- The Manifest V3 extension asks for `activeTab`, `scripting` and `nativeMessaging`. It has no persistent website host grant. A toolbar action selects one top-level tab. An isolated script displays the panel. The [page adapter](../extension/showdown.js) reads the focused room of the current or classic official client and checks the official server, player identity and request. It does not log in, enter chat, choose an opponent or start a match.
+- The Manifest V3 extension asks for `activeTab`, `scripting` and `nativeMessaging`. It has no persistent website host grant. A toolbar action selects one top-level tab. An isolated script displays the panel. The [page adapter](../extension/showdown.js) reads the focused room of the current or classic official client and checks the official server, player identity and request. It does not log in, enter chat or choose an opponent. Only **Auto queue next** can request a new match, after your separate opt-in.
 - For a decision it copies the player’s own request and filtered battle events. These include the team, nicknames and revealed moves, items, effects, health and status. The adapter omits chat, credentials, private room suffixes and account fields. It has no access to the opponent’s hidden roster through the battle protocol. Treat your player view as private.
 - The [extension worker](../extension/site-worker.js) forwards that snapshot by native messaging. The Mac helper starts the bundled Node runtime and the appropriate player. A private Unix socket shares the process across browser profiles. Each profile has its own selection. Simultaneous claims on the same room and seat are rejected.
 - The [Mac player](../src/companion/website.ts) rebuilds the available actions using the pinned Showdown rules, checks the player’s history and validates the result. When an unsupported position prevents search, the panel can show a tactical fallback. The engine never learns from an online opponent in the background or sends this data to a training service.
@@ -78,12 +97,19 @@ tar -xzf .showdown/fffbaec21d70695badea6bdf6b6c2d2747c56954.tar.gz -C "$SIM" --s
 Set `APP` to the extracted app path and `BROWSER` to a Chromium-based browser executable. Close other sessions of this build for the native check. Tests use disposable profiles. The [offline harness](../scripts/check-showdown.mjs) disables DNS and normal networking in the browser context, supplies local documents and dependencies and replaces the site socket with a memory queue. A local simulator supplies player-specific events, validates each order and determines the result. No public match, opponent or account is involved.
 
 ```sh
+node scripts/check-queue.mjs "$CLIENT" "$BROWSER" --guards
 node scripts/check-site-host.mjs "$APP"
 node scripts/check-browser.mjs --app "$APP" --browser "$BROWSER" --client "$CLIENT" --showdown new --format gen9ou --guards --expect-details
 node scripts/check-browser.mjs --app "$APP" --browser "$BROWSER" --client "$CLIENT" --showdown old --seat p2 --format gen9randombattle
 node scripts/check-browser.mjs --app "$APP" --browser "$BROWSER" --client "$CLIENT" --showdown new --seat p2 --format gen9ou --join-turn 9 --quick
 node scripts/check-browser.mjs --app "$APP" --browser "$BROWSER" --client "$CLIENT" --showdown old --format gen9randombattle --join-turn 8 --quick
 ```
+
+The [offline queue check](../scripts/check-queue.mjs) uses the unpacked extension and a temporary Chrome for Testing profile. It replaces the native engine and server socket with test doubles. Both pinned clients exercise the actual Home controls for Gen 9 Random Battle and a generated Gen 9 OU team. The test checks that opting out, changing tabs, taking over, changing the format or beginning a separate search cancels the opt-in. It checks the search command, the selected OU team, cancellation of a pending move, accepted orders in the original and linked seats, fresh request and engine keys, and zero orders when queueing alone.
+
+On December 27, 2026, all 18 offline queue scenarios passed in Chrome for Testing 161 across the current and classic clients. They include manual confirmation, automatic transfer with a new native key, Stop, wrong format, expired permission, Escape, queue-only consent, a changed request and tournament rejection. The fixture supplies the search acknowledgment and results. It cannot establish live matchmaking behavior.
+
+Separately, the arm64 package with a real engine completed 35 OU requests in the current client and 17 Random Battle requests in classic with no unavailable choices. The test checked the Maximum default, then changed the budget for the scripted games. Both cancelled a pending Maximum search. Another check connected as P2 on turn nine of an OU game. The installer passed isolated install, upgrade and rollback-copy checks.
 
 Across 28 full matches on December 20, 2026, **775 of 775 submitted decisions** matched their current requests. These included 105 replacement decisions over 667 turns. A toolbar test initially failed before attachment on Gen 2. It passed after the harness stopped retaining a stale popup element. The counts use one completed run per listed configuration. These are integration checks, separate from [strength benchmarks](../benchmarks/stage-6/). They cannot establish compatibility with later website changes.
 

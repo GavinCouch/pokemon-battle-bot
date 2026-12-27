@@ -98,6 +98,23 @@ test('pause invalidates the worker result and closing invalidates the seat', asy
   await assert.rejects(session.think(snapshot, 'eco', true), /unavailable/);
 });
 
+test('website opens at Maximum, reuses it when omitted and honors explicit choices', async t => {
+  const { identity, snapshot } = setup();
+  const levels: string[] = [];
+  const session = new WebsiteBattle(identity, (format, side, seed, strength) => {
+    levels.push(strength);
+    return engineFactory()(format, side, seed, strength);
+  });
+  t.after(() => session.close());
+  await session.start();
+  assert.deepEqual(levels, ['maximum']);
+  for (const level of [undefined, 'eco', 'balanced', 'maximum'] as const) {
+    await session.think(snapshot, level, false);
+  }
+  assert.deepEqual(levels, ['maximum', 'eco', 'balanced', 'maximum']);
+  await assert.rejects(session.think(snapshot, null as any, false), /Invalid engine selection/);
+});
+
 test('play one turn uses the displayed recommendation while the request and budget match', async () => {
   const { identity, snapshot, offer } = setup();
   let calls = 0;
@@ -322,4 +339,111 @@ test('extension siteMessage tolerates stale SPA sender.url when tab url, documen
   const stopped = await ctx.siteMessage({ op: 'stop', binding: 'bind-123' }, { ...okSender, tab: { id: 7, active: true, url: oldUrl } });
   assert.deepEqual(JSON.parse(JSON.stringify(stopped)), { ok: true });
   assert.equal(released, 1);
+});
+
+function queueFixture() {
+  const x = classic();
+  const home = { searching: [] as string[], games: null as any };
+  const rule = { id: 'gen9ou', searchShow: true, team: null };
+  const entry = { name: 'Local team', format: rule.id, capacity: 6, team: 'private roster' };
+  Object.assign(x.win, { BattleFormats: { [rule.id]: rule }, Storage: { teams: [entry] } });
+  Object.assign(x.app.rooms, { '': home });
+  const sent: string[] = [];
+  const form = {
+    querySelectorAll: (selector: string) => [selector.includes('name=format') ? format :
+      selector.includes('name=team') ? team : submit],
+    querySelector: () => null,
+  };
+  const title = { textContent: entry.name, lastChild: { textContent: entry.name } };
+  const format = { value: rule.id, form };
+  const team = { value: '0', form, querySelector: () => title };
+  const submit = { form, disabled: false, isConnected: true, classList: { contains: () => false },
+    click: () => sent.push(format.value) };
+  Object.assign(x.app, { focusRoom() { Object.assign(x.app, { curRoom: home }); } });
+  Object.assign(x.doc, { querySelectorAll: () => [form] });
+  const { room, seat, gameType, client, documentStart, queue } = x.client({ brief: true, inspectQueue: true });
+  assert.deepEqual({ ...queue }, { format: 'gen9ou', key: '0', label: 'Local team' });
+  const operation = { documentStart, finishFor: { room, seat, gameType, client }, queueFor: queue };
+  const finish = () => x.room.battle.stepQueue.push('|win|p1');
+  return { ...x, home, rule, entry, format, team, submit, operation, finish, sent };
+}
+
+test('only a confirmed terminal player result can hand off an unchanged, available Home selection', () => {
+  const x = queueFixture();
+  assert(!x.client(x.operation).requested);
+  x.finish();
+  const first = x.client({ finishFor: x.operation.finishFor, inspectQueue: true });
+  assert.equal(first.outcome.result, 'win');
+  assert(!JSON.stringify(first).includes('private'));
+  assert.deepEqual(x.sent, []);
+  assert(x.client(x.operation).requested);
+  assert.deepEqual(x.sent, ['gen9ou']);
+  assert.deepEqual(x.order, []);
+});
+
+test('ambiguous results, stale selection, another game, in-flight search and lost control all block queue', () => {
+  const changes: Array<(x: ReturnType<typeof queueFixture>) => void> = [
+    x => { x.room.battle.stepQueue.push('|tie|'); },
+    x => { x.room.battle.stepQueue.pop(); x.room.battle.ended = true; },
+    x => { x.operation.finishFor.client = 'Current'; },
+    x => { x.room.side = 'p2'; },
+    x => { x.app.user.get = () => 'other'; },
+    x => { x.app.socket.readyState = 3; },
+    x => { x.doc.hasFocus = () => false; },
+    x => { x.win.performance.timeOrigin++; },
+    x => { x.format.value = 'gen9randombattle'; },
+    x => { x.team.value = '1'; },
+    x => { x.entry.name = 'Replaced'; },
+    x => { x.entry.capacity = 24; },
+    x => { Object.assign(x.entry, { iconCache: '!' }); },
+    x => { Object.assign(x.entry, { teamid: 1, loaded: false }); },
+    x => { x.rule.searchShow = false; },
+    x => { x.submit.disabled = true; },
+    x => { x.home.searching = ['gen9ou']; },
+    x => { x.home.games = { 'battle-other-2': 'another game' }; },
+    x => { Object.assign(x.app, { focusRoom() {} }); },
+    x => { Object.assign(x.app, { focusRoom() { Object.assign(x.app, { curRoom: x.home }); x.submit.disabled = true; } }); },
+  ];
+  for (const change of changes) {
+    const x = queueFixture();
+    x.finish();
+    change(x);
+    assert(!x.client(x.operation).requested, String(change));
+    assert.deepEqual(x.sent, []);
+  }
+});
+
+test('queue requires a fresh isolated-panel opt-in, survives disabled history and never retries', async () => {
+  for (const control of ['off', 'decline', 'pause', 'stop', 'changed', 'confirm']) {
+    const x = queueFixture();
+    const url = x.location.origin + x.location.pathname;
+    const sender = { url, frameId: 0, documentId: 'doc', tab: { active: true, id: 3, url } };
+    const selected = { ...sender.tab, ...x.client({ brief: true }), site: true, binding: 'test', epoch: 0 };
+    const message = { op: 'status', inspectQueue: control !== 'off', binding: selected.binding };
+    const api = { tabs: { get: async () => sender.tab }, scripting: {
+      executeScript: async ({ args }: any) => [{ ...sender, result: x.client(args[0]) }],
+    } };
+    let prompts = 0;
+    const siteMessage = runInNewContext(readFileSync('extension/site-worker.js', 'utf8') + '\nsiteMessage', {
+      api, URL, selected, showdownPage: x.client, release() {}, rpc() {},
+      async tell(_id: number, msg: any) {
+        prompts++;
+        assert.equal(msg.op, 'site-confirm-queue');
+        if (control === 'pause') selected.epoch++;
+        if (control === 'stop') sender.tab.active = false;
+        if (control === 'changed') x.format.value = 'other';
+        return { ok: control !== 'decline' };
+      },
+    });
+    x.finish();
+    // Retain the selection in this test double to simulate a delayed second poll.
+    if (control === 'confirm') assert.equal((await siteMessage(message, sender)).queued, 'gen9ou');
+    else await assert.rejects(siteMessage(message, sender), /Battle finished/);
+    sender.tab.active = true;
+    x.app.curRoom = x.room;
+    await assert.rejects(siteMessage(message, sender), /Battle finished|Waiting for a new seat/);
+    assert.equal(prompts, control === 'off' ? 0 : 1);
+    assert.deepEqual(x.sent, control === 'confirm' ? ['gen9ou'] : []);
+    assert.deepEqual(x.order, []);
+  }
 });
