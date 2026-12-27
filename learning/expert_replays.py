@@ -121,6 +121,15 @@ def clean(line, dex):
 
 
 def extract(row, dex):
+    # The training cohort never uses the adjacent evaluation band.
+    return _extract_game(row, dex, evaluation_band=False)
+
+
+def extract_transfer_check(row, dex):
+    return _extract_game(row, dex, evaluation_band=True)
+
+
+def _extract_game(row, dex, *, evaluation_band):
     if row['formatid'] != 'gen9ou' or not re.fullmatch(r'gen9ou-[1-9][0-9]{1,15}', row['id']):
         raise Reject('wrongFormat')
     month = datetime.fromtimestamp(row['uploadtime'], timezone.utc).strftime('%Y-%m')
@@ -141,7 +150,10 @@ def extract(row, dex):
     if set(players) != {'p1', 'p2'}:
         raise Reject('invalidPregame')
     names, ratings = zip(players['p1'], players['p2'])
-    if min(ratings) < 1800 or max(ratings) >= 3000:
+    if evaluation_band:
+        if not ('2026-01' <= month <= '2026-05' and 1700 <= min(ratings) < 1800 and max(ratings) < 3000):
+            raise Reject('outsideEvaluationBand')
+    elif min(ratings) < 1800 or max(ratings) >= 3000:
         raise Reject('rating')
     if (names[0] == names[1] or list(names) != [key(n) for n in row['players']]
             or any(x.startswith(('|inactive|', '|tie|', '|request|', '|split|')) for x in lines)):

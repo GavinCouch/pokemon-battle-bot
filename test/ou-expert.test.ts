@@ -222,3 +222,46 @@ test('replay frequency comparisons keep paired seeds, validation folds and froze
     }
   }
 });
+
+test('the adjacent replay cohort is evaluation only and frozen forecasts match the native player', () => {
+  const study = JSON.parse(readFileSync('docs/ou-pairs.json', 'utf8'));
+  assert.equal(study.trainingCredit, 0);
+  assert.equal(study.revision, REVISION);
+  assert.deepEqual(study.seeds, [279005, 279006, 279007]);
+  assert.equal(study.trainingGames, 1415);
+  assert.equal(study.architecture, 'ou-public-v4');
+  const { development: dev, transfer: cross } = study;
+  assert.deepEqual([dev.games, dev.targets, dev.informed], [144, 8448, 1646]);
+  assert.deepEqual([cross.games, cross.targets, cross.informed], [54, 2255, 533]);
+  const c = cross.screening;
+  assert.equal(c.qualified, cross.games + c.previous + c.reused);
+  assert.equal(c.candidates, c.qualified + c.shortOrInterrupted + c.insufficientPlay +
+    c.unrecognizedHealth + c.ambiguousIdentity + c.unsupportedPreviewOrForm + c.tooLong);
+  assert.equal(c.ou, 466408);
+  for (const fold of [dev, cross]) {
+    const { reports, parity } = fold;
+    assert.equal(parity.combinations, Object.keys(reports).length * study.seeds.length);
+    assert.equal(parity.rowsEach, fold.targets);
+    assert(parity.maxError >= 0 && parity.maxError < 0.00001);
+    for (const model of Object.keys(reports)) {
+      assert.equal(reports[model].joint.games, fold.games);
+      for (const k of Object.keys(reports[model])) {
+        const v = reports[model][k];
+        assert(v.games > 0 && v.games <= fold.games);
+        assert.equal(v.bySeed.length, 3);
+        const mean = v.bySeed.reduce((a: number, b: number) => a + b, 0) / 3;
+        assert(Math.abs(mean - v.delta) < 1e-9);
+        assert(Math.abs(v.mean - reports.pool[k].mean - v.delta) < 1e-9);
+        assert(v.paired95[0] <= v.delta && v.delta <= v.paired95[1]);
+      }
+    }
+    for (const k of ['switch', 'revealed']) assert(Math.abs(reports.full[k].delta) < 1e-9);
+    assert(reports.full.joint.paired95[1] < 0 && reports.full.brier.paired95[1] < 0);
+    assert(reports.full.firstTop.paired95[0] > 0);
+  }
+  assert(dev.reports.partial.joint.paired95[1] < 0);
+  assert(dev.reports.inverted.joint.paired95[0] > 0);
+  assert(!cross.reports.partial && !cross.reports.inverted);
+  assert(cross.reports.broad);
+  assert(cross.reports.full.early.paired95[0] <= 0 && cross.reports.full.early.paired95[1] >= 0);
+});

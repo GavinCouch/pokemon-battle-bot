@@ -84,7 +84,61 @@ do
 done
 ```
 
-The CPU option is available for training. Every fit uses 1,600 batches of 768 decisions. The validation set has already guided experiments. A future human generalization test needs new independently held-out games. No replay or diagnostic contributes to the league total.
+The CPU option is available for training. Every fit uses 1,600 batches of 768 decisions. The validation set has already guided experiments. The following comparison uses a separate rating group to check whether the improvement carries over. No replay or diagnostic contributes to the league total.
+
+## What does a revealed move tell us?
+
+A move the opponent has already shown can change which of its other moves we should expect. The experimental forecaster learned this association from 1,415 public training games with both players rated at least 1800. We then checked it on 54 later games outside that rating group. Mean joint prediction loss fell for each of the three frozen models. This measures opponent prediction. The installed player is unchanged.
+
+### The change
+
+Count a move once per game, seat and species, even if the player uses it repeatedly. We observed 23,975 distinct move pairs across 14,802 such groups with usable moves. A member with more than four different labeled moves would be excluded. None required that exclusion. A co-observation reflects both what players bring and what situations lead them to reveal it. A missing move is not an absence label.
+
+For a species appearing in `N` groups, let `a` be a revealed move and `b` an unseen one. Let `n(a)`, `n(b)` and `n(a,b)` count groups with each observation. The multiplier for `b` is
+
+```text
+(n(a,b) × N / n(b) + 24) / (n(a) + 24)
+```
+
+Use 1 for unknown singles. Clamp to [0.25, 4], average log multipliers over the shown moves, then apply the chosen influence. Normalize only among unseen moves. The total probability of a new move, each known move's probability, the action kind and the switch distribution stay fixed. With zero or four moves known, return the original prediction. An optional `ou-public-v4` checkpoint adds this sparse table to the existing network. The simulator's legal menu still controls which orders can be taken.
+
+### Development comparison
+
+Freeze the three independently trained pool models. Score all 8,448 validation decisions, including 1,646 new moves after at least one other move had been revealed. Each game contributes equally, with seeds averaged before 10,000 paired resamples. The primary comparison was half influence against the original pool. Lower joint negative log likelihood and Brier are better. Top choice refers to the 1,646 decisions only.
+
+| Influence | Joint loss in nats | Change vs pool, paired 95% | Joint Brier | New move top choice |
+| --- | ---: | ---: | ---: | ---: |
+| Original pool | 1.96065 | Reference | 0.75155 | 30.53% |
+| Half | 1.95225 | −0.00840 [−0.01022, −0.00658] | 0.75059 | 31.13% |
+| Full | 1.94790 | −0.01275 [−0.01621, −0.00927] | 0.75016 | 32.00% |
+| Reversed half | 1.97377 | +0.01312 [+0.01109, +0.01520] | 0.75313 | 29.39% |
+
+### Independent rating group
+
+We fixed full influence and the comparison with the pool model before collecting the extra evaluation cases. From the same local files, the lower pregame rating had to be 1700–1799. Both players were under 1800 in 48 of the 54 games. This is an adjacent group, with no new evidence about a 2000+ population. The original high-rated final test decisions stayed closed.
+
+Require January–May 2026 uploads and later replay numbers than the 2024–25 development window. Protect accounts and unordered species previews in the 6,323 both-1800+ headers, including unused games. Apply the same game-quality and label checks. Of 1,948 candidates, 1,535 passed the game filters, 1,461 of those overlapped a protected player or team, and 20 more repeated a player or team inside this sample. We kept the latest eligible appearance in a single pass. Different accounts can still belong to the same person. Public uploads and this strict filter produce a small, selected sample.
+
+The remaining 54 games supplied 2,255 decisions. Another 315 ambiguous turns from individual players were omitted. We froze the weights and gave this group no role in learning. On the primary comparison, joint loss fell by **0.01248 nats** [0.00680, 0.01825]. Joint Brier fell by 0.00187 [0.00101, 0.00273]. On the 533 new moves after a previous reveal, top-choice accuracy rose by **1.26 percentage points** [0.30, 2.26]. On turns one through five, the interval for the loss change included zero. No rank or battle win rate follows from these numbers.
+
+| Frozen forecast | Joint loss | Joint Brier | New move top choice |
+| --- | ---: | ---: | ---: |
+| Original broad prior | 2.04260 | 0.75967 | 32.03% |
+| Individual species move pool | 1.98689 | 0.75870 | 31.37% |
+| Same weights with move pairs | 1.97441 | 0.75683 | 32.63% |
+
+Native and Python top choices matched for every head in all 12 development and nine evaluation combinations. The largest absolute logit discrepancy was below 0.00001. A separate 96-game local check compared public views and changed the other seat's private request on 7,262 occasions without changing the decision. See the [aggregate results](ou-pairs.json) for the sample counts, seed differences and secondary metrics.
+
+### Reproduce the move pair comparison
+
+Use the pinned local source and the [move-pool fits](#what-does-a-species-usually-carry) above. The extra evaluation command reads only the adjacent rating band for decisions. Its output is for a single frozen evaluation. Always use a separate, private directory. Do not use these results to tune future models and then re-evaluate on these same games.
+
+```sh
+python3 learning/condition_move.py "$STUDY/development.bin" "$STUDY/vocabulary.json" "$STUDY/pools" "$STUDY/pairs.json"
+python3 learning/export_pairs.py "$STUDY/development.bin" "$STUDY/vocabulary.json" "$STUDY/pools" "$STUDY/pairs.json" "$bin/expert_check" "$STUDY/conditional"
+python3 learning/replay_transfer.py "$SHARDS" "$STUDY/dex.json" "$bin/expert_rows" "$STUDY/adjacent"
+python3 learning/score_replay_transfer.py "$STUDY/adjacent" "$STUDY/pools" "$STUDY/conditional" "$bin/expert_check" "$STUDY/confirmation.json"
+```
 
 ## Which games teach the model?
 

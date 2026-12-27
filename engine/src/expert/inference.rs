@@ -15,6 +15,8 @@ use pikapro::{
 use safetensors::SafeTensors;
 use std::{error::Error, path::Path};
 
+mod combination;
+
 const MOVES: usize = 1024;
 const SPECIES: usize = 2048;
 
@@ -33,6 +35,7 @@ pub struct Expert {
     prior: Vec<f32>,
     tactical: Option<Tactical>,
     mechanics: Option<Mechanics>,
+    pairs: Option<combination::Pairs>,
 }
 
 pub struct Forecast {
@@ -62,13 +65,24 @@ impl Expert {
         let f = SafeTensors::deserialize(&bytes)?;
         let tactical = match metadata.get("architecture").map(String::as_str) {
             Some("ou-public-v1") => None,
-            Some("ou-public-v2" | "ou-public-v3") => Some(Tactical::load(&f)?),
+            Some("ou-public-v2" | "ou-public-v3" | "ou-public-v4") => Some(Tactical::load(&f)?),
             _ => return Err("Expert architecture mismatch".into()),
         };
+        let pairs = metadata
+            .get("architecture")
+            .is_some_and(|s| s == "ou-public-v4");
+        if pairs != f.tensor("move_pairs").is_ok() {
+            return Err("Move pairs require ou-public-v4".into());
+        }
         Ok(Self {
+            pairs: if pairs {
+                Some(combination::Pairs::load(&f)?)
+            } else {
+                None
+            },
             mechanics: if metadata
                 .get("architecture")
-                .is_some_and(|s| s == "ou-public-v3")
+                .is_some_and(|s| s == "ou-public-v3" || s == "ou-public-v4")
             {
                 Some(Mechanics::load(&f)?)
             } else {
@@ -151,6 +165,9 @@ impl Expert {
         }
         if let Some(extra) = &self.mechanics {
             extra.adjust(input, &z, &self.prior[start..], &mut out);
+        }
+        if let Some(pairs) = &self.pairs {
+            pairs.apply(input, &mut out.moves);
         }
         let mut q = [0.; 32];
         self.query.apply(&z, &mut q);

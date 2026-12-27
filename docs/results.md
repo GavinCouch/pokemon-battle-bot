@@ -4,6 +4,8 @@
 
 [Thirty matched replay training runs](ou-expert.md#what-does-a-species-usually-carry) tested position filters and move frequencies. The Gen 9 move pool reduced mean validation loss by 0.03974 nats [0.02844, 0.05198]. [Frozen forecasts](ou-expert.md#can-the-prior-help-with-the-weights-frozen) recovered most of that change with no parameter updates. These comparisons leave the installed player and the historical human test untouched.
 
+[Move pairs](ou-expert.md#what-does-a-revealed-move-tell-us) improved the 1800+ replay forecast on a separate 54-game sample in which one or both players were below the training floor. Joint loss fell from 1.98689 to 1.97441 nats, a reduction of 0.01248 [0.00680, 0.01825]. All nine fixed models and controls matched native top choices across all 2,255 decisions.
+
 [December 27 OU qualification](ou-guided-field.md) records two positive direct comparisons on a newer simulator, separate opponent regressions, clock exceptions and the selected-tab checks. The two direct scores were 55.00% and 53.95%.
 
 [Guided OU follow-up](ou-guided.md) documents the response bias, startup delay, fixed-position comparisons, independent paired blocks and remaining limitations.
