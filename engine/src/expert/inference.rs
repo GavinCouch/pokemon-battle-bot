@@ -16,6 +16,8 @@ use safetensors::SafeTensors;
 use std::{error::Error, path::Path};
 
 mod combination;
+mod response;
+pub use response::{Pending, Styles};
 
 const MOVES: usize = 1024;
 const SPECIES: usize = 2048;
@@ -37,6 +39,7 @@ pub struct Expert {
     mechanics: Option<Mechanics>,
     pairs: Option<combination::Pairs>,
     partners: Option<combination::Pairs>,
+    response: Option<response::Response>,
 }
 
 pub struct Forecast {
@@ -66,14 +69,23 @@ impl Expert {
         let f = SafeTensors::deserialize(&bytes)?;
         let tactical = match metadata.get("architecture").map(String::as_str) {
             Some("ou-public-v1") => None,
-            Some("ou-public-v2" | "ou-public-v3" | "ou-public-v4" | "ou-public-v5") => {
-                Some(Tactical::load(&f)?)
-            }
+            Some(
+                "ou-public-v2"
+                | "ou-public-v3"
+                | "ou-public-v4"
+                | "ou-public-v5"
+                | "ou-public-v6"
+                | "ou-public-v6-history",
+            ) => Some(Tactical::load(&f)?),
             _ => return Err("Expert architecture mismatch".into()),
         };
         let version = metadata["architecture"].as_str();
         let pairs = matches!(version, "ou-public-v4" | "ou-public-v5");
         let partners = version == "ou-public-v5";
+        let calibrated = matches!(version, "ou-public-v6" | "ou-public-v6-history");
+        if !calibrated && f.names().iter().any(|k| k.starts_with("response.")) {
+            return Err("Unexpected response weights".into());
+        }
         if pairs != f.tensor("move_pairs").is_ok() || partners != f.tensor("move_partners").is_ok()
         {
             return Err("Unexpected forecast evidence tables".into());
@@ -85,7 +97,10 @@ impl Expert {
             partners: partners
                 .then(|| combination::Pairs::load(&f, combination::Key::Teammate))
                 .transpose()?,
-            mechanics: if version == "ou-public-v3" || pairs {
+            response: calibrated
+                .then(|| response::Response::load(&f, version == "ou-public-v6-history"))
+                .transpose()?,
+            mechanics: if version == "ou-public-v3" || pairs || calibrated {
                 Some(Mechanics::load(&f)?)
             } else {
                 None
@@ -107,6 +122,34 @@ impl Expert {
     }
 
     pub fn predict(&self, input: &Input) -> Option<Forecast> {
+        self.predict_before(input, &Styles::default()).map(|v| v.0)
+    }
+
+    pub fn predict_before(
+        &self,
+        input: &Input,
+        state: &Styles,
+    ) -> Option<(Forecast, Option<Pending>)> {
+        let mut out = self.uncalibrated(input)?;
+        let observation = match &self.response {
+            Some(m) => Some(m.apply(input, &mut out, state)?),
+            None => None,
+        };
+        Some((out, observation))
+    }
+
+    pub fn update_after(
+        &self,
+        state: &mut Styles,
+        observation: Option<Pending>,
+        action: super::Label,
+    ) {
+        if let (Some(m), Some(pending)) = (&self.response, observation) {
+            m.observe(state, pending, action);
+        }
+    }
+
+    fn uncalibrated(&self, input: &Input) -> Option<Forecast> {
         let (members, g) = input.split_at(12 * ROW);
         let mut h = [[0.; 64]; 12];
         let mut board = [0.; 64 * 4 + CONTEXT];
@@ -199,11 +242,47 @@ impl Expert {
     /// The history is oriented by the real seat. The simulated battle,
     /// by contrast, always puts the requesting player in position zero.
     pub fn advice(&self, history: &[String], seat: SideId, weights: [f32; 2]) -> Option<Advice> {
-        let mut p = Position::default();
-        for line in history {
-            p.observe(line);
-        }
         let me = usize::from(seat == SideId::P2);
+        let mut p = Position::default();
+        let mut styles = [Styles::default(), Styles::default()];
+        // Local to this query. An earlier game, a replay rewind and an
+        // unsubmitted order can never carry evidence into this history.
+        if let Some(r) = self.response.as_ref().filter(|r| r.dynamic) {
+            let mut ordinal = 0;
+            let mut turns = history
+                .iter()
+                .enumerate()
+                .filter(|(_, s)| s.starts_with("|turn|"))
+                .map(|(i, _)| i)
+                .peekable();
+            for (i, line) in history.iter().enumerate() {
+                p.observe(line);
+                if turns.peek() != Some(&i) {
+                    continue;
+                }
+                turns.next();
+                let Some(&next) = turns.peek() else { continue };
+                for (k, &w) in weights.iter().enumerate() {
+                    if w <= 0. {
+                        continue;
+                    }
+                    let side = me ^ k;
+                    let Some(action) = p.label(side, &history[i + 1..next]) else {
+                        continue;
+                    };
+                    let Some(input) = p.input(side) else { continue };
+                    let pending = r.memo.get(ordinal, side, &input, || {
+                        self.predict_before(&input, &Styles::default())?.1
+                    })?;
+                    r.observe(&mut styles[k], pending, action);
+                }
+                ordinal += 1;
+            }
+        } else {
+            for line in history {
+                p.observe(line);
+            }
+        }
         let mut advice = Advice {
             forecasts: [None, None],
             weights,
@@ -213,7 +292,7 @@ impl Expert {
                 continue;
             }
             let side = me ^ k;
-            let forecast = self.predict(&p.input(side)?)?;
+            let (forecast, _) = self.predict_before(&p.input(side)?, &styles[k])?;
             let members = std::array::from_fn(|i| base(p.teams[side].members[i].id));
             advice.forecasts[k] = Some((forecast, members));
         }
@@ -575,3 +654,6 @@ mod tests {
         );
     }
 }
+
+#[cfg(test)]
+mod history_checks;

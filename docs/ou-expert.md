@@ -2,6 +2,8 @@
 
 The replay model predicts unfamiliar players' actions better than a species-frequency model. Its first three head-to-head comparisons with guided search all include even. Keep the shipped policy, search settings, website companion and Mac installer unchanged.
 
+The [probability calibration study](ou-forecast.md) tests whether the forecaster can distinguish a repeat from an unfamiliar move and anticipate switches and Tera.
+
 ## Correction to the replay labels
 
 A faster Encore can change a move after both players have committed. A spectator then sees the forced move. The new reader drops that label when Encore starts before the affected player acts. It keeps the other player's order, moves already executed, and moves after a failed Encore. Rebuild the native label reader and use a new output directory. The corpus seal now requires `ou-public-rows-v2`.

@@ -533,7 +533,7 @@ impl Position {
     }
 }
 
-/// Only the offline observer sees the label. Zero is reserved for missing
+/// Only earlier resolved turns can supply a label. Zero is reserved for missing
 /// move or destination. A move and a switch cannot be the same decision.
 #[derive(Debug, PartialEq, Clone, Copy)]
 pub struct Label {
@@ -640,7 +640,7 @@ impl Position {
 }
 
 mod inference;
-pub use inference::{Advice, Expert, move_qualities, vocabulary};
+pub use inference::{Advice, Expert, Styles, move_qualities, vocabulary};
 
 #[cfg(test)]
 mod tests {

@@ -29,6 +29,8 @@ The 6,704 local test games included longer clocks, independent public opponents 
 
 [Teammate context](docs/ou-expert.md#can-teammates-predict-a-hidden-move) helped estimate the probabilities of unseen moves in development. It had little effect on the top prediction and showed no clear gain in local battles. The released player is unchanged.
 
+[Predicting repeat moves, switches and Tera](docs/ou-forecast.md) reduced prediction error in 144 later high-rated games. The extra benefit of adapting to the individual player remains uncertain. This experiment leaves the playing default unchanged.
+
 **[December 25 OU research build](docs/ou-apex.md)** · The local experiments cover shared decisions across hidden sets, Tera timing, opponent forecasts, endgame bounds, team selection and filtered training data. The combined search regressed in a small adversarial screen. The combined solver stays experimental. The guided configuration keeps the V2 actor and the transferred value network.
 
 **[December 24 Gen 9 OU review](docs/ou-review.md)** · The experimental v3 setup scored **48.50%** and **47.475%** in two new 1,000-pair local comparisons at 20 ms per decision. It failed the promotion criteria. All 4,000 games passed replay and state checks. The larger Apex model was a separate experiment. No direct Pokerus comparison was possible.
