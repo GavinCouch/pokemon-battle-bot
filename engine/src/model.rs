@@ -62,6 +62,29 @@ impl Linear {
             }
         }
     }
+    /// Share a weight row across two independent inputs. Preserve the
+    /// original accumulation order and zero test for each output.
+    #[inline(always)]
+    pub(crate) fn paired<const N: usize>(&self, x: &[f32], y: &[f32]) -> [[f32; N]; 2] {
+        debug_assert_eq!(x.len(), y.len());
+        debug_assert_eq!(self.matrix.len(), x.len() * N);
+        let mut a = [0.; N];
+        a.copy_from_slice(&self.bias);
+        let mut b = a;
+        for ((&l, &r), row) in x.iter().zip(y).zip(self.matrix.as_chunks::<N>().0) {
+            if l != 0. {
+                for i in 0..N {
+                    a[i] += l * row[i];
+                }
+            }
+            if r != 0. {
+                for i in 0..N {
+                    b[i] += r * row[i];
+                }
+            }
+        }
+        [a, b]
+    }
 }
 
 #[inline]
@@ -200,5 +223,53 @@ impl Network {
             value,
             opponent: predictions[1..].try_into().unwrap(),
         }
+    }
+}
+
+#[cfg(test)]
+mod paired_tests {
+    use super::*;
+
+    fn compare<const N: usize>(width: usize) {
+        let layer = Linear {
+            bias: (0..N).map(|j| (j as f32 - 11.) / 73.).collect(),
+            matrix: (0..width * N)
+                .map(|i| ((i * 313 % 53) as f32 - 28.) / 91.)
+                .collect(),
+        };
+        let x: Vec<_> = (0..width)
+            .map(|i| {
+                if i % 7 < 3 {
+                    0.
+                } else {
+                    (i as f32 - 97.) / 51.
+                }
+            })
+            .collect();
+        let y: Vec<_> = (0..width)
+            .map(|i| {
+                if i % 5 == 0 {
+                    -0.
+                } else {
+                    (i as f32 - 39.) / 88.
+                }
+            })
+            .collect();
+        for (a, b) in [(&x, &y), (&y, &x), (&x, &x)] {
+            let pair = layer.paired::<N>(a, b);
+            for (obs, actual) in [a, b].into_iter().zip(pair) {
+                let mut expected = [0.; N];
+                layer.apply(obs, &mut expected);
+                assert_eq!(actual.map(f32::to_bits), expected.map(f32::to_bits));
+            }
+        }
+    }
+
+    #[test]
+    fn both_sides_match_individual_layer_output_bits() {
+        compare::<64>(128);
+        compare::<64>(192);
+        compare::<32>(128);
+        compare::<1>(32);
     }
 }
