@@ -72,7 +72,23 @@ fn main() -> Result<(), Box<dyn Error>> {
         return Err("Opponent projection needs a policy".into());
     }
     let blend = weight(&mut args, "--blend", 0.65)?;
+    let expert_path = pop(&mut args, "--expert")?;
+    let weights = [
+        weight(&mut args, "--expert-self", 0.)?,
+        weight(&mut args, "--expert-rival", 0.)?,
+    ];
     let options = Options::parse(&args)?;
+    if expert_path.is_some() != weights.iter().any(|&w| w > 0.)
+        || weights.iter().any(|&w| w > 0.95)
+        || (expert_path.is_some() && !(ou && options.guided))
+    {
+        return Err(
+            "Expert guidance needs guided OU, a model and one or more weights in (0,0.95]".into(),
+        );
+    }
+    let expert = expert_path
+        .map(|p| battle_engine::expert::Expert::load(Path::new(&p)))
+        .transpose()?;
     search::configure(&options)?;
     if options.guided {
         battle_engine::priors::reserve();
@@ -98,6 +114,10 @@ fn main() -> Result<(), Box<dyn Error>> {
                 model.predict(&x, &protocol::mask(pos.legal))
             });
         let guidance = Guidance {
+            expert: expert
+                .as_ref()
+                .filter(|_| pos.legal.len() > 1)
+                .and_then(|m| m.advice(pos.history, pos.channel.view().me, weights)),
             prediction,
             reply: policy
                 .as_ref()
@@ -108,7 +128,11 @@ fn main() -> Result<(), Box<dyn Error>> {
             rival_weight,
             blend,
         };
-        search::search(pos, &options, &guidance)
+        let mut answer = search::search(pos, &options, &guidance)?;
+        if expert.is_some() {
+            answer["expertAvailable"] = serde_json::json!(guidance.expert.is_some());
+        }
+        Ok(answer)
     };
     if ou {
         protocol::run_ou(options.illusion, decide);

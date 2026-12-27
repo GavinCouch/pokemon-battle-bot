@@ -1,0 +1,1327 @@
+{
+  "format": "gen9ou",
+  "revision": "fffbaec21d70695badea6bdf6b6c2d2747c56954",
+  "development": true,
+  "trainingCredit": 0,
+  "source": "792a86b5cdbcab9696032e947483b218453a0d4f",
+  "protocol": {
+    "read": 466408,
+    "cutoffs": [
+      "2025-09",
+      "2026-01"
+    ],
+    "filters": {
+      "read": 466408,
+      "rating": 428980,
+      "invalidPregame": 3793,
+      "unsupportedPreviewOrForm": 1624,
+      "unverifiedHeader": 16400,
+      "outsideEra": 7087,
+      "wrongFormat": 3825,
+      "insufficientPlay": 590,
+      "ambiguousIdentity": 47,
+      "shortOrInterrupted": 66,
+      "unrecognizedHealth": 5,
+      "tooLong": 8,
+      "playerOrTeamOverlap": 2044
+    },
+    "cohorts": {
+      "train": {
+        "games": 1415,
+        "fullKO": 621,
+        "both1800": 1415,
+        "one1800": 1415,
+        "both1900": 255,
+        "one1900": 726,
+        "both2000": 13,
+        "one2000": 123,
+        "people": 958,
+        "teams": 1524
+      },
+      "validation": {
+        "games": 144,
+        "fullKO": 80,
+        "both1800": 144,
+        "one1800": 144,
+        "both1900": 12,
+        "one1900": 65,
+        "both2000": 1,
+        "one2000": 8,
+        "people": 156,
+        "teams": 187
+      },
+      "test": {
+        "games": 380,
+        "fullKO": 222,
+        "both1800": 380,
+        "one1800": 380,
+        "both1900": 23,
+        "one1900": 136,
+        "both2000": 0,
+        "one2000": 12,
+        "people": 280,
+        "teams": 366
+      }
+    },
+    "decisions": {
+      "columns": [
+        "move",
+        "tera",
+        "switch",
+        "ambiguous",
+        "missing",
+        "games"
+      ],
+      "counts": [
+        [
+          57777,
+          1967,
+          19191,
+          8679,
+          0,
+          1415
+        ],
+        [
+          6273,
+          194,
+          1997,
+          906,
+          0,
+          144
+        ],
+        [
+          14496,
+          496,
+          4468,
+          2482,
+          0,
+          380
+        ]
+      ],
+      "discarded": 0,
+      "rows": 106859,
+      "width": 1114
+    },
+    "rowsSHA256": "109b2bb7f9951132cd174aefc47935a6169d9670ee3040b0420f714e71e1f478",
+    "parameters": 215008,
+    "device": "mps",
+    "torch": "2.16.0",
+    "training": [
+      {
+        "cohort": "all",
+        "seed": 271231,
+        "batch": 768,
+        "train_rows": 78935,
+        "train_games": 1415,
+        "best_epoch": 26,
+        "sha256": "9bb748f9d0188d8b5fefc65a5dfe6eee344ec12558c250264cfb400e4d807e31",
+        "validationNLL": 1.9353879690170288,
+        "lastNLL": 1.937483787536621
+      },
+      {
+        "cohort": "all",
+        "seed": 271232,
+        "batch": 768,
+        "train_rows": 78935,
+        "train_games": 1415,
+        "best_epoch": 35,
+        "sha256": "bbcffb412b5a9672b699aadfb9f65b45f255705e01189abc688a94b678442239",
+        "validationNLL": 1.9464300870895386,
+        "lastNLL": 1.9491329193115234
+      },
+      {
+        "cohort": "all",
+        "seed": 271233,
+        "batch": 768,
+        "train_rows": 78935,
+        "train_games": 1415,
+        "best_epoch": 34,
+        "sha256": "9463a4d10b84e81a6cab0add661f1f6143ef9a99a47f1571fbc509bb4b9a5aa4",
+        "validationNLL": 1.947205901145935,
+        "lastNLL": 1.9482756853103638
+      },
+      {
+        "cohort": "1900",
+        "seed": 271231,
+        "batch": 768,
+        "train_rows": 28446,
+        "train_games": 726,
+        "best_epoch": 18,
+        "sha256": "5e23c6cf55d82582e89091d08bedcd9170ad7c5c8c386039f2df85aaa764c666",
+        "validationNLL": 2.1030473709106445,
+        "lastNLL": 2.1373586654663086
+      },
+      {
+        "cohort": "knockout",
+        "seed": 271231,
+        "batch": 768,
+        "train_rows": 34460,
+        "train_games": 621,
+        "best_epoch": 11,
+        "sha256": "65ba8aa462cb797386a397681eddc008475e5a3400d1601124bf007fa9396dd8",
+        "validationNLL": 2.0524942874908447,
+        "lastNLL": 2.088846445083618
+      }
+    ],
+    "choice": "9bb748f9d0188d8b5fefc65a5dfe6eee344ec12558c250264cfb400e4d807e31"
+  },
+  "human": {
+    "baseline": {
+      "n": 19460,
+      "games": 380,
+      "joint": 2.638761043548584,
+      "kind": 0.6244760155677795,
+      "brier": 0.38307687640190125,
+      "switch_brier": 0.17249923944473267,
+      "tera_brier": 0.024359093979001045,
+      "kind_acc": 0.7449126243591309,
+      "move": 2.214912176132202,
+      "dest": 1.3410959243774414,
+      "move_acc": 0.31743597984313965,
+      "dest_acc": 0.30192479491233826,
+      "family_acc": 0.3830709755420685
+    },
+    "estimated": {
+      "n": 19460,
+      "games": 380,
+      "joint": 1.9791511297225952,
+      "kind": 0.48691919445991516,
+      "brier": 0.2928801476955414,
+      "switch_brier": 0.12936021387577057,
+      "tera_brier": 0.021634716540575027,
+      "kind_acc": 0.7953237295150757,
+      "move": 1.5995965003967285,
+      "dest": 1.1319785118103027,
+      "move_acc": 0.494263619184494,
+      "dest_acc": 0.5026857852935791,
+      "family_acc": 0.43790021538734436
+    },
+    "differences": {
+      "joint": {
+        "delta": -0.6596097946166992,
+        "interval": [
+          -0.6886207520178387,
+          -0.6313578159987406
+        ]
+      },
+      "brier": {
+        "delta": -0.09019667655229568,
+        "interval": [
+          -0.09698170284932882,
+          -0.08355672036490175
+        ]
+      },
+      "switch_brier": {
+        "delta": -0.0431390255689621,
+        "interval": [
+          -0.046561465129001584,
+          -0.03984174288903237
+        ]
+      },
+      "tera_brier": {
+        "delta": -0.002724376739934087,
+        "interval": [
+          -0.0033849790538504274,
+          -0.0020987831688067003
+        ]
+      }
+    },
+    "parity": {
+      "samples": 1024,
+      "max_error": 0.000011444091796875
+    },
+    "calibration": {
+      "switch": [
+        {
+          "bin": 0,
+          "n": 7604,
+          "predicted": 0.04568310081958771,
+          "observed": 0.049710679799318314
+        },
+        {
+          "bin": 1,
+          "n": 3948,
+          "predicted": 0.14401577413082123,
+          "observed": 0.1451367735862732
+        },
+        {
+          "bin": 2,
+          "n": 2172,
+          "predicted": 0.24699902534484863,
+          "observed": 0.23342540860176086
+        },
+        {
+          "bin": 3,
+          "n": 1457,
+          "predicted": 0.3474355936050415,
+          "observed": 0.3431709110736847
+        },
+        {
+          "bin": 4,
+          "n": 1077,
+          "predicted": 0.450101375579834,
+          "observed": 0.4308263659477234
+        },
+        {
+          "bin": 5,
+          "n": 918,
+          "predicted": 0.5489146709442139,
+          "observed": 0.5087146162986755
+        },
+        {
+          "bin": 6,
+          "n": 895,
+          "predicted": 0.6502906680107117,
+          "observed": 0.5888268351554871
+        },
+        {
+          "bin": 7,
+          "n": 771,
+          "predicted": 0.7500866055488586,
+          "observed": 0.7120622396469116
+        },
+        {
+          "bin": 8,
+          "n": 541,
+          "predicted": 0.8442624807357788,
+          "observed": 0.8003696799278259
+        },
+        {
+          "bin": 9,
+          "n": 77,
+          "predicted": 0.9206033945083618,
+          "observed": 0.9090909361839294
+        }
+      ],
+      "tera": [
+        {
+          "bin": 0,
+          "n": 18231,
+          "predicted": 0.013497812673449516,
+          "observed": 0.014042016118764877
+        },
+        {
+          "bin": 1,
+          "n": 784,
+          "predicted": 0.13813230395317078,
+          "observed": 0.12627550959587097
+        },
+        {
+          "bin": 2,
+          "n": 237,
+          "predicted": 0.24457411468029022,
+          "observed": 0.236286923289299
+        },
+        {
+          "bin": 3,
+          "n": 110,
+          "predicted": 0.3414527475833893,
+          "observed": 0.30000001192092896
+        },
+        {
+          "bin": 4,
+          "n": 49,
+          "predicted": 0.4451808035373688,
+          "observed": 0.40816327929496765
+        },
+        {
+          "bin": 5,
+          "n": 31,
+          "predicted": 0.5428082942962646,
+          "observed": 0.5806451439857483
+        },
+        {
+          "bin": 6,
+          "n": 15,
+          "predicted": 0.6439889669418335,
+          "observed": 0.800000011920929
+        },
+        {
+          "bin": 7,
+          "n": 1,
+          "predicted": 0.7081084251403809,
+          "observed": 1
+        },
+        {
+          "bin": 8,
+          "n": 2,
+          "predicted": 0.8297386169433594,
+          "observed": 0.5
+        }
+      ]
+    },
+    "ko": {
+      "n": 11344,
+      "games": 222,
+      "joint": 1.9432168006896973,
+      "kind": 0.4745446443557739,
+      "brier": 0.2846968173980713,
+      "switch_brier": 0.12486922740936279,
+      "tera_brier": 0.022252574563026428,
+      "kind_acc": 0.8013927936553955,
+      "move": 1.5701407194137573,
+      "dest": 1.109716773033142,
+      "move_acc": 0.5085933804512024,
+      "dest_acc": 0.5127999782562256,
+      "family_acc": 0.4514925479888916
+    },
+    "atLeast1900": {
+      "n": 4258,
+      "games": 136,
+      "joint": 1.943947434425354,
+      "kind": 0.4886479675769806,
+      "brier": 0.29673704504966736,
+      "switch_brier": 0.13306443393230438,
+      "tera_brier": 0.02022668533027172,
+      "kind_acc": 0.7914513945579529,
+      "move": 1.5606772899627686,
+      "dest": 1.1241998672485352,
+      "move_acc": 0.48513931035995483,
+      "dest_acc": 0.5009727478027344,
+      "family_acc": 0.44179567694664
+    },
+    "late": {
+      "n": 1091,
+      "games": 214,
+      "joint": 1.5865360498428345,
+      "kind": 0.2687326967716217,
+      "brier": 0.15510937571525574,
+      "switch_brier": 0.04102807119488716,
+      "tera_brier": 0.0377669632434845,
+      "kind_acc": 0.8991750478744507,
+      "move": 1.3847566843032837,
+      "dest": 0.1032487228512764,
+      "move_acc": 0.5657640099525452,
+      "dest_acc": 0.9298245906829834,
+      "family_acc": 0.4893617033958435
+    }
+  },
+  "trials": [
+    {
+      "id": "highrated/forecast",
+      "seed": 271040000,
+      "workers": 16,
+      "budget": 40,
+      "pool": "mixed",
+      "inputs": {
+        "referee": "d045de4d6f1518ed7da2152cfadb512fd2d350325b08208e1f0815bd44f40d0f",
+        "a": {
+          "name": "search",
+          "files": [
+            {
+              "index": 0,
+              "sha256": "cfa74302a61ca83fe4e56ca3f07069d6cfbe47069e8ce88c175259c66e653555"
+            },
+            {
+              "index": 3,
+              "sha256": "d62443b03038fb9d069f5a63f46f5b76aed2795594ffe1b9ac7f18f73f2c6d3a"
+            },
+            {
+              "index": 5,
+              "sha256": "422c81a3539be1cde65283dbaaf550e9e4cabd582f55c3be74ed18c0662a0dfd"
+            },
+            {
+              "index": 12,
+              "sha256": "9bb748f9d0188d8b5fefc65a5dfe6eee344ec12558c250264cfb400e4d807e31"
+            }
+          ],
+          "commandSHA256": "e949c8b665f2d9597991596261f7bb653f55f8297332a8341e0ac1ed2bcd29d5"
+        },
+        "b": {
+          "name": "search-reference",
+          "files": [
+            {
+              "index": 0,
+              "sha256": "cfa74302a61ca83fe4e56ca3f07069d6cfbe47069e8ce88c175259c66e653555"
+            },
+            {
+              "index": 3,
+              "sha256": "d62443b03038fb9d069f5a63f46f5b76aed2795594ffe1b9ac7f18f73f2c6d3a"
+            },
+            {
+              "index": 5,
+              "sha256": "422c81a3539be1cde65283dbaaf550e9e4cabd582f55c3be74ed18c0662a0dfd"
+            }
+          ],
+          "commandSHA256": "7be80e5c66fa84d36287ccbb9111f956e5fa2f9ba7e27c3f3b2ac3d26b29b028"
+        }
+      },
+      "player": "Apple M3 Ultra",
+      "node": "v26.10.0",
+      "wallSeconds": 174.26,
+      "clocks": [
+        {
+          "decisions": 33351,
+          "medianMs": 38.447,
+          "p95Ms": 38.58,
+          "overBudget": 15,
+          "maxMs": 41.977
+        },
+        {
+          "decisions": 33359,
+          "medianMs": 38.445,
+          "p95Ms": 38.577,
+          "overBudget": 12,
+          "maxMs": 43.688
+        }
+      ],
+      "observed": 31999,
+      "decisionBrier": 0.1603,
+      "verified": 768,
+      "events": 326646,
+      "rejections": 0,
+      "divergences": 0,
+      "unavailable": 0,
+      "fallbackGames": [
+        0,
+        0
+      ],
+      "requests": [
+        32583,
+        32591
+      ],
+      "hidden": [
+        366,
+        366
+      ],
+      "wins": 373,
+      "ties": 0,
+      "losses": 395,
+      "score": 0.485677,
+      "score95": [
+        0.454427,
+        0.518229
+      ],
+      "outcomes": "WL LW LW WL LW WW LW LW WL LL LW LW LL LW LW LL LL LW LL LW WL LW LW WL LW WL LW LL WL LL WW WW WW WL WW LL WL WW LL WL WL LL LL LW WL LW LL WW WL LW LW LW WW LL LW WW WW LL LL WL LL LL LW LL WL LW LW LW LL WL LL WW LW WL LL WL LW LL WW WL LL WW WL LL WW WL WL LW WW WL WL WL LW LL LL LW WW WL LW LW WW LL LW WL WL WL LL LW LW WL WL LL WW LL LW LW WL LL LW LL LW WL WL LL WW LW WL LW LW LL WL WW WW WL WW LL WW LL WL LW WW LL WW WL LW LW WW WW WL LW LW LW LW LL LL WL LL LW WW WL LL LL WL WL LW WL WL LW WL LL WL WL WW LW WW LL LL LW WL LW WL WL LW WW LW LW WW WL LW LW LL LW LW LW LW LW WL WL LW LL WL WL WW LW LL WW LW LW WL LL WL WL LL LW WL LW LL LL LL WL LW LW WW WL LW LL WL LL LL LW LL WL WW WL WL WW LW WW LW LW WW WW LL LW WL WL WW LW WW LW WW LW WL LW LW LL LW WL LW LL LW LW WW LL LW WL LW WW LW WW WW WL WL LL LW WW LW WL WL WW WL WW WW LL WW LL LW WW WW LW WL WL WW LW WL LL LL LW WL WL WL WL WL LL LL LL LL LL WL WW LW LW WW WL WL WW LW WL WL WL WL WW LW LW WW LW WL LL LW WW LW WL LL WW WL WW LW LW LW WL LL LL WL LW LL WL LW LL WW LL LW LW WL WL WL LW LW LW LW WL LW WL WL WL WL LW LL LW LW WW LL WL LW LW WW WW WL LW WW WW WW LL WL WL"
+    },
+    {
+      "id": "highrated/policy",
+      "seed": 271040000,
+      "workers": 16,
+      "budget": 40,
+      "pool": "mixed",
+      "inputs": {
+        "referee": "d045de4d6f1518ed7da2152cfadb512fd2d350325b08208e1f0815bd44f40d0f",
+        "a": {
+          "name": "search",
+          "files": [
+            {
+              "index": 0,
+              "sha256": "cfa74302a61ca83fe4e56ca3f07069d6cfbe47069e8ce88c175259c66e653555"
+            },
+            {
+              "index": 3,
+              "sha256": "d62443b03038fb9d069f5a63f46f5b76aed2795594ffe1b9ac7f18f73f2c6d3a"
+            },
+            {
+              "index": 5,
+              "sha256": "422c81a3539be1cde65283dbaaf550e9e4cabd582f55c3be74ed18c0662a0dfd"
+            },
+            {
+              "index": 12,
+              "sha256": "9bb748f9d0188d8b5fefc65a5dfe6eee344ec12558c250264cfb400e4d807e31"
+            }
+          ],
+          "commandSHA256": "78c362281769eb6d9ef77b5755ddde41a85c7d827aa623077c8712c094e0d98c"
+        },
+        "b": {
+          "name": "search-reference",
+          "files": [
+            {
+              "index": 0,
+              "sha256": "cfa74302a61ca83fe4e56ca3f07069d6cfbe47069e8ce88c175259c66e653555"
+            },
+            {
+              "index": 3,
+              "sha256": "d62443b03038fb9d069f5a63f46f5b76aed2795594ffe1b9ac7f18f73f2c6d3a"
+            },
+            {
+              "index": 5,
+              "sha256": "422c81a3539be1cde65283dbaaf550e9e4cabd582f55c3be74ed18c0662a0dfd"
+            }
+          ],
+          "commandSHA256": "7be80e5c66fa84d36287ccbb9111f956e5fa2f9ba7e27c3f3b2ac3d26b29b028"
+        }
+      },
+      "player": "Apple M3 Ultra",
+      "node": "v26.10.0",
+      "wallSeconds": 126.77,
+      "clocks": [
+        {
+          "decisions": 22664,
+          "medianMs": 38.507,
+          "p95Ms": 38.669,
+          "overBudget": 66,
+          "maxMs": 42.764
+        },
+        {
+          "decisions": 22714,
+          "medianMs": 38.504,
+          "p95Ms": 38.666,
+          "overBudget": 45,
+          "maxMs": 44.281
+        }
+      ],
+      "observed": 21770,
+      "decisionBrier": 0.17493,
+      "verified": 512,
+      "events": 222098,
+      "rejections": 0,
+      "divergences": 0,
+      "unavailable": 0,
+      "fallbackGames": [
+        0,
+        0
+      ],
+      "requests": [
+        22152,
+        22202
+      ],
+      "hidden": [
+        406,
+        406
+      ],
+      "wins": 252,
+      "ties": 0,
+      "losses": 260,
+      "score": 0.492188,
+      "score95": [
+        0.451172,
+        0.533203
+      ],
+      "outcomes": "WL LW LW LW WW LW WW LW LW WL LW WL LW LW LW WL WW LW WL WW WW WW LW WL LW WL LW WL WL WL WL LW LW WW LL LL WW WW LW WL LL LW WL LW LW LW LL LW LL WW WW WL WW WL LW LW LL LL WL WW WW WL LL WW WW LW LL LW LW WL WW LL WW LL LL WL LW WL WW WL LL LW WL LL WW WL WW LW WW LL LL LL LL LL LW LL LL WL WW WL WL WL LW WW LL WW LL WW WW WL WL WL LL LL LW LW WL WW WW LL LW LL WW LL WW LW WL WW LL LW WW WL LW LL WW WW LW WL WL LW LL WW WL LL LW LW LW WW LL WW LL LW WW LW LL WL LL LW WW LW LL LL LW LW WW LL WW LW WL WL WL LL WL LW LL LW LL LL WL LL WL LL LW WL LL LL WW WL LW LL WL LW LW LW LL LW WL WL LL LW LW WL LW LL WL LL LL LW WL WW WW WL WL LW WW LW WW LW LL WW LW LW WW WL LW LL LL LW LW LW LL WW WW WW WL LL WW WL LW LW LW LL WW WW WL LL WW WW LW LW LW LL LW LW LW LW"
+    },
+    {
+      "id": "highrated/together",
+      "seed": 271040000,
+      "workers": 16,
+      "budget": 40,
+      "pool": "mixed",
+      "inputs": {
+        "referee": "d045de4d6f1518ed7da2152cfadb512fd2d350325b08208e1f0815bd44f40d0f",
+        "a": {
+          "name": "search",
+          "files": [
+            {
+              "index": 0,
+              "sha256": "cfa74302a61ca83fe4e56ca3f07069d6cfbe47069e8ce88c175259c66e653555"
+            },
+            {
+              "index": 3,
+              "sha256": "d62443b03038fb9d069f5a63f46f5b76aed2795594ffe1b9ac7f18f73f2c6d3a"
+            },
+            {
+              "index": 5,
+              "sha256": "422c81a3539be1cde65283dbaaf550e9e4cabd582f55c3be74ed18c0662a0dfd"
+            },
+            {
+              "index": 12,
+              "sha256": "9bb748f9d0188d8b5fefc65a5dfe6eee344ec12558c250264cfb400e4d807e31"
+            }
+          ],
+          "commandSHA256": "70d32e009f8e2bff9e2824784af034a643e34a7fe81965c153f6ccde44ad166f"
+        },
+        "b": {
+          "name": "search-reference",
+          "files": [
+            {
+              "index": 0,
+              "sha256": "cfa74302a61ca83fe4e56ca3f07069d6cfbe47069e8ce88c175259c66e653555"
+            },
+            {
+              "index": 3,
+              "sha256": "d62443b03038fb9d069f5a63f46f5b76aed2795594ffe1b9ac7f18f73f2c6d3a"
+            },
+            {
+              "index": 5,
+              "sha256": "422c81a3539be1cde65283dbaaf550e9e4cabd582f55c3be74ed18c0662a0dfd"
+            }
+          ],
+          "commandSHA256": "7be80e5c66fa84d36287ccbb9111f956e5fa2f9ba7e27c3f3b2ac3d26b29b028"
+        }
+      },
+      "player": "Apple M3 Ultra",
+      "node": "v26.10.0",
+      "wallSeconds": 129.147,
+      "clocks": [
+        {
+          "decisions": 22447,
+          "medianMs": 38.46,
+          "p95Ms": 38.596,
+          "overBudget": 4,
+          "maxMs": 41.108
+        },
+        {
+          "decisions": 22426,
+          "medianMs": 38.458,
+          "p95Ms": 38.595,
+          "overBudget": 4,
+          "maxMs": 41.383
+        }
+      ],
+      "observed": 21523,
+      "decisionBrier": 0.17104,
+      "verified": 512,
+      "events": 219068,
+      "rejections": 0,
+      "divergences": 0,
+      "unavailable": 0,
+      "fallbackGames": [
+        0,
+        0
+      ],
+      "requests": [
+        21935,
+        21914
+      ],
+      "hidden": [
+        416,
+        416
+      ],
+      "wins": 256,
+      "ties": 0,
+      "losses": 256,
+      "score": 0.5,
+      "score95": [
+        0.460938,
+        0.541016
+      ],
+      "outcomes": "LL LW LW WL WW WW LW WW WL LL LW LW LW LW LW LL LL LW LW WL WW LW LL WL LW WL WW LL WL LW WW LW LW WL LL LL WL WW LL WL LW LW LL WW WW LW WL LW LW WW LW WW WL WL LL WW LL LW LW WL WW WL LL LL WL WL WW LW WL WL LL LL LW WW LL WW WL WL LW WL WL LL WL LL LW WL WL LW WL WW LL WL WL WW LW LW LL LW WW WL WL LW WW WL WL WL WW WW LW WL WL WL WW LL LL LW WL WW WW WL LW WL WL WL WW LW LL WW LW LW LW LW WL LL WW LL LL WL WL LL WW LL WW WL LL LW LL LL WL LW LL LW WL WW WL WW LW LW WL WW LW LL LW WL WW LL WW LW WL LW WL WL WL WW WW LL LL LW LW WW WL WW LW WL LL LW LL LW LW LW LW LW LW LW WW LW WL WL LW WW WW WL LW WW WW LL WW LL WW LW WL WW WL LW LW LL LL LL LL LL WW LW WW WW LL LL LL LL LW LW WW LW LL WW WL WL LW WW LW LW LW LW LL WL WL LW WW WW LL LW LL WW LL LW LW LL"
+    },
+    {
+      "id": "highrated/imitation-base",
+      "seed": 271041000,
+      "workers": 16,
+      "budget": 40,
+      "pool": "mixed",
+      "inputs": {
+        "referee": "d045de4d6f1518ed7da2152cfadb512fd2d350325b08208e1f0815bd44f40d0f",
+        "a": {
+          "name": "search",
+          "files": [
+            {
+              "index": 0,
+              "sha256": "cfa74302a61ca83fe4e56ca3f07069d6cfbe47069e8ce88c175259c66e653555"
+            },
+            {
+              "index": 3,
+              "sha256": "d62443b03038fb9d069f5a63f46f5b76aed2795594ffe1b9ac7f18f73f2c6d3a"
+            },
+            {
+              "index": 5,
+              "sha256": "422c81a3539be1cde65283dbaaf550e9e4cabd582f55c3be74ed18c0662a0dfd"
+            }
+          ],
+          "commandSHA256": "7be80e5c66fa84d36287ccbb9111f956e5fa2f9ba7e27c3f3b2ac3d26b29b028"
+        },
+        "b": {
+          "name": "search-reference",
+          "files": [
+            {
+              "index": 0,
+              "sha256": "3857f652a5c6fc97377d5106dfa42cc455040a0d7f03a719a9876f08e2755bb2"
+            },
+            {
+              "index": 1,
+              "sha256": "9bb748f9d0188d8b5fefc65a5dfe6eee344ec12558c250264cfb400e4d807e31"
+            },
+            {
+              "index": 2,
+              "sha256": "d62443b03038fb9d069f5a63f46f5b76aed2795594ffe1b9ac7f18f73f2c6d3a"
+            }
+          ],
+          "commandSHA256": "0c483876db9c40cdceb8872ff1e5771202bb57a9184981c10e65d1fa28de9109"
+        }
+      },
+      "player": "Apple M3 Ultra",
+      "node": "v26.10.0",
+      "wallSeconds": 32.213,
+      "clocks": [
+        {
+          "decisions": 10829,
+          "medianMs": 38.464,
+          "p95Ms": 38.611,
+          "overBudget": 3,
+          "maxMs": 40.682
+        },
+        {
+          "decisions": 11977,
+          "medianMs": 0.422,
+          "p95Ms": 0.726,
+          "overBudget": 0,
+          "maxMs": 3.675
+        }
+      ],
+      "observed": 10453,
+      "decisionBrier": 0.1253,
+      "verified": 320,
+      "events": 112662,
+      "rejections": 0,
+      "divergences": 0,
+      "unavailable": 0,
+      "fallbackGames": [
+        0,
+        0
+      ],
+      "requests": [
+        10509,
+        11657
+      ],
+      "hidden": [
+        374,
+        374
+      ],
+      "wins": 291,
+      "ties": 0,
+      "losses": 29,
+      "score": 0.909375,
+      "score95": [
+        0.878125,
+        0.9375
+      ],
+      "outcomes": "WW WW WW LW WW WW WW WW WW WW WW WW WW WW WW WW WW WW LW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW LW WW WW WW WW WW WW WW WW WW WL WW WW WW WW WW LW WL WW WW WW WW WW WL WW WW WW WW WW WW WW WW WW WW WW WW LW WW LW WW WW WW WW WL WW WL WW WW WW WW WL WW LW WW WW WW WW WW WW WW WW WL WW WL WW LW WL WW WW WL WW WW WW LW WW WW WW WW LW WW WW WW WW WW WW WW LW WW WW WL WL WW LW LW WW WW WW WW WW WW WW LW LW WW WW LW WW WW WW WW LW"
+    },
+    {
+      "id": "highrated/imitation-forecast",
+      "seed": 271041000,
+      "workers": 16,
+      "budget": 40,
+      "pool": "mixed",
+      "inputs": {
+        "referee": "d045de4d6f1518ed7da2152cfadb512fd2d350325b08208e1f0815bd44f40d0f",
+        "a": {
+          "name": "search",
+          "files": [
+            {
+              "index": 0,
+              "sha256": "cfa74302a61ca83fe4e56ca3f07069d6cfbe47069e8ce88c175259c66e653555"
+            },
+            {
+              "index": 3,
+              "sha256": "d62443b03038fb9d069f5a63f46f5b76aed2795594ffe1b9ac7f18f73f2c6d3a"
+            },
+            {
+              "index": 5,
+              "sha256": "422c81a3539be1cde65283dbaaf550e9e4cabd582f55c3be74ed18c0662a0dfd"
+            },
+            {
+              "index": 12,
+              "sha256": "9bb748f9d0188d8b5fefc65a5dfe6eee344ec12558c250264cfb400e4d807e31"
+            }
+          ],
+          "commandSHA256": "e949c8b665f2d9597991596261f7bb653f55f8297332a8341e0ac1ed2bcd29d5"
+        },
+        "b": {
+          "name": "search-reference",
+          "files": [
+            {
+              "index": 0,
+              "sha256": "3857f652a5c6fc97377d5106dfa42cc455040a0d7f03a719a9876f08e2755bb2"
+            },
+            {
+              "index": 1,
+              "sha256": "9bb748f9d0188d8b5fefc65a5dfe6eee344ec12558c250264cfb400e4d807e31"
+            },
+            {
+              "index": 2,
+              "sha256": "d62443b03038fb9d069f5a63f46f5b76aed2795594ffe1b9ac7f18f73f2c6d3a"
+            }
+          ],
+          "commandSHA256": "0c483876db9c40cdceb8872ff1e5771202bb57a9184981c10e65d1fa28de9109"
+        }
+      },
+      "player": "Apple M3 Ultra",
+      "node": "v26.10.0",
+      "wallSeconds": 31.573,
+      "clocks": [
+        {
+          "decisions": 10016,
+          "medianMs": 38.45,
+          "p95Ms": 38.588,
+          "overBudget": 4,
+          "maxMs": 41.122
+        },
+        {
+          "decisions": 11303,
+          "medianMs": 0.377,
+          "p95Ms": 0.693,
+          "overBudget": 0,
+          "maxMs": 3.58
+        }
+      ],
+      "observed": 9659,
+      "decisionBrier": 0.11748,
+      "verified": 320,
+      "events": 106234,
+      "rejections": 0,
+      "divergences": 0,
+      "unavailable": 0,
+      "fallbackGames": [
+        0,
+        0
+      ],
+      "requests": [
+        9696,
+        10983
+      ],
+      "hidden": [
+        387,
+        387
+      ],
+      "wins": 303,
+      "ties": 0,
+      "losses": 17,
+      "score": 0.946875,
+      "score95": [
+        0.921875,
+        0.96875
+      ],
+      "outcomes": "LW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW LW WW WW WW WW WW WW WW WW LW WW WW WW WW WW WW WW WW WW WW WW WW WW WW LW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW LW LW WW WW WW WL WW WW WW WW WW WW WL WW WW WW WW WW WW WW WW LW WW WW WW WW WW WW WW WW WW WW WW WW WW LW WW WW WW WW WW WW WW WW WW WW WW WW LW WW WW WW WW WW LW WW WW WL WW WW LW WW WL WW LW WW WW WW WW WW WW WL WW"
+    },
+    {
+      "id": "repeat/same-control",
+      "seed": 271060000,
+      "workers": 16,
+      "budget": 80,
+      "pool": "mixed",
+      "inputs": {
+        "referee": "d045de4d6f1518ed7da2152cfadb512fd2d350325b08208e1f0815bd44f40d0f",
+        "a": {
+          "name": "search",
+          "files": [
+            {
+              "index": 0,
+              "sha256": "cfa74302a61ca83fe4e56ca3f07069d6cfbe47069e8ce88c175259c66e653555"
+            },
+            {
+              "index": 3,
+              "sha256": "d62443b03038fb9d069f5a63f46f5b76aed2795594ffe1b9ac7f18f73f2c6d3a"
+            },
+            {
+              "index": 5,
+              "sha256": "422c81a3539be1cde65283dbaaf550e9e4cabd582f55c3be74ed18c0662a0dfd"
+            }
+          ],
+          "commandSHA256": "7be80e5c66fa84d36287ccbb9111f956e5fa2f9ba7e27c3f3b2ac3d26b29b028"
+        },
+        "b": {
+          "name": "search-reference",
+          "files": [
+            {
+              "index": 0,
+              "sha256": "3857f652a5c6fc97377d5106dfa42cc455040a0d7f03a719a9876f08e2755bb2"
+            },
+            {
+              "index": 1,
+              "sha256": "9bb748f9d0188d8b5fefc65a5dfe6eee344ec12558c250264cfb400e4d807e31"
+            },
+            {
+              "index": 2,
+              "sha256": "d62443b03038fb9d069f5a63f46f5b76aed2795594ffe1b9ac7f18f73f2c6d3a"
+            }
+          ],
+          "commandSHA256": "0c483876db9c40cdceb8872ff1e5771202bb57a9184981c10e65d1fa28de9109"
+        }
+      },
+      "player": "Apple M3 Ultra",
+      "node": "v26.10.0",
+      "wallSeconds": 180.342,
+      "clocks": [
+        {
+          "decisions": 33325,
+          "medianMs": 78.423,
+          "p95Ms": 78.548,
+          "overBudget": 17,
+          "maxMs": 82.746
+        },
+        {
+          "decisions": 36743,
+          "medianMs": 0.321,
+          "p95Ms": 0.638,
+          "overBudget": 0,
+          "maxMs": 6.581
+        }
+      ],
+      "observed": 32125,
+      "decisionBrier": 0.12379,
+      "verified": 1024,
+      "events": 348097,
+      "rejections": 0,
+      "divergences": 0,
+      "unavailable": 0,
+      "fallbackGames": [
+        0,
+        0
+      ],
+      "requests": [
+        32301,
+        35719
+      ],
+      "hidden": [
+        341,
+        341
+      ],
+      "wins": 949,
+      "ties": 0,
+      "losses": 75,
+      "score": 0.926758,
+      "score95": [
+        0.910156,
+        0.942383
+      ],
+      "outcomes": "WL WL WW WW WW WW WW WW WW WW WW LW WW WW WL WW WW WW WW WW WW WL WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WL WW WW WW LW WW WW WW WW WW WW WW WW WW WW WW WW WW WL WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WL WW WW WW WW WW LL WW WW WW WW WW WW WW WW WW WW WL WW WW WW WW WW WW WL WL WW WW WW WW WW WW WW WW WW WW WW LW WW WW WW WW WL WW WW WW WW WW WW WW WW WW WW WW LW WW WW WW WW WW LL WW WW WW WW WW WW LW WL WW WW WW WW WW LW WW WW WW WW WW WW LW WW WW LL WL WW WW WW WW WW WW WW WW LW WW WW WW WW WW WW WW WW WW WW WW LW WW WW WW WW WW WW WW WW WW WW WW WW WW LW WW WW LW WW WW LW WW WL WW WW WW WW WW WW WW WW WW LW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WL WW WW WW WW WW WW WW LW WW WW WW WW LW WW WW WW WW WL WW WL WW WW WW WW WW WW WW WW WW WW WW LW WW WW WW WW WW WL WW WW WW WW WW WW WW WL WW WW WW WL WW WW WW WW WW WW WW WW WW WW WW WW WW WL WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WL WL WW WW WW WW WL WW WW WW WW WW LW WW WW WW WW WW WW WL WW WW WW WW WW WW WW WW WW WL LW WW WW WW WW WW WW WW WL WW WW WW WW WW LW WW WW WW WW WW LW WW WW WW WW LW WW WW WW WW WW WW WW WW WW WW WW LW WW WW WW WW WW WW WL WW WW WW WW WW WW WW WW LW WW WW WW WW WW WW WW WW LL WW WW WW WW WL WW WW WW LW WW WL WW WW WW WW WW WL WL WW WW WW WW WW WW WW WW LW WW WW WW WW WW WW WL WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WL WW WW WW WW WW WW WW WW WL WW WW LW WW WL WW WW WL WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WL WW WW WW LW WW WW WW WW WL WW WW WW WW WL WW WW WW"
+    },
+    {
+      "id": "repeat/same-forecast",
+      "seed": 271060000,
+      "workers": 16,
+      "budget": 80,
+      "pool": "mixed",
+      "inputs": {
+        "referee": "d045de4d6f1518ed7da2152cfadb512fd2d350325b08208e1f0815bd44f40d0f",
+        "a": {
+          "name": "search",
+          "files": [
+            {
+              "index": 0,
+              "sha256": "cfa74302a61ca83fe4e56ca3f07069d6cfbe47069e8ce88c175259c66e653555"
+            },
+            {
+              "index": 3,
+              "sha256": "d62443b03038fb9d069f5a63f46f5b76aed2795594ffe1b9ac7f18f73f2c6d3a"
+            },
+            {
+              "index": 5,
+              "sha256": "422c81a3539be1cde65283dbaaf550e9e4cabd582f55c3be74ed18c0662a0dfd"
+            },
+            {
+              "index": 12,
+              "sha256": "9bb748f9d0188d8b5fefc65a5dfe6eee344ec12558c250264cfb400e4d807e31"
+            }
+          ],
+          "commandSHA256": "e949c8b665f2d9597991596261f7bb653f55f8297332a8341e0ac1ed2bcd29d5"
+        },
+        "b": {
+          "name": "search-reference",
+          "files": [
+            {
+              "index": 0,
+              "sha256": "3857f652a5c6fc97377d5106dfa42cc455040a0d7f03a719a9876f08e2755bb2"
+            },
+            {
+              "index": 1,
+              "sha256": "9bb748f9d0188d8b5fefc65a5dfe6eee344ec12558c250264cfb400e4d807e31"
+            },
+            {
+              "index": 2,
+              "sha256": "d62443b03038fb9d069f5a63f46f5b76aed2795594ffe1b9ac7f18f73f2c6d3a"
+            }
+          ],
+          "commandSHA256": "0c483876db9c40cdceb8872ff1e5771202bb57a9184981c10e65d1fa28de9109"
+        }
+      },
+      "player": "Apple M3 Ultra",
+      "node": "v26.10.0",
+      "wallSeconds": 171.538,
+      "clocks": [
+        {
+          "decisions": 31578,
+          "medianMs": 78.432,
+          "p95Ms": 78.565,
+          "overBudget": 19,
+          "maxMs": 82.031
+        },
+        {
+          "decisions": 35142,
+          "medianMs": 0.331,
+          "p95Ms": 0.649,
+          "overBudget": 0,
+          "maxMs": 5.951
+        }
+      ],
+      "observed": 30402,
+      "decisionBrier": 0.11184,
+      "verified": 1024,
+      "events": 332552,
+      "rejections": 0,
+      "divergences": 0,
+      "unavailable": 0,
+      "fallbackGames": [
+        0,
+        0
+      ],
+      "requests": [
+        30554,
+        34118
+      ],
+      "hidden": [
+        287,
+        287
+      ],
+      "wins": 951,
+      "ties": 0,
+      "losses": 73,
+      "score": 0.928711,
+      "score95": [
+        0.913086,
+        0.944336
+      ],
+      "outcomes": "WW WW WW WW WW WW WW WW WW WW WL WW WW WL WL WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW LW WW WW WW LW WW WW WL WW WW WW WW WL WW WW WW WW WW WW WW WW WW WW WW WW WW WW WL WW WW WW WW WW WW LW WW WW WW WW WW WW WW WW WL WW WW WW WW WW LL WW WW WW WW WW WW WW WW WW WW WL WW LW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WL WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW LL WW WW WW WW WW WW LW WW WW WW WW WW WW WW WW WW LW WW WW WW WW WW WW LW WW WW WW WL WW WW WW WW WW LW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WL WW WW WW WW WW WW WW LW WW LW WW WW WW LW WW LW WW WL WW WL WW WW WW WW WW LW WW LW WW WW WW WW WL WW WW WL WW WW WW WW WW LW WW WL WW WW WW WW WW WW WW LW WW WW WW WW WW WW WW WW WW WW WL WL WW WW WW WW WW WW WW LW WW WW WW LW WW WW WW WW WW WL WW WW WW WW WW WW WW WW WW WW WW WW WW LW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WL WW WL WW WW WW WW WW WW WW WL WW WW WW WW WW WL WW WW WW WW WW WW WL WW WW WW WW WW WW WW WL WW WL LW WL WW WW WW WW WW WW WL WW WW WW WW WW WW WW WW LW WW WW LL WW WW WW WW LW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WL WW WW WW WW WW WL WW WW WL WW WW WW LW WW WW WW WW WW WW WW WL WW WW WW WW WW WW WL WW LW WW WL WW WW WW WW WL WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW LW WW WW WW WW WW WW WW WW WW WW WW WW WL WW WW WW WW WW WW WW WW WL WW WW WL WW LW WW LW WW WW WW WW WL WW WW WW WW LW WW WW WW"
+    },
+    {
+      "id": "repeat/shift-control",
+      "seed": 271061000,
+      "workers": 16,
+      "budget": 80,
+      "pool": "mixed",
+      "inputs": {
+        "referee": "d045de4d6f1518ed7da2152cfadb512fd2d350325b08208e1f0815bd44f40d0f",
+        "a": {
+          "name": "search",
+          "files": [
+            {
+              "index": 0,
+              "sha256": "cfa74302a61ca83fe4e56ca3f07069d6cfbe47069e8ce88c175259c66e653555"
+            },
+            {
+              "index": 3,
+              "sha256": "d62443b03038fb9d069f5a63f46f5b76aed2795594ffe1b9ac7f18f73f2c6d3a"
+            },
+            {
+              "index": 5,
+              "sha256": "422c81a3539be1cde65283dbaaf550e9e4cabd582f55c3be74ed18c0662a0dfd"
+            }
+          ],
+          "commandSHA256": "7be80e5c66fa84d36287ccbb9111f956e5fa2f9ba7e27c3f3b2ac3d26b29b028"
+        },
+        "b": {
+          "name": "search-reference",
+          "files": [
+            {
+              "index": 0,
+              "sha256": "3857f652a5c6fc97377d5106dfa42cc455040a0d7f03a719a9876f08e2755bb2"
+            },
+            {
+              "index": 1,
+              "sha256": "5e23c6cf55d82582e89091d08bedcd9170ad7c5c8c386039f2df85aaa764c666"
+            },
+            {
+              "index": 2,
+              "sha256": "d62443b03038fb9d069f5a63f46f5b76aed2795594ffe1b9ac7f18f73f2c6d3a"
+            }
+          ],
+          "commandSHA256": "639164e1cf0962ee884921d9e848038d2a4b53add0f46e40a12851e90d874099"
+        }
+      },
+      "player": "Apple M3 Ultra",
+      "node": "v26.10.0",
+      "wallSeconds": 182.531,
+      "clocks": [
+        {
+          "decisions": 32616,
+          "medianMs": 78.435,
+          "p95Ms": 78.564,
+          "overBudget": 23,
+          "maxMs": 82.362
+        },
+        {
+          "decisions": 36579,
+          "medianMs": 0.339,
+          "p95Ms": 0.662,
+          "overBudget": 0,
+          "maxMs": 6.06
+        }
+      ],
+      "observed": 31450,
+      "decisionBrier": 0.12452,
+      "verified": 1024,
+      "events": 342924,
+      "rejections": 0,
+      "divergences": 0,
+      "unavailable": 0,
+      "fallbackGames": [
+        0,
+        0
+      ],
+      "requests": [
+        31592,
+        35555
+      ],
+      "hidden": [
+        310,
+        310
+      ],
+      "wins": 960,
+      "ties": 0,
+      "losses": 64,
+      "score": 0.9375,
+      "score95": [
+        0.921875,
+        0.952148
+      ],
+      "outcomes": "WW WW WW WW WW WW WW WW WW WW WW WW WW LW WW WW WW WW WW LW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW LW WW WL WW WW WL WW WW WW LW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WL WW LW WW WW WL WW LW WW WW WW WW WW WW WW WW WW LW WW WW WW WW LW WW WW WW WW WW WW WW LW WW WW WW WW WW WW WW WW WW WW WW LL WW WW WW WW WW WW WW WW WW WW WW WW WW WW LW WW WW WW WW WW WW WW WW WW WW LW WW WW WW LW WW WW WW WW WW WW WL WW WW LW WW WW WW WW WW WL LW WW WW WL WW LW WW WW WW WL WW WL WW WW LW WW WW WW WW WW WW WW WL WW WW WW LW WW WW WW WW WL WW WW WW WW WW WW WW WW WW WL WW WW WW WW WW WW WW WW WW WL WW WW WW LW WW WW WW LW LW WL WW WW WW WW WW WW WL WW WW WW WL WW WW WW WW WW WW WW WW WL WW WW WW WW WL WW WW WL WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW LW WW WW WW WW WL WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WL WW WW WW WW WL WW WW WW WW LW WW WW WW WW WW WW WW WW WW WW WW LW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WL WW WL WW WW WW WW WW WW WW WW WW WW WW WL WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WL WW WW WW WW WW WW WW WW WW WW WW WW WL WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW LW WW WW WW WW WW WW WW WW LW WW WW WW WW WW WW WW WW WL WW WW WW WW WW WW WL WW WW WW WW WW WW WW WW WW WL WW WW WW WW LL LL WW WW WW WW WL WW WW WW WW WW WW WW WW WW WW LW WW WW WL WW WW WW WW WW WW WW WW WW WW WW"
+    },
+    {
+      "id": "repeat/shift-forecast",
+      "seed": 271061000,
+      "workers": 16,
+      "budget": 80,
+      "pool": "mixed",
+      "inputs": {
+        "referee": "d045de4d6f1518ed7da2152cfadb512fd2d350325b08208e1f0815bd44f40d0f",
+        "a": {
+          "name": "search",
+          "files": [
+            {
+              "index": 0,
+              "sha256": "cfa74302a61ca83fe4e56ca3f07069d6cfbe47069e8ce88c175259c66e653555"
+            },
+            {
+              "index": 3,
+              "sha256": "d62443b03038fb9d069f5a63f46f5b76aed2795594ffe1b9ac7f18f73f2c6d3a"
+            },
+            {
+              "index": 5,
+              "sha256": "422c81a3539be1cde65283dbaaf550e9e4cabd582f55c3be74ed18c0662a0dfd"
+            },
+            {
+              "index": 12,
+              "sha256": "9bb748f9d0188d8b5fefc65a5dfe6eee344ec12558c250264cfb400e4d807e31"
+            }
+          ],
+          "commandSHA256": "e949c8b665f2d9597991596261f7bb653f55f8297332a8341e0ac1ed2bcd29d5"
+        },
+        "b": {
+          "name": "search-reference",
+          "files": [
+            {
+              "index": 0,
+              "sha256": "3857f652a5c6fc97377d5106dfa42cc455040a0d7f03a719a9876f08e2755bb2"
+            },
+            {
+              "index": 1,
+              "sha256": "5e23c6cf55d82582e89091d08bedcd9170ad7c5c8c386039f2df85aaa764c666"
+            },
+            {
+              "index": 2,
+              "sha256": "d62443b03038fb9d069f5a63f46f5b76aed2795594ffe1b9ac7f18f73f2c6d3a"
+            }
+          ],
+          "commandSHA256": "639164e1cf0962ee884921d9e848038d2a4b53add0f46e40a12851e90d874099"
+        }
+      },
+      "player": "Apple M3 Ultra",
+      "node": "v26.10.0",
+      "wallSeconds": 175.352,
+      "clocks": [
+        {
+          "decisions": 30989,
+          "medianMs": 78.437,
+          "p95Ms": 78.566,
+          "overBudget": 8,
+          "maxMs": 82.11
+        },
+        {
+          "decisions": 35273,
+          "medianMs": 0.337,
+          "p95Ms": 0.653,
+          "overBudget": 0,
+          "maxMs": 5.451
+        }
+      ],
+      "observed": 29869,
+      "decisionBrier": 0.10897,
+      "verified": 1024,
+      "events": 329944,
+      "rejections": 0,
+      "divergences": 0,
+      "unavailable": 0,
+      "fallbackGames": [
+        0,
+        0
+      ],
+      "requests": [
+        29965,
+        34249
+      ],
+      "hidden": [
+        309,
+        309
+      ],
+      "wins": 985,
+      "ties": 0,
+      "losses": 39,
+      "score": 0.961914,
+      "score95": [
+        0.949219,
+        0.973633
+      ],
+      "outcomes": "WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WL WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WL WW WW WW WW WW WW WW WW WW WW WW LW WW WW WW WW WW WW WW WW WL LW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WL WW WW WW WW WW WW WW WW WW WW WW WW WW WW LW WW WW WW WW WW WW WW WW WW WW WW WW WW WW LW WW WW WW WW WW WW WW WW WW LW WW WW WW WW WW WL WW WW WW WW WW LW WW WW WW WW WW WW WW WW LW WW WW WW WW WW WW WW WW WW WW WW LW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW LW LW WW WW WW WW WW WW WW WW WW WW WW WL WW WW WW WW WW WW WW WW WL WW WW WW WW WW WW WW WW WW WW WW WW LW WW WW WW WW WW WW WW WW WW WW LW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WL WW WW WW WW WW WW WW WW WW WW WW WW WW WW WL WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW LL WW WW WW WW WW WW WW LW WW WW WW WW WW WW LW WW WW WW WW WL WW WW WW WW WW LW WL WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW LW WW WW WW WW WW WW WW WW WW LW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WL WW WW WW WW WW WW WW WW WW WW WW WW WL WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WL WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WL WW WW WW WW WL LW WW WW WW WW WW WW WW WW WW WW WW WW WW WW WW LW WW LW WW WW WW WW WW WW WW WW WW WW WW WL"
+    }
+  ],
+  "changes": [
+    {
+      "a": "highrated/imitation-base",
+      "b": "highrated/imitation-forecast",
+      "pairs": 160,
+      "gamesPerVersion": 320,
+      "before": 0.909375,
+      "after": 0.946875,
+      "delta": 0.0375,
+      "delta95": [
+        0.003125,
+        0.071875
+      ],
+      "replicates": 10000,
+      "degenerate": false,
+      "improved": 22,
+      "worsened": 10,
+      "same": 288,
+      "improvedPairs": 22,
+      "worsenedPairs": 10,
+      "evenPairs": 128
+    },
+    {
+      "a": "repeat/same-control",
+      "b": "repeat/same-forecast",
+      "pairs": 512,
+      "gamesPerVersion": 1024,
+      "before": 0.926758,
+      "after": 0.928711,
+      "delta": 0.001953,
+      "delta95": [
+        -0.015625,
+        0.018555
+      ],
+      "replicates": 10000,
+      "degenerate": false,
+      "improved": 41,
+      "worsened": 39,
+      "same": 944,
+      "improvedPairs": 38,
+      "worsenedPairs": 37,
+      "evenPairs": 437
+    },
+    {
+      "a": "repeat/shift-control",
+      "b": "repeat/shift-forecast",
+      "pairs": 512,
+      "gamesPerVersion": 1024,
+      "before": 0.9375,
+      "after": 0.961914,
+      "delta": 0.024414,
+      "delta95": [
+        0.009766,
+        0.039063
+      ],
+      "replicates": 10000,
+      "degenerate": false,
+      "improved": 41,
+      "worsened": 16,
+      "same": 967,
+      "improvedPairs": 41,
+      "worsenedPairs": 15,
+      "evenPairs": 456
+    }
+  ]
+}

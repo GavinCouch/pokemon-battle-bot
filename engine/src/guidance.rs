@@ -13,6 +13,7 @@ use pikapro_rl::encode::{Encoder, ViewCtx};
 use pikapro_view::{OwnOverlay, OwnTeam, PlayerView};
 
 pub struct Guidance<'a> {
+    pub expert: Option<crate::expert::Advice>,
     pub prediction: Option<Prediction>,
     pub reply: Option<(&'a Network, f32)>,
     pub value: Option<&'a value::Value>,
@@ -22,6 +23,9 @@ pub struct Guidance<'a> {
 }
 
 impl Scorer for Guidance<'_> {
+    fn expert(&self) -> Option<&crate::expert::Advice> {
+        self.expert.as_ref()
+    }
     fn evaluate(&self, b: &Battle, root: Option<&ViewCtx<'_>>) -> Evaluation {
         let mut board = Analysis::new(b);
         let mut e = evaluate_with(&mut board);

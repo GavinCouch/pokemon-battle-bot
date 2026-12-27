@@ -13,13 +13,15 @@ Before a battle, [review a Gen 9 OU team](docs/mac.md#review-a-gen-9-ou-team) fr
 
 To track completed games, open **[Battle history](docs/website.md#battle-history)** before connecting. Recording is off by default. You can filter summaries by format and whether the AI sent orders.
 
-All automated tests, training and benchmarks use local simulations. **Local practice** is optional.
+All automated tests and benchmarks run in local simulations. Training also uses locally stored public replays for the experimental opponent model. **Local practice** is optional.
 
 ## Measured results
 
 **[Gen 9 OU guided search](docs/ou-guided-field.md)** is now the default for the native OU hybrid and the packaged companion. It beat the previous policy in two fresh 1,000-pair comparisons on Showdown revision `3d8b6ce7`. The scores were **55.00% [53.05–56.85%]** on extended teams and **53.95% [52.10–55.90%]** on mixed teams. Both paired intervals remained positive after excluding pairs with late decisions. The [original pinned study](docs/ou-guided.md) and the old policy remain reproducible.
 
 The 6,704 local test games included longer clocks, independent public opponents and seven simulated play styles. The smaller rival comparisons had wide intervals. Several public adapters exceeded their clocks or used fallback orders. These tests do not establish a general advantage over other bots. The installer keeps the original simulator and trained weights. [Review the limits and exact settings](docs/ou-guided-field.md#independent-rivals-and-longer-clocks).
+
+[Learning from high-rated replays](docs/ou-expert.md) is experimental. A predictor trained on 1,415 Gen 9 OU games with both pregame ratings at least 1800 identified the exact move on 49.4% of held-out move decisions. A species-frequency model reached 31.7%. The search trials against the current player showed no reliable win-rate increase. The companion keeps the existing player and weights.
 
 **[December 25 OU research build](docs/ou-apex.md)** · The local experiments cover shared decisions across hidden sets, Tera timing, opponent forecasts, endgame bounds, team selection and filtered training data. The combined search regressed in a small adversarial screen. The combined solver stays experimental. The guided configuration keeps the V2 actor and the transferred value network.
 

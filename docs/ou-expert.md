@@ -1,0 +1,130 @@
+# Can high-rated replays teach Gen 9 OU decisions?
+
+The replay model predicts unfamiliar players' actions better than a species-frequency model. Its first three head-to-head comparisons with guided search all include even. Keep the shipped policy, search settings, website companion and Mac installer unchanged.
+
+## Which games teach the model?
+
+We used an existing local subset of [Metamon raw replays](https://huggingface.co/datasets/jakegrigsby/metamon-raw-replays/tree/792a86b5cdbcab9696032e947483b218453a0d4f). The [input manifest](../learning/expert_shards.json) pins the first eight of 46 shards. No additional collection is needed for this study. The repository includes the code and [aggregate evidence](ou-expert.json). The source games, identity keys, extracted rows and model files stay local.
+
+Of 466,408 entries read, 1,939 games survived all selection and split checks. Require rated Gen 9 OU singles, both reported pregame ratings at least 1800, two distinct accounts, complete six-member previews, a single winner, 8–250 consecutive turns and at least four total knockouts. Drop unreliable headers, ambiguous transformations, unsupported preview species and other inconsistencies. Species and move checks use the pinned local rules. A public log cannot certify every hidden combination of stats, moves and items.
+
+Reserve recent uploads first. Keep both seats together. Drop duplicate action histories, conflicting records, chronological conflicts and cross-split repeats of a normalized account or either unordered six-species roster. The dates below refer to uploads in UTC. The replay numbers also have to be separated in time. Alternate accounts remain possible.
+
+| Split | Upload months | Games | Six-KO finishes | Retained decisions | Ambiguous decisions omitted |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Training | Jan 2024–Aug 2025 | 1,415 | 621 | 78,935 | 8,679 |
+| Validation | Sep–Dec 2025 | 144 | 80 | 8,464 | 906 |
+| Final test | Jan–May 2026 | 380 | 222 | 19,460 | 2,482 |
+
+This trains a behavior forecast. Both sides can make informative choices in a game that ends by concession. Results never provide an action reward. The model sees only a fixed vocabulary of public events through the turn marker. Its inputs omit account names, chat, nicknames, ratings, hidden requests, unsubmitted choices, simulator seeds and outcomes. The separate label reader skips ambiguous actions such as a forced replacement, a called move or a knockout before acting. Missing actions can bias results toward faster moves and surviving players. Some forced choices cannot be identified from a public replay.
+
+An action has a kind (ordinary move, Tera move or switch), then a move identity or switch destination. A shared encoder compares team members and the two active Pokémon. Move features include type matchups, tactical properties and previous reveals. The switch scorer follows species when bench order changes. The 215,008 trainable parameters exclude the fixed charts and training-only frequency table. Weighting tempers long games and gives a modest boost to higher pregame rating bands. This supports analysis of skilled play without assuming every decision is optimal.
+
+## More restrictive training filters
+
+We selected by validation joint negative log likelihood. Lower is better. The first row won across all five training runs. After recording its model and corpus hashes, we evaluated it once on the final split. These filters and seeds are development choices. None of the other models were ranked on the final split.
+
+| Training choices | Seed | Games | Decisions | Best epoch of 40 | Validation loss |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Both players 1800+ | 271231 | 1,415 | 78,935 | 26 | 1.9354 |
+| Same filter | 271232 | 1,415 | 78,935 | 35 | 1.9464 |
+| Same filter | 271233 | 1,415 | 78,935 | 34 | 1.9472 |
+| Require all six opposing knockouts | 271231 | 621 | 34,460 | 11 | 2.0525 |
+| Require acting player 1900+ | 271231 | 726 | 28,446 | 18 | 2.1030 |
+
+The stricter filters lost predictive accuracy in this sample. All five models had higher loss at epoch 40 than at their selected epoch. Only 13 training games and zero final-test games had both ratings at least 2000. These data cannot support a claim about two top-ranked players or tournament play.
+
+## Held-out human action prediction
+
+The control uses training-fold frequencies by species with global smoothing. It gives equal weight to surviving reserves and respects visible group restrictions. Both models score the same decisions. The exact-move measure includes status moves and attacks, with or without Tera. The destination measure applies only to voluntary switches.
+
+| Measure | Frequency control | Replay model |
+| --- | ---: | ---: |
+| Exact move among 14,992 move choices | 31.74% | 49.43% |
+| Destination among 4,468 switches | 30.19% | 50.27% |
+| Action kind among all 19,460 decisions | 74.49% | 79.53% |
+| Action-kind Brier score | 0.38308 | 0.29288 |
+| Joint negative log likelihood in nats | 2.63876 | 1.97915 |
+
+The paired loss difference was −0.65961 nats, with a 95% interval of −0.68862 to −0.63136. We resampled 380 games 10,000 times, retaining both seats and all decisions within each sampled game. Correlations between different games by the same player can remain. Rust and PyTorch had identical top choices across all four output heads on 1,024 sampled positions. Maximum absolute logit difference was 0.00001145 or less.
+
+## Local battle checks
+
+Both players use the same tactical team preview, the same two teams with swapped seats and the same simulator seeds. Forecast weights only change root exploration. Legal moves come from the player's request or a sampled opposing set. The weights themselves have no interpretation as win percentages. An unsupported view leaves the existing guidance in place.
+
+All five initial runs used guided OU from baseline `d6bee60`, simulator `fffbaec21d70695badea6bdf6b6c2d2747c56954`, the pinned November 2026 usage sample, eight worlds, a single thread per player, 16 pair workers and a 40 ms soft target on one M3 Ultra under shared load. Each comparison was run on the mixed development pool. Direct trials overlap in matchups. The imitation trials form a separate matched comparison. Count every late choice and preserve all results.
+
+| Experiment | First seed | Pairs | Wins–losses | Score | Paired 95% interval | Late decisions A / B |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Forecast rival at 0.72 vs guided | 271040000 | 384 | 373–395 | 48.57% | 45.44–51.82% | 15 / 12 |
+| Guide own choices at 0.40 vs guided | 271040000 | 256 | 252–260 | 49.22% | 45.12–53.32% | 66 / 45 |
+| Both adjustments vs guided | 271040000 | 256 | 256–256 | 50.00% | 46.09–54.10% | 4 / 4 |
+| Guided vs imitator | 271041000 | 160 | 291–29 | 90.94% | 87.81–93.75% | 3 / 0 |
+| Forecast rival at 0.72 vs imitator | 271041000 | 160 | 303–17 | 94.69% | 92.19–96.88% | 4 / 0 |
+
+The imitator takes the highest-scoring legal replay action on supported ordinary turns. It uses the OU policy for unsupported situations and replacements, and accepts sole legal orders. It has no human rating. The predictor and this first imitation player share the same frozen checkpoint. Forecast guidance gained 3.75 percentage points, with a paired 95% interval of +0.31 to +7.19 points across the 160 four-game matchups. It gained 22 games and lost 10 relative to the control. Testing many variants can produce a positive result by chance.
+
+All 2,432 initial games replayed, with 986,708 matching public messages, zero simulator rejections or divergences, zero fallback games and 196,222 player-state checks. An independent 96-game check on the forecast run covered 8,024 non-preview requests. It perturbed 7,040 opposing requests and compared one and three search threads at fixed work. The two player channels agreed with the spectator encoder in 6,922 supported comparisons. The encoder declined 92 cases. These positions and all development games have zero league or training credit.
+
+## Did the imitation result repeat?
+
+We froze the same rival-guidance weight of 0.72 and doubled the target to 80 ms. Each pair has the same teams and seeds in both seats for the control and candidate. The first repeat uses the chosen 1800+ model for both the forecast and the greedy opponent. A second imitation opponent uses the model trained only on actions by players rated at least 1900 in the same training fold. Both opponents use the OU policy for unsupported views. The second comparison changes the imitation target, with substantial overlap in training examples. Neither opponent plays at a known human rating.
+
+| Imitation opponent | First seed | Pairs | Guided | With forecast | Paired change and 95% interval | Late decisions, control / candidate |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Same checkpoint | 271060000 | 512 | 949/1,024 | 951/1,024 | +0.20 pp [−1.56, +1.86] | 17 / 19 |
+| Acting player 1900+ | 271061000 | 512 | 960/1,024 | 985/1,024 | +2.44 pp [+0.98, +3.91] | 23 / 8 |
+
+Against the first opponent the forecast gained 41 games and lost 39. Against the second it gained 41 and lost 16. Intervals resample the entire four-game matchup as one unit. The improvement against the second imitator is specific to that development matchup. The larger test against the first imitator includes zero improvement. The two opponents share both data and model design, so neither result establishes a general advantage against real players.
+
+Across all nine arms, all 6,528 games replayed with 2,340,225 matching public events. Both seats passed a total of 460,275 request checks. The replay auditors found no divergence, illegal or unavailable order, or fallback game. A player using its intended backup policy for an unsupported position counts as an ordinary choice. Clock overruns remain in the evidence.
+
+There were no online matches. The synthetic team distribution differs from ranked play. A high rating in a historical upload is neither a quality certificate for each move nor a measure of the model's playing strength. Pokerus remains untested. Promotion still requires two independent positive 1,000-pair blocks and the existing opponent, regression, legality, parity, current-simulator and review checks.
+
+## Reproduce offline
+
+Use an already prepared checkout with the pinned simulator, native dependencies, Python 3.11 or later, NumPy, PyTorch, safetensors and PyArrow. Supply a local, authorized directory of the pinned shards as `SHARDS` and a new private output directory outside this checkout as `STUDY`. The example uses MPS. CPU works too. Device, library and compiler differences may change exact training results. Keep all generated material local.
+
+```sh
+umask 077
+mkdir "$STUDY"
+npm run build
+cargo build --release --manifest-path engine/Cargo.toml --locked --bins
+bin="${CARGO_TARGET_DIR:-engine/target}/release"
+node scripts/ou-expert-dex.mjs "$STUDY/dex.json"
+python3 learning/expert_replays.py "$SHARDS" "$STUDY/dex.json" "$STUDY/data"
+python3 learning/expert_corpus.py "$STUDY/data" "$bin/expert_rows" "$STUDY/dex.json"
+"$bin/expert_check" --vocabulary > "$STUDY/vocabulary.json"
+rows="$STUDY/data/rows.bin"
+for spec in all-271231 all-271232 all-271233 knockout-271231 1900-271231
+do
+  python3 learning/expert_model.py "$rows" "$STUDY/$spec" \
+    --seed "${spec#*-}" --cohort "${spec%-*}" --device mps --epochs 40 \
+    --vocabulary "$STUDY/vocabulary.json" --mechanics
+done
+python3 learning/check_expert.py "$rows" "$bin/expert_check" "$STUDY"/*-*/expert.safetensors --select
+```
+
+Lock and inspect the validation selection before opening the final split. Pass only the chosen checkpoint. To test native handling, `REPLAYS` should point to an existing local pinned OU benchmark with all archived games.
+
+```sh
+model=$(python3 - "$STUDY" <<'PY'
+import hashlib, json, pathlib, sys
+base = pathlib.Path(sys.argv[1])
+key = json.loads((base/'data'/'selection.json').read_text())['sha256']
+matches = [p for p in base.glob('*-*/expert.safetensors')
+           if hashlib.sha256(p.read_bytes()).hexdigest()==key]
+assert len(matches)==1
+print(matches[0])
+PY
+)
+python3 learning/check_expert.py "$rows" "$bin/expert_check" "$model" --test
+node scripts/check-ou-expert.mjs "$REPLAYS" "$model" 96
+python3 learning/test_expert.py
+npm test
+npm run engine:test
+```
+
+To run the experimental native player, append `--expert MODEL --expert-rival 0.72` to `guidedOUCommand()`. For the own-action trial use `--expert-self 0.40` instead of the rival flag. For the combined trial include both weights. The standalone imitation command is `expert_player MODEL models/ou/policy.safetensors`. Keep the benchmark roles `search` and `search-reference` to preserve the same preview policy.
+
+For the repeat, use 16 concurrent matchup workers and one search thread. The second opponent uses the frozen 1900+ actor file from the first training seed. For each seed block run the control first and the candidate second. Save all traces, verify both player views, and use `matchedComparison` with 10,000 resamples by seed. These measurements include CPU contention and soft clock overruns.

@@ -7,6 +7,12 @@
 
 The product is a companion for **[play.pokemonshowdown.com](https://play.pokemonshowdown.com/)**. Select a battle in the website you already use. The extension asks an engine on your Mac for a recommendation and, only when requested, submits a legal choice through the selected room. You can leave Terminal closed. Website analysis needs no local web server.
 
+## December 27 replay quality study
+
+[Forecasting high-rated decisions](docs/ou-expert.md) improved prediction on a later, player-disjoint and roster-disjoint test. Requiring 1900+ for the acting player or six opposing knockouts increased validation loss for the joint forecast. Preserve these comparisons. Keep replay forecasts separate from the action policy and outcome estimator. Score changes in local play under fixed teams, swapped seats and equal resources before considering them for release.
+
+Prioritize quality at the decision level. Retain only unambiguous labels available from a legal player view. Preserve disagreement between plausible hidden sets, and evaluate alternatives using the same opposing order before sampling new responses. Count games and training decisions separately. Keep team evolution independent from play experiments. Require a fresh test set for the next model selection cycle.
+
 ## December 27 guided search
 
 [Gen 9 OU guided search](docs/ou-guided-field.md) passed both 1,000-pair direct comparisons on the upstream test revision and the isolated companion checks. The native OU hybrid now defaults to `--ou-guided --ou-beliefs`. The earlier command remains available as `ouBaselineCommand()`. Keep other research modes explicit. Preserve the original production pin and separate model provenance from subsequent simulator tests.
