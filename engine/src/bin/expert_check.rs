@@ -58,6 +58,17 @@ fn main() -> Result<(), Box<dyn Error>> {
     if path.as_os_str() == "--compare" {
         return compare();
     }
+    if path.as_os_str() == "--token-names" {
+        use battle_engine::priors::REVISION;
+        use pikapro::data::gen9::DEX;
+        let names = serde_json::json!({
+            "revision": REVISION,
+            "species": DEX.species.iter().map(|s|s.name).collect::<Vec<_>>(),
+            "moves": DEX.moves.iter().map(|m|m.name).collect::<Vec<_>>()
+        });
+        println!("{names}");
+        return Ok(());
+    }
     if path.as_os_str() == "--vocabulary" {
         use battle_engine::priors::REVISION;
         let (tags, chart) = battle_engine::expert::vocabulary();

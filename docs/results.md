@@ -2,6 +2,8 @@
 
 [High-rated OU replay study](ou-expert.md) separates held-out prediction from playing strength. It includes the selection filters, five training comparisons, paired battle outcomes and simulator checks. Across [21 additional fits](ou-expert.md#how-much-should-we-filter-by-rating), game-weighted validation loss rose from 1.996 to 2.753 when the minimum rating for both players increased from 1800 to 1900. The experimental forecast stays off in the companion. The [Encore correction](ou-expert.md#correction-to-the-replay-labels) removed 182 ambiguous training and validation labels. The historical test remains closed.
 
+[Thirty matched replay training runs](ou-expert.md#what-does-a-species-usually-carry) tested position filters and move frequencies. The Gen 9 move pool reduced mean validation loss by 0.03974 nats [0.02844, 0.05198]. [Frozen forecasts](ou-expert.md#can-the-prior-help-with-the-weights-frozen) recovered most of that change with no parameter updates. These comparisons leave the installed player and the historical human test untouched.
+
 [December 27 OU qualification](ou-guided-field.md) records two positive direct comparisons on a newer simulator, separate opponent regressions, clock exceptions and the selected-tab checks. The two direct scores were 55.00% and 53.95%.
 
 [Guided OU follow-up](ou-guided.md) documents the response bias, startup delay, fixed-position comparisons, independent paired blocks and remaining limitations.

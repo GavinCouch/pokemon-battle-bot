@@ -166,3 +166,59 @@ test('replay training controls match the corrected folds and keep all three seed
     }
   }
 });
+
+test('replay frequency comparisons keep paired seeds, validation folds and frozen controls', () => {
+  const r = JSON.parse(readFileSync('docs/ou-replay-priors.json', 'utf8'));
+  const controls = JSON.parse(readFileSync('docs/ou-replay-controls.json', 'utf8')).protocol;
+  assert.equal(r.trainingCredit, 0);
+  assert.equal(r.development, true);
+  assert.equal(r.revision, REVISION);
+  assert.equal(r.source, study.source);
+  assert.equal(r.trainingGames, controls.games);
+  assert.equal(r.trainingChoices, controls.training);
+  assert.equal(r.validationGames, study.protocol.cohorts.validation.games);
+  assert.equal(r.validationChoices, controls.development);
+  assert.deepEqual(r.seeds, controls.seeds);
+  assert.equal(r.updates, controls.steps);
+  assert.equal(r.steps.at(-1), r.updates);
+  assert.equal(r.batch, controls.batch);
+  assert.equal(r.resamples, 10_000);
+  assert(r.retainedPositions < r.trainingChoices && r.retainedPositions >= r.trainingGames * 2);
+  assert(r.incidence <= r.moves && r.moves <= r.trainingChoices);
+  assert.equal(r.unrepresented, 0);
+  assert(r.validationMoves > 0 && r.validationMoves < r.validationChoices);
+  assert.match(r.poolDigest, /^[a-f0-9]{64}$/);
+  assert(r.penaltyFactor > 0 && r.penaltyFactor < 1);
+  for (const group of ['positions', 'pools', 'positionsFrozen', 'poolsFrozen']) {
+    const items = r.comparisons[group];
+    for (const key of Object.keys(items)) {
+      for (const metric of ['joint', 'jointBrier', 'moveTop']) {
+        const item = items[key][metric];
+        assert.equal(item.bySeed.length, r.seeds.length);
+        const average = item.bySeed.reduce((a: number, b: number) => a + b, 0) / item.bySeed.length;
+        assert(Math.abs(average - item.delta) < 1e-7);
+        assert(Math.abs(item.mean - item.control - item.delta) < 1e-7);
+        assert(item.paired95[0] <= item.delta && item.delta <= item.paired95[1]);
+      }
+    }
+    if (group.endsWith('Frozen')) {
+      const fitted = r.comparisons[group.slice(0, -6)];
+      assert.equal(items.pool_broad.joint.control, fitted.joint_broad.joint.control);
+    } else {
+      const fits = r.curves[group];
+      assert.equal(Object.keys(fits).length, group === 'positions' ? 6 : 4);
+      for (const key of Object.keys(fits)) {
+        for (const fold of ['probe', 'validation']) {
+          const values = fits[key][fold];
+          assert.equal(values.length, r.steps.length);
+          assert(values.every((v: number) => Number.isFinite(v) && v > 0));
+        }
+      }
+    }
+    if (group !== 'positions') {
+      assert.equal(r.parity[group].models, 4 * r.seeds.length);
+      assert.equal(r.parity[group].rowsEach, 1024);
+      assert(r.parity[group].maxError < 0.0001);
+    }
+  }
+});

@@ -174,14 +174,16 @@ def schedule(meta, arm, seed, steps=STEPS, batch=BATCH):
     return base, stream.reshape(steps, batch), weight
 
 
-def learn(args, meta, x, v, vx, out, arm, seed):
+def learn(args, meta, x, v, vx, out, arm, seed, *, batches=None, initialize=None):
     torch.manual_seed(seed)
     start = time.monotonic()
-    subset, idx, weights = schedule(meta, arm, seed)
+    subset, idx, weights = schedule(meta, arm, seed) if batches is None else batches
     model = Expert(tactical=True, mechanics=True)
     model.vocabulary(args.vocab)
     # Rebuild the backoff on only the permitted cohort for this condition.
     model.initialize(meta[subset], x[subset])
+    if initialize is not None:
+        initialize(model, meta[subset], x[subset])
     model.to(args.device)
     opt = torch.optim.AdamW(model.parameters(), lr=0.003, weight_decay=0.03)
     anneal = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=STEPS, eta_min=0.0003)

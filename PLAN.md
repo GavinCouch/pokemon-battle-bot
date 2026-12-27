@@ -13,6 +13,8 @@ The product is a companion for **[play.pokemonshowdown.com](https://play.pokemon
 
 Keep the 1800+ floor for the current action forecast. [Matched training controls](docs/ou-expert.md#how-much-should-we-filter-by-rating) showed early overfitting on the 255 games with both players rated at least 1900. Test whether a larger independent high-rated pool changes this result.
 
+[Move-pool smoothing](docs/ou-expert.md#what-does-a-species-usually-carry) reduced validation loss with and without retraining. Keep the repeated decisions and the current player. Compare the frozen prior with the refitted predictor on the same unfamiliar lineups. Check move legality, generalization and actual play before changing a default. Review rare and unusual responses separately.
+
 Prioritize quality at the decision level. Retain only unambiguous labels available from a legal player view. Preserve disagreement between plausible hidden sets, and evaluate alternatives using the same opposing order before sampling new responses. Count games and training decisions separately. Keep team evolution independent from play experiments. Require a fresh test set for the next model selection cycle.
 
 ## December 27 guided search

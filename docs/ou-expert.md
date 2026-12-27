@@ -41,6 +41,51 @@ python3 learning/expert_controls.py fit "$STUDY/development.bin" "$STUDY/vocabul
 
 The preparation step checks the original seal, removes the final evaluation fold and renumbers the retained games. Both commands check the exact development stream. The fit checks the vocabulary, rebuilds frequency tables for each permitted cohort and records training and validation losses at six preselected steps. It verifies completed models on resume. Preserve any interrupted individual fit separately. Run the unit tests with `python3 -m unittest discover -s learning -p 'test_expert*.py'`. Accelerator arithmetic may vary between fits.
 
+## What does a species usually carry?
+
+A player might use one attack ten times in a battle. For an action forecast, that gives us ten choices. For estimating whether the team carries that attack, it gives us one observed example. We tested both ways of counting. We also tested a separate question. When a species has very few observations, which moves should receive the probability borrowed from the whole population?
+
+**Using the Gen 9 move pool helped more than removing repeated observations.** Each fit used all 78,769 corrected training decisions from 1,415 games with both starting ratings at least 1800. The actor and the outcome model were unchanged. The measure below is joint negative log likelihood in nats, averaged first within each of 144 validation games and then over three training seeds. Lower is better. Intervals resample complete games 10,000 times after averaging paired differences over the seeds. These exploratory intervals share a validation set and have no adjustment for multiple comparisons.
+
+| Starting move frequencies | Mean loss | Change from action counts | Paired 95% interval |
+| --- | ---: | ---: | ---: |
+| Action counts and global smoothing | 2.00040 | — | — |
+| Once per player, species, move and game | 1.99899 | −0.00140 | [−0.00718, +0.00447] |
+| Action counts with move pool | 1.96065 | −0.03974 | [−0.05198, −0.02844] |
+| Once per game with move pool | 1.95977 | −0.04063 | [−0.05391, −0.02846] |
+
+The combined version was only 0.00089 below the move pool alone [−0.00575, +0.00382]. Its joint Brier difference from the first row was −0.00070 [−0.00254, +0.00106]. This second measure gives less weight to very surprising mistakes. A lower log loss here does not establish better calibration or more wins.
+
+The move pool comes from the pinned simulator. The model keeps all observed counts. For its 16 smoothing observations per species, multiply population weights outside that species' pool by 0.02 and normalize. An unrepresented species keeps the population distribution. All 59,578 observed training moves and 6,451 validation moves had individual support. The once-per-game rule left 31,109 distinct training observations for the prior. Move pools cannot establish the legality of a complete set, team or order on a given turn. The player still obeys its own legal menu.
+
+### Can the prior help with the weights frozen?
+
+Replacing just the frequency table in each of three broad models reduced loss by 0.03429 [0.02605, 0.04349]. Repeating that check with three separate fits of the same control gave a reduction of 0.03418 [0.02596, 0.04334]. The learned tensors stayed identical in each comparison. The two batches used identical example schedules, but fitting on MPS produced slightly different controls. These checks share the same validation games. They are not independent releases.
+
+All 12 fitted move-pool study models and 24 frozen variants passed native comparisons against PyTorch on 1,024 validation inputs each. The maximum absolute logit error was below 0.000006 and every head picked the same top index. The [aggregates](ou-replay-priors.json) include the seeds, training curves, errors and paired effects. The curves average decisions directly. The comparison table gives each game equal weight.
+
+### Should repeated positions be removed?
+
+A separate 18-fit comparison grouped each player's similar positions within a battle by active species, health bands, status, boosts, Tera and field conditions. The groups are approximate. Available moves and remaining teammates can change between appearances. Keeping first appearances retained 75,085 decisions and gave 2.00042 loss. Removing the same number of random decisions from each player in each game gave 2.00178. The difference was inconclusive [−0.00731, +0.00425]. Reducing the weight of common six-species teams increased loss by 0.00654 [+0.00074, +0.01218] from this study's 1.99842 control. Keep those examples for now.
+
+### Reproduce the prior comparisons
+
+Use the corrected development stream above and the compiled native binaries in the offline instructions below. The two training commands each write to a separate study directory. The final commands reload broad controls without fitting. Use fresh output directories when changing software or device. Keep all generated files outside the public checkout.
+
+```sh
+bin="${CARGO_TARGET_DIR:-engine/target}/release"
+"$bin/expert_check" --token-names > "$STUDY/tokens.json"
+node scripts/ou-move-pools.mjs "$STUDY/tokens.json" "$STUDY/pools.json"
+python3 learning/recurrence.py "$STUDY/development.bin" "$STUDY/vocabulary.json" "$STUDY/positions" --device mps
+python3 learning/expert_support.py "$STUDY/development.bin" "$STUDY/vocabulary.json" "$STUDY/pools.json" "$bin/expert_check" "$STUDY/pools" --device mps
+for group in positions pools
+do
+  python3 learning/expert_frozen.py "$STUDY/development.bin" "$STUDY/vocabulary.json" "$STUDY/pools.json" "$bin/expert_check" "$STUDY/$group" "$STUDY/frozen-$group"
+done
+```
+
+The CPU option is available for training. Every fit uses 1,600 batches of 768 decisions. The validation set has already guided experiments. A future human generalization test needs new independently held-out games. No replay or diagnostic contributes to the league total.
+
 ## Which games teach the model?
 
 We used an existing local subset of [Metamon raw replays](https://huggingface.co/datasets/jakegrigsby/metamon-raw-replays/tree/792a86b5cdbcab9696032e947483b218453a0d4f). The [input manifest](../learning/expert_shards.json) pins the first eight of 46 shards. No additional collection is needed for this study. The repository includes the code and [aggregate evidence](ou-expert.json). The source games, identity keys, extracted rows and model files stay local.
