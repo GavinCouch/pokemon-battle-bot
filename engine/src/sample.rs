@@ -41,10 +41,21 @@ fn choose(proof: &Evidence, rng: &mut BattleRng) -> PokemonSet {
     })
 }
 
-// Use observed speed order only when both original actors stayed in, used
-// equal-priority moves and have no obvious speed-changing effects. Damage
-// is a soft likelihood too. A roll outside our estimate is not a proof.
-pub(crate) fn likelihood(ctx: &ViewCtx<'_>, other: &MonRef<'_>, set: &PokemonSet) -> f32 {
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(crate) enum OrderEvidence {
+    LastTurn,
+    History,
+}
+
+// The experimental posterior uses the history scan as the only source
+// of order evidence. Its bounds already include the latest eligible turn.
+// Damage remains soft evidence in both modes.
+pub(crate) fn likelihood(
+    ctx: &ViewCtx<'_>,
+    other: &MonRef<'_>,
+    set: &PokemonSet,
+    order: OrderEvidence,
+) -> f32 {
     let Some(us) = ctx.active_in(0, 0) else {
         return 1.;
     };
@@ -68,7 +79,10 @@ pub(crate) fn likelihood(ctx: &ViewCtx<'_>, other: &MonRef<'_>, set: &PokemonSet
     let own = Unit::read(us, ctx.tables);
     let mut foe = Unit::read(other, ctx.tables);
     if ctx.tables.format == "gen9ou" {
-        foe.use_spread(set);
+        match order {
+            OrderEvidence::LastTurn => foe.use_spread(set),
+            OrderEvidence::History => foe.use_observed_spread(set, other),
+        }
     }
     if other.item() == ItemState::Unknown {
         foe.item = set.item;
@@ -79,7 +93,8 @@ pub(crate) fn likelihood(ctx: &ViewCtx<'_>, other: &MonRef<'_>, set: &PokemonSet
     let incoming = estimate(&field, &foe, &own, second);
     let outgoing = estimate(&field, &own, &foe, first);
     let mut w = 1.;
-    if incoming.priority == outgoing.priority
+    if order == OrderEvidence::LastTurn
+        && incoming.priority == outgoing.priority
         && own.boosts[4] == 0
         && foe.boosts[4] == 0
         && ![first, second]
@@ -122,7 +137,7 @@ fn observed(
         let mut sample = choose(&proof, rng);
         if mon.is_active() && proof.bucket().is_some_and(|entry| entry.sets.len() > 1) {
             for _ in 0..6 {
-                if unit(rng) < likelihood(ctx, mon, &sample) {
+                if unit(rng) < likelihood(ctx, mon, &sample, OrderEvidence::LastTurn) {
                     break;
                 }
                 sample = choose(&proof, rng);

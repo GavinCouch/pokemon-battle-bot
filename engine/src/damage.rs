@@ -103,6 +103,16 @@ impl Unit {
         })
     }
 
+    /// Changing a hypothesized spread replaces *all* stats. Reapply the
+    /// publicly revealed Paradox stat to that spread exactly once, even
+    /// if a different stat would be highest under the new hypothesis.
+    pub(crate) fn use_observed_spread(&mut self, set: &pikapro::PokemonSet, mon: &MonRef<'_>) {
+        self.use_spread(set);
+        if let Some(stat) = mon.active.and_then(|active| active.boosted_stat) {
+            paradox_bonus(&mut self.stats, stat as u8);
+        }
+    }
+
     pub fn read(mon: &MonRef<'_>, tables: &Tables) -> Self {
         let id = mon.species().unwrap_or_default();
         let species = DEX.species(id);

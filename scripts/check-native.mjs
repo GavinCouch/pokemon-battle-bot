@@ -119,15 +119,18 @@ if (format === 'gen9ou') {
     for (const bot of [direct, full, lead]) bot.stop();
   }
 }
-const checker = pipePlayer([engine('sample_check')], 1000);
 const reasoning = process.argv.includes('--reasoning');
 const guided = process.argv.includes('--guided');
+const uncertainty = process.argv.includes('--uncertainty');
+assert(!uncertainty || guided);
+const checker = pipePlayer([engine('sample_check'), ...(uncertainty ? ['--ou-uncertainty'] : [])], 1000);
 assert(!(guided && reasoning));
 if (reasoning || guided) assert(format === 'gen9ou');
 const { guidedOUCommand, ouBaselineCommand } = require('../dist/src/models.js');
 const cmd = guided ? guidedOUCommand() :
   reasoning ? [...ouBaselineCommand(), '--reasoning', '--inspect'] :
   [engine('search')];
+if (uncertainty) cmd.push('--ou-uncertainty');
 const search = [1, 3].map(n => pipePlayer([...cmd, '--nodes', '144',
   '--worlds', '3', '--threads', String(n)], 1000));
 let estimated = 0, projected = 0, insufficient = 0;
@@ -202,6 +205,7 @@ try {
             if (reasoning) verifyReasoning(one, offer);
             if (guided) {
               const g = one.guided;
+              assert.equal(Boolean(g.uncertainty), uncertainty);
               assert.equal(g.calibrated, false);
               assert(Number.isInteger(g.observations) && g.observations >= 0);
               assert.equal(typeof one.plan.pivotal, 'boolean');
@@ -228,8 +232,8 @@ try {
   if (dir && process.argv.includes('--save')) {
     const result = { format, revision: REVISION, seed: summary.seed, ...(otherSeat && { player: 'B' }), games: count, requests, typeChecks, boostChecks, hiddenChecks };
     const file = otherSeat ? 'native-reference.json' : 'native.json';
-    const report = guided ? {...result, guided:true} : reasoning ? {...result, estimated, projected, insufficient} : result;
-    writeFileSync(join(dir, guided ? 'guided-' + file : reasoning ? 'reasoning-' + file : file), JSON.stringify(report, null, 2) + '\n');
+    const report = guided ? {...result, guided:true, ...(uncertainty && {uncertainty:true})} : reasoning ? {...result, estimated, projected, insufficient} : result;
+    writeFileSync(join(dir, uncertainty ? 'uncertainty-' + file : guided ? 'guided-' + file : reasoning ? 'reasoning-' + file : file), JSON.stringify(report, null, 2) + '\n');
   }
 } finally {
   for (const bot of [checker, ...search]) bot.stop();

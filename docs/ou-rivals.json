@@ -1,0 +1,1393 @@
+{
+  "referee": {
+    "revision": "3d8b6ce765e3545403a6f0e69b916681716b59ee",
+    "integrity": "sha512-ZUOhL3as0eJIcQnCclBYvNaKpbszWPmTGshsBADbxH+gMUss0YA/HnmmzJlVQOqkw6OHGWivsKAFR+5o0D0VOw=="
+  },
+  "main": "d6bee60f6669bc38da39801d438232f429d75fd4",
+  "trainingCredit": 0,
+  "description": "Local Gen 9 OU evaluations. Results from our side, W = 1, T = 0.5, L = 0. Two seats per seed in ascending order. Baseline, shipped guided, and experimental guided with uncertainty. Timing targets are soft. All games retained. The fourth arm, evidenceOnly, is an exploratory repeat of the experimental engine with the shipped reply priors. Reused fixtures.",
+  "overlap": {
+    "previous": 29080,
+    "current": 480,
+    "repeats": 0
+  },
+  "totals": {
+    "jobs": 16,
+    "games": 1920,
+    "decisions": 161365,
+    "events": 792193,
+    "late": 15911,
+    "fallbacks": 4,
+    "corrections": 0,
+    "identicalSeatOrders": 0,
+    "stateRequests": 157525,
+    "hiddenChecks": 14890,
+    "parityGames": 1920,
+    "mismatches": 0,
+    "replayedAlakazamActions": 64995
+  },
+  "blocks": [
+    {
+      "id": "foulA",
+      "pool": "extended",
+      "rival": "Foul",
+      "seed": 271110000,
+      "pairs": 24,
+      "budgetMs": 1500,
+      "workers": 24,
+      "trials": {
+        "reference": {
+          "seats": "LLLWWWWWWWWWLWWWWWWWLWWWLWWWLWWWWWWLWWWLWLLWWLWL",
+          "games": 48,
+          "wins": 35,
+          "ties": 0,
+          "losses": 13,
+          "score": 0.729167,
+          "score95": [
+            0.604167,
+            0.833333
+          ],
+          "brier": 0.16167,
+          "native": {
+            "decisions": 2168,
+            "medianMs": 1498.588,
+            "p95Ms": 1498.781,
+            "overBudget": 11,
+            "fallbacks": 0
+          },
+          "opponent": {
+            "decisions": 2223,
+            "medianMs": 1540.787,
+            "p95Ms": 1619.125,
+            "overBudget": 2022,
+            "fallbacks": 0
+          },
+          "unavailable": 0
+        },
+        "shipped": {
+          "seats": "WWLWWWWWWWWLLLLLWLWWWWLWLWWWWWWLWLWLWWWLWWLWWWWL",
+          "games": 48,
+          "wins": 33,
+          "ties": 0,
+          "losses": 15,
+          "score": 0.6875,
+          "score95": [
+            0.5625,
+            0.8125
+          ],
+          "brier": 0.14762,
+          "native": {
+            "decisions": 2289,
+            "medianMs": 1498.621,
+            "p95Ms": 1498.834,
+            "overBudget": 14,
+            "fallbacks": 0
+          },
+          "opponent": {
+            "decisions": 2331,
+            "medianMs": 1541.062,
+            "p95Ms": 1620.024,
+            "overBudget": 2130,
+            "fallbacks": 0
+          },
+          "unavailable": 0
+        },
+        "trial": {
+          "seats": "WWWWWWWWWWWWWWWWWWWWWWLWWWWWWWWWWWLLWLWWLLWWWLWL",
+          "games": 48,
+          "wins": 40,
+          "ties": 0,
+          "losses": 8,
+          "score": 0.833333,
+          "score95": [
+            0.708333,
+            0.9375
+          ],
+          "brier": 0.15232,
+          "native": {
+            "decisions": 2293,
+            "medianMs": 1498.616,
+            "p95Ms": 1498.829,
+            "overBudget": 19,
+            "fallbacks": 0
+          },
+          "opponent": {
+            "decisions": 2329,
+            "medianMs": 1541.803,
+            "p95Ms": 1621.469,
+            "overBudget": 2125,
+            "fallbacks": 0
+          },
+          "unavailable": 0
+        },
+        "evidenceOnly": {
+          "seats": "LLWLWWWWWWWLLWWWWWWWLWLWLWWWWWWWWLLLWLWLWLLWWLWL",
+          "games": 48,
+          "wins": 31,
+          "ties": 0,
+          "losses": 17,
+          "score": 0.645833,
+          "score95": [
+            0.520833,
+            0.770833
+          ],
+          "brier": 0.13295,
+          "native": {
+            "decisions": 2124,
+            "medianMs": 1498.62,
+            "p95Ms": 1498.823,
+            "overBudget": 15,
+            "fallbacks": 0
+          },
+          "opponent": {
+            "decisions": 2153,
+            "medianMs": 1541.253,
+            "p95Ms": 1621.935,
+            "overBudget": 1956,
+            "fallbacks": 0
+          },
+          "unavailable": 0
+        }
+      },
+      "comparisons": {
+        "shippedMinusReference": {
+          "delta": -0.041667,
+          "delta95": [
+            -0.208333,
+            0.125
+          ],
+          "improved": 6,
+          "worsened": 8,
+          "same": 34
+        },
+        "trialMinusReference": {
+          "delta": 0.104167,
+          "delta95": [
+            -0.041667,
+            0.25
+          ],
+          "improved": 9,
+          "worsened": 4,
+          "same": 35
+        },
+        "trialMinusShipped": {
+          "delta": 0.145833,
+          "delta95": [
+            -0.041667,
+            0.333333
+          ],
+          "improved": 12,
+          "worsened": 5,
+          "same": 31
+        },
+        "evidenceOnlyMinusReference": {
+          "delta": -0.083333,
+          "delta95": [
+            -0.1875,
+            0
+          ],
+          "improved": 2,
+          "worsened": 6,
+          "same": 40
+        },
+        "evidenceOnlyMinusShipped": {
+          "delta": -0.041667,
+          "delta95": [
+            -0.208333,
+            0.125
+          ],
+          "improved": 6,
+          "worsened": 8,
+          "same": 34
+        },
+        "evidenceOnlyMinusTrial": {
+          "delta": -0.1875,
+          "delta95": [
+            -0.3125,
+            -0.0625
+          ],
+          "improved": 1,
+          "worsened": 10,
+          "same": 37
+        }
+      }
+    },
+    {
+      "id": "foulB",
+      "pool": "extended",
+      "rival": "Foul",
+      "seed": 271120000,
+      "pairs": 24,
+      "budgetMs": 1500,
+      "workers": 24,
+      "trials": {
+        "reference": {
+          "seats": "WLWWWWWWLWLWWWLWWWWWLWWWWWWWWWWWLWWLLWWLWWWWWWLW",
+          "games": 48,
+          "wins": 38,
+          "ties": 0,
+          "losses": 10,
+          "score": 0.791667,
+          "score95": [
+            0.6875,
+            0.895833
+          ],
+          "brier": 0.15693,
+          "native": {
+            "decisions": 2036,
+            "medianMs": 1498.58,
+            "p95Ms": 1498.774,
+            "overBudget": 11,
+            "fallbacks": 0
+          },
+          "opponent": {
+            "decisions": 2145,
+            "medianMs": 1539.007,
+            "p95Ms": 1616.415,
+            "overBudget": 1961,
+            "fallbacks": 0
+          },
+          "unavailable": 0
+        },
+        "shipped": {
+          "seats": "WLWWWLWWWLWLWWLWWWWLWWWLWWLWWWWWWWWLWWWWWLLWWWLW",
+          "games": 48,
+          "wins": 36,
+          "ties": 0,
+          "losses": 12,
+          "score": 0.75,
+          "score95": [
+            0.645833,
+            0.854167
+          ],
+          "brier": 0.1515,
+          "native": {
+            "decisions": 1882,
+            "medianMs": 1498.621,
+            "p95Ms": 1498.822,
+            "overBudget": 10,
+            "fallbacks": 0
+          },
+          "opponent": {
+            "decisions": 1970,
+            "medianMs": 1538.444,
+            "p95Ms": 1616.509,
+            "overBudget": 1796,
+            "fallbacks": 0
+          },
+          "unavailable": 0
+        },
+        "trial": {
+          "seats": "WLWWWWWWLLWLLWLLLWWWWLWWWWLLWWLWWWWLWWWWWWLWWLLW",
+          "games": 48,
+          "wins": 32,
+          "ties": 0,
+          "losses": 16,
+          "score": 0.666667,
+          "score95": [
+            0.520833,
+            0.791667
+          ],
+          "brier": 0.16206,
+          "native": {
+            "decisions": 1960,
+            "medianMs": 1498.617,
+            "p95Ms": 1498.812,
+            "overBudget": 5,
+            "fallbacks": 0
+          },
+          "opponent": {
+            "decisions": 2024,
+            "medianMs": 1539.292,
+            "p95Ms": 1616.109,
+            "overBudget": 1855,
+            "fallbacks": 0
+          },
+          "unavailable": 0
+        },
+        "evidenceOnly": {
+          "seats": "WLWWWLWLWWWWWLLWLLWLWWLWLWLWWWWWWWWLWWWWWLLWWWLW",
+          "games": 48,
+          "wins": 33,
+          "ties": 0,
+          "losses": 15,
+          "score": 0.6875,
+          "score95": [
+            0.583333,
+            0.791667
+          ],
+          "brier": 0.17058,
+          "native": {
+            "decisions": 2090,
+            "medianMs": 1498.625,
+            "p95Ms": 1498.822,
+            "overBudget": 17,
+            "fallbacks": 0
+          },
+          "opponent": {
+            "decisions": 2160,
+            "medianMs": 1538.358,
+            "p95Ms": 1615.951,
+            "overBudget": 1963,
+            "fallbacks": 0
+          },
+          "unavailable": 0
+        }
+      },
+      "comparisons": {
+        "shippedMinusReference": {
+          "delta": -0.041667,
+          "delta95": [
+            -0.166667,
+            0.083333
+          ],
+          "improved": 6,
+          "worsened": 8,
+          "same": 34
+        },
+        "trialMinusReference": {
+          "delta": -0.125,
+          "delta95": [
+            -0.270833,
+            0.020833
+          ],
+          "improved": 5,
+          "worsened": 11,
+          "same": 32
+        },
+        "trialMinusShipped": {
+          "delta": -0.083333,
+          "delta95": [
+            -0.229167,
+            0.0625
+          ],
+          "improved": 4,
+          "worsened": 8,
+          "same": 36
+        },
+        "evidenceOnlyMinusReference": {
+          "delta": -0.104167,
+          "delta95": [
+            -0.270833,
+            0.0625
+          ],
+          "improved": 6,
+          "worsened": 11,
+          "same": 31
+        },
+        "evidenceOnlyMinusShipped": {
+          "delta": -0.0625,
+          "delta95": [
+            -0.1875,
+            0.041667
+          ],
+          "improved": 3,
+          "worsened": 6,
+          "same": 39
+        },
+        "evidenceOnlyMinusTrial": {
+          "delta": 0.020833,
+          "delta95": [
+            -0.145833,
+            0.1875
+          ],
+          "improved": 9,
+          "worsened": 8,
+          "same": 31
+        }
+      }
+    },
+    {
+      "id": "alakazamA",
+      "pool": "mixed",
+      "rival": "Alakazam",
+      "seed": 271130000,
+      "pairs": 96,
+      "budgetMs": 300,
+      "workers": 16,
+      "trials": {
+        "reference": {
+          "seats": "WWWLWWLWWLWLLWWWWWWWWLWLLLWWWWWWWWWWWWWWWLWLWWLWWWWWWWWWWWLWWWWWWWWWWLWLWWWLWLWWWWWWWLLLWWWWWWLWWWLWLLWWLWWLWWWLWWWWWWWWLLWWWWLWWWLLWWWWWLWWWLWLWLWWLWWWLWWWLLLWLWLLWWWWLWLLWWWWLWLWWWLWWWWLWWLL",
+          "games": 192,
+          "wins": 139,
+          "ties": 0,
+          "losses": 53,
+          "score": 0.723958,
+          "score95": [
+            0.65625,
+            0.786458
+          ],
+          "brier": 0.16345,
+          "native": {
+            "decisions": 7894,
+            "medianMs": 298.433,
+            "p95Ms": 298.517,
+            "overBudget": 0,
+            "fallbacks": 0
+          },
+          "opponent": {
+            "decisions": 8177,
+            "medianMs": 16.491,
+            "p95Ms": 19.638,
+            "overBudget": 0,
+            "fallbacks": 0
+          },
+          "unavailable": 0
+        },
+        "shipped": {
+          "seats": "LWLWLLLWWWWWLWWWWWWWWWWLLWWLWLWWLWWWWWWLLWLWWWLWWWWLWWLWWWLWLWLWWWWWWLLWWWLWWWWWWWLWWLWWWWWLWWLWWWWWWLWWLWWWWWWLWWWWWLWWWWWWWWLWWWWWWWWWWLWWWLWWLWWWLWWWWWWWWWLWLWLLWWWWWWLWWWWWLWWWWLWWWWWWLWLW",
+          "games": 192,
+          "wins": 147,
+          "ties": 0,
+          "losses": 45,
+          "score": 0.765625,
+          "score95": [
+            0.708333,
+            0.817708
+          ],
+          "brier": 0.14981,
+          "native": {
+            "decisions": 7774,
+            "medianMs": 298.466,
+            "p95Ms": 298.551,
+            "overBudget": 0,
+            "fallbacks": 0
+          },
+          "opponent": {
+            "decisions": 8126,
+            "medianMs": 16.533,
+            "p95Ms": 19.658,
+            "overBudget": 0,
+            "fallbacks": 0
+          },
+          "unavailable": 0
+        },
+        "trial": {
+          "seats": "WWWWWLLWWWWLLWWWWWWWWWWWLWWWWWWWWWLWLWWWWWWLWLLWWWWLWWLWWLWWLWLWWLWWWLWLLWWWWLLWWWLLWWWWWWWLWWWWWWLWLLWWLWWWWWWLLWWWLLWWWWWWWWWWWWLWWWWWWLWLWWWLLWWLLWWWWWWWLLLWLWLLWLWWLWWWWLWLLWWWWWWWWWWWLWLW",
+          "games": 192,
+          "wins": 140,
+          "ties": 0,
+          "losses": 52,
+          "score": 0.729167,
+          "score95": [
+            0.666667,
+            0.786458
+          ],
+          "brier": 0.1567,
+          "native": {
+            "decisions": 7573,
+            "medianMs": 298.468,
+            "p95Ms": 298.554,
+            "overBudget": 0,
+            "fallbacks": 0
+          },
+          "opponent": {
+            "decisions": 8008,
+            "medianMs": 16.486,
+            "p95Ms": 19.693,
+            "overBudget": 0,
+            "fallbacks": 1
+          },
+          "unavailable": 0
+        },
+        "evidenceOnly": {
+          "seats": "WWLWWLLWWWWWLWWLWWWWWWWLLWWWWLWWWWLWWWWLWWLWWLLWWWWLWWLWWLLWLWLWWWWWWLLWWWWLWWLWWWLWWLWWWWWLWWLWWWWWWLWWLWWWWWWLLWWWLLWWWWWWWWLWWWWWWWWWWLLWWLWWLWLWLWWWWWWWWWWWLWLLWLWWWWLWWLWWLWWWWLWWLWWWLWLW",
+          "games": 192,
+          "wins": 141,
+          "ties": 0,
+          "losses": 51,
+          "score": 0.734375,
+          "score95": [
+            0.682292,
+            0.786458
+          ],
+          "brier": 0.15908,
+          "native": {
+            "decisions": 7861,
+            "medianMs": 298.467,
+            "p95Ms": 298.553,
+            "overBudget": 1,
+            "fallbacks": 0
+          },
+          "opponent": {
+            "decisions": 8201,
+            "medianMs": 16.557,
+            "p95Ms": 19.58,
+            "overBudget": 0,
+            "fallbacks": 0
+          },
+          "unavailable": 0
+        }
+      },
+      "comparisons": {
+        "shippedMinusReference": {
+          "delta": 0.041667,
+          "delta95": [
+            -0.026042,
+            0.114583
+          ],
+          "improved": 30,
+          "worsened": 22,
+          "same": 140
+        },
+        "trialMinusReference": {
+          "delta": 0.005208,
+          "delta95": [
+            -0.072917,
+            0.083333
+          ],
+          "improved": 26,
+          "worsened": 25,
+          "same": 141
+        },
+        "trialMinusShipped": {
+          "delta": -0.036458,
+          "delta95": [
+            -0.104167,
+            0.03125
+          ],
+          "improved": 19,
+          "worsened": 26,
+          "same": 147
+        },
+        "evidenceOnlyMinusReference": {
+          "delta": 0.010417,
+          "delta95": [
+            -0.067708,
+            0.088542
+          ],
+          "improved": 30,
+          "worsened": 28,
+          "same": 134
+        },
+        "evidenceOnlyMinusShipped": {
+          "delta": -0.03125,
+          "delta95": [
+            -0.072917,
+            0.010417
+          ],
+          "improved": 7,
+          "worsened": 13,
+          "same": 172
+        },
+        "evidenceOnlyMinusTrial": {
+          "delta": 0.005208,
+          "delta95": [
+            -0.052083,
+            0.0625
+          ],
+          "improved": 19,
+          "worsened": 18,
+          "same": 155
+        }
+      }
+    },
+    {
+      "id": "alakazamB",
+      "pool": "mixed",
+      "rival": "Alakazam",
+      "seed": 271140000,
+      "pairs": 96,
+      "budgetMs": 300,
+      "workers": 16,
+      "trials": {
+        "reference": {
+          "seats": "WWWWWWLWLWLWWWWLWWWWWWWLWWWWWWWWWWWWWWWWWWLWWWLLLWWWWWWLWWWLWWWWWLLLWWWWWWWWWWWWLWLLLLWLWLLLWWLWWWLWWWWWLWWWLWWWWWWWLLWWLWWWWWLWWLWWWLWWWWWWWWWWWWWWWWWWLLWWWWLWWLLWLWLWWWWWLLWWWWWWWWLWLWLWWWWL",
+          "games": 192,
+          "wins": 146,
+          "ties": 0,
+          "losses": 46,
+          "score": 0.760417,
+          "score95": [
+            0.692708,
+            0.822917
+          ],
+          "brier": 0.17356,
+          "native": {
+            "decisions": 8004,
+            "medianMs": 298.433,
+            "p95Ms": 298.512,
+            "overBudget": 0,
+            "fallbacks": 0
+          },
+          "opponent": {
+            "decisions": 8362,
+            "medianMs": 16.542,
+            "p95Ms": 19.767,
+            "overBudget": 0,
+            "fallbacks": 0
+          },
+          "unavailable": 0
+        },
+        "shipped": {
+          "seats": "WWWWWWWWLWWWWLWWWWWLWWWWWWWWWWWWWWWWWWLWWLLWWWLWLWWWWWWWWWWWWWWWLLLWLWWWWWWLWWWWLWWWLLWWWWWLWWWWWWLWWLWWWWWWWWWWWWWWLWWLWWLWWWWWWLWWWWWWWWWWWWWLWWWLWWWWWLWLWLWWLLLWWWLLWWWWWLWWWWWWWWLWLWWWWWWW",
+          "games": 192,
+          "wins": 156,
+          "ties": 0,
+          "losses": 36,
+          "score": 0.8125,
+          "score95": [
+            0.755208,
+            0.864583
+          ],
+          "brier": 0.15559,
+          "native": {
+            "decisions": 7712,
+            "medianMs": 298.465,
+            "p95Ms": 298.553,
+            "overBudget": 0,
+            "fallbacks": 0
+          },
+          "opponent": {
+            "decisions": 8074,
+            "medianMs": 16.453,
+            "p95Ms": 19.522,
+            "overBudget": 0,
+            "fallbacks": 1
+          },
+          "unavailable": 0
+        },
+        "trial": {
+          "seats": "WWWWWWWWLWWWWLWLLLWWWWLWWWWWWWWLWWWWWLLWWLLWLWWWLWWWWLWLLWWLWLWWLWLWWWLWWWLWWLLWLWWWLLWWWWWLWWWWLLLWWLWWWWWWLWWWWWWWWWLWWWLWWWWWWLWWWWLWWWWWWWWLWWWWWWWWLWWWWWLWWLWWLWWWWWWLWLWWWWWWLWWWWLLWWWWL",
+          "games": 192,
+          "wins": 144,
+          "ties": 0,
+          "losses": 48,
+          "score": 0.75,
+          "score95": [
+            0.692708,
+            0.802083
+          ],
+          "brier": 0.16011,
+          "native": {
+            "decisions": 7786,
+            "medianMs": 298.469,
+            "p95Ms": 298.55,
+            "overBudget": 0,
+            "fallbacks": 0
+          },
+          "opponent": {
+            "decisions": 8120,
+            "medianMs": 16.475,
+            "p95Ms": 19.549,
+            "overBudget": 0,
+            "fallbacks": 1
+          },
+          "unavailable": 0
+        },
+        "evidenceOnly": {
+          "seats": "WWWWWWWWLWWWWLWWLWWWWWWWWWLWWWWLWWWWWWLWWLLWWWWWLWWWWLWLLWWWWWWWLWLWLWLWWWWWWWWWLWWLLLWWWWWLWLWWWWLWWLWWWWWWWWWWWWWWLWLWWWLWWWWWWLWWWWLWWWLWWWWLWWLWWWWWLWWLWLWWWLWWWWLLWWWWWLWWWWWWWWWWWWLWWWWL",
+          "games": 192,
+          "wins": 151,
+          "ties": 0,
+          "losses": 41,
+          "score": 0.786458,
+          "score95": [
+            0.729167,
+            0.838542
+          ],
+          "brier": 0.14414,
+          "native": {
+            "decisions": 7589,
+            "medianMs": 298.47,
+            "p95Ms": 298.561,
+            "overBudget": 0,
+            "fallbacks": 0
+          },
+          "opponent": {
+            "decisions": 7927,
+            "medianMs": 16.718,
+            "p95Ms": 19.838,
+            "overBudget": 0,
+            "fallbacks": 1
+          },
+          "unavailable": 0
+        }
+      },
+      "comparisons": {
+        "shippedMinusReference": {
+          "delta": 0.052083,
+          "delta95": [
+            -0.015625,
+            0.119792
+          ],
+          "improved": 26,
+          "worsened": 16,
+          "same": 150
+        },
+        "trialMinusReference": {
+          "delta": -0.010417,
+          "delta95": [
+            -0.083333,
+            0.0625
+          ],
+          "improved": 25,
+          "worsened": 27,
+          "same": 140
+        },
+        "trialMinusShipped": {
+          "delta": -0.0625,
+          "delta95": [
+            -0.130208,
+            0.005208
+          ],
+          "improved": 17,
+          "worsened": 29,
+          "same": 146
+        },
+        "evidenceOnlyMinusReference": {
+          "delta": 0.026042,
+          "delta95": [
+            -0.046875,
+            0.098958
+          ],
+          "improved": 27,
+          "worsened": 22,
+          "same": 143
+        },
+        "evidenceOnlyMinusShipped": {
+          "delta": -0.026042,
+          "delta95": [
+            -0.072917,
+            0.020833
+          ],
+          "improved": 11,
+          "worsened": 16,
+          "same": 165
+        },
+        "evidenceOnlyMinusTrial": {
+          "delta": 0.036458,
+          "delta95": [
+            -0.020833,
+            0.09375
+          ],
+          "improved": 18,
+          "worsened": 11,
+          "same": 163
+        }
+      }
+    }
+  ],
+  "pooled": {
+    "Foul": {
+      "estimates": {
+        "reference": {
+          "games": 96,
+          "wins": 73,
+          "ties": 0,
+          "losses": 23,
+          "score": 0.760417,
+          "score95": [
+            0.6875,
+            0.833333
+          ],
+          "brier": 0.159373,
+          "predictions": 4066,
+          "lossesAfterAtLeast90Percent": 2
+        },
+        "shipped": {
+          "games": 96,
+          "wins": 69,
+          "ties": 0,
+          "losses": 27,
+          "score": 0.71875,
+          "score95": [
+            0.635417,
+            0.802083
+          ],
+          "brier": 0.149367,
+          "predictions": 4036,
+          "lossesAfterAtLeast90Percent": 1
+        },
+        "trial": {
+          "games": 96,
+          "wins": 72,
+          "ties": 0,
+          "losses": 24,
+          "score": 0.75,
+          "score95": [
+            0.65625,
+            0.84375
+          ],
+          "brier": 0.15678,
+          "predictions": 4115,
+          "lossesAfterAtLeast90Percent": 1
+        },
+        "evidenceOnly": {
+          "games": 96,
+          "wins": 64,
+          "ties": 0,
+          "losses": 32,
+          "score": 0.666667,
+          "score95": [
+            0.583333,
+            0.75
+          ],
+          "brier": 0.151589,
+          "predictions": 4064,
+          "lossesAfterAtLeast90Percent": 2
+        }
+      },
+      "comparisons": {
+        "shippedMinusReference": {
+          "delta": -0.041667,
+          "delta95": [
+            -0.145833,
+            0.0625
+          ],
+          "improved": 12,
+          "worsened": 16,
+          "same": 68,
+          "stratifiedDelta95": [
+            -0.145833,
+            0.072917
+          ]
+        },
+        "trialMinusReference": {
+          "delta": -0.010417,
+          "delta95": [
+            -0.114583,
+            0.104167
+          ],
+          "improved": 14,
+          "worsened": 15,
+          "same": 67,
+          "stratifiedDelta95": [
+            -0.114583,
+            0.09375
+          ]
+        },
+        "trialMinusShipped": {
+          "delta": 0.03125,
+          "delta95": [
+            -0.083333,
+            0.145833
+          ],
+          "improved": 16,
+          "worsened": 13,
+          "same": 67,
+          "stratifiedDelta95": [
+            -0.083333,
+            0.145833
+          ]
+        },
+        "evidenceOnlyMinusReference": {
+          "delta": -0.09375,
+          "delta95": [
+            -0.1875,
+            0
+          ],
+          "improved": 8,
+          "worsened": 17,
+          "same": 71
+        },
+        "evidenceOnlyMinusShipped": {
+          "delta": -0.052083,
+          "delta95": [
+            -0.15625,
+            0.052083
+          ],
+          "improved": 9,
+          "worsened": 14,
+          "same": 73
+        },
+        "evidenceOnlyMinusTrial": {
+          "delta": -0.083333,
+          "delta95": [
+            -0.1875,
+            0.03125
+          ],
+          "improved": 10,
+          "worsened": 18,
+          "same": 68
+        }
+      },
+      "replyAllocation": {
+        "shipped": {
+          "prior": {
+            "n": 3625,
+            "brier": 0.296254,
+            "move": {
+              "expected": 2680.886575,
+              "actual": 2872,
+              "meanPrior": 0.739555,
+              "actualShare": 0.792276
+            },
+            "tera": {
+              "expected": 87.623278,
+              "actual": 95,
+              "meanPrior": 0.024172,
+              "actualShare": 0.026207
+            },
+            "switch": {
+              "expected": 856.490152,
+              "actual": 658,
+              "meanPrior": 0.236273,
+              "actualShare": 0.181517
+            },
+            "other": {
+              "expected": 0,
+              "actual": 0,
+              "meanPrior": 0,
+              "actualShare": 0
+            }
+          },
+          "lastTwo": {
+            "n": 551,
+            "brier": 0.214459,
+            "move": {
+              "expected": 496.968781,
+              "actual": 472,
+              "meanPrior": 0.90194,
+              "actualShare": 0.856624
+            },
+            "tera": {
+              "expected": 2.75335,
+              "actual": 7,
+              "meanPrior": 0.004997,
+              "actualShare": 0.012704
+            },
+            "switch": {
+              "expected": 51.277869,
+              "actual": 72,
+              "meanPrior": 0.093063,
+              "actualShare": 0.130672
+            },
+            "other": {
+              "expected": 0,
+              "actual": 0,
+              "meanPrior": 0,
+              "actualShare": 0
+            }
+          }
+        },
+        "trial": {
+          "prior": {
+            "n": 3687,
+            "brier": 0.286705,
+            "move": {
+              "expected": 2841.894454,
+              "actual": 2849,
+              "meanPrior": 0.770788,
+              "actualShare": 0.772715
+            },
+            "tera": {
+              "expected": 78.612817,
+              "actual": 91,
+              "meanPrior": 0.021322,
+              "actualShare": 0.024681
+            },
+            "switch": {
+              "expected": 766.492733,
+              "actual": 747,
+              "meanPrior": 0.207891,
+              "actualShare": 0.202604
+            },
+            "other": {
+              "expected": 0,
+              "actual": 0,
+              "meanPrior": 0,
+              "actualShare": 0
+            }
+          },
+          "lastTwo": {
+            "n": 507,
+            "brier": 0.307478,
+            "move": {
+              "expected": 446.375695,
+              "actual": 412,
+              "meanPrior": 0.880425,
+              "actualShare": 0.812623
+            },
+            "tera": {
+              "expected": 5.410617,
+              "actual": 9,
+              "meanPrior": 0.010672,
+              "actualShare": 0.017751
+            },
+            "switch": {
+              "expected": 55.213689,
+              "actual": 86,
+              "meanPrior": 0.108903,
+              "actualShare": 0.169625
+            },
+            "other": {
+              "expected": 0,
+              "actual": 0,
+              "meanPrior": 0,
+              "actualShare": 0
+            }
+          }
+        },
+        "evidenceOnly": {
+          "prior": {
+            "n": 3625,
+            "brier": 0.286808,
+            "move": {
+              "expected": 2678.271773,
+              "actual": 2879,
+              "meanPrior": 0.738834,
+              "actualShare": 0.794207
+            },
+            "tera": {
+              "expected": 88.893313,
+              "actual": 91,
+              "meanPrior": 0.024522,
+              "actualShare": 0.025103
+            },
+            "switch": {
+              "expected": 857.834915,
+              "actual": 655,
+              "meanPrior": 0.236644,
+              "actualShare": 0.18069
+            },
+            "other": {
+              "expected": 0,
+              "actual": 0,
+              "meanPrior": 0,
+              "actualShare": 0
+            }
+          },
+          "lastTwo": {
+            "n": 444,
+            "brier": 0.251983,
+            "move": {
+              "expected": 402.29976,
+              "actual": 377,
+              "meanPrior": 0.906081,
+              "actualShare": 0.849099
+            },
+            "tera": {
+              "expected": 5.550663,
+              "actual": 10,
+              "meanPrior": 0.012501,
+              "actualShare": 0.022523
+            },
+            "switch": {
+              "expected": 36.149575,
+              "actual": 57,
+              "meanPrior": 0.081418,
+              "actualShare": 0.128378
+            },
+            "other": {
+              "expected": 0,
+              "actual": 0,
+              "meanPrior": 0,
+              "actualShare": 0
+            }
+          }
+        }
+      }
+    },
+    "Alakazam": {
+      "estimates": {
+        "reference": {
+          "games": 384,
+          "wins": 285,
+          "ties": 0,
+          "losses": 99,
+          "score": 0.742188,
+          "score95": [
+            0.695313,
+            0.786458
+          ],
+          "brier": 0.168543,
+          "predictions": 15339,
+          "lossesAfterAtLeast90Percent": 11
+        },
+        "shipped": {
+          "games": 384,
+          "wins": 303,
+          "ties": 0,
+          "losses": 81,
+          "score": 0.789063,
+          "score95": [
+            0.75,
+            0.825521
+          ],
+          "brier": 0.152691,
+          "predictions": 14960,
+          "lossesAfterAtLeast90Percent": 10
+        },
+        "trial": {
+          "games": 384,
+          "wins": 284,
+          "ties": 0,
+          "losses": 100,
+          "score": 0.739583,
+          "score95": [
+            0.697917,
+            0.78125
+          ],
+          "brier": 0.15843,
+          "predictions": 14823,
+          "lossesAfterAtLeast90Percent": 12
+        },
+        "evidenceOnly": {
+          "games": 384,
+          "wins": 292,
+          "ties": 0,
+          "losses": 92,
+          "score": 0.760417,
+          "score95": [
+            0.723958,
+            0.799479
+          ],
+          "brier": 0.151736,
+          "predictions": 14896,
+          "lossesAfterAtLeast90Percent": 15
+        }
+      },
+      "comparisons": {
+        "shippedMinusReference": {
+          "delta": 0.046875,
+          "delta95": [
+            -0.002604,
+            0.096354
+          ],
+          "improved": 56,
+          "worsened": 38,
+          "same": 290,
+          "stratifiedDelta95": [
+            -0.002604,
+            0.096354
+          ]
+        },
+        "trialMinusReference": {
+          "delta": -0.002604,
+          "delta95": [
+            -0.054688,
+            0.052083
+          ],
+          "improved": 51,
+          "worsened": 52,
+          "same": 281,
+          "stratifiedDelta95": [
+            -0.057292,
+            0.052083
+          ]
+        },
+        "trialMinusShipped": {
+          "delta": -0.049479,
+          "delta95": [
+            -0.096354,
+            -0.002604
+          ],
+          "improved": 36,
+          "worsened": 55,
+          "same": 293,
+          "stratifiedDelta95": [
+            -0.096354,
+            -0.002604
+          ]
+        },
+        "evidenceOnlyMinusReference": {
+          "delta": 0.018229,
+          "delta95": [
+            -0.033854,
+            0.072917
+          ],
+          "improved": 57,
+          "worsened": 50,
+          "same": 277
+        },
+        "evidenceOnlyMinusShipped": {
+          "delta": -0.028646,
+          "delta95": [
+            -0.059896,
+            0.002604
+          ],
+          "improved": 18,
+          "worsened": 29,
+          "same": 337
+        },
+        "evidenceOnlyMinusTrial": {
+          "delta": 0.020833,
+          "delta95": [
+            -0.018229,
+            0.0625
+          ],
+          "improved": 37,
+          "worsened": 29,
+          "same": 318
+        }
+      },
+      "replyAllocation": {
+        "shipped": {
+          "prior": {
+            "n": 13411,
+            "brier": 0.266776,
+            "move": {
+              "expected": 9786.637236,
+              "actual": 10912,
+              "meanPrior": 0.729747,
+              "actualShare": 0.81366
+            },
+            "tera": {
+              "expected": 502.483728,
+              "actual": 352,
+              "meanPrior": 0.037468,
+              "actualShare": 0.026247
+            },
+            "switch": {
+              "expected": 3121.87904,
+              "actual": 2147,
+              "meanPrior": 0.232785,
+              "actualShare": 0.160092
+            },
+            "other": {
+              "expected": 0,
+              "actual": 0,
+              "meanPrior": 0,
+              "actualShare": 0
+            }
+          },
+          "lastTwo": {
+            "n": 2186,
+            "brier": 0.133594,
+            "move": {
+              "expected": 1932.693841,
+              "actual": 1998,
+              "meanPrior": 0.884123,
+              "actualShare": 0.913998
+            },
+            "tera": {
+              "expected": 95.061095,
+              "actual": 99,
+              "meanPrior": 0.043486,
+              "actualShare": 0.045288
+            },
+            "switch": {
+              "expected": 158.245059,
+              "actual": 89,
+              "meanPrior": 0.07239,
+              "actualShare": 0.040714
+            },
+            "other": {
+              "expected": 0,
+              "actual": 0,
+              "meanPrior": 0,
+              "actualShare": 0
+            }
+          }
+        },
+        "trial": {
+          "prior": {
+            "n": 13302,
+            "brier": 0.258404,
+            "move": {
+              "expected": 9986.569609,
+              "actual": 10737,
+              "meanPrior": 0.750757,
+              "actualShare": 0.807172
+            },
+            "tera": {
+              "expected": 441.673382,
+              "actual": 353,
+              "meanPrior": 0.033204,
+              "actualShare": 0.026537
+            },
+            "switch": {
+              "expected": 2873.757006,
+              "actual": 2212,
+              "meanPrior": 0.216039,
+              "actualShare": 0.166291
+            },
+            "other": {
+              "expected": 0,
+              "actual": 0,
+              "meanPrior": 0,
+              "actualShare": 0
+            }
+          },
+          "lastTwo": {
+            "n": 2001,
+            "brier": 0.155046,
+            "move": {
+              "expected": 1744.708862,
+              "actual": 1807,
+              "meanPrior": 0.871918,
+              "actualShare": 0.903048
+            },
+            "tera": {
+              "expected": 73.605757,
+              "actual": 112,
+              "meanPrior": 0.036784,
+              "actualShare": 0.055972
+            },
+            "switch": {
+              "expected": 182.685379,
+              "actual": 82,
+              "meanPrior": 0.091297,
+              "actualShare": 0.04098
+            },
+            "other": {
+              "expected": 0,
+              "actual": 0,
+              "meanPrior": 0,
+              "actualShare": 0
+            }
+          }
+        },
+        "evidenceOnly": {
+          "prior": {
+            "n": 13368,
+            "brier": 0.26812,
+            "move": {
+              "expected": 9701.855931,
+              "actual": 10863,
+              "meanPrior": 0.725752,
+              "actualShare": 0.812612
+            },
+            "tera": {
+              "expected": 496.875626,
+              "actual": 348,
+              "meanPrior": 0.037169,
+              "actualShare": 0.026032
+            },
+            "switch": {
+              "expected": 3169.268452,
+              "actual": 2157,
+              "meanPrior": 0.237079,
+              "actualShare": 0.161355
+            },
+            "other": {
+              "expected": 0,
+              "actual": 0,
+              "meanPrior": 0,
+              "actualShare": 0
+            }
+          },
+          "lastTwo": {
+            "n": 1971,
+            "brier": 0.121325,
+            "move": {
+              "expected": 1759.50578,
+              "actual": 1817,
+              "meanPrior": 0.892697,
+              "actualShare": 0.921867
+            },
+            "tera": {
+              "expected": 88.804547,
+              "actual": 96,
+              "meanPrior": 0.045056,
+              "actualShare": 0.048706
+            },
+            "switch": {
+              "expected": 122.689672,
+              "actual": 58,
+              "meanPrior": 0.062247,
+              "actualShare": 0.029427
+            },
+            "other": {
+              "expected": 0,
+              "actual": 0,
+              "meanPrior": 0,
+              "actualShare": 0
+            }
+          }
+        }
+      }
+    }
+  }
+}

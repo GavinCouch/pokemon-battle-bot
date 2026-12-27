@@ -13,6 +13,10 @@ The product is a companion for **[play.pokemonshowdown.com](https://play.pokemon
 
 Continue testing at longer clocks, especially the 750 ms preset. Investigate public adapter clock overruns and invalid proposals before making broader claims. Validate high-rated imitation independently before computing the proposed weighted field. Separate the effects of focused replies, the opponent model and added set coverage. Check how much future knowledge the per-world search assumes. Keep league training stopped.
 
+### Longer rival tests
+
+Keep [the December 27 Speed, item and response experiments](docs/ou-rivals.md) outside the shipped policy. The combined experiment improved the accuracy of the aggregate move, switch and Tera forecast while its win estimates worsened. Recheck individual evidence changes separately on new positions. Measure how often preserving a specific check changes the endgame, and distinguish a legal switch from a credible one. Use new paired blocks, a clock-compliant opponent configuration, legality and state checks, replay parity, regression review and CI before promotion.
+
 ## December 25 integration
 
 [Local implementation and results](docs/ou-apex.md) preserve the failed trials. Keep all research flags opt-in. Resolve hidden trap masks and shallow continuation bias first. Retest focused replies and the learned actor independently against frozen opponents on isolated hardware. Build a verified high-rated imitation opponent before running the full weighted field. Resolve the upstream simulator change separately. Continue bounded analysis of PP, recovery, residuals, Tera and multi-Pokémon endgames. Evaluate team preview, information value and deception through controlled forks. Leave the transferred league stopped.

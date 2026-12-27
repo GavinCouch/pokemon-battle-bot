@@ -1,5 +1,6 @@
 //! Compare hypothetical battles against player-visible Showdown requests.
 use battle_engine::{
+    evidence,
     protocol::{self, command, index},
     sample,
 };
@@ -11,6 +12,7 @@ use pikapro::{
 use serde_json::json;
 
 fn main() {
+    let uncertainty = std::env::args().skip(1).any(|s| s == "--ou-uncertainty");
     protocol::run_search(false, |pos| {
         let mut rng = BattleRng::new(Seed::fast(pos.seed));
         let ctx = pos.channel.view_ctx();
@@ -20,13 +22,22 @@ fn main() {
         let mut slots = vec![];
         let mut roster = vec![];
         let activations = sample::activations(pos.history, ctx.view.me);
+        let panel = uncertainty.then(|| {
+            let mut prior = evidence::Posterior::guided_history(&ctx, pos.history);
+            prior.group();
+            (prior, evidence::strata(pos.seed, 3))
+        });
         for draw in 0..3 {
             let mut b = sample::draw(
                 &ctx,
                 &mut rng,
                 sample::before_upkeep(pos.history),
                 activations,
-                None,
+                panel.as_ref().map(|(posterior, strata)| evidence::Draw {
+                    posterior,
+                    roster: None,
+                    strata: Some(&strata[draw]),
+                }),
             )
             .map_err(|e| format!("{e:?}"))?;
             if draw == 0 {

@@ -286,6 +286,24 @@ impl Posterior {
         refine: bool,
         reserve: bool,
     ) -> Self {
+        Self::build(
+            ctx,
+            lines,
+            history,
+            refine,
+            reserve,
+            sample::OrderEvidence::LastTurn,
+        )
+    }
+
+    fn build(
+        ctx: &ViewCtx<'_>,
+        lines: &[String],
+        history: bool,
+        refine: bool,
+        reserve: bool,
+        order: sample::OrderEvidence,
+    ) -> Self {
         let observations = if history {
             scan(lines, ctx.view.me.foe(), refine)
         } else {
@@ -303,15 +321,27 @@ impl Posterior {
                 .unwrap_or_default();
             let mut candidates = vec![];
             let mut total = 0.;
-            for (set, n) in proof.proposals(reserve) {
+            let mut add = |set: &'static PokemonSet, n: f32| {
                 let likelihood = if mon.is_active() {
-                    sample::likelihood(ctx, mon, set)
+                    sample::likelihood(ctx, mon, set, order)
                 } else {
                     1.
                 };
-                let mass = *n as f32 * clues.weight(&proof, set) * likelihood;
+                let mass = n * clues.weight(&proof, set) * likelihood;
                 total += mass;
                 candidates.push((set, mass));
+            };
+            match order {
+                sample::OrderEvidence::LastTurn => {
+                    for (set, n) in proof.proposals(reserve) {
+                        add(set, *n as f32);
+                    }
+                }
+                sample::OrderEvidence::History => {
+                    for (set, n) in proof.speed_proposals(reserve) {
+                        add(set, n);
+                    }
+                }
             }
             if total > 0. {
                 for (_, w) in &mut candidates {
@@ -326,7 +356,22 @@ impl Posterior {
     /// Reweight complete OU sets using order evidence accumulated over
     /// previous exchanges. The same bounds apply when a Pokémon returns.
     pub fn apply_speed(&mut self, ctx: &ViewCtx<'_>, lines: &[String]) {
-        let ranges = crate::speed::observations(ctx, lines);
+        self.apply_bounds(ctx, &crate::speed::observations(ctx, lines));
+    }
+
+    /// Build the experimental posterior once for both the actual search
+    /// and the full-replay state and legality probes.
+    pub fn guided_history(ctx: &ViewCtx<'_>, lines: &[String]) -> Self {
+        let mut result = Self::build(ctx, lines, true, true, true, sample::OrderEvidence::History);
+        result.apply_bounds(ctx, &crate::speed::order_history(ctx, lines));
+        result
+    }
+
+    fn apply_bounds(
+        &mut self,
+        ctx: &ViewCtx<'_>,
+        ranges: &HashMap<SpeciesId, crate::speed::Bounds>,
+    ) {
         for mon in &ctx.mons[1] {
             let Some(range) = mon.species().and_then(|id| ranges.get(&id)) else {
                 continue;
@@ -411,6 +456,112 @@ impl Draw<'_> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use pikapro_rl::session::{ChannelSession, SessionOptions};
+
+    #[test]
+    fn history_counts_one_order_once_including_ties_and_scarf() {
+        // Two immunities isolate the order clue from the damage evidence.
+        let lines = [
+            "|start",
+            "|switch|p1a: Maushold|Maushold|289/289",
+            "|switch|p2a: Gholdengo|Gholdengo|100/100",
+            "|turn|1",
+            "|move|p2a: Gholdengo|Shadow Ball|p1a: Maushold",
+            "|-immune|p1a: Maushold",
+            "|move|p1a: Maushold|Population Bomb|p2a: Gholdengo",
+            "|-immune|p2a: Gholdengo",
+            "|upkeep",
+            "|turn|2",
+        ]
+        .map(String::from);
+        // Timid 252 Spe Gholdengo reaches 293, or 439 with a Scarf.
+        for (speed, historical, instant) in [(293, 0.55, 0.56), (320, 0.055, 0.12)] {
+            let mut channel = ChannelSession::new("gen9ou", SessionOptions::default()).unwrap();
+            channel.set_side(SideId::P1);
+            channel.feed_many(&lines);
+            let request = serde_json::json!({
+                "side":{"id":"p1","name":"us","pokemon":[{
+                    "ident":"p1: Maushold","details":"Maushold","condition":"289/289","active":true,
+                    "stats":{"atk":186,"def":196,"spa":166,"spd":186,"spe":speed},
+                    "moves":["populationbomb"],"baseAbility":"technician","ability":"technician","item":""
+                }]},
+                "active":[{"moves":[{"move":"Population Bomb","id":"populationbomb",
+                    "pp":15,"maxpp":16,"target":"normal","disabled":false}]}]
+            });
+            channel.feed(&format!("|request|{request}"));
+            assert!(channel.error().is_none(), "{:?}", channel.error());
+            let ctx = channel.view_ctx();
+            let foe = ctx.active_in(1, 0).unwrap();
+            let posterior = Posterior::build(
+                &ctx,
+                &lines,
+                true,
+                true,
+                true,
+                sample::OrderEvidence::History,
+            );
+            let odds = |table: &Posterior| {
+                let mass = |value| {
+                    table
+                        .weights(foe)
+                        .iter()
+                        .filter(|(s, _)| crate::speed::from_set(s) == Some(value))
+                        .map(|(_, n)| *n)
+                        .sum::<f32>()
+                };
+                assert!(mass(293) > 0. && mass(439) > 0.);
+                mass(293) / mass(439)
+            };
+            let plain = posterior
+                .weights(foe)
+                .iter()
+                .find(|(s, _)| crate::speed::from_set(s) == Some(293))
+                .unwrap()
+                .0;
+            let legacy = sample::likelihood(&ctx, foe, plain, sample::OrderEvidence::LastTurn);
+            assert!((legacy - instant).abs() < 1e-5);
+            assert_eq!(
+                sample::likelihood(&ctx, foe, plain, sample::OrderEvidence::History),
+                1.
+            );
+            let before = odds(&posterior);
+            let posterior = Posterior::guided_history(&ctx, &lines);
+            assert!((odds(&posterior) / before - historical).abs() < 1e-5);
+        }
+    }
+
+    #[test]
+    fn changing_the_sampled_spread_preserves_one_public_paradox_bonus() {
+        for (species, ability, stat, index) in [
+            ("Great Tusk", "Protosynthesis", "atk", 1),
+            ("Iron Moth", "Quark Drive", "spe", 5),
+            ("Iron Crown", "Quark Drive", "spd", 4),
+        ] {
+            let mut channel = ChannelSession::new("gen9ou", SessionOptions::default()).unwrap();
+            channel.set_side(SideId::P1);
+            channel.flush();
+            channel.feed("|start");
+            channel.feed(&format!("|switch|p2a: Rival|{species}|100/100"));
+            channel.feed("|-enditem|p2a: Rival|Booster Energy");
+            channel.feed(&format!(
+                "|-activate|p2a: Rival|ability: {ability}|[fromitem]"
+            ));
+            let effect = ability.to_lowercase().replace(' ', "");
+            channel.feed(&format!("|-start|p2a: Rival|{effect}{stat}"));
+            channel.feed("|turn|1");
+            let ctx = channel.view_ctx();
+            let foe = ctx.active_in(1, 0).unwrap();
+            let set = PokemonSet::new(foe.species().unwrap());
+            let mut unit = crate::damage::Unit::read(foe, ctx.tables);
+            unit.use_spread(&set);
+            let mut expected = unit.stats;
+            expected[index] *= if index == 5 { 1.5 } else { 5325. / 4096. };
+            for _ in 0..2 {
+                unit.use_observed_spread(&set, foe);
+                assert_eq!(unit.stats, expected);
+            }
+        }
+    }
 
     #[test]
     fn independent_strata_cover_every_row_and_repeat_by_seed() {

@@ -165,6 +165,43 @@ pub fn reserve() -> &'static [Vec<(PokemonSet, u32)>] {
     })
 }
 
+// A coverage probe for species with no OU sets at all. The P/S mask
+// approves these precise transformations against the pinned OU validator.
+// These are hypothetical Speed envelopes, not measured item frequencies.
+pub fn fast_reserve() -> &'static [Vec<(PokemonSet, u32)>] {
+    static TABLE: OnceLock<Vec<Vec<(PokemonSet, u32)>>> = OnceLock::new();
+    TABLE.get_or_init(|| {
+        let db = priors();
+        let mut rows = vec![Vec::new(); db.entries.len()];
+        let flags = include_str!("../ou-fast.mask").lines().collect::<Vec<_>>();
+        assert_eq!(db.ids.len(), flags.len());
+        for (&id, mask) in db.ids.iter().zip(flags) {
+            let sets = &db.entries[id.index()].as_ref().unwrap().sets;
+            assert_eq!(sets.len(), mask.len());
+            for ((set, n), code) in sets.iter().zip(mask.bytes()) {
+                let (nature, evs) = match code {
+                    b'0' => continue,
+                    b'P' => (Nature::Jolly, [0, 252, 0, 0, 4, 252]),
+                    b'S' => (Nature::Timid, [0, 0, 0, 252, 4, 252]),
+                    _ => panic!("Invalid alternate spread code"),
+                };
+                let (_, ivs) = set.investment.effective();
+                let alt = set
+                    .clone()
+                    .with_level(100)
+                    .with_nature(nature)
+                    .with_item(pikapro::data::gen9::items::CHOICE_SCARF)
+                    .with_investment(Investment::Evs {
+                        evs: Stats(evs),
+                        ivs,
+                    });
+                rows[id.index()].push((alt, *n));
+            }
+        }
+        rows
+    })
+}
+
 fn decode(format: &str, buf: &[u8]) -> Priors {
     let file: File = serde_json::from_reader(GzDecoder::new(buf)).expect("Invalid set sample");
     assert_eq!(file.format, format);
@@ -323,6 +360,66 @@ impl Evidence {
         sets.iter().filter(move |(s, _)| self.penalty(s) == best)
     }
 
+    /// Add one missing Speed tier without pooling counts from independent
+    /// datasets. A compatible usage draw takes precedence over any fallback.
+    /// Spend at most one of eight typical strata before applying history.
+    pub(crate) fn speed_proposals(&self, reserve_enabled: bool) -> Vec<(&'static PokemonSet, f32)> {
+        let scarf = Some(pikapro::data::gen9::items::CHOICE_SCARF);
+        let mut base: Vec<_> = self
+            .proposals(reserve_enabled)
+            .map(|(set, n)| (set, *n as f32))
+            .collect();
+        if !self.ou
+            || self.level != 100
+            || self.item.is_some_and(|item| Some(item) != scarf)
+            || base
+                .iter()
+                .any(|(s, _)| s.item == scarf && self.penalty(s) == 0)
+        {
+            return base;
+        }
+        let index = self.species.index();
+        let (pool, synthetic) = if let Some(entry) = &ou_usage()[index] {
+            (&entry.sets, false)
+        } else if reserve_enabled && self.bucket().is_none() {
+            (&fast_reserve()[index], true)
+        } else {
+            return base;
+        };
+        let matches = |(s, _): &&(PokemonSet, u32)| self.penalty(s) == 0;
+        let all = pool
+            .iter()
+            .filter(matches)
+            .map(|(_, n)| *n as f32)
+            .sum::<f32>();
+        let extras: Vec<_> = pool
+            .iter()
+            .filter(matches)
+            .filter(|(s, _)| s.item == scarf)
+            .collect();
+        let extra_mass = extras.iter().map(|(_, n)| *n as f32).sum::<f32>();
+        if extra_mass == 0. {
+            return base;
+        }
+        // Never let relaxed or contradictory proposals outvote exact facts.
+        if base.first().is_some_and(|(s, _)| self.penalty(s) != 0) {
+            base.clear();
+        }
+        let total = base.iter().map(|(_, n)| *n).sum::<f32>();
+        let share = if synthetic {
+            0.125
+        } else {
+            (extra_mass / all).min(0.125)
+        };
+        let scale = if total == 0. {
+            1.
+        } else {
+            total * share / ((1. - share) * extra_mass)
+        };
+        base.extend(extras.into_iter().map(|(s, n)| (s, *n as f32 * scale)));
+        base
+    }
+
     pub fn mode(&self) -> Option<&'static PokemonSet> {
         self.candidates().next().map(|(set, _)| set)
     }
@@ -417,6 +514,69 @@ mod tests {
             seen.mode().unwrap(),
             &seen.proposals(true).next().unwrap().0
         ));
+    }
+
+    #[test]
+    fn unsupported_species_have_a_bounded_legal_speed_tail() {
+        use pikapro::data::gen9::items::{CHOICE_SCARF, LEFTOVERS};
+        let mut proof = Evidence {
+            species: DEX.species_by_name("Florges").unwrap(),
+            ou: true,
+            level: 100,
+            ..Default::default()
+        };
+        assert!(proof.speed_proposals(false).is_empty());
+        let variants = proof.speed_proposals(true);
+        let total = variants.iter().map(|(_, n)| n).sum::<f32>();
+        let fast = variants
+            .iter()
+            .filter(|(s, _)| s.item == Some(CHOICE_SCARF))
+            .map(|(s, n)| {
+                assert!(crate::speed::from_set(s).unwrap() > 383);
+                *n
+            })
+            .sum::<f32>();
+        assert!((fast / total - 0.125).abs() < 1e-5);
+        for item in [LEFTOVERS, CHOICE_SCARF] {
+            proof.item = Some(item);
+            let exact = proof.speed_proposals(true);
+            assert!(!exact.is_empty() && exact.iter().all(|(s, _)| s.item == Some(item)));
+        }
+        proof.moves[0] = DEX.move_by_name("Splash");
+        assert!(proof.speed_proposals(true).is_empty());
+        proof.ou = false;
+        assert_eq!(
+            proof.speed_proposals(true).len(),
+            proof.candidates().count()
+        );
+    }
+
+    #[test]
+    fn usage_tails_only_fill_missing_scarf_support() {
+        let mut filled = 0;
+        for &species in &ou_priors().ids {
+            let e = Evidence {
+                species,
+                ou: true,
+                level: 100,
+                ..Default::default()
+            };
+            let old = e.proposals(true).count();
+            let variants = e.speed_proposals(true);
+            if variants.len() > old {
+                let scarf = Some(pikapro::data::gen9::items::CHOICE_SCARF);
+                assert!(variants[..old].iter().all(|(s, _)| s.item != scarf));
+                assert!(
+                    variants[old..]
+                        .iter()
+                        .all(|(s, _)| s.item == scarf && e.penalty(s) == 0)
+                );
+                let total = variants.iter().map(|(_, n)| n).sum::<f32>();
+                assert!(variants[old..].iter().map(|(_, n)| n).sum::<f32>() / total <= 0.125001);
+                filled += 1;
+            }
+        }
+        assert!(filled > 0);
     }
 
     #[test]

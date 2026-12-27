@@ -1,0 +1,11 @@
+--- a/engine/src/search.rs
++++ b/engine/src/search.rs
+@@ -502,7 +502,7 @@
+             &mut nodes[0],
+             &reply_names(b, legal[1]),
+             reads,
+-            opt.uncertainty,
++            false,
+         );
+     }
+     let mut evidence = opt
