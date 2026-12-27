@@ -157,10 +157,10 @@
     for (const [value, text] of [['eco', 'Eco · 120 ms'], ['balanced', 'Balanced · 750 ms'], ['maximum', 'Maximum · 3 s']]) {
       element(strength, 'option', text).value = value;
     }
-    strength.value = session.strength || 'maximum';
+    strength.value = 'maximum';
     strength.hidden = session.mode === 'Tactical';
     const queue = element(body, 'details', '', 'queue');
-    const queueTitle = element(queue, 'summary', 'Auto queue next · Off');
+    const queueTitle = element(queue, 'summary', 'Auto queue · Off');
     const target = element(queue, 'p', 'Checking Showdown Home…');
     target.setAttribute('aria-live', 'polite');
     const consent = element(queue, 'p', 'I confirm this bot account is registered and authorized to queue in this format.');
@@ -183,15 +183,22 @@
     });
     join.hidden = join.disabled = true;
     let offered, armed, linkedPlay = false, includePlay = true;
-    const confirm = button(queue, 'queue', 'Confirm & queue once', () => {
+    const confirm = button(queue, 'queue', 'Enable Auto queue', () => {
       if (armed) {
-        if (linkedPlay) return halt('Auto queue and Autoplay cancelled.');
+        if (pending) {
+          halt('Auto queue off. Check Showdown Home for any active search.', false);
+          void ask('cancel-queue').then(result => {
+            if (paused && pending && result.cancelRequested) clear('Auto queue off. Cancel requested on Showdown Home.');
+          }).catch(() => {});
+          return;
+        }
+        if (linkedPlay) return halt('Auto queue and Autoplay off.');
         allowNext = false;
         armed = undefined;
       } else {
-        if (!offered || !queue.open || state === 'manual' || busy && mode !== 'auto' ||
+        if (pending || !offered || !queue.open || state === 'manual' || busy && mode !== 'auto' ||
             !document.hasFocus() || document.hidden) return;
-        armed = offered;
+        armed = { ...offered };
         // Arming an already playing seat must never toggle or restart it.
         allowNext = includePlay && startToo.checked && startToo.isConnected;
         linkedPlay = mode !== 'auto' && allowNext;
@@ -202,21 +209,18 @@
     });
     const matches = next => armed && next && ['format', 'key', 'label'].every(k => armed[k] === next[k]);
     function renderQueue() {
-      queueTitle.textContent = 'Auto queue next · ' + (armed ? armed.format + ' · On' : 'Off');
-      const text = offered ? offered.format + ' · ' + offered.label + (armed ?
-        ' · One search after this battle. Cancel on Home once started.' : ' · Uses Showdown Home after this battle.') :
+      queueTitle.textContent = 'Auto queue · ' + (armed ? armed.format + ' · On' : 'Off');
+      const text = offered ? offered.format + ' · ' + offered.label +
+        ' · Search after every battle until turned off.' : pending ? 'Auto queue off.' :
         'Select an available format and team on Showdown Home before connecting. Finish any other searches or games.';
       if (target.textContent !== text) target.textContent = text;
       consent.hidden = !offered || !!armed;
-      confirm.textContent = linkedPlay ? 'Cancel queue & Autoplay' :
-        armed ? 'Cancel auto queue' : 'Confirm & queue once';
+      confirm.textContent = linkedPlay ? 'Turn off queue & Autoplay' :
+        armed ? 'Turn off Auto queue' : 'Enable Auto queue';
     }
     function confirmQueue(next) {
-      if (closed || !matches(next) || !host.isConnected || document.hidden || !document.hasFocus()) return false;
-      armed = offered = undefined;
-      confirm.disabled = true;
-      queueTitle.textContent = 'Opening Showdown Home…';
-      target.textContent = 'Use Showdown’s Cancel button to stop a search that has started.';
+      if (closed || pending || !matches(next) || !host.isConnected || document.hidden || !document.hasFocus()) return false;
+      waitOnHome(next.format);
       return true;
     }
     renderQueue();
@@ -258,9 +262,14 @@
       return answer;
     };
     function sync() {
+      auto.setAttribute('aria-pressed', String(mode === 'auto'));
       if (pending) {
+        confirm.disabled = !armed;
         pause.disabled = paused;
-        if (paused) status.textContent = 'Paused';
+        if (paused) {
+          status.textContent = 'Paused';
+          turn.textContent = 'Auto queue off';
+        }
         return;
       }
       const msg = busy ? 'Thinking…' : paused ? 'Paused' : mode === 'auto' ? 'Autoplay' :
@@ -270,10 +279,9 @@
       title.textContent = body.hidden ? msg + (armed ? ' · Queue on' : '') : 'Battle Studio';
       suggest.disabled = once.disabled = !ready() || mode === 'auto';
       auto.disabled = (busy && mode !== 'auto') || state === 'manual';
-      auto.setAttribute('aria-pressed', String(mode === 'auto'));
       if (queue.open && offered && !armed) {
-        playLabel.textContent = mode === 'auto' ? 'Autoplay the matched next battle too' :
-          'Start Autoplay too · This battle and the matched next game';
+        playLabel.textContent = mode === 'auto' ? 'Keep Autoplay on for every matched battle' :
+          'Start Autoplay too · This and following battles';
         if (!withPlay.isConnected) queue.insertBefore(withPlay, confirm);
       } else withPlay.remove();
       confirm.disabled = !offered || state === 'manual' || !armed && busy && mode !== 'auto';
@@ -423,6 +431,11 @@
           { rqid: id, strength: strength.value });
         if (closed || version !== current) return;
         busy = false;
+        if (result.ended) {
+          state = 'waiting';
+          clear('Checking the battle result…');
+          return sync();
+        }
         if (result.rqid !== id || result.state !== 'ready' || !result.label) {
           halt('The decision changed. Review the new turn.');
           return;
@@ -445,20 +458,20 @@
     function waitOnHome(format) {
       pending = format;
       playNext = allowNext && mode === 'auto';
-      mode = '';
-      linkedPlay = false;
+      if (!playNext) mode = '';
       paused = false;
       state = 'waiting';
-      controls.hidden = settings.hidden = queue.hidden = true;
+      controls.hidden = settings.hidden = true;
       join.hidden = false;
       join.disabled = true;
       title.textContent = 'Battle Studio';
       meta.firstChild.textContent = format;
       meta.firstChild.removeAttribute('title');
       engine.textContent = 'Battle finished';
-      turn.textContent = 'Auto queue next';
+      turn.textContent = playNext ? 'Autoplay on' : 'Queue only';
+      status.dataset.busy = 'false';
       status.textContent = 'Search requested';
-      clear('Use Cancel on Showdown Home to stop matchmaking. Pause stops the next connection.');
+      clear('Turn off Auto queue to stop searching. Check Showdown Home if a match has already started.');
       sync();
     }
     function updateQueue(seen) {
@@ -480,10 +493,12 @@
     async function watch() {
       if (reading || closed || busy || document.hidden) return;
       if (!host.isConnected) return close(true);
+      if (pending && paused) return;
       const current = version;
       reading = true;
       try {
         if (pending) {
+          join.disabled = true;
           const seen = await ask('queue-status');
           if (!closed && version === current) updateQueue(seen);
           return;
@@ -491,7 +506,12 @@
         const inspectQueue = queue.open || !!armed;
         const seen = await ask('status', { inspectQueue });
         if (closed || version !== current) return;
-        if (seen.queued) return waitOnHome(seen.queued);
+        if (seen.queued) return;
+        if (seen.settling) {
+          state = 'waiting';
+          clear('Battle finished. Waiting for Showdown Home to update…');
+          return sync();
+        }
         if (seen.inactive) {
           if (!paused || armed) halt('Paused after switching tabs.');
           return;
@@ -542,7 +562,7 @@
     });
     on(always, 'change', e => {
       if (!e.isTrusted) return;
-      linkedPlay = false;
+      linkedPlay = allowNext = false;
       renderQueue();
       mode = '';
       paused = false;
@@ -568,16 +588,38 @@
       autoplay: () => allowNext && mode === 'auto',
       next(msg) {
         if (!pending || !host.isConnected || document.hidden || !document.hasFocus() ||
-            (msg.autoplay && (!playNext || paused))) return false;
-        mount({ ...msg, strength: strength.value, nextSeat: true });
+            (armed && !matches(msg.queue)) || (msg.autoplay && (!armed || !playNext || paused))) return false;
+        // Keep the user's panel, position, disclosure and budget. Everything
+        // that describes a decision belongs to exactly one player seat.
+        version++;
+        Object.assign(session, msg);
+        pending = nextSeat = undefined;
+        playNext = busy = paused = false;
+        mode = msg.autoplay ? 'auto' : '';
+        linkedPlay = allowNext = msg.autoplay;
+        state = '';
+        rqid = 0;
+        submitted = advised = -1;
+        always.checked = false;
+        controls.hidden = settings.hidden = false;
+        strength.hidden = session.mode === 'Tactical';
+        join.hidden = join.disabled = true;
+        meta.firstChild.textContent = session.name + ' · ' + session.seat.toUpperCase();
+        meta.firstChild.title = session.room;
+        engine.textContent = session.mode + (session.tested ? '' : ' · experimental');
+        engine.title = 'Running on this Mac · Showdown ' + session.revision.slice(0, 10);
+        turn.textContent = 'Reading turn…';
+        clear(msg.autoplay ? 'Checking the opening request…' : 'Choose Suggest for analysis. No moves will be played.');
+        renderQueue();
+        sync();
+        fit();
+        // The worker installs the fresh binding after our acknowledgment.
+        // Let the existing poller read the first request.
         return true;
       },
     };
-    if (session.nextSeat && session.autoplay) mode = 'auto';
     sync();
-    // On a seat change the worker installs the new binding after our
-    // acknowledgment. The existing poller picks up its first request.
-    if (!session.nextSeat) queueMicrotask(() => { if (!closed) void watch(); });
+    queueMicrotask(() => { if (!closed) void watch(); });
   }
 
   api.runtime.onMessage.addListener((msg, sender, respond) => {

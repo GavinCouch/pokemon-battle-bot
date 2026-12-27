@@ -3,7 +3,7 @@
 > [!WARNING]
 > **Unauthorized online automation can get your account banned.** Follow [Showdown’s bot policy](https://www.smogon.com/forums/threads/initial-policy-on-bots.3789528/), register your bot as required and respect opponent consent. Never use AI help in tournaments or other prohibited matches. The extension does not check your registration. You are responsible for permission before using suggestions or automated play.
 
-Connect the extension to your existing [Pokémon Showdown](https://play.pokemonshowdown.com/) battle. The browser launches the local AI when needed. The [website guide](website.md) explains the controls, privacy and offline testing. **Auto queue next** starts off. Open it to confirm the format and team selected on Showdown Home. Autoplay is preselected when you enable the queue. Uncheck the option to queue without starting Autoplay. Queue only with an authorized, registered bot account. Local practice has no online matchmaking.
+Connect the extension to your existing [Pokémon Showdown](https://play.pokemonshowdown.com/) battle. The browser launches the local AI when needed. The [website guide](website.md) explains the controls, privacy and offline testing. **Auto queue** starts off. Review the format and team on Showdown Home and enable it only for an authorized, registered bot account. Autoplay is preselected. Keep the selected tab focused and the same panel will follow each verified game until you turn it off. [See the queue controls and safety checks](website.md#auto-queue). Local practice has no online matchmaking.
 
 ## Install or update from a trusted local build
 

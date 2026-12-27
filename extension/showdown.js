@@ -41,16 +41,35 @@ function showdownPage(operation = {}) {
             window.Config?.server?.id !== 'showdown' || ui.isDisconnected || ui.socket?.readyState !== 1)) return fail;
       if (search.games !== null && (!search.games || typeof search.games !== 'object' || Array.isArray(search.games))) return fail;
       const ids = Object.keys(search.games || {});
-      if (now === home) {
-        if (ids.some(key => key !== old)) return fail;
-        if (!search.searching.length) return {queueState: 'waiting'};
-        return search.searching.length === 1 && search.searching[0] === format ?
-          {queueState: 'searching'} : fail;
+      if (operation.follow.cancel) {
+        // An explicit panel click may cancel only the same single search
+        // on Home. Never send an account-wide command or retry a click.
+        if (now !== home || ids.length || search.searching.length > 1 ||
+            search.searching.length && search.searching[0] !== format) return fail;
+        const buttons = document.querySelectorAll(current ?
+          '#room- form.menugroup button[data-cmd="/cancelsearch"]' :
+          '#room- form.battleform[data-search="1"] button[name=cancelSearch]');
+        const button = buttons[0];
+        if (buttons.length !== 1 || button.disabled || !button.getClientRects().length ||
+            button.form?.querySelector('button[name=format]')?.value !== format ||
+            (current ? home.searchingFormat?.() !== format : !home.searchDelay)) return fail;
+        button.click();
+        return { cancelRequested: true };
       }
-      if (!match || match[2] !== format || match[1] === old || now?.id !== path ||
-          ids.length !== 1 || ids[0] !== path || search.searching.length ||
-          !now.battle || now.tournament || now.battle.tournament ||
-          now.battle.stepQueue.some(line => /^\|rated\|.+/.test(line))) return fail;
+      if (search.searching.length) {
+        return now === home && !ids.length && search.searching.length === 1 && search.searching[0] === format ?
+          { queueState: 'searching' } : fail;
+      }
+      // A match can clear the search before Home lists the new game,
+      // then populate the room and opening request in separate updates.
+      if (!ids.length && now === home) return { queueState: 'waiting' };
+      const candidate = /^(battle-([a-z0-9]{1,64})-\d{1,16})(?:-[a-z0-9]+)?$/.exec(ids[0]);
+      if (ids.length !== 1 || !candidate || candidate[2] !== format || candidate[1] === old) return fail;
+      const loading = { queueState: 'waiting', room: candidate[1] };
+      if (now === home) return loading;
+      if (!match || now?.id !== path || ids[0] !== path || now.tournament || now.battle?.tournament) return fail;
+      if (!now.battle || !now.request?.side || !Array.isArray(now.battle.stepQueue)) return loading;
+      if (now.battle.stepQueue.some(line => /^\|rated\|.+/.test(line))) return fail;
       queuedLadder = now.battle.stepQueue.includes('|rated|') &&
         typeof search.games[path] === 'string' && search.games[path].endsWith('*');
     }
@@ -167,6 +186,12 @@ function showdownPage(operation = {}) {
       if (track.client !== client || !(operation.inspectQueue || operation.queueFor)) return finished;
       const menu = searchForm();
       if (!menu) return finished;
+      // Classic may still be removing the old room from the game list.
+      // Wait before clicking so this update cannot cancel the new search.
+      const home = app.rooms[''];
+      if ((modern ? home.search : home).games?.[path] !== undefined) {
+        return { ...finished, queuePending: true, queue: menu.selection };
+      }
       if (!operation.queueFor) return { ...finished, queue: menu.selection };
       const matches = selection => ['format', 'key', 'label'].every(k => selection[k] === operation.queueFor[k]);
       if (!matches(menu.selection)) return finished;
@@ -213,11 +238,18 @@ function showdownPage(operation = {}) {
       // The server increments rqid for each side. The two opening
       // requests may be numbered 2 and 3. Also check the actual phase.
       const opening = req.teamPreview ? turn === 0 : turn === 1 && !!req.active;
-      if (client !== operation.follow.client || four || partial || waiting || !opening ||
-          req.forceSwitch || req.update || rqid > 3 || log.some(line => /^\|(?:move|drag|faint)\|/.test(line))) {
+      if (client !== operation.follow.client || four || partial || waiting || req.forceSwitch ||
+          req.update || rqid > 3 || log.some(line => /^\|(?:move|drag|faint)\|/.test(line))) {
         return { queueState: 'paused' };
       }
-      return { ...status, queueState: 'ready', queuedLadder };
+      // A private request can precede both the public log and the
+      // controls. Do not treat a loading ladder game as an instant match.
+      const announced = req.teamPreview ? log.some(line => /^\|teampreview(?:\||$)/.test(line)) : log.includes('|turn|1');
+      if (turn <= 1 && (!announced || state === 'animating' || turn === 0 && !req.teamPreview && req.active)) {
+        return { queueState: 'waiting', room: identity.room };
+      }
+      if (!opening) return { queueState: 'paused' };
+      return { ...status, queueState: 'ready', queuedLadder, queue: searchForm()?.selection };
     }
     if (operation.inspectQueue) status.queue = searchForm()?.selection;
     if (state !== 'ready' || operation.brief) return status;

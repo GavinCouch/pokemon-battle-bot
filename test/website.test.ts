@@ -381,6 +381,20 @@ test('only a confirmed terminal player result can hand off an unchanged, availab
   assert.deepEqual(x.order, []);
 });
 
+test('a finished game must clear from Home before its search is submitted', () => {
+  const x = queueFixture();
+  x.finish();
+  x.home.games = { [x.room.id]: 'p1 vs p2*' };
+  const probe = x.client({ finishFor: x.operation.finishFor, inspectQueue: true });
+  assert(probe.queuePending && probe.queue);
+  assert(!JSON.stringify(probe).includes('privatepw'));
+  assert(!x.client(x.operation).requested);
+  assert.deepEqual(x.sent, []);
+  x.home.games = null;
+  assert(x.client(x.operation).requested);
+  assert.deepEqual(x.sent, ['gen9ou']);
+});
+
 test('ambiguous results, stale selection, another game, in-flight search and lost control all block queue', () => {
   const changes: Array<(x: ReturnType<typeof queueFixture>) => void> = [
     x => { x.room.battle.stepQueue.push('|tie|'); },
@@ -413,7 +427,7 @@ test('ambiguous results, stale selection, another game, in-flight search and los
   }
 });
 
-test('queue requires a fresh isolated-panel opt-in, survives disabled history and never retries', async () => {
+test('each result needs panel authorization and permits only one search with history disabled', async () => {
   for (const control of ['off', 'decline', 'pause', 'stop', 'changed', 'confirm']) {
     const x = queueFixture();
     const url = x.location.origin + x.location.pathname;
@@ -445,5 +459,165 @@ test('queue requires a fresh isolated-panel opt-in, survives disabled history an
     assert.equal(prompts, control === 'off' ? 0 : 1);
     assert.deepEqual(x.sent, control === 'confirm' ? ['gen9ou'] : []);
     assert.deepEqual(x.order, []);
+  }
+});
+
+// Exercise the actual extension worker through its public panel messages.
+// Advance a private clock between observations, never sleep or submit a move.
+function queueWorker(changeDuringOpen = false) {
+  let now = 1_000_000;
+  const format = 'gen9ou';
+  const queue = { format, key: 't4', label: 'Local team' };
+  const room = (n: number) => 'battle-' + format + '-' + n;
+  const origin = 'https://play.pokemonshowdown.com/';
+  const tab = { id: 7, active: true, incognito: true, url: origin + room(1) };
+  const sender = { tab, frameId: 0, documentId: 'doc', url: tab.url };
+  const initial = { ...tab, room: room(1), seat: 'p1', format, gameType: 'singles', client: 'Current',
+    documentId: sender.documentId, documentStart: 100, site: true, binding: 'panel-1', key: 'engine-1', epoch: 0 };
+  let page: any, searches = 0;
+  const opened: string[] = [], closed: string[] = [], handed: string[] = [];
+  const adapter = ({ args: [op] }: any) => {
+    assert.equal(op.documentStart, initial.documentStart);
+    if (op.queueFor) {
+      assert.deepEqual({ ...op.queueFor }, queue);
+      searches++;
+      tab.url = origin;
+      return { ...page, requested: true };
+    }
+    return page;
+  };
+  const api = { tabs: { query: async () => [{ ...tab }], get: async () => ({ ...tab }) }, scripting: {
+    executeScript: async (call: any) => [{ ...sender, result: adapter(call) }],
+  } };
+  const worker = runInNewContext(readFileSync('extension/site-worker.js', 'utf8') +
+    '\n({ siteMessage, current: () => selected })', {
+    api, URL, selected: initial, showdownPage: adapter, Date: { now: () => now },
+    crypto: { randomUUID: () => 'panel-' + (opened.length + 1) },
+    async rpc(msg: any) {
+      if (msg.op === 'site-close') { closed.push(msg.key); return {}; }
+      assert.equal(msg.op, 'site-open');
+      assert.deepEqual(Object.keys(msg.seat).sort(), ['format', 'gameType', 'room', 'seat']);
+      opened.push(msg.seat.room);
+      if (changeDuringOpen) page = { ...page, queue: { ...queue, key: 't5' } };
+      return { key: 'engine-' + (opened.length + 1), mode: 'Search', name: format, tested: true, revision: 'local' };
+    },
+    async tell(id: number, msg: any) {
+      assert.equal(id, tab.id);
+      assert.equal(msg.binding, 'panel-' + (handed.length + 1));
+      if (msg.op === 'site-confirm-queue') return { ok: true, autoplay: true };
+      assert.equal(msg.op, 'site-next');
+      assert.equal(msg.next.autoplay, true);
+      assert.deepEqual({ ...msg.next.queue }, queue);
+      handed.push(msg.next.binding);
+      return { ok: true };
+    },
+  });
+  const send = (op: string, data = {}) =>
+    worker.siteMessage({ op, binding: worker.current().binding, ...data }, sender);
+  const finish = async (settle = false) => {
+    page = { ended: true, error: 'Finished', outcome: { turns: 5, result: 'win' }, queue };
+    if (settle) {
+      page.queuePending = true;
+      assert((await send('status', { inspectQueue: true })).settling);
+      assert.equal(searches, 0);
+      assert.deepEqual(closed, []);
+      delete page.queuePending;
+    }
+    assert.equal((await send('status', { inspectQueue: true })).queued, format);
+  };
+  const poll = (queueState: string, ms: number, extra = {}) => {
+    now += ms;
+    page = { queueState, ...extra };
+    return send('queue-status');
+  };
+  const next = (n: number, ms = 100, selection = queue) => {
+    tab.url = origin + room(n);
+    return poll('ready', ms, { client: initial.client, gameType: 'singles', format, room: room(n),
+      seat: n % 2 ? 'p1' : 'p2', turn: 0, rqid: n % 2 ? 2 : 3, state: 'ready', queue: selection, queuedLadder: true });
+  };
+  return { finish, send, poll, next, room, queue, opened, closed, handed, current: worker.current, searches: () => searches };
+}
+
+test('continuous search renews its evidence and each automatic handoff uses a fresh binding', async () => {
+  const x = queueWorker();
+  for (const n of [2, 3]) {
+    await x.finish(n === 2);
+    assert(!x.current().follow.ack);
+    // A slow search can exceed five minutes without losing its connection.
+    for (let i = 0; i < 600; i++) assert.equal((await x.poll('searching', 550)).queueState, 'searching');
+    assert(x.current().follow.ack);
+    await x.poll('waiting', 500);
+    await x.poll('waiting', n === 2 ? 500 : 7400, { room: x.room(n) });
+    assert((await x.next(n)).joined);
+    assert.equal(x.current().key, 'engine-' + n);
+    assert.equal(x.current().room, x.room(n));
+    assert.equal(x.current().submitted, undefined);
+    await assert.rejects(x.send('status', { binding: 'panel-' + (n - 1) }), /Select this tab again/);
+  }
+  assert.equal(x.searches(), 2);
+  assert.deepEqual(x.opened, [x.room(2), x.room(3)]);
+  assert.deepEqual(x.closed, ['engine-1', 'engine-2']);
+  assert.deepEqual(x.handed, ['panel-2', 'panel-3']);
+
+  // Even an apparently fresh opening in an earlier room is not a new game.
+  await x.finish();
+  await x.poll('searching', 3000);
+  assert.equal((await x.next(1)).queueState, 'paused');
+  assert.deepEqual(x.opened, [x.room(2), x.room(3)]);
+});
+
+test('a team change during native startup closes the new seat without handing it control', async () => {
+  const x = queueWorker(true);
+  await x.finish();
+  await x.poll('searching', 3000);
+  assert.equal((await x.next(2)).queueState, 'paused');
+  assert.deepEqual(x.opened, [x.room(2)]);
+  assert.deepEqual(x.closed, ['engine-1', 'engine-2']);
+  assert.deepEqual(x.handed, []);
+});
+
+test('a stale search, a different room or a changed Home team cannot inherit automatic play', async () => {
+  for (const reason of ['late acknowledgment', 'expired gap', 'late arrival', 'room', 'key', 'label']) {
+    const x = queueWorker();
+    await x.finish();
+    await x.poll('searching', reason === 'late acknowledgment' ? 30_001 : 3000);
+    if (reason === 'expired gap') {
+      await x.poll('waiting', 500);
+      await x.poll('waiting', 5000);
+      await x.poll('waiting', 3100);
+    }
+    if (reason === 'late arrival') await x.poll('waiting', 500);
+    if (reason === 'room') await x.poll('waiting', 500, { room: x.room(8) });
+    const changed = reason === 'key' || reason === 'label' ? { ...x.queue, [reason]: 'other' } : x.queue;
+    assert(!(await x.next(2, reason === 'late arrival' ? 8001 : 100, changed)).joined, reason);
+    assert.deepEqual(x.opened, [], reason);
+    assert.deepEqual(x.handed, [], reason);
+    assert.equal(x.current().follow.auto, false, reason);
+  }
+});
+
+test('a forfeit during a decision defers the verified result to status without sending the old order', async () => {
+  for (const op of ['play', 'suggest']) {
+    const x = queueFixture();
+    const url = x.location.origin + x.location.pathname;
+    const sender = { url, frameId: 0, documentId: 'doc', tab: { active: true, id: 3, url } };
+    const selected = { ...sender.tab, ...x.client({ brief: true }), site: true, binding: 'panel', epoch: 0 };
+    const api = { tabs: { get: async () => sender.tab }, scripting: {
+      executeScript: async ({ args }: any) => [{ ...sender, result: x.client(args[0]) }],
+    } };
+    const call = runInNewContext(readFileSync('extension/site-worker.js', 'utf8') + '\nsiteMessage', {
+      api, URL, selected, showdownPage: x.client, tell: () => ({ ok: true, autoplay: true }),
+      rpc(msg: any) {
+        if (msg.op === 'site-think') x.finish();
+        return { rqid: selected.rqid, action: 'move 1' };
+      },
+    });
+    const message = { op, binding: selected.binding, rqid: selected.rqid };
+    assert((await call(message, sender)).ended);
+    assert((await call(message, sender)).ended);
+    assert.deepEqual(x.order, []);
+    assert.deepEqual(x.sent, []);
+    assert.equal((await call({ ...message, op: 'status', inspectQueue: true }, sender)).queued, 'gen9ou');
+    assert.deepEqual(x.sent, ['gen9ou']);
   }
 });

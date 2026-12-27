@@ -9,7 +9,9 @@
 
 Use **Suggest** for advice or **Suggest each turn** to keep it current without submitting anything. **Play one turn** submits the current decision and pauses. **Autoplay** starts off on an ordinary connection and stays in your selected tab. Press **Escape** or **Pause** to take over. **Stop** releases the connection. [See how the extension handles your battle](docs/website.md).
 
-**Maximum** is now the default for timed search. Choose Balanced or Eco to use less time and CPU. **Auto queue next** starts off. Review the format and team selected on Showdown Home in the battle panel. The Autoplay checkbox starts checked when you arm the queue. Uncheck it to queue without starting Autoplay. Confirm only for a registered bot account authorized to queue in that format. After a verified result the extension requests one search and keeps the panel open. When [the new seat checks pass](docs/website.md#auto-queue-next), Autoplay can continue into that game. For an ambiguous pairing, check the new seat and connect from the panel. Cancel a started search on Home.
+**Maximum** is the default for timed search. Choose Balanced or Eco to use less time and CPU.
+
+**[Auto queue](docs/website.md#auto-queue)** starts off. For an authorized, registered bot account, check the format and team selected on Showdown Home and choose **Enable Auto queue** in the battle panel. Autoplay is preselected. The same panel stays open as Battle Studio searches after each verified result and plays each verified new battle. Use **Turn off queue & Autoplay** to stop both. Keep the selected tab focused. Ambiguous pairings need your confirmation.
 
 Before a battle, [review a Gen 9 OU team](docs/mac.md#review-a-gen-9-ou-team) from the extension. Paste a Showdown export to check legality, coverage, entry damage and Speed. Change the Tera user to see how the matchup changes.
 
