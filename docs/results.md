@@ -1,6 +1,6 @@
 # Compare local battle results
 
-[High-rated OU replay study](ou-expert.md) separates held-out prediction from playing strength. It includes the selection filters, five training comparisons, paired battle outcomes and simulator checks. The experimental forecast stays off in the companion. The [Encore correction](ou-expert.md#correction-to-the-replay-labels) removed 182 ambiguous training and validation labels. The historical test remains closed.
+[High-rated OU replay study](ou-expert.md) separates held-out prediction from playing strength. It includes the selection filters, five training comparisons, paired battle outcomes and simulator checks. Across [21 additional fits](ou-expert.md#how-much-should-we-filter-by-rating), game-weighted validation loss rose from 1.996 to 2.753 when the minimum rating for both players increased from 1800 to 1900. The experimental forecast stays off in the companion. The [Encore correction](ou-expert.md#correction-to-the-replay-labels) removed 182 ambiguous training and validation labels. The historical test remains closed.
 
 [December 27 OU qualification](ou-guided-field.md) records two positive direct comparisons on a newer simulator, separate opponent regressions, clock exceptions and the selected-tab checks. The two direct scores were 55.00% and 53.95%.
 

@@ -8,7 +8,38 @@ A faster Encore can change a move after both players have committed. A spectator
 
 Reprocessing the training and validation folds removed 166 and 16 decisions respectively. All remaining labels and public features matched the first extraction. The same model configuration trained on 78,769 corrected decisions. On 8,448 corrected validation decisions in 144 games, the original checkpoint scored 1.93480 nats of joint loss and the new one scored 1.93652. The paired difference was +0.00172 [−0.01100, +0.01472] over 10,000 game resamples. This is a data correction with no demonstrated gain in accuracy. We did not reopen the human test set or change the default player.
 
-The tables and battle results below preserve the [initial study at commit 03c1372](https://github.com/GavinCouch/pokemon-battle-bot/tree/03c1372862dbbee594034fed8ae9f744203b71a1). Its labels can include moves forced by a faster Encore. Use that revision for the original figures. Before making a new prediction claim, reserve a fresh player-, team- and time-disjoint evaluation.
+The original filtering, prediction and battle results below preserve the [initial study at commit 03c1372](https://github.com/GavinCouch/pokemon-battle-bot/tree/03c1372862dbbee594034fed8ae9f744203b71a1). Its labels can include moves forced by a faster Encore. Use that revision for the original figures. Before making a new prediction claim, reserve a fresh player-, team- and time-disjoint evaluation.
+
+## How much should we filter by rating?
+
+Use the full set of qualifying 1800+ games for this opponent forecast. In 21 new fits with the corrected Encore labels, raising the floor to 1900 for both players increased prediction error even on the 1900+ validation subset. Validation had only 12 such games. Only 13 training games had both pregame ratings at least 2000, too few to isolate that cohort reliably.
+
+We used the same model and optimizer schedule for each filter. Three fixed initializations each received 1,600 batches of 768 decisions. The training examples came from distinct public positions in the original training fold, with repeated exposure during optimization. The player, lineup and time exclusions stayed fixed. No final test positions entered this experiment.
+
+The table reports joint negative log likelihood in nats. Lower is better. Each of 144 validation games has equal weight. We averaged over initializations before resampling the games 10,000 times. The intervals describe development comparisons. They do not cover every source of training variability or adjust for multiple comparisons.
+
+| Training filter | Games per fit | Decisions available | Validation loss | Change vs full cohort, paired 95% interval |
+| --- | ---: | ---: | ---: | ---: |
+| Both players 1800+ | 1,415 | 78,769 | 1.9955 | Reference |
+| Six knockouts on the losing side | 621 | 34,381 | 2.1143 | +0.1188 [0.1021, 0.1360] |
+| Acting player 1900+ | 726 | 28,394 | 2.2391 | +0.2436 [0.2117, 0.2787] |
+| Both players 1900+ | 255 | 14,966 | 2.7526 | +0.7571 [0.6862, 0.8341] |
+| Random 255 qualifying games | 255 | 13,588–14,826 | 2.6732 | +0.6777 [0.6329, 0.7257] |
+| Extra weight for high ratings and complete finishes | 1,415 | 78,769 | 2.0035 | +0.0080 [0.0031, 0.0129] |
+| Last quarter of updates on both-1900+ games | 1,415 | 78,769 | 2.0450 | +0.0495 [0.0413, 0.0577] |
+
+**Overfitting was visible early.** Within the both-1900+ condition, the average training probe loss per decision fell from 1.907 at update 100 to 1.005 at update 1,600. Validation loss per decision rose from 2.269 to 2.604. The full cohort improved from 2.108 to 1.947 over the same updates. These learning curves weight individual decisions, so they differ from the game averages in the table. The random control matches the number of games only. Its sample varies by seed. Neither the sample nor the extra epochs isolate a causal effect of rating.
+
+On the 12 validation games with both players 1900+, loss averaged 1.862 for the broad model and 2.413 for the narrower one. The overall joint Brier score also favored the broad model, 0.751 versus 0.872. Ratings never enter the features. The forecast estimates what players might choose. No playing-strength gain follows from these results.
+
+[Aggregate measurements and settings](ou-replay-controls.json) include the three seeds, learning curves and matched comparisons. To reproduce them, run the commands under [Reproduce offline](#reproduce-offline) through vocabulary generation, then use a fresh output directory.
+
+```sh
+python3 learning/expert_controls.py prepare "$STUDY/data/rows.bin" "$STUDY/development.bin"
+python3 learning/expert_controls.py fit "$STUDY/development.bin" "$STUDY/vocabulary.json" "$STUDY/controls" --device mps
+```
+
+The preparation step checks the original seal, removes the final evaluation fold and renumbers the retained games. Both commands check the exact development stream. The fit checks the vocabulary, rebuilds frequency tables for each permitted cohort and records training and validation losses at six preselected steps. It verifies completed models on resume. Preserve any interrupted individual fit separately. Run the unit tests with `python3 -m unittest discover -s learning -p 'test_expert*.py'`. Accelerator arithmetic may vary between fits.
 
 ## Which games teach the model?
 

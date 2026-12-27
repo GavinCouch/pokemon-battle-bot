@@ -112,3 +112,57 @@ test('every announced imitation rematch keeps the same rival and the same candid
   }
   assert.equal(hashes.size, 1);
 });
+
+test('replay training controls match the corrected folds and keep all three seeds', () => {
+  const report = JSON.parse(readFileSync('docs/ou-replay-controls.json', 'utf8'));
+  const { protocol: p, fits, comparisons } = report;
+  assert.equal(report.leagueCredit, 0);
+  assert.equal(report.split, 'validation');
+  assert.equal(report.testUsed, false);
+  assert.equal(report.source, 'ou-public-rows-v2');
+  assert.deepEqual(report.checkpoints, [100, 200, 400, 800, 1200, 1600]);
+  assert.equal(report.checkpoints.at(-1), p.steps);
+  assert.equal(p.batch, 768);
+  assert.equal(p.training, 78769);
+  assert.equal(p.development, 8448);
+  assert.equal(p.games, study.protocol.cohorts.train.games);
+  assert.equal(p.both1900, 255);
+  assert.equal(p.both2000, 13);
+  assert.equal(p.missing, 0);
+  assert.equal(p.arms.length, 7);
+  assert.equal(new Set(p.seeds).size, 3);
+  assert.deepEqual(Object.keys(fits), p.arms);
+  for (const arm of p.arms) {
+    const fit = fits[arm];
+    assert.equal(fit.games.length, 3);
+    assert.equal(fit.decisions.length, 3);
+    for (const key of ['probePerDecision', 'validationPerDecision']) {
+      assert.equal(fit[key].length, report.checkpoints.length);
+      assert(fit[key].every((n: number) => n > 0 && Number.isFinite(n)));
+    }
+  }
+  assert(fits.broad.decisions.every((n: number) => n === p.training));
+  assert(fits.both.games.every((n: number) => n === p.both1900));
+  assert.deepEqual(fits.random.games, fits.both.games);
+  assert.equal(comparisons.both_broad.both1900.games, 12);
+  assert.equal(comparisons.both_broad.actor2000.games, 8);
+  const equal = (x: number, y: number) => assert(Math.abs(x - y) < 2e-7);
+  const keys = [...p.arms.slice(1).map((s: string) => s + '_broad'), 'both_random'];
+  assert.deepEqual(Object.keys(comparisons), keys);
+  for (const key of keys) {
+    assert.equal(comparisons[key].joint.games, study.protocol.cohorts.validation.games);
+    for (const name of ['joint', 'jointBrier', 'both1900', 'actor2000']) {
+      const q = comparisons[key][name];
+      assert.equal(q.seeds.length, 3);
+      equal(q.current - q.prior, q.change);
+      equal(q.seeds.reduce((a: number, b: number) => a + b, 0) / 3, q.change);
+      assert(q.paired95[0] <= q.change && q.change <= q.paired95[1]);
+      if (key === 'both_random') {
+        equal(q.prior, comparisons.random_broad[name].current);
+        equal(q.current, comparisons.both_broad[name].current);
+      } else {
+        equal(q.prior, comparisons.both_broad[name].prior);
+      }
+    }
+  }
+});
