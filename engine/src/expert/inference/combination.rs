@@ -1,24 +1,43 @@
 //! Empirical pair evidence from other games. An unseen legal move keeps
 //! positive support, including when we have no relevant examples at all.
-use super::{Input, MOVES, SPECIES, SafeTensors, read};
+use super::{Input, MOVES, ROW, SPECIES, SafeTensors, read};
 use std::{collections::BTreeMap, error::Error};
 
-#[derive(Default)]
-pub(super) struct Pairs(BTreeMap<(usize, usize), Vec<(usize, f32)>>);
+#[derive(Clone, Copy)]
+pub(super) enum Key {
+    Move,
+    Teammate,
+}
+
+pub(super) struct Pairs {
+    key: Key,
+    rows: BTreeMap<(usize, usize), Vec<(usize, f32)>>,
+}
 
 impl Pairs {
-    pub(super) fn load(file: &SafeTensors<'_>) -> Result<Self, Box<dyn Error>> {
-        let table = file.tensor("move_pairs")?;
+    pub(super) fn load(file: &SafeTensors<'_>, key: Key) -> Result<Self, Box<dyn Error>> {
+        let name = match key {
+            Key::Move => "move_pairs",
+            Key::Teammate => "move_partners",
+        };
+        let table = file.tensor(name)?;
         let &[n, 4] = table.shape() else {
             return Err("Expected sparse move pairs".into());
         };
         if !(1..=1_000_000).contains(&n) {
             return Err("Unexpected number of move pairs".into());
         }
-        Self::parse(&read(file, "move_pairs", &[n, 4])?)
+        Self::decode(&read(file, name, &[n, 4])?, key)
     }
+    #[cfg(test)]
     fn parse(data: &[f32]) -> Result<Self, Box<dyn Error>> {
-        let mut matrix = Self::default();
+        Self::decode(data, Key::Move)
+    }
+    fn decode(data: &[f32], mode: Key) -> Result<Self, Box<dyn Error>> {
+        let mut matrix = Self {
+            key: mode,
+            rows: BTreeMap::new(),
+        };
         let mut last = (0, 0, 0);
         if data.is_empty() || !data.len().is_multiple_of(4) {
             return Err("Invalid pair table".into());
@@ -29,14 +48,20 @@ impl Pairs {
                 || !d.is_finite()
                 || d.abs() > 4f32.ln()
                 || !(1..SPECIES).contains(&key.0)
-                || !(1..MOVES).contains(&key.1)
+                || match mode {
+                    Key::Move => !(1..MOVES).contains(&key.1) || a == b,
+                    Key::Teammate => !(1..SPECIES).contains(&key.1) || a == s,
+                }
                 || !(1..MOVES).contains(&key.2)
-                || a == b
                 || key <= last
             {
                 return Err("Invalid or repeated move pair".into());
             }
-            matrix.0.entry((key.0, key.1)).or_default().push((key.2, d));
+            matrix
+                .rows
+                .entry((key.0, key.1))
+                .or_default()
+                .push((key.2, d));
             last = key;
         }
         Ok(matrix)
@@ -51,7 +76,7 @@ impl Pairs {
                 count += 1;
             }
         }
-        if !(1..4).contains(&count) {
+        if count >= 4 {
             return;
         }
         let active = x[0] as usize;
@@ -59,8 +84,29 @@ impl Pairs {
         shown.sort_unstable();
         let mut shift = [0.; MOVES];
         let mut found = false;
-        for &a in shown.iter() {
-            if let Some(rows) = self.0.get(&(active, a)) {
+        // The entire teammate preview is public. Never read the opposing
+        // team, subsequent reveals, or a private list of move slots.
+        let mut team = [0usize; 5];
+        let features: &[usize] = match self.key {
+            Key::Move if shown.is_empty() => return,
+            Key::Move => shown,
+            Key::Teammate => {
+                for (j, member) in team.iter_mut().enumerate() {
+                    *member = x[(j + 1) * ROW] as usize;
+                }
+                team.sort_unstable();
+                if team[0] == 0
+                    || team[4] >= SPECIES
+                    || team.contains(&active)
+                    || team.windows(2).any(|w| w[0] == w[1])
+                {
+                    return;
+                }
+                &team
+            }
+        };
+        for &a in features {
+            if let Some(rows) = self.rows.get(&(active, a)) {
                 for &(m, change) in rows {
                     if !shown.contains(&m) {
                         shift[m] += change;
@@ -81,7 +127,7 @@ impl Pairs {
             .fold(f32::NEG_INFINITY, f32::max);
         let (mut before, mut after) = (0f64, 0f64);
         for i in (0..MOVES).filter(unseen) {
-            shift[i] /= count as f32;
+            shift[i] /= features.len() as f32;
             let z = f64::from(raw[i]) - f64::from(max);
             before += z.exp();
             after += (z + f64::from(shift[i])).exp();
@@ -156,5 +202,42 @@ mod tests {
             assert!(Pairs::parse(&row).is_err());
         }
         assert!(Pairs::parse(&[7., 1., 2., 0., 7., 1., 2., 0.]).is_err());
+    }
+
+    #[test]
+    fn teammate_context_uses_only_the_acting_side_and_unique_species() {
+        let effects = Pairs::decode(&[7., 1., 1., 1., 7., 1055., 4., 0.5], Key::Teammate).unwrap();
+        let mut x = [0.; WIDTH];
+        x[0] = 7.;
+        for (i, id) in [1., 2., 3., 4., 1055.].into_iter().enumerate() {
+            x[(i + 1) * ROW] = id;
+        }
+        let adjust = |input: &Input| {
+            let mut v = [-3.; MOVES];
+            effects.apply(input, &mut v);
+            v
+        };
+        let score = adjust(&x);
+        assert!(score[1] > score[4] && score[4] > score[5]);
+        assert!((score[1] - score[4] - 0.1).abs() < 1e-6);
+        x[6 * ROW..].fill(13.);
+        x.swap(ROW, 4 * ROW);
+        assert_eq!(score, adjust(&x));
+        x[1] = 4.;
+        assert_eq!(adjust(&x)[4], -3.);
+        x[1..5].copy_from_slice(&[1., 2., 3., 4.]);
+        assert_eq!(adjust(&x), [-3.; MOVES]);
+        x[1..5].fill(0.);
+        x[ROW] = x[2 * ROW];
+        assert_eq!(adjust(&x), [-3.; MOVES]);
+        for row in [
+            [7., 7., 2., 1.],
+            [7., 2048., 1., 0.],
+            [7., 1., 1024., 0.],
+            [7., 0., 1., 0.],
+            [7., 2., 4., -2.],
+        ] {
+            assert!(Pairs::decode(&row, Key::Teammate).is_err());
+        }
     }
 }

@@ -36,6 +36,7 @@ pub struct Expert {
     tactical: Option<Tactical>,
     mechanics: Option<Mechanics>,
     pairs: Option<combination::Pairs>,
+    partners: Option<combination::Pairs>,
 }
 
 pub struct Forecast {
@@ -65,25 +66,26 @@ impl Expert {
         let f = SafeTensors::deserialize(&bytes)?;
         let tactical = match metadata.get("architecture").map(String::as_str) {
             Some("ou-public-v1") => None,
-            Some("ou-public-v2" | "ou-public-v3" | "ou-public-v4") => Some(Tactical::load(&f)?),
+            Some("ou-public-v2" | "ou-public-v3" | "ou-public-v4" | "ou-public-v5") => {
+                Some(Tactical::load(&f)?)
+            }
             _ => return Err("Expert architecture mismatch".into()),
         };
-        let pairs = metadata
-            .get("architecture")
-            .is_some_and(|s| s == "ou-public-v4");
-        if pairs != f.tensor("move_pairs").is_ok() {
-            return Err("Move pairs require ou-public-v4".into());
+        let version = metadata["architecture"].as_str();
+        let pairs = matches!(version, "ou-public-v4" | "ou-public-v5");
+        let partners = version == "ou-public-v5";
+        if pairs != f.tensor("move_pairs").is_ok() || partners != f.tensor("move_partners").is_ok()
+        {
+            return Err("Unexpected forecast evidence tables".into());
         }
         Ok(Self {
-            pairs: if pairs {
-                Some(combination::Pairs::load(&f)?)
-            } else {
-                None
-            },
-            mechanics: if metadata
-                .get("architecture")
-                .is_some_and(|s| s == "ou-public-v3" || s == "ou-public-v4")
-            {
+            pairs: pairs
+                .then(|| combination::Pairs::load(&f, combination::Key::Move))
+                .transpose()?,
+            partners: partners
+                .then(|| combination::Pairs::load(&f, combination::Key::Teammate))
+                .transpose()?,
+            mechanics: if version == "ou-public-v3" || pairs {
                 Some(Mechanics::load(&f)?)
             } else {
                 None
@@ -168,6 +170,9 @@ impl Expert {
         }
         if let Some(pairs) = &self.pairs {
             pairs.apply(input, &mut out.moves);
+        }
+        if let Some(partners) = &self.partners {
+            partners.apply(input, &mut out.moves);
         }
         let mut q = [0.; 32];
         self.query.apply(&z, &mut q);

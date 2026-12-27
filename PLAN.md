@@ -17,6 +17,8 @@ Keep the 1800+ floor for the current action forecast. [Matched training controls
 
 [Move pairs](docs/ou-expert.md#what-does-a-revealed-move-tell-us) improved a frozen forecast on an independent adjacent rating group. Keep the 54-game evaluation closed. Measure the search effect under equal clocks and on stronger opponents before considering any change to the player.
 
+[Teammate context](docs/ou-expert.md#can-teammates-predict-a-hidden-move) improved the probability estimates on exposed development games. Keep this forecast experimental. Test whether a change to the forecast reaches the simulated replies and improves the final choice. Check the effect of sampling noise separately before spending new human test data.
+
 Prioritize quality at the decision level. Retain only unambiguous labels available from a legal player view. Preserve disagreement between plausible hidden sets, and evaluate alternatives using the same opposing order before sampling new responses. Count games and training decisions separately. Keep team evolution independent from play experiments. Require a fresh test set for the next model selection cycle.
 
 ## December 27 guided search

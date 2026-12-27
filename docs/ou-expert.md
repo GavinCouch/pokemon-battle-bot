@@ -140,6 +140,80 @@ python3 learning/replay_transfer.py "$SHARDS" "$STUDY/dex.json" "$bin/expert_row
 python3 learning/score_replay_transfer.py "$STUDY/adjacent" "$STUDY/pools" "$STUDY/conditional" "$bin/expert_check" "$STUDY/confirmation.json"
 ```
 
+## Can teammates predict a hidden move?
+
+Consider an opponent who has yet to use a move. If the other five Pokémon already supply hazard removal, the active Pokémon might carry coverage instead. The experiment estimates associations like this from training replays. It learns which moves were shown together with each teammate. An unobserved move could still be present.
+
+### How the estimate works
+
+The only training source is the same 1,415 high-rated games. For each acting Pokémon, count each directly observed move once per game and seat. Reject ambiguous species matches and records with more than four moves. There were 14,799 usable records and three exclusions. Repeated six-species rosters share one vote for that species, leaving 8,324 effective observations.
+
+For each teammate, start with the move frequency for the active species. Blend in the observed frequency beside that teammate, giving the starting estimate the weight of 16 observations. Limit the frequency ratio to a range of ¼ to 4. Average the five log ratios and apply that change only among unseen moves. The move-pair model supplies the other probabilities. The model preserves the total probability on unseen moves, the individual probabilities on revealed moves and the switch forecast. With all four moves revealed the correction has no effect.
+
+### Development results
+
+The 144 validation games have already guided experiments. We used the same 8,448 decisions, averaged the three frozen initializations and resampled games together 10,000 times. Each applicable game carries equal weight. Smaller loss and Brier scores are better. The first-move calculation includes 1,512 move decisions before any move was shown by that Pokémon. The adjustment applied to 1,468.
+
+| Measure | Move pairs | With teammates | Change with paired 95% interval |
+| --- | ---: | ---: | ---: |
+| Joint log loss | 1.94790 | 1.94174 | −0.00617 [−0.00818, −0.00413] |
+| Joint Brier score | 0.75016 | 0.74938 | −0.000785 [−0.001145, −0.000434] |
+| First move log loss | 1.80239 | 1.78325 | −0.01914 [−0.02508, −0.01352] |
+| First move top prediction | 44.51% | 44.79% | +0.28 pp [−0.16, +0.72] |
+| Next unseen move top prediction after a reveal | 32.00% | 32.11% | +0.11 pp [−0.26, +0.47] |
+
+The adjustment improved the probabilities assigned to what people played. The intervals for the top prediction include zero. Reversing the effect or using the opposing team as context increased loss. The [aggregate results](ou-partners.json) include half and double weight, full knockouts only, repeated rosters and the negative controls. This experiment never reopened the two previous human tests.
+
+The Rust evaluator matched the Python forecasts within 0.00001 across all three initializations, before and after adding the adjustment. A separate 96-game local check covered 8,263 requests and 7,262 changes to private information outside the acting player's view. None changed the decision.
+
+### Reproduce the teammate comparison
+
+Use the private development file, move-pool fits and exported move pairs from the previous steps. The teammate table is an optional addition to a frozen model. The export verifies every original tensor and stores the parent digest. Keep both directories.
+
+```sh
+python3 learning/partner_move.py "$STUDY/development.bin" "$STUDY/vocabulary.json" "$STUDY/pools" "$STUDY/partners.json"
+python3 learning/export_partners.py "$STUDY/development.bin" "$STUDY/vocabulary.json" "$STUDY/conditional" "$STUDY/partners.json" "$bin/expert_check" "$STUDY/partners"
+```
+
+### Did the better forecasts win more games?
+
+No clear gain appeared. The teammate adjustment had the largest estimated drop, losing 2.86 percentage points compared with the move-pair version. Its 95% interval includes a small gain. On the same 768 games it improved 69 results and worsened 91. The observed difference is worth investigating before trying the change in a release.
+
+Each version played the same guided opponent with swapped seats on 384 pairs per panel. Both seats used the same team preview policy, eight worlds, one thread and 2,048 simulations per searched decision. Only the forecast for the opponent changed. The local tests used the pinned Gen 9 OU simulator, mixed teams, training seed 279005 and an opponent forecast weight of 0.72. These fixed-work tests ran alongside other experiments. Use them for exploratory play comparisons only. The paired changes below resample seed pairs together with both seats 10,000 times. All changes compare to the first row of the same panel, in percentage points.
+
+| Panel | Opponent forecast | Score | Change with paired 95% interval |
+| --- | --- | ---: | ---: |
+| Move frequency | Global smoothing | 49.09% | — |
+| | Move pool, refitted | 49.09% | 0.00 [−3.39, +3.52] |
+| | Move pool, frozen | 49.09% | 0.00 [−3.125, +3.255] |
+| | Move pool, once per game | 48.11% | −0.98 [−4.62, +2.67] |
+| Revealed moves | Move pool, refitted | 50.13% | — |
+| | Half pair effect | 50.00% | −0.13 [−2.86, +2.60] |
+| | Full pair effect | 50.91% | +0.78 [−2.08, +3.65] |
+| | Reversed half effect | 50.52% | +0.39 [−2.60, +3.39] |
+| Teammates | Full pair effect, repeated control | 50.91% | — |
+| | Full pair effect and teammates | 48.05% | −2.86 [−5.99, +0.26] |
+
+Move frequency used seeds 271300000–271300383 with 16 workers. Revealed moves and teammates shared seeds 271340000–271340383 with nine and six workers respectively. The repeated control reproduced all 65,219 orders and 319,854 events, including every probability and search count in the traces. Time measurements vary. Request numbers depend on how seeds are split across workers, so we verified each number against the sequence of its own process. All 10 runs passed the replay, legal order and both player state checks. No action exceeded the safety limit or required a fallback. The repeated control adds no independent evidence. Excluding it leaves 6,912 game results across 768 different pairs. None count toward the training league or a release gate.
+
+The [recorded scores](ou-partners.json) include both outcomes per seed, model and input digests, timing exceptions and audit totals. Run `npm test` to recompute the intervals without private data. For a new local run, append `--nodes 2048 --worlds 8 --threads 1` to both guided commands. Include `--expert MODEL --expert-rival 0.72` for the challenger. Use the first training seed from the relevant model directory. The reference has no expert model. Use a 1,200 ms safety limit, record all traces and keep the same roster pool for both seats. For example, after the teammate export, use a new output directory for each run.
+
+```sh
+node - "$STUDY/partners/partners-279005.safetensors" "$STUDY/teammate-play" <<'JS'
+const {execFileSync} = require('node:child_process')
+const {guidedOUCommand} = require('./dist/src/models')
+const [model, out] = process.argv.slice(2)
+const options = ['--worlds', '8', '--threads', '1']
+const both = [...guidedOUCommand(), '--nodes', '2048']
+const trial = [...both, '--expert', model, '--expert-rival', '0.72', ...options]
+execFileSync(process.execPath, ['dist/src/benchmark.js', '--format', 'gen9ou',
+  '--ou-teams', 'mixed', '--seed', '271340000', '--pairs', '384', '--workers', '6',
+  '--budget', '1200', '--trace', '--keep', 'all', '--out', out, '--a', 'search',
+  '--b', 'search-reference', '--a-command', JSON.stringify(trial),
+  '--b-command', JSON.stringify([...both, ...options])], {stdio: 'inherit'})
+JS
+```
+
 ## Which games teach the model?
 
 We used an existing local subset of [Metamon raw replays](https://huggingface.co/datasets/jakegrigsby/metamon-raw-replays/tree/792a86b5cdbcab9696032e947483b218453a0d4f). The [input manifest](../learning/expert_shards.json) pins the first eight of 46 shards. No additional collection is needed for this study. The repository includes the code and [aggregate evidence](ou-expert.json). The source games, identity keys, extracted rows and model files stay local.

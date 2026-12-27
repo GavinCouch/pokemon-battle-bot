@@ -1,0 +1,1749 @@
+{
+  "forecast": {
+    "trainingGames": 1415,
+    "validationGames": 144,
+    "priorStudy": "ou-pairs.json",
+    "effectiveMembers": 8324,
+    "eligible": 14799,
+    "discarded": 3,
+    "first": 1512,
+    "affectedFirst": 1468,
+    "seeds": [
+      279005,
+      279006,
+      279007
+    ],
+    "parent": [
+      "e14ee5d0fe627a0718869159f02b20e9577c722aea912d7d821f8e5f712bf6a4",
+      "3985c99d9bf12c11a83ef1849fa7991478be905c1353733d15703a7d00ed8851",
+      "ec82d7e66d257e24f289b1c6b8452800baafc209f24e27ab6029c5b7cdc60969"
+    ],
+    "reports": {
+      "pairs": {
+        "joint": {
+          "mean": 1.9479025746,
+          "delta": 0,
+          "paired95": [
+            0,
+            0
+          ],
+          "bySeed": [
+            0,
+            0,
+            0
+          ],
+          "games": 144
+        },
+        "brier": {
+          "mean": 0.7501628279,
+          "delta": 0,
+          "paired95": [
+            0,
+            0
+          ],
+          "bySeed": [
+            0,
+            0,
+            0
+          ],
+          "games": 144
+        },
+        "partial": {
+          "mean": 2.2016177669,
+          "delta": 0,
+          "paired95": [
+            0,
+            0
+          ],
+          "bySeed": [
+            0,
+            0,
+            0
+          ],
+          "games": 144
+        },
+        "firstTop": {
+          "mean": 0.3200472374,
+          "delta": 0,
+          "paired95": [
+            0,
+            0
+          ],
+          "bySeed": [
+            0,
+            0,
+            0
+          ],
+          "games": 144
+        },
+        "early": {
+          "mean": 2.1437210849,
+          "delta": 0,
+          "paired95": [
+            0,
+            0
+          ],
+          "bySeed": [
+            0,
+            0,
+            0
+          ],
+          "games": 144
+        },
+        "late": {
+          "mean": 1.6523764097,
+          "delta": 0,
+          "paired95": [
+            0,
+            0
+          ],
+          "bySeed": [
+            0,
+            0,
+            0
+          ],
+          "games": 77
+        },
+        "revealed": {
+          "mean": 0.9597280488,
+          "delta": 0,
+          "paired95": [
+            0,
+            0
+          ],
+          "bySeed": [
+            0,
+            0,
+            0
+          ],
+          "games": 144
+        },
+        "switch": {
+          "mean": 1.1192946645,
+          "delta": 0,
+          "paired95": [
+            0,
+            0
+          ],
+          "bySeed": [
+            0,
+            0,
+            0
+          ],
+          "games": 143
+        },
+        "first": {
+          "mean": 1.8023914794,
+          "delta": 0,
+          "paired95": [
+            0,
+            0
+          ],
+          "bySeed": [
+            0,
+            0,
+            0
+          ],
+          "games": 144
+        },
+        "beforeTop": {
+          "mean": 0.4450991395,
+          "delta": 0,
+          "paired95": [
+            0,
+            0
+          ],
+          "bySeed": [
+            0,
+            0,
+            0
+          ],
+          "games": 144
+        }
+      },
+      "partners": {
+        "joint": {
+          "mean": 1.9417359542,
+          "delta": -0.0061666204,
+          "paired95": [
+            -0.008175072,
+            -0.0041282556
+          ],
+          "bySeed": [
+            -0.0061388418,
+            -0.0061910666,
+            -0.0061699529
+          ],
+          "games": 144
+        },
+        "brier": {
+          "mean": 0.7493780831,
+          "delta": -0.0007847448,
+          "paired95": [
+            -0.0011452594,
+            -0.0004340725
+          ],
+          "bySeed": [
+            -0.0007787639,
+            -0.0007751937,
+            -0.0008002768
+          ],
+          "games": 144
+        },
+        "partial": {
+          "mean": 2.1906014372,
+          "delta": -0.0110163298,
+          "paired95": [
+            -0.0170134982,
+            -0.0050658624
+          ],
+          "bySeed": [
+            -0.0110766893,
+            -0.0111270342,
+            -0.0108452658
+          ],
+          "games": 144
+        },
+        "firstTop": {
+          "mean": 0.3211348521,
+          "delta": 0.0010876147,
+          "paired95": [
+            -0.0026425959,
+            0.004711207
+          ],
+          "bySeed": [
+            0.0001037928,
+            0.0004672154,
+            0.0026918358
+          ],
+          "games": 144
+        },
+        "early": {
+          "mean": 2.1323531791,
+          "delta": -0.0113679058,
+          "paired95": [
+            -0.0163586343,
+            -0.0065346863
+          ],
+          "bySeed": [
+            -0.0113350169,
+            -0.0112614131,
+            -0.0115072875
+          ],
+          "games": 144
+        },
+        "late": {
+          "mean": 1.6507023445,
+          "delta": -0.0016740652,
+          "paired95": [
+            -0.0053517164,
+            0.0021856969
+          ],
+          "bySeed": [
+            -0.0013783474,
+            -0.0019461489,
+            -0.0016976993
+          ],
+          "games": 77
+        },
+        "revealed": {
+          "mean": 0.9597280488,
+          "delta": 0,
+          "paired95": [
+            0,
+            0
+          ],
+          "bySeed": [
+            0,
+            0,
+            0
+          ],
+          "games": 144
+        },
+        "switch": {
+          "mean": 1.1192946645,
+          "delta": 0,
+          "paired95": [
+            0,
+            0
+          ],
+          "bySeed": [
+            0,
+            0,
+            0
+          ],
+          "games": 143
+        },
+        "first": {
+          "mean": 1.783252964,
+          "delta": -0.0191385154,
+          "paired95": [
+            -0.0250834278,
+            -0.0135165127
+          ],
+          "bySeed": [
+            -0.0190339852,
+            -0.0192269637,
+            -0.0191545973
+          ],
+          "games": 144
+        },
+        "beforeTop": {
+          "mean": 0.4478535354,
+          "delta": 0.0027543958,
+          "paired95": [
+            -0.0016280134,
+            0.0071590617
+          ],
+          "bySeed": [
+            0.0012205387,
+            0.0003226712,
+            0.0067199776
+          ],
+          "games": 144
+        }
+      },
+      "soft": {
+        "joint": {
+          "mean": 1.9441946334,
+          "delta": -0.0037079412,
+          "paired95": [
+            -0.0047302186,
+            -0.0026837298
+          ],
+          "bySeed": [
+            -0.0036964631,
+            -0.0037245759,
+            -0.0037027846
+          ],
+          "games": 144
+        },
+        "brier": {
+          "mean": 0.7496996623,
+          "delta": -0.0004631656,
+          "paired95": [
+            -0.0006448888,
+            -0.0002866381
+          ],
+          "bySeed": [
+            -0.000462281,
+            -0.0004581139,
+            -0.000469102
+          ],
+          "games": 144
+        },
+        "partial": {
+          "mean": 2.1946758238,
+          "delta": -0.0069419431,
+          "paired95": [
+            -0.0099412194,
+            -0.0039466622
+          ],
+          "bySeed": [
+            -0.0069735712,
+            -0.0070056801,
+            -0.0068465781
+          ],
+          "games": 144
+        },
+        "firstTop": {
+          "mean": 0.3217297678,
+          "delta": 0.0016825304,
+          "paired95": [
+            -0.0004000959,
+            0.0038570893
+          ],
+          "bySeed": [
+            -0.0017763197,
+            0.0018167657,
+            0.0050071453
+          ],
+          "games": 144
+        },
+        "early": {
+          "mean": 2.1371640686,
+          "delta": -0.0065570163,
+          "paired95": [
+            -0.0091064993,
+            -0.0040937373
+          ],
+          "bySeed": [
+            -0.0065441165,
+            -0.0065035414,
+            -0.006623391
+          ],
+          "games": 144
+        },
+        "late": {
+          "mean": 1.6512034944,
+          "delta": -0.0011729153,
+          "paired95": [
+            -0.0030423855,
+            0.0007547799
+          ],
+          "bySeed": [
+            -0.0010208686,
+            -0.0013178829,
+            -0.0011799945
+          ],
+          "games": 77
+        },
+        "revealed": {
+          "mean": 0.9597280488,
+          "delta": 0,
+          "paired95": [
+            0,
+            0
+          ],
+          "bySeed": [
+            0,
+            0,
+            0
+          ],
+          "games": 144
+        },
+        "switch": {
+          "mean": 1.1192946645,
+          "delta": 0,
+          "paired95": [
+            0,
+            0
+          ],
+          "bySeed": [
+            0,
+            0,
+            0
+          ],
+          "games": 143
+        },
+        "first": {
+          "mean": 1.7914890749,
+          "delta": -0.0109024045,
+          "paired95": [
+            -0.0139260122,
+            -0.0080360304
+          ],
+          "bySeed": [
+            -0.0108545461,
+            -0.0109584902,
+            -0.010894177
+          ],
+          "games": 144
+        },
+        "beforeTop": {
+          "mean": 0.4472157922,
+          "delta": 0.0021166526,
+          "paired95": [
+            -0.0007390455,
+            0.0051879033
+          ],
+          "bySeed": [
+            -0.0019851291,
+            0.0010311448,
+            0.0073039422
+          ],
+          "games": 144
+        }
+      },
+      "double": {
+        "joint": {
+          "mean": 1.9402334046,
+          "delta": -0.00766917,
+          "paired95": [
+            -0.0115696222,
+            -0.0036578335
+          ],
+          "bySeed": [
+            -0.0075909628,
+            -0.0076946096,
+            -0.0077219377
+          ],
+          "games": 144
+        },
+        "brier": {
+          "mean": 0.749149586,
+          "delta": -0.001013242,
+          "paired95": [
+            -0.0017389873,
+            -0.0003109439
+          ],
+          "bySeed": [
+            -0.0009795479,
+            -0.0009995062,
+            -0.0010606719
+          ],
+          "games": 144
+        },
+        "partial": {
+          "mean": 2.1902594519,
+          "delta": -0.0113583151,
+          "paired95": [
+            -0.0231625089,
+            0.0003838849
+          ],
+          "bySeed": [
+            -0.0114581109,
+            -0.0115438403,
+            -0.011072994
+          ],
+          "games": 144
+        },
+        "firstTop": {
+          "mean": 0.3195492874,
+          "delta": -0.0004979501,
+          "paired95": [
+            -0.0055714706,
+            0.0045206828
+          ],
+          "bySeed": [
+            0.0019271973,
+            -0.0008670952,
+            -0.0025539523
+          ],
+          "games": 144
+        },
+        "early": {
+          "mean": 2.1275461887,
+          "delta": -0.0161748962,
+          "paired95": [
+            -0.0257075959,
+            -0.0068031591
+          ],
+          "bySeed": [
+            -0.0160635108,
+            -0.0159743146,
+            -0.0164868631
+          ],
+          "games": 144
+        },
+        "late": {
+          "mean": 1.6514992807,
+          "delta": -0.0008771291,
+          "paired95": [
+            -0.008105173,
+            0.0067904859
+          ],
+          "bySeed": [
+            -0.0003305451,
+            -0.0013441107,
+            -0.0009567314
+          ],
+          "games": 77
+        },
+        "revealed": {
+          "mean": 0.9597280488,
+          "delta": 0,
+          "paired95": [
+            0,
+            0
+          ],
+          "bySeed": [
+            0,
+            0,
+            0
+          ],
+          "games": 144
+        },
+        "switch": {
+          "mean": 1.1192946645,
+          "delta": 0,
+          "paired95": [
+            0,
+            0
+          ],
+          "bySeed": [
+            0,
+            0,
+            0
+          ],
+          "games": 143
+        },
+        "first": {
+          "mean": 1.7741720967,
+          "delta": -0.0282193826,
+          "paired95": [
+            -0.0396896742,
+            -0.017253765
+          ],
+          "bySeed": [
+            -0.027959344,
+            -0.0283271736,
+            -0.0283716303
+          ],
+          "games": 144
+        },
+        "beforeTop": {
+          "mean": 0.4478792555,
+          "delta": 0.002780116,
+          "paired95": [
+            -0.0051581498,
+            0.0106960812
+          ],
+          "bySeed": [
+            0.0003139029,
+            0.0004138608,
+            0.0076125842
+          ],
+          "games": 144
+        }
+      },
+      "inverse": {
+        "joint": {
+          "mean": 1.9596662319,
+          "delta": 0.0117636573,
+          "paired95": [
+            0.0095991306,
+            0.0139460976
+          ],
+          "bySeed": [
+            0.0117507522,
+            0.0118408615,
+            0.0116993583
+          ],
+          "games": 144
+        },
+        "brier": {
+          "mean": 0.7515778773,
+          "delta": 0.0014150494,
+          "paired95": [
+            0.0010401966,
+            0.0017970465
+          ],
+          "bySeed": [
+            0.0014229468,
+            0.0014070979,
+            0.0014151034
+          ],
+          "games": 144
+        },
+        "partial": {
+          "mean": 2.2254947997,
+          "delta": 0.0238770328,
+          "paired95": [
+            0.0177261649,
+            0.0300296613
+          ],
+          "bySeed": [
+            0.02392953,
+            0.0240904704,
+            0.0236110979
+          ],
+          "games": 144
+        },
+        "firstTop": {
+          "mean": 0.312867857,
+          "delta": -0.0071793804,
+          "paired95": [
+            -0.0120847126,
+            -0.0027543833
+          ],
+          "bySeed": [
+            -0.0037740457,
+            -0.0065106397,
+            -0.0112534558
+          ],
+          "games": 144
+        },
+        "early": {
+          "mean": 2.1628271605,
+          "delta": 0.0191060756,
+          "paired95": [
+            0.0139292949,
+            0.0246170852
+          ],
+          "bySeed": [
+            0.0190902519,
+            0.0190121207,
+            0.0192158542
+          ],
+          "games": 144
+        },
+        "late": {
+          "mean": 1.6570511182,
+          "delta": 0.0046747085,
+          "paired95": [
+            0.000721788,
+            0.0087060135
+          ],
+          "bySeed": [
+            0.0043595849,
+            0.005010613,
+            0.0046539275
+          ],
+          "games": 77
+        },
+        "revealed": {
+          "mean": 0.9597280488,
+          "delta": 0,
+          "paired95": [
+            0,
+            0
+          ],
+          "bySeed": [
+            0,
+            0,
+            0
+          ],
+          "games": 144
+        },
+        "switch": {
+          "mean": 1.1192946645,
+          "delta": 0,
+          "paired95": [
+            0,
+            0
+          ],
+          "bySeed": [
+            0,
+            0,
+            0
+          ],
+          "games": 143
+        },
+        "first": {
+          "mean": 1.8333720723,
+          "delta": 0.030980593,
+          "paired95": [
+            0.0249237652,
+            0.0373692007
+          ],
+          "bySeed": [
+            0.0308928949,
+            0.0312182319,
+            0.0308306521
+          ],
+          "games": 144
+        },
+        "beforeTop": {
+          "mean": 0.4385375748,
+          "delta": -0.0065615647,
+          "paired95": [
+            -0.0118482569,
+            -0.0015670887
+          ],
+          "bySeed": [
+            -0.0050715488,
+            -0.0098397166,
+            -0.0047734287
+          ],
+          "games": 144
+        }
+      },
+      "opposite": {
+        "joint": {
+          "mean": 1.9496523982,
+          "delta": 0.0017498236,
+          "paired95": [
+            0.0000880076,
+            0.0034190084
+          ],
+          "bySeed": [
+            0.0018217763,
+            0.0017936271,
+            0.0016340675
+          ],
+          "games": 144
+        },
+        "brier": {
+          "mean": 0.750398869,
+          "delta": 0.0002360411,
+          "paired95": [
+            -0.0000877356,
+            0.0005661524
+          ],
+          "bySeed": [
+            0.0002438019,
+            0.0002617293,
+            0.0002025922
+          ],
+          "games": 144
+        },
+        "partial": {
+          "mean": 2.2091360906,
+          "delta": 0.0075183237,
+          "paired95": [
+            0.0024811759,
+            0.0126768173
+          ],
+          "bySeed": [
+            0.0076230893,
+            0.0078271567,
+            0.007104725
+          ],
+          "games": 144
+        },
+        "firstTop": {
+          "mean": 0.3196482042,
+          "delta": -0.0003990332,
+          "paired95": [
+            -0.0030818102,
+            0.0022232456
+          ],
+          "bySeed": [
+            0.002369756,
+            -0.0027285218,
+            -0.0008383338
+          ],
+          "games": 144
+        },
+        "early": {
+          "mean": 2.1434323518,
+          "delta": -0.0002887331,
+          "paired95": [
+            -0.0036244021,
+            0.0030758687
+          ],
+          "bySeed": [
+            -0.0000552343,
+            -0.0001114761,
+            -0.0006994889
+          ],
+          "games": 144
+        },
+        "late": {
+          "mean": 1.6539788042,
+          "delta": 0.0016023945,
+          "paired95": [
+            -0.0011482231,
+            0.0042787593
+          ],
+          "bySeed": [
+            0.0016271951,
+            0.0015248172,
+            0.0016551712
+          ],
+          "games": 77
+        },
+        "revealed": {
+          "mean": 0.9597280488,
+          "delta": 0,
+          "paired95": [
+            0,
+            0
+          ],
+          "bySeed": [
+            0,
+            0,
+            0
+          ],
+          "games": 144
+        },
+        "switch": {
+          "mean": 1.1192946645,
+          "delta": 0,
+          "paired95": [
+            0,
+            0
+          ],
+          "bySeed": [
+            0,
+            0,
+            0
+          ],
+          "games": 143
+        },
+        "first": {
+          "mean": 1.8035990125,
+          "delta": 0.0012075332,
+          "paired95": [
+            -0.0029675099,
+            0.0054895373
+          ],
+          "bySeed": [
+            0.0013909842,
+            0.001074425,
+            0.0011571903
+          ],
+          "games": 144
+        },
+        "beforeTop": {
+          "mean": 0.4439563459,
+          "delta": -0.0011427937,
+          "paired95": [
+            -0.0053692451,
+            0.003026898
+          ],
+          "bySeed": [
+            0.0012976992,
+            -0.0033705107,
+            -0.0013555696
+          ],
+          "games": 144
+        }
+      },
+      "complete": {
+        "joint": {
+          "mean": 1.9438271887,
+          "delta": -0.0040753859,
+          "paired95": [
+            -0.0060824503,
+            -0.0019499271
+          ],
+          "bySeed": [
+            -0.0040832058,
+            -0.0040976754,
+            -0.0040452765
+          ],
+          "games": 144
+        },
+        "brier": {
+          "mean": 0.7495147409,
+          "delta": -0.000648087,
+          "paired95": [
+            -0.0009973201,
+            -0.0002969194
+          ],
+          "bySeed": [
+            -0.0006270799,
+            -0.0006296601,
+            -0.000687521
+          ],
+          "games": 144
+        },
+        "partial": {
+          "mean": 2.1964122048,
+          "delta": -0.0052055621,
+          "paired95": [
+            -0.0113097652,
+            0.0011218003
+          ],
+          "bySeed": [
+            -0.0052939976,
+            -0.0054520935,
+            -0.0048705953
+          ],
+          "games": 144
+        },
+        "firstTop": {
+          "mean": 0.3221424105,
+          "delta": 0.0020951731,
+          "paired95": [
+            -0.0013047327,
+            0.0055997854
+          ],
+          "bySeed": [
+            -0.0009239086,
+            0.0023441194,
+            0.0048653086
+          ],
+          "games": 144
+        },
+        "early": {
+          "mean": 2.1356335726,
+          "delta": -0.0080875122,
+          "paired95": [
+            -0.0123543472,
+            -0.0036713262
+          ],
+          "bySeed": [
+            -0.0082457699,
+            -0.007968306,
+            -0.0080484607
+          ],
+          "games": 144
+        },
+        "late": {
+          "mean": 1.6512875555,
+          "delta": -0.0010888542,
+          "paired95": [
+            -0.0045693345,
+            0.0026795331
+          ],
+          "bySeed": [
+            -0.0009072163,
+            -0.0011271102,
+            -0.0012322362
+          ],
+          "games": 77
+        },
+        "revealed": {
+          "mean": 0.9597280488,
+          "delta": 0,
+          "paired95": [
+            0,
+            0
+          ],
+          "bySeed": [
+            0,
+            0,
+            0
+          ],
+          "games": 144
+        },
+        "switch": {
+          "mean": 1.1192946645,
+          "delta": 0,
+          "paired95": [
+            0,
+            0
+          ],
+          "bySeed": [
+            0,
+            0,
+            0
+          ],
+          "games": 143
+        },
+        "first": {
+          "mean": 1.7879559285,
+          "delta": -0.0144355508,
+          "paired95": [
+            -0.0199337892,
+            -0.0089482698
+          ],
+          "bySeed": [
+            -0.014449865,
+            -0.0144071789,
+            -0.0144496086
+          ],
+          "games": 144
+        },
+        "beforeTop": {
+          "mean": 0.4462015993,
+          "delta": 0.0011024598,
+          "paired95": [
+            -0.0031508517,
+            0.0052844563
+          ],
+          "bySeed": [
+            -0.002020202,
+            -0.0004243827,
+            0.0057519641
+          ],
+          "games": 144
+        }
+      },
+      "repeated": {
+        "joint": {
+          "mean": 1.9408276491,
+          "delta": -0.0070749255,
+          "paired95": [
+            -0.0096263943,
+            -0.0044741493
+          ],
+          "bySeed": [
+            -0.0071286577,
+            -0.0070651783,
+            -0.0070309406
+          ],
+          "games": 144
+        },
+        "brier": {
+          "mean": 0.74924718,
+          "delta": -0.0009156479,
+          "paired95": [
+            -0.0014694761,
+            -0.0003696961
+          ],
+          "bySeed": [
+            -0.0009031285,
+            -0.0008975522,
+            -0.0009462631
+          ],
+          "games": 144
+        },
+        "partial": {
+          "mean": 2.1881996285,
+          "delta": -0.0134181385,
+          "paired95": [
+            -0.0204503143,
+            -0.0062441731
+          ],
+          "bySeed": [
+            -0.0138111272,
+            -0.0135073888,
+            -0.0129358994
+          ],
+          "games": 144
+        },
+        "firstTop": {
+          "mean": 0.3215521926,
+          "delta": 0.0015049552,
+          "paired95": [
+            -0.0027285876,
+            0.005615989
+          ],
+          "bySeed": [
+            0.0031187042,
+            0.0013023756,
+            0.0000937859
+          ],
+          "games": 144
+        },
+        "early": {
+          "mean": 2.1310525793,
+          "delta": -0.0126685055,
+          "paired95": [
+            -0.0185084797,
+            -0.0069200874
+          ],
+          "bySeed": [
+            -0.0128262423,
+            -0.0124637491,
+            -0.0127155253
+          ],
+          "games": 144
+        },
+        "late": {
+          "mean": 1.6497457543,
+          "delta": -0.0026306554,
+          "paired95": [
+            -0.0076095375,
+            0.0023641791
+          ],
+          "bySeed": [
+            -0.0024304636,
+            -0.0029105688,
+            -0.0025509338
+          ],
+          "games": 77
+        },
+        "revealed": {
+          "mean": 0.9597280488,
+          "delta": 0,
+          "paired95": [
+            0,
+            0
+          ],
+          "bySeed": [
+            0,
+            0,
+            0
+          ],
+          "games": 144
+        },
+        "switch": {
+          "mean": 1.1192946645,
+          "delta": 0,
+          "paired95": [
+            0,
+            0
+          ],
+          "bySeed": [
+            0,
+            0,
+            0
+          ],
+          "games": 143
+        },
+        "first": {
+          "mean": 1.7813652812,
+          "delta": -0.0210261982,
+          "paired95": [
+            -0.0285287246,
+            -0.0137573025
+          ],
+          "bySeed": [
+            -0.0210289166,
+            -0.0210795393,
+            -0.0209701386
+          ],
+          "games": 144
+        },
+        "beforeTop": {
+          "mean": 0.4480020108,
+          "delta": 0.0029028713,
+          "paired95": [
+            -0.0024658769,
+            0.0084192767
+          ],
+          "bySeed": [
+            -0.0002542789,
+            -0.0019044613,
+            0.0108673541
+          ],
+          "games": 144
+        }
+      }
+    }
+  },
+  "native": {
+    "comparisons": 6,
+    "rowsEach": 8448,
+    "maxError": 0.0000093094,
+    "games": 96,
+    "requests": 8263,
+    "hiddenChecks": 7262,
+    "guided": 7221,
+    "compared": 7242,
+    "unsupported": 0,
+    "applied": {
+      "self": 21657,
+      "rival": 21627,
+      "total": 21663
+    },
+    "roles": {
+      "expert": 7219,
+      "policy": 903,
+      "forced": 141
+    }
+  },
+  "play": {
+    "development": true,
+    "trainingCredit": 0,
+    "revision": "fffbaec21d70695badea6bdf6b6c2d2747c56954",
+    "format": "gen9ou",
+    "control": "guided",
+    "pool": "mixed",
+    "worlds": 8,
+    "threads": 1,
+    "simulations": 2048,
+    "influence": 0.72,
+    "modelSeed": 279005,
+    "screens": [
+      {
+        "id": "frequency",
+        "seed": 271300000,
+        "pairs": 384,
+        "base": "broad",
+        "workers": 16,
+        "arms": [
+          {
+            "name": "broad",
+            "model": "e90c257310c99fcb5cdfb41af63b393148b12b88d9ddbde4e4113a11c9596683",
+            "stats": {
+              "games": 768,
+              "wins": 377,
+              "ties": 0,
+              "losses": 391,
+              "score": 0.490885,
+              "margin": -0.018229,
+              "score95": [
+                0.460938,
+                0.520833
+              ],
+              "margin95": [
+                -0.078125,
+                0.041667
+              ],
+              "replicates": 10000,
+              "degenerate": false,
+              "aheadPairs": 64,
+              "evenPairs": 249,
+              "behindPairs": 71
+            },
+            "outcomes": "LL LL WL LW LW LW LW WW LL WW LW WW WL LL LL LW LW LL LW LL LW LW LW WL WL WL WW LW WL WL LL WW LW LL LW LW LW WL WW LW LW WL LW LW LW WW LL LL WL WL LW LL LW LL WW LW LL WL WL WW LL WL LW WL WW LL WL WL WW WL WL WW WL LW LW WL LL LW LW LW LW LL LL LW WL WL WW LW LW LL LL LW WW LW WL WW LW LW LW WL WL LW WL LW WW WW LW LW WL WW WL LL WL LW WL LW WL LL WL LW LL LL WL WL WL WL LW LL LW WL WW LW WL WL LL LL WL LL WW LW WL WW LW LL LW LW LL LW LL LL LW LW LW WL LW LW LW LL WL WL LW WL WL LL LL LL WL LW LW LW WW WL WL LW WL WL LW WW LW LW LW LW LW WW WW WL LW LW WL LL LW WL LW WW LW LL WW WL LL LL LW LW LL LL WL WW WW WL LW WL WL WL LW WW WW LW LW LW LW WW LW WL WL LW LW WW LW LL WW WW WW WL LL WL LL WL WL WL LW LW WW LL WL LW LL LW WW LL WW LW LL WL WL WL LL LW LL WW WL WL WL LW LL WW LW WW WL WW WL WL WL LW LW WL WW WW LL WL WW WL LW WW LW WW LW WW LW LW LW WL LL WW LW WL LL LL WL LW LW WW WL LL LL LW WW LL WL WW LL LW WW WW WL WL WL WL LW LW LW LW WL LW LW LL WW LL WW LW LW LL LW WL WL WL LL LW LW LW WL LW LW WL LW WW WL WL WL WL WW LW LW LL LW LW LW LW WW WL WL LW LW WW LL WL LW LW LL WW LL WW LW LW WL LW LL LW WW LL LW WL LW WL WL WL",
+            "pairsHash": "98a52b9d9096fbb0ab236aba6b5d3323c819232376682ebd7a52d269621b93c9",
+            "checks": {
+              "events": 327355,
+              "requests": 64988,
+              "hidden": 902,
+              "unavailable": 0,
+              "fallbacks": 0,
+              "late": 0
+            }
+          },
+          {
+            "name": "pool",
+            "model": "e14ee5d0fe627a0718869159f02b20e9577c722aea912d7d821f8e5f712bf6a4",
+            "stats": {
+              "games": 768,
+              "wins": 377,
+              "ties": 0,
+              "losses": 391,
+              "score": 0.490885,
+              "margin": -0.018229,
+              "score95": [
+                0.46224,
+                0.519531
+              ],
+              "margin95": [
+                -0.075521,
+                0.039063
+              ],
+              "replicates": 10000,
+              "degenerate": false,
+              "aheadPairs": 61,
+              "evenPairs": 255,
+              "behindPairs": 68
+            },
+            "outcomes": "LW LL WL LW LW LW LW LW WL WL LL LW WL LW WL LW LW LL LL LL LW LW LL WW LL WL WW WW WL WL LL WL LW LL LW WL LW WW WL LW LL WL LW WW LW WW LW WL LW WL LW LW LW LL LL LW LL LW WL WL WL WL LW WL LL WL LL WL WL LW WL WL WL LW WW LW LW LW WW LW LL LW LW LW WL WL WW LW LW LL LW WL WW LW WW LL LW LL LW LW WW LW WL WW WW LW LW LW WW LW LL WW WL LW WL LL WW LL LW LW LW WW WL WL WL WL LL LL LL WL WW LW LW WL LL LW LL WL WL LW WL WL LL LL LL LW LL LW WW LL LL LW LW WL LL LW LW WL WL LL LW WL LW WL LW LW WL LW WL LW WW WL WL LW LL WL WW WW WW LW WW LW LW LW LW WL LL WW WL WW LL WL LL WW LW WL LW LW LL LW LW LL LL LL WL WL WW LW LW LL WW WW WW WW LL LW WL LW LW LL LW WL WL LW WL LW LL LW WW WW WW WL WL WW LW WL WL WL LW LW WW LL WL LW LL LW WL LW WW LW WW WL WL LW LL WW LL WL WL WL LL LW WL WL LW WL WL WW WL WL LL LW LL LW WL WL LW WW WW WL LW WW LW LL LW WL LW LW LW LW LW WW WL WL WL WL WL LW LW WW WL LL WL LW WL LL LL WL WW LW WW WW WL WL WL WL LW LW LW LW WL LW LW WL WW LW WW WW LW WL WL WL WL LL LW LW LW WL WL LW LW LW LW WW WW WL WL WL WW WW LW LL WL LW LL LW LW WL WW WW LW LL LL WL WW LW LW WL LL WL LW LL WL LL WL LL WW WL LW LL LW WL LW LW",
+            "pairsHash": "77af9d83f63050f75cbb41c723103747f4eb8f809acccc49720b94376c296840",
+            "checks": {
+              "events": 320043,
+              "requests": 63467,
+              "hidden": 878,
+              "unavailable": 0,
+              "fallbacks": 0,
+              "late": 0
+            }
+          },
+          {
+            "name": "frozen",
+            "model": "9c78d49273a036be1d8705442a5315ad0567fd6e214effe79b2280937899ae4a",
+            "stats": {
+              "games": 768,
+              "wins": 377,
+              "ties": 0,
+              "losses": 391,
+              "score": 0.490885,
+              "margin": -0.018229,
+              "score95": [
+                0.46224,
+                0.519531
+              ],
+              "margin95": [
+                -0.075521,
+                0.039063
+              ],
+              "replicates": 10000,
+              "degenerate": false,
+              "aheadPairs": 60,
+              "evenPairs": 257,
+              "behindPairs": 67
+            },
+            "outcomes": "WL LL WL WW LW LL LW LL WL WW LW WW WL WL LL LW LW LL LL LL LW LW LL WL WL WL WW LW WL WL LL LW WW LL LW LW LW WL WW LL LL WL LW WW LW WW WL WL LL LL LW WL LW WL WL LW LL WW WL WW WL WL LW WL WL WL WL WL WW WW WW WW LL LW WW WL LL LW LL LW LW LW LW LW WL WL WW LW LW LL LL LW WL LW WL WL LW LL LW WL WL LL WL LW WW LW LL LW LW WW WL LL LL LW WL LL WL LL WW LW LL LL WW WL WL WL LW WL LL WL LW LW LW WL WL LL WL WL LL LW WL WW LW LL WW LL WL LW LL LL LW LW LW LL LW LW LW WL WL WL LL WL WW WL WW LL WL LW WL LW WL WL WL LW WL WL LW LW LW LW LW LW LL LW WW WL LL WW WL WL LW WL LW WW LW LL LW WL LL WW LW LW LL WL WL WW LW LL LW WL LW WL LW WW LW LW LL LW LW WW LW WL WL LW LW LW LW LW LW WW WW WL LW LL LL WL WL WL LW LW WL LW WL LW WL LW WL WL LW LL WW WW WL WL LL WW WL WW WL LL WL LW WL WW LW LL WW WW WL WL WW LW LL WW WL WL LW WL LW WL LW LW LW WW LW WW LW LW LW WL LL WW WW WL WL LL WL LW LW WL WL WL WL LW WW LL LL WL LL LW WW LL WL WL WW WL LW WW LW LW LL WW WW WW WW LL WL LW LW LL LW WL WL WL LL LW LW LL WL LW LW WL LW LW WL WL WL WL WW LW LW LW WL LW WW LW LL LW WL LW LW WW WL WL LW LW WL WW LL WL LW WW WL LW LL LW LW WL LW WL LW WL WW LW",
+            "pairsHash": "18ff5d3216cc07e8e63240f02b5c2765677396714e8bd27b4874b7dbb0b889fd",
+            "checks": {
+              "events": 331013,
+              "requests": 66063,
+              "hidden": 1564,
+              "unavailable": 0,
+              "fallbacks": 0,
+              "late": 0
+            }
+          },
+          {
+            "name": "joint",
+            "model": "348c6c02d47cb9867f7ace71fa69c7db4f158a7ee2bf0cb78821ff55bb93fa4b",
+            "stats": {
+              "games": 768,
+              "wins": 369,
+              "ties": 1,
+              "losses": 398,
+              "score": 0.48112,
+              "margin": -0.03776,
+              "score95": [
+                0.451172,
+                0.511068
+              ],
+              "margin95": [
+                -0.097656,
+                0.022135
+              ],
+              "replicates": 10000,
+              "degenerate": false,
+              "aheadPairs": 62,
+              "evenPairs": 245,
+              "behindPairs": 77
+            },
+            "outcomes": "WW WL WW LW WW WW LW WL WL WW LW WL WL LL WW LW LW LL LW WL LW LW LW WW LL WL LW WW WL WL LL WW LL LL LW LL WW LW WL LW LL WL LW WW LW LL WL WL LL WL LW WW LW WL LL LW LL WL WL LW TL WL LW WL WW LL WL WW WW LL LL WW WL LW WW WW LL LW LW WW LL LL WL LW WL WL WL LW LW LL LL WL WL LW LL LL LW LW LW WL WL LL WL WW LL WW LW LW WW LW WL LW WW LW WL LW WL LL WW LW LW WL WL LW LL WL LL LL WL WL WL LW LW LL LL LL WW LL WL LL WL LL LL WL LL LW LL WW LL LW LW WW LL WL LW LW LW WL WL LW LW WL LW WW LW LL WL LW WW LW LW WL WW LW WL WW WW LW LW LW LW LW LW LW LL WL LL LW WL WL LW LW LW LW LW WL LW WW WW WL LW LW LL LW WL WW WW LL LW WL LL LL LW LL WW LW LL LW LW WW LW WL WL LW LW WW LW LW LL LW WL WL WW LW LW WL WL WW LW LW WW LW WL LW LL LW WL LW WL LW LL WL WL WW LL WW LL LW WL WL WL LW LL WL LL WL WL LW WL WL WL LW LL LW WW WL LW LL LL WL LW WW LW WW LW LL LW WW LW WL WL LW LL WL WL LL WL LL LW WL WL WL WL LW WW LL WL WW WL LW WW WW WL WL LL LL LL LW LL LW WW LW LW LL WL WL WL WW LW LL LL WL WL WL LW LW LW WW WL WW LW LW LW LW WW WL WL WL WW LL LW LW WL LW LW LW WW WL WW LW LW WL LL WL LW LW WL WW LL WL LW LW WL WW LW LL LW LL LW WL LW WL LW LL",
+            "pairsHash": "a240a592a52e4193a9135c43567624bbee87311f55cb6c329a8864f8f6cfb191",
+            "checks": {
+              "events": 335261,
+              "requests": 66856,
+              "hidden": 888,
+              "unavailable": 0,
+              "fallbacks": 0,
+              "late": 0
+            }
+          }
+        ],
+        "differences": [
+          {
+            "arm": "pool",
+            "pairs": 384,
+            "gamesPerVersion": 768,
+            "before": 0.490885,
+            "after": 0.490885,
+            "delta": 0,
+            "delta95": [
+              -0.033854,
+              0.035156
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "improved": 103,
+            "worsened": 103,
+            "same": 562,
+            "improvedPairs": 72,
+            "worsenedPairs": 71,
+            "evenPairs": 241
+          },
+          {
+            "arm": "frozen",
+            "pairs": 384,
+            "gamesPerVersion": 768,
+            "before": 0.490885,
+            "after": 0.490885,
+            "delta": 0,
+            "delta95": [
+              -0.03125,
+              0.032552
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "improved": 74,
+            "worsened": 74,
+            "same": 620,
+            "improvedPairs": 63,
+            "worsenedPairs": 62,
+            "evenPairs": 259
+          },
+          {
+            "arm": "joint",
+            "pairs": 384,
+            "gamesPerVersion": 768,
+            "before": 0.490885,
+            "after": 0.48112,
+            "delta": -0.009766,
+            "delta95": [
+              -0.046224,
+              0.026693
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "improved": 93,
+            "worsened": 100,
+            "same": 575,
+            "improvedPairs": 74,
+            "worsenedPairs": 77,
+            "evenPairs": 233
+          }
+        ],
+        "fixed": {
+          "referee": "d045de4d6f1518ed7da2152cfadb512fd2d350325b08208e1f0815bd44f40d0f",
+          "engine": "cfa74302a61ca83fe4e56ca3f07069d6cfbe47069e8ce88c175259c66e653555",
+          "budget": 1200
+        }
+      },
+      {
+        "id": "pairs",
+        "seed": 271340000,
+        "pairs": 384,
+        "base": "pool",
+        "workers": 9,
+        "arms": [
+          {
+            "name": "pool",
+            "model": "e14ee5d0fe627a0718869159f02b20e9577c722aea912d7d821f8e5f712bf6a4",
+            "stats": {
+              "games": 768,
+              "wins": 385,
+              "ties": 0,
+              "losses": 383,
+              "score": 0.501302,
+              "margin": 0.002604,
+              "score95": [
+                0.46875,
+                0.532552
+              ],
+              "margin95": [
+                -0.0625,
+                0.065104
+              ],
+              "replicates": 10000,
+              "degenerate": false,
+              "aheadPairs": 80,
+              "evenPairs": 225,
+              "behindPairs": 79
+            },
+            "outcomes": "LL WL WW LW LW WL WL LW WL WL WW WL LL LW WW LL LL WL LL LL LL WL WL LL WL WL LW LW WW WW WL LL WL WL LL LW LL LW LL LW LL WL LL LW LW WW WW WW WL LW WL LW WW WW WL WW WW WL LW WW WL WL LW LW LL LW LW LL WW WW LL LW LW WW WW LW WL LL LW LW LL LL WW LL WL WL WW WL LL WW WW WL WL WW WL WL WW LW LW LW WL WL WL LW WW LW WW WW LL WL WW WL LW LL WL LW WL WL WL LW LW WW LL WL LW WW LL LW WL LL WL WL WW WL WL WL LL WW LW WW LW WW LW LL LW LW LW LL LL LL LL WL WW LL WW WL LW LW LW LL WL WL WL WL LW WW LL LL WL WW WW WW WL LW WL WL WW WL LW LL LW LW WL WW LW LW LL WL WW LL WW LL WL WL WL WW WL LW LL WL WW WL LW WL WL LW LW WW LW WW LL WL LW WL WW WL WW WW LL WW LL WL LW WL LW LL WW LL LW WL LL WL LL LL LL LW LW LL LL WL WW LW LW LL WL WL LL WL WL WW WL LL WW LW LL LW WW LW LL LW WW WW WL LL WL LL LL WW LL LW LW LW LL LW WL LW LL LW WL LL WL WL LL LL LL LW LW WL LW WL LL WL WL LW WL LW LL LL LW WL LW LW LW LW LW WL WL LW WL LL LL LW LW WW LL LW LW WW LW LW WL LW WL WL LW WL WL LW LL WL LW WL WW WW LW WL WW WL LW WL WW WL LW LW LW WW LW WL WL WW WW LW WW WW LL WL WW WW LW LW WW WL LW WW LW WW LW WW WL LL LW WW WW LW LW LW LW WW WL LW LL WW LW LL",
+            "pairsHash": "646a48d5b15ea7dec26bc818938ddf4ecb17041c84af8da1357d4522ea3d82e4",
+            "checks": {
+              "events": 320185,
+              "requests": 63588,
+              "hidden": 1086,
+              "unavailable": 0,
+              "fallbacks": 0,
+              "late": 0
+            }
+          },
+          {
+            "name": "partial",
+            "model": "d458c1ca1ecb4d08dd59d14ca696ed8317d07ffc3691641bdcc91696f8ccff98",
+            "stats": {
+              "games": 768,
+              "wins": 384,
+              "ties": 0,
+              "losses": 384,
+              "score": 0.5,
+              "margin": 0,
+              "score95": [
+                0.470052,
+                0.528646
+              ],
+              "margin95": [
+                -0.059896,
+                0.057292
+              ],
+              "replicates": 10000,
+              "degenerate": false,
+              "aheadPairs": 67,
+              "evenPairs": 250,
+              "behindPairs": 67
+            },
+            "outcomes": "LL WL LW LW LW WL WL LW WL WL WW LL LL LW WL WL WL WL WL LL LL LL WL LL WW WL WW LW WW WW WL WL WW LL LL LW LW LW LL LW LL WL LW LL LL WW WL WW WL LW WL LW WL WW WL LW WW WL WW WL WL WL WW LW WL WW LW LL WL LW LL LW LW WW WW LL WL WL LW LW LL LL LW LL LL WL WW WL LL WL LW WL WL WW WL WL WW LL LW LW WL WL LL LW LW LW WW WW LL WL WW WL LW WL LL LW WL LL WL LW WL WW LL WL LW LW WL LW LW LL WL WL WL WL WL WL WL WL LW LW LW WW LW LL LW LW LW LL LL LL LW WL WW LL WW WL LW LW LW LL WL WL WL WL LW WW LL WL WL LW WW WL WL LL WL WL LW WL LW LW LW LW WL LW WL LW LL WL WW LW LW LL WL WL WW WW WL WL WL LL LW WL WW WW WL LW LW LW LW LL LL WL WW WL WW WW WW WW WW WL WL WL LW WL LW LL WW LL LW WL LW WL WL LL WL LW LW LL WW WL WW LW LW WL WL WL LL WL WL WW WL LW WW LW LW LW LW LW LL LW LW WL LL LL WL WL WL WW LW WW LW LW LL LW LL LW LL LW WL WL WL WL LW LL LL LW LW WL LW WW LL WL WL LW WW LW LW LL LW WL LW LW WW LW LW WL WL LW WL LL WL LW LW WW LW LW WL WL LW LW WL LW LL WL LW WL WL LW LL WW LL WL WW WL LL WL WW WW LW WL WW LL WW LW LW WW WW WL WL WW WL LW LW WW LL WL WW WW WW LW LW WL LW WL LW WL LW WW WL LL LW WW WW LW LW LL LW WL WL WW LL WW WL LL",
+            "pairsHash": "3ff89dcf94476480eb154e8a2c1766fdfe6b40ec10c7da6ebd44f1b719701eca",
+            "checks": {
+              "events": 319727,
+              "requests": 63506,
+              "hidden": 1090,
+              "unavailable": 0,
+              "fallbacks": 0,
+              "late": 0
+            }
+          },
+          {
+            "name": "full",
+            "model": "40310bc33ec03ae744dce78c188f9fdc5d6eb6404e46975fa4745715a17b1f15",
+            "stats": {
+              "games": 768,
+              "wins": 391,
+              "ties": 0,
+              "losses": 377,
+              "score": 0.509115,
+              "margin": 0.018229,
+              "score95": [
+                0.480469,
+                0.539063
+              ],
+              "margin95": [
+                -0.039063,
+                0.078125
+              ],
+              "replicates": 10000,
+              "degenerate": false,
+              "aheadPairs": 70,
+              "evenPairs": 251,
+              "behindPairs": 63
+            },
+            "outcomes": "LL WL LL WL LW WL WL LW WL WL WW WL LW LW WW WW LW WL LL LL LL WL WL LL WL WL LW WW WW WW WL LL WW WL LL LW LW LW LW LW LL WL LL LW LW WW WW WW WL LW WL LW LW WW WL WW WW WL LL WL WW WL WW LW LL WW WW LL WL LW LW LW LW WW WW LW WL WL LW LW WL LW WW LL LW WL LW WL LW WW LW WL WL LL WL WL WW LW LW LL WL WL WL LW LW LW WW WW LW LW WW WL LW WL WL LW WL WL WL LW LW WL LL WL LW WW WL LW LW LL WL WL WW WL WL WL LL WL LW WW LW WW LW LL LW LW LW LL LW LL WL WL WL LL WW WL LL LW LW LW WL WW WL WL LW WW WL WL WL LW WW WW LW LL WL WL LW WL LW LW LW LW WL LW WL LW LL WL WW LW WW LW WL WW LW WW WL WW WL LL LL WL WW WL WL LW LW WW LW LW LW WL WW WL WL WL WW WW LW LW LL WL LL WL LW LL WW WL LW WL LL WL LL LW LL LL LW LL WL WL WW LW LW LL WL WW WL WL WL WW WL LW WW LW WW LW LW LW LL LW LW LW WL WL WL LL LL WW WL LW LW LW LL LW LL LW LW LW WW LL WL WL LL LW LL LW LW WL LW WL LL WL WL WW WL LW LL WL LW WL LL LW LL LW LW WL WL LW WL LL WL LW LW WW LL LW LW WL LW LW WL WW WL WW LW WL WL LW LL WW LL WL WW LW LL WL WW WW LW WL WW WL LL LW LW WW LW WL WW WW WW LW WW WW LL LL WL WL LW WL LW WL LW LW LL WL LW LL WL WL LW WW LL LW LW LW LL WL WL WW LL WW LW LL",
+            "pairsHash": "6e7542a4e1c666cdf730190698feff98d075bb86ab862e8218710f6a8a81736c",
+            "checks": {
+              "events": 319854,
+              "requests": 63683,
+              "hidden": 1200,
+              "unavailable": 0,
+              "fallbacks": 0,
+              "late": 0
+            }
+          },
+          {
+            "name": "inverted",
+            "model": "1c1fad96e0f1c82d784a44bf4e61cca3d9100114ae828cb72bbac02ebb9330d0",
+            "stats": {
+              "games": 768,
+              "wins": 388,
+              "ties": 0,
+              "losses": 380,
+              "score": 0.505208,
+              "margin": 0.010417,
+              "score95": [
+                0.473958,
+                0.536458
+              ],
+              "margin95": [
+                -0.052083,
+                0.072917
+              ],
+              "replicates": 10000,
+              "degenerate": false,
+              "aheadPairs": 76,
+              "evenPairs": 236,
+              "behindPairs": 72
+            },
+            "outcomes": "LL WL WL LL LW WL WL LW WL LL WW LL LW LW WW WL LW WL LL LL LL WL WL LL WL WL LW LW WW WW WL LL WW WL LL LW LW LW LW LL LL WL LL LW LL WW WW WW WL LW WL LW WL WW WL LW WW WL WW WL WL WL LW LW WL WW LW LL WL WW LL LW LW WW LW LL WL LL LW LW LL LW WW LL WW WL WW WW LL WW LW WL WL WW WL WL WW LW LW LL WL WL WW LW LW LW LW WW LL WW WW WL LW WL WW LW WL WL WL LW WL WL LL WL LW LW WL LW LW LL WL WL WW WL WL LL LL WW LW LW LW WW LW WL LL LW LW LL LL LL WW WL WW LL WW WL LW LW LW LW WL WW WL WL LW WW LL WL WL WW WW WL LL LW WL WL WW LL LL LW LW LW WL LW LL LW WL WL WW WW WW LL WL WL WL WW WL WL WL LL WW WL WW WL WL LW LW LW LW LL LL WL LW WL WL WL WW WW WL WW LL WL LW WL LW LL WL WL LW WL WL WL LL LW LL LL LW WL WL WL WW LW LW LL WL WW WW WL LL WW WL LL LW LW WL LL LW WW LW LW LW WL WL WL WL LL WL WW WL WW LW LW LL LW WL LW LW LW WW WL WW WL LL WL LL LW LW WL LW WW LL WL WL LW WL LW WW LL LW WL LL LW LW LW LW WL WL LW WL LL WL LW LW WW LL LW WL WL LW LW WL WL LW WW LW WL LL LW LL LW LL WL WW LL LL WL WW WW LW WL WW WW LW LW LL WW LW WL WW WW WW WW WW WL LL WL WL LW LW LL LW WL LW LL LW WL LW WW WL LL WW WW LW LW LW LW LW WW WL WW LL WW LL LL",
+            "pairsHash": "1ecf333f021195ff71400755ac00324beae6587cab0590802b72187280272d35",
+            "checks": {
+              "events": 327354,
+              "requests": 65127,
+              "hidden": 1028,
+              "unavailable": 0,
+              "fallbacks": 0,
+              "late": 0
+            }
+          }
+        ],
+        "differences": [
+          {
+            "arm": "partial",
+            "pairs": 384,
+            "gamesPerVersion": 768,
+            "before": 0.501302,
+            "after": 0.5,
+            "delta": -0.001302,
+            "delta95": [
+              -0.028646,
+              0.026042
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "improved": 62,
+            "worsened": 63,
+            "same": 643,
+            "improvedPairs": 54,
+            "worsenedPairs": 56,
+            "evenPairs": 274
+          },
+          {
+            "arm": "full",
+            "pairs": 384,
+            "gamesPerVersion": 768,
+            "before": 0.501302,
+            "after": 0.509115,
+            "delta": 0.007813,
+            "delta95": [
+              -0.020833,
+              0.036458
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "improved": 67,
+            "worsened": 61,
+            "same": 640,
+            "improvedPairs": 57,
+            "worsenedPairs": 48,
+            "evenPairs": 279
+          },
+          {
+            "arm": "inverted",
+            "pairs": 384,
+            "gamesPerVersion": 768,
+            "before": 0.501302,
+            "after": 0.505208,
+            "delta": 0.003906,
+            "delta95": [
+              -0.026042,
+              0.033854
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "improved": 68,
+            "worsened": 65,
+            "same": 635,
+            "improvedPairs": 57,
+            "worsenedPairs": 55,
+            "evenPairs": 272
+          }
+        ],
+        "fixed": {
+          "referee": "d045de4d6f1518ed7da2152cfadb512fd2d350325b08208e1f0815bd44f40d0f",
+          "engine": "ccec81f942626d0900fd43e10d3b96827949f83ce5c38a80e16c307dcb056c0d",
+          "budget": 1200
+        }
+      },
+      {
+        "id": "composition",
+        "seed": 271340000,
+        "pairs": 384,
+        "base": "full",
+        "workers": 6,
+        "arms": [
+          {
+            "name": "full",
+            "model": "40310bc33ec03ae744dce78c188f9fdc5d6eb6404e46975fa4745715a17b1f15",
+            "stats": {
+              "games": 768,
+              "wins": 391,
+              "ties": 0,
+              "losses": 377,
+              "score": 0.509115,
+              "margin": 0.018229,
+              "score95": [
+                0.480469,
+                0.539063
+              ],
+              "margin95": [
+                -0.039063,
+                0.078125
+              ],
+              "replicates": 10000,
+              "degenerate": false,
+              "aheadPairs": 70,
+              "evenPairs": 251,
+              "behindPairs": 63
+            },
+            "outcomes": "LL WL LL WL LW WL WL LW WL WL WW WL LW LW WW WW LW WL LL LL LL WL WL LL WL WL LW WW WW WW WL LL WW WL LL LW LW LW LW LW LL WL LL LW LW WW WW WW WL LW WL LW LW WW WL WW WW WL LL WL WW WL WW LW LL WW WW LL WL LW LW LW LW WW WW LW WL WL LW LW WL LW WW LL LW WL LW WL LW WW LW WL WL LL WL WL WW LW LW LL WL WL WL LW LW LW WW WW LW LW WW WL LW WL WL LW WL WL WL LW LW WL LL WL LW WW WL LW LW LL WL WL WW WL WL WL LL WL LW WW LW WW LW LL LW LW LW LL LW LL WL WL WL LL WW WL LL LW LW LW WL WW WL WL LW WW WL WL WL LW WW WW LW LL WL WL LW WL LW LW LW LW WL LW WL LW LL WL WW LW WW LW WL WW LW WW WL WW WL LL LL WL WW WL WL LW LW WW LW LW LW WL WW WL WL WL WW WW LW LW LL WL LL WL LW LL WW WL LW WL LL WL LL LW LL LL LW LL WL WL WW LW LW LL WL WW WL WL WL WW WL LW WW LW WW LW LW LW LL LW LW LW WL WL WL LL LL WW WL LW LW LW LL LW LL LW LW LW WW LL WL WL LL LW LL LW LW WL LW WL LL WL WL WW WL LW LL WL LW WL LL LW LL LW LW WL WL LW WL LL WL LW LW WW LL LW LW WL LW LW WL WW WL WW LW WL WL LW LL WW LL WL WW LW LL WL WW WW LW WL WW WL LL LW LW WW LW WL WW WW WW LW WW WW LL LL WL WL LW WL LW WL LW LW LL WL LW LL WL WL LW WW LL LW LW LW LL WL WL WW LL WW LW LL",
+            "pairsHash": "6e7542a4e1c666cdf730190698feff98d075bb86ab862e8218710f6a8a81736c",
+            "checks": {
+              "events": 319854,
+              "requests": 63683,
+              "hidden": 1200,
+              "unavailable": 0,
+              "fallbacks": 0,
+              "late": 0
+            }
+          },
+          {
+            "name": "partners",
+            "model": "002f57c1321721853633c961839400164b23a8b9eb49b73fd6638e43e20c68f8",
+            "stats": {
+              "games": 768,
+              "wins": 369,
+              "ties": 0,
+              "losses": 399,
+              "score": 0.480469,
+              "margin": -0.039063,
+              "score95": [
+                0.451823,
+                0.510417
+              ],
+              "margin95": [
+                -0.096354,
+                0.020833
+              ],
+              "replicates": 10000,
+              "degenerate": false,
+              "aheadPairs": 58,
+              "evenPairs": 253,
+              "behindPairs": 73
+            },
+            "outcomes": "LL WL WL WL LW WL WL LW WL WL WW WL LL LW WW WL LL WL WL LL LL LL WL WL WW WL LW WL WW WL WL WL WW WL LL LW LW LW LL LW LL LL LL LW LL WL WW LW WL LW WL LW LW WW WL LL WW WL LW WL WL WL LW WW WL LW WW WL WL LW LL LW LW WW WW WW WL LL LW LW WL LL WW LL WL WL WW WL LW WW LW WL WL WW WW WL WW LW LW WW WL WL LL LW LW LW WW WL LW LL WW WL LW WL WL LL LL LL WL WW LW WW LL WL LW LW WL LW WL LL WL WL WL WL WL WL LL WL LL LW LW LW LW LL WW LW LW LL LW LL WW WL WL LW WW WL LW LW WL LL WL LW WL WL LW WW LL LL WW LW LL WL WL LL WL LL LW WL LW WW LW LW WL LW WL LW WL WL WW LW WL LW WL WL WL WW WL WW WL LL LW WL LW WW WL LW LW LW LW LW WL WL LW WL WW WL LL LL WW LL LL LL LL WL LW LL WL WW LL WL WL WL LL LL WL LL LW WL WL WL LL LW LW WL WL WL LW WL LL LL WL LL LW LL WL LW WL WW LL LW LW WW LW WL WL LL WL WW LL WW LW LW LL LW LL LW LW LW LW LL WL WL WW WL LL LW LW WL LW WW LL WL WL LW WL LW LL WL LW WL LW LW LW LW LW WL WL LW WL LL WL LW WW WW LL LW WL WL LW LW WL WW WW WL LW WL LL LW LL WW LW WL LW LW WL WL WW WL LW WL WW LL LL LL LW WW LW WL WL WL WW LW LW WW WL WL WW WL LW LL LW WL LW LL LW WL LW WL WL LL WW WW WL LW LW WL WL WW WL WW LL LW LL WL",
+            "pairsHash": "4aa4a1feb98aa0698bad7e0226f05768752c70807535d1fe419b9a59f4d7c58e",
+            "checks": {
+              "events": 322825,
+              "requests": 64139,
+              "hidden": 998,
+              "unavailable": 0,
+              "fallbacks": 0,
+              "late": 0
+            }
+          }
+        ],
+        "differences": [
+          {
+            "arm": "partners",
+            "pairs": 384,
+            "gamesPerVersion": 768,
+            "before": 0.509115,
+            "after": 0.480469,
+            "delta": -0.028646,
+            "delta95": [
+              -0.059896,
+              0.002604
+            ],
+            "replicates": 10000,
+            "degenerate": false,
+            "improved": 69,
+            "worsened": 91,
+            "same": 608,
+            "improvedPairs": 54,
+            "worsenedPairs": 73,
+            "evenPairs": 257
+          }
+        ],
+        "fixed": {
+          "referee": "d045de4d6f1518ed7da2152cfadb512fd2d350325b08208e1f0815bd44f40d0f",
+          "engine": "0513a14cb134a71c9019125c3cdcd3a67d27a8ad55512669e4a29c63b72cd403",
+          "budget": 1200
+        }
+      }
+    ],
+    "repeated": {
+      "games": 768,
+      "orders": 65219,
+      "events": 319854,
+      "transport": {
+        "workers": [
+          9,
+          6
+        ],
+        "verified": 127366,
+        "differing": 62371
+      }
+    },
+    "uniqueGames": 6912,
+    "uniquePairs": 768
+  }
+}

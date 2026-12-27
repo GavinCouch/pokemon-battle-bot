@@ -6,6 +6,8 @@
 
 [Move pairs](ou-expert.md#what-does-a-revealed-move-tell-us) improved the 1800+ replay forecast on a separate 54-game sample in which one or both players were below the training floor. Joint loss fell from 1.98689 to 1.97441 nats, a reduction of 0.01248 [0.00680, 0.01825]. All nine fixed models and controls matched native top choices across all 2,255 decisions.
 
+[Teammate evidence and play tests](ou-expert.md#can-teammates-predict-a-hidden-move) lowered validation log loss by 0.00617. The same adjustment scored 48.05% against the guided player, compared with 50.91% for its move-pair parent. The paired difference was −2.86 percentage points [−5.99, +0.26]. All seven comparisons with their respective controls include zero. The [scores by seed](ou-partners.json) cover 6,912 game results on 768 mixed matchups after excluding one repeated control.
+
 [December 27 OU qualification](ou-guided-field.md) records two positive direct comparisons on a newer simulator, separate opponent regressions, clock exceptions and the selected-tab checks. The two direct scores were 55.00% and 53.95%.
 
 [Guided OU follow-up](ou-guided.md) documents the response bias, startup delay, fixed-position comparisons, independent paired blocks and remaining limitations.
