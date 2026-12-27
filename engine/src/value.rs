@@ -18,6 +18,7 @@ use safetensors::SafeTensors;
 use std::{error::Error, path::Path};
 
 mod coverage;
+pub use coverage::Matchups;
 pub const SIDE: usize = 192;
 pub type Input = [[f32; SIDE]; 2];
 
@@ -139,10 +140,14 @@ fn active(board: &mut Analysis<'_>, k: usize, row: &mut [f32]) {
 }
 
 pub fn encode(b: &Battle, full: bool) -> Input {
-    encode_with(&mut Analysis::new(b), full)
+    encode_with(&mut Analysis::new(b), full, None)
 }
 
-pub(crate) fn encode_with(board: &mut Analysis<'_>, full: bool) -> Input {
+pub(crate) fn encode_with(
+    board: &mut Analysis<'_>,
+    full: bool,
+    cache: Option<&mut Matchups>,
+) -> Input {
     let mut obs = [[0.; SIDE]; 2];
     let b = board.battle;
     let sides = &b.state().sides;
@@ -251,7 +256,7 @@ pub(crate) fn encode_with(board: &mut Analysis<'_>, full: bool) -> Input {
         }
     }
     if full {
-        coverage::encode(board, &mut obs);
+        coverage::encode(board, &mut obs, cache);
     }
     obs
 }

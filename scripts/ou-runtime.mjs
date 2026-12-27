@@ -14,19 +14,28 @@ const { replay } = require('../dist/src/battle');
 const { testFixture } = require('../dist/src/formats');
 const { REVISION } = require('../dist/src/data');
 
-const pairs = 72, workers = 16, trials = 3072, budget = 5000;
+const workers = 16, trials = 3072, budget = 5000;
 const format = 'gen9ou', pool = 'mixed';
-const [mode, first, second, target, modelRoot] = process.argv.slice(2);
-assert(['run', 'check'].includes(mode) && target && process.argv.length <= 7,
-  'Pass run|check ORIGINAL_BINARY CANDIDATE_BINARY OUTPUT [MODEL_DIR]');
+const [mode, first, second, target, modelRoot, value] = process.argv.slice(2);
+const pairs = value ? 48 : 72;
+assert(['run', 'check'].includes(mode) && target && process.argv.length <= 8 && value !== '',
+  'Pass run|check ORIGINAL_BINARY CANDIDATE_BINARY OUTPUT [MODEL_DIR [OU_VALUE]]');
 const read = path => JSON.parse(readFileSync(path, 'utf8'));
 const base = resolve(target);
 const builds = { original: resolve(first), final: resolve(second) };
 const arms = ['original', 'final'];
-const command = binary => [
-  ...guidedOUCommand(binary, modelRoot && resolve(modelRoot)),
-  '--nodes', String(trials), '--worlds', '8', '--threads', '1',
-];
+const command = binary => {
+  const args = guidedOUCommand(binary, modelRoot && resolve(modelRoot));
+  // Never combine the transferred value model with a local OU head.
+  if (value) {
+    const index = args.indexOf('--value');
+    assert(index >= 0);
+    args.splice(index, 2);
+  }
+  args.push('--nodes', String(trials));
+  if (value) args.push('--ou-value', resolve(value));
+  return [...args, '--worlds', '8', '--threads', '1'];
+};
 const inputs = binary => benchmarkInputs(format, { name: 'search', command: command(binary) },
   { name: 'search-reference', command: command(binary) });
 const before = inputs(builds.original), after = inputs(builds.final);
@@ -114,7 +123,7 @@ function verify(a, b, seed) {
 
 const results = [];
 for (let batch = 0; batch < 6; batch++) {
-  const seed = 271170000 + batch * 100;
+  const seed = (value ? 271230000 : 271170000) + batch * 100;
   const order = batch % 2 ? arms.slice().reverse() : arms;
   const dir = arm => join(base, batch + '-' + arm);
   if (mode === 'run') {

@@ -190,6 +190,9 @@ impl Options {
 }
 
 pub trait Scorer: Sync {
+    fn leaf(&self, b: &Battle, _: &mut crate::value::Matchups) -> Evaluation {
+        self.evaluate(b, None)
+    }
     fn evaluate(&self, b: &Battle, root: Option<&ViewCtx<'_>>) -> Evaluation;
 }
 pub struct Heuristic;
@@ -472,6 +475,7 @@ fn simulate(
     }
     let mut nodes = Vec::with_capacity(limit.clamp(16, 2048));
     nodes.push(Node::new(legal, scorer.evaluate(b, observation)));
+    let mut matchups = crate::value::Matchups::default();
     if let Some(reads) = reads {
         guide_replies(&mut nodes[0], &reply_names(b, legal[1]), reads);
     }
@@ -559,7 +563,7 @@ fn simulate(
                 n = id;
                 continue;
             }
-            let eval = scorer.evaluate(&state, None);
+            let eval = scorer.leaf(&state, &mut matchups);
             let v = eval.value;
             // Bound memory independently of a long clock or a fixed run.
             if nodes.len() < 80_000 {

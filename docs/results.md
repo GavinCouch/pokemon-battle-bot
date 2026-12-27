@@ -1,6 +1,6 @@
 # Compare local battle results
 
-[Native evaluation timing](ou-runtime.md) reports six alternating Gen 9 OU runtime comparisons, exact trace checks and the command for a local repeat.
+[Native evaluation timing](ou-runtime.md) reports two separate Gen 9 OU timing studies with six alternating batches each, exact trace checks and local reproduction commands.
 
 [December 27 OU qualification](ou-guided-field.md) records two positive direct comparisons on a newer simulator, separate opponent regressions, clock exceptions and the selected-tab checks. The two direct scores were 55.00% and 53.95%.
 

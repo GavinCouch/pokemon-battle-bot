@@ -17,7 +17,7 @@ All automated tests, training and benchmarks use local simulations. **Local prac
 
 ## Measured results
 
-**[Native OU timing study](docs/ou-runtime.md)** · The experimental evaluator increased throughput by 5.09% on an M3 Ultra. All 78,230 recorded orders matched. This is a speed result at fixed search effort.
+**[Native OU timing study](docs/ou-runtime.md)** · At fixed search effort on an M3 Ultra, evaluation changes increased throughput by 5.09% with the shipped policy. A separate reserve matchup table improved throughput by 9.85% with an optional local OU model. Every recorded order matched within each comparison. Neither test measures playing strength.
 
 **[Gen 9 OU guided search](docs/ou-guided-field.md)** is now the default for the native OU hybrid and the packaged companion. It beat the previous policy in two fresh 1,000-pair comparisons on Showdown revision `3d8b6ce7`. The scores were **55.00% [53.05–56.85%]** on extended teams and **53.95% [52.10–55.90%]** on mixed teams. Both paired intervals remained positive after excluding pairs with late decisions. The [original pinned study](docs/ou-guided.md) and the old policy remain reproducible.
 
