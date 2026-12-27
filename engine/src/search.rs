@@ -40,6 +40,7 @@ pub struct Options {
     pub reasoning: bool,
     pub lines: bool,
     pub guided: bool,
+    pub uncertainty: bool,
     pub average: bool,
     pub adaptive: bool,
     pub refine: bool,
@@ -65,6 +66,7 @@ impl Default for Options {
             reasoning: false,
             lines: false,
             guided: false,
+            uncertainty: false,
             average: false,
             adaptive: false,
             refine: false,
@@ -82,6 +84,10 @@ impl Options {
         let mut o = Self::default();
         let mut args = args.iter();
         while let Some(flag) = args.next() {
+            if flag == "--ou-uncertainty" {
+                o.uncertainty = true;
+                continue;
+            }
             if flag == "--ou-guided" {
                 o.guided = true;
                 o.focus_replies = true;
@@ -178,6 +184,9 @@ impl Options {
             || o.nodes > 10_000_000
         {
             return Err("Invalid search configuration".into());
+        }
+        if o.uncertainty && !(o.guided && o.refine && o.speed) {
+            return Err("--ou-uncertainty requires --ou-guided and --ou-beliefs".into());
         }
         if o.guided && (o.reasoning || o.matrix || o.habits || o.adaptive) {
             return Err("Use guided OU independently of other search modes".into());
@@ -421,7 +430,12 @@ fn inspect(b: &Battle, root: &Node) -> Value {
 // rectangular search overpredicted switches and spending Tera. Correct the
 // prior odds softly, then adapt using completed opposing decisions only.
 // This influences exploration. It cannot eliminate a move or modify its payoff.
-fn guide_replies(node: &mut Node, names: &[Option<&str>; 4], reads: &read_model::Reads) {
+fn guide_replies(
+    node: &mut Node,
+    names: &[Option<&str>; 4],
+    reads: &read_model::Reads,
+    uncertainty: bool,
+) {
     let legal = node.mask[1];
     if legal & 0x55 == 0 || legal.is_power_of_two() {
         return;
@@ -429,7 +443,18 @@ fn guide_replies(node: &mut Node, names: &[Option<&str>; 4], reads: &read_model:
     let mut sum = 0.;
     for i in indices(legal) {
         let name = names.get(i / 2).copied().flatten();
-        let class = if i >= 8 {
+        // A menu with many interchangeable switches can attract excessive
+        // aggregate probability. Ease the discount with few exits remaining.
+        // Never infer the opponent identity from its command or roster.
+        let class = if uncertainty && i >= 8 {
+            match (legal & 0x3f00).count_ones() {
+                1 => 1.0,
+                2 => 0.70,
+                _ => 0.52,
+            }
+        } else if uncertainty && i % 2 == 1 {
+            0.30
+        } else if i >= 8 {
             0.70
         } else if i % 2 == 1 {
             0.40
@@ -473,7 +498,12 @@ fn simulate(
     let mut nodes = Vec::with_capacity(limit.clamp(16, 2048));
     nodes.push(Node::new(legal, scorer.evaluate(b, observation)));
     if let Some(reads) = reads {
-        guide_replies(&mut nodes[0], &reply_names(b, legal[1]), reads);
+        guide_replies(
+            &mut nodes[0],
+            &reply_names(b, legal[1]),
+            reads,
+            opt.uncertainty,
+        );
     }
     let mut evidence = opt
         .reasoning
@@ -802,13 +832,21 @@ pub fn consider(pos: &Information<'_, '_>, opt: &Options, scorer: &dyn Scorer) -
         .then(|| read_model::Reads::from_history(pos.history, ctx.view.me.foe()));
     let activations = sample::activations(pos.history, ctx.view.me);
     let mut clues = opt.hints.then(|| {
-        crate::evidence::Posterior::with_reserve(ctx, pos.history, true, opt.refine, opt.guided)
+        if opt.uncertainty {
+            return crate::evidence::Posterior::guided_history(ctx, pos.history);
+        }
+        let mut prior = crate::evidence::Posterior::with_reserve(
+            ctx,
+            pos.history,
+            true,
+            opt.refine,
+            opt.guided,
+        );
+        if opt.speed {
+            prior.apply_speed(ctx, pos.history);
+        }
+        prior
     });
-    if opt.speed
-        && let Some(prior) = clues.as_mut()
-    {
-        prior.apply_speed(ctx, pos.history);
-    }
     let mut worlds = opt.worlds;
     if opt.nodes > 0 {
         worlds = worlds.min(opt.nodes);
@@ -1004,6 +1042,9 @@ pub fn consider(pos: &Information<'_, '_>, opt: &Options, scorer: &dyn Scorer) -
         }
         result["guided"] = json!({"observations":reads.turns(),"calibrated":false,
         "prior":{"move":prior[0],"tera":prior[1],"switch":prior[2],"other":prior[3]}});
+        if opt.uncertainty {
+            result["guided"]["uncertainty"] = json!(true);
+        }
     }
     if opt.habits {
         result["habitWorlds"] = json!(habitual);
@@ -1058,6 +1099,47 @@ mod tests {
     }
 
     #[test]
+    fn uncertainty_is_isolated_and_uses_available_responses() {
+        let mut flags = vec![String::from("--ou-uncertainty")];
+        assert!(Options::parse(&flags).is_err());
+        flags.push("--ou-guided".into());
+        assert!(Options::parse(&flags).is_err());
+        flags.push("--ou-beliefs".into());
+        assert!(Options::parse(&flags).unwrap().uncertainty);
+        assert!(!Options::parse(&flags[1..]).unwrap().uncertainty);
+        let prior = |switches: u16, uncertainty| {
+            let mask = 3 | switches;
+            let mut node = Node::new(
+                [5, mask],
+                Evaluation {
+                    logits: [[0.; N]; 2],
+                    value: 0.8,
+                },
+            );
+            let names = [Some("Tackle"), None, None, None];
+            guide_replies(
+                &mut node,
+                &names,
+                &read_model::Reads::default(),
+                uncertainty,
+            );
+            let p = node.stats[1].map(|a| a.prior);
+            assert_eq!(node.mask[1], mask);
+            assert!((p.iter().sum::<f32>() - 1.).abs() < 1e-6);
+            for (i, x) in p.iter().enumerate() {
+                assert_eq!(*x > 0., mask & (1 << i) != 0);
+            }
+            (p[9] / p[0], p[1] / p[0])
+        };
+        for mask in [0x200, 0x3e00] {
+            let old = prior(mask, false);
+            let new = prior(mask, true);
+            assert_eq!(new.0 > old.0, mask == 0x200);
+            assert!(new.1 < old.1);
+        }
+    }
+
+    #[test]
     fn guided_priors_retain_every_available_response() {
         let names = [Some("Tackle"), None, None, None];
         let reads = read_model::Reads::default();
@@ -1070,7 +1152,7 @@ mod tests {
                 },
             );
             let old = node.clone();
-            guide_replies(&mut node, &names, &reads);
+            guide_replies(&mut node, &names, &reads, false);
             let priors = |x: &Node, k: usize| x.stats[k].map(|a| a.prior);
             let p = priors(&node, 1);
             assert_eq!(node.mask, old.mask);

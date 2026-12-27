@@ -77,6 +77,9 @@ fn main() -> Result<(), Box<dyn Error>> {
     if options.guided {
         battle_engine::priors::reserve();
     }
+    if options.uncertainty {
+        battle_engine::priors::fast_reserve();
+    }
     let decide = |pos: protocol::Position<'_>| {
         let prediction = policy
             .as_ref()

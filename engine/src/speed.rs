@@ -90,6 +90,14 @@ pub fn from_set(set: &PokemonSet) -> Option<u16> {
 }
 
 pub fn observations(ctx: &ViewCtx<'_>, lines: &[String]) -> HashMap<SpeciesId, Bounds> {
+    collect(ctx, lines, false)
+}
+
+pub(crate) fn order_history(ctx: &ViewCtx<'_>, lines: &[String]) -> HashMap<SpeciesId, Bounds> {
+    collect(ctx, lines, true)
+}
+
+fn collect(ctx: &ViewCtx<'_>, lines: &[String], refined: bool) -> HashMap<SpeciesId, Bounds> {
     if ctx.tables.format != "gen9ou" {
         return HashMap::new();
     }
@@ -103,13 +111,39 @@ pub fn observations(ctx: &ViewCtx<'_>, lines: &[String]) -> HashMap<SpeciesId, B
             ))
         })
         .collect::<HashMap<_, _>>();
-    scan(lines, ctx.view.me, &own)
+    scan(lines, ctx.view.me, &own, refined)
+}
+
+/// Showdown can announce an existing ability, sometimes with the literal
+/// "boost" field. Replacements carry an old ability or a source instead.
+/// Allow only known non-Speed effects. Actual Speed changes are separately
+/// visible as boosts, status or activation messages.
+fn ordinary_reveal<'a>(name: &str, mut extra: impl Iterator<Item = &'a str>) -> bool {
+    matches!(
+        name,
+        "Intimidate"
+            | "Pressure"
+            | "Mold Breaker"
+            | "Protean"
+            | "Libero"
+            | "Vessel of Ruin"
+            | "Sword of Ruin"
+            | "Tablets of Ruin"
+            | "Beads of Ruin"
+            | "Dauntless Shield"
+            | "Defiant"
+            | "Competitive"
+            | "Stamina"
+            | "Sturdy"
+    ) && matches!(extra.next(), None | Some("boost"))
+        && extra.next().is_none()
 }
 
 fn scan(
     lines: &[String],
     me: SideId,
     known: &HashMap<SpeciesId, u16>,
+    refined: bool,
 ) -> HashMap<SpeciesId, Bounds> {
     let mut active = [None; 2];
     let mut first = None;
@@ -167,6 +201,32 @@ fn scan(
                     DEX.species_by_name(arg.split(',').next().unwrap_or(""))
                 };
                 eligible = false;
+            }
+            "-ability" if refined && ordinary_reveal(arg, &mut parts) => {}
+            "-activate"
+                if refined
+                    && matches!(
+                        arg,
+                        "Skill Swap"
+                            | "move: Skill Swap"
+                            | "move: Speed Swap"
+                            | "ability: Mummy"
+                            | "ability: Lingering Aroma"
+                    ) =>
+            {
+                // In singles either active may now have different effective
+                // Speed. Only fresh entries can supply new bounds.
+                active = [None; 2];
+                eligible = false;
+            }
+            "-activate"
+                if refined
+                    && matches!(
+                        arg,
+                        "item: Quick Claw" | "item: Custap Berry" | "ability: Quick Draw"
+                    ) =>
+            {
+                eligible = false
             }
             "replace" | "-transform" | "detailschange" | "-formechange" | "-item" | "-enditem"
             | "-ability" | "-endability" => {
@@ -248,7 +308,7 @@ mod tests {
             .lines()
             .map(str::to_owned)
             .collect::<Vec<_>>();
-        scan(&lines, me, &own)
+        scan(&lines, me, &own, false)
     }
 
     #[test]
@@ -286,6 +346,73 @@ mod tests {
         ] {
             assert!(run(&FIRST.replace("Shadow Ball", other), SideId::P2).is_empty());
         }
+    }
+
+    #[test]
+    fn order_history_keeps_normal_reveals_on_either_side() {
+        for (species, ability, attack) in [
+            ("Landorus-Therian", "Intimidate|boost", "Earthquake"),
+            ("Kyurem", "Pressure", "Ice Beam"),
+            ("Tinkaton", "Mold Breaker", "Gigaton Hammer"),
+            ("Meowscarada", "Protean", "Knock Off"),
+            ("Ting-Lu", "Vessel of Ruin", "Earthquake"),
+        ] {
+            let id = DEX.species_by_name(species).unwrap();
+            let known = HashMap::from([(MEW, 306), (id, 300)]);
+            let log = format!(
+                "|switch|p1a: One|Mew|320/320\n|switch|p2a: Two|{species}|100/100\n\
+                 |-ability|p2a: Two|{ability}\n|turn|1\n|move|p2a: Two|{attack}|p1a: One\n\
+                 |move|p1a: One|Scald|p2a: Two"
+            );
+            let lines = log.lines().map(str::to_owned).collect::<Vec<_>>();
+            assert!(scan(&lines, SideId::P1, &known, false).is_empty());
+            assert_eq!(
+                scan(&lines, SideId::P1, &known, true)[&id].at_least,
+                Some(306)
+            );
+            assert_eq!(
+                scan(&lines, SideId::P2, &known, true)[&MEW].at_most,
+                Some(300)
+            );
+        }
+    }
+
+    #[test]
+    fn order_history_rejects_replacements_speed_changes_and_forced_priority() {
+        let known = HashMap::from([(MEW, 306)]);
+        let observed = |log: &str| {
+            let lines = format!("{START}{log}")
+                .lines()
+                .map(str::to_owned)
+                .collect::<Vec<_>>();
+            scan(&lines, SideId::P1, &known, true)
+        };
+        for event in [
+            "|-ability|p2a: Two|Pressure|Trace|[from] ability: Trace|[of] p1a: One",
+            "|-ability|p1a: One|Intimidate|[from] move: Role Play",
+            "|-ability|p2a: Two|Pressure|boost|[of] p1a: One",
+            "|-ability|p2a: Two|Unburden",
+            "|-endability|p2a: Two|Pressure",
+            "|-activate|p1a: One|Skill Swap|Pressure|Synchronize|[of] p2a: Two",
+            "|-activate|p2a: Two|move: Speed Swap|[of] p1a: One",
+            "|-activate|p2a: Two|ability: Lingering Aroma|p1a: One|[ability] Unburden",
+            "|-boost|p2a: Two|spe|1",
+        ] {
+            assert!(observed(&format!("{event}\n{FIRST}")).is_empty(), "{event}");
+        }
+        for effect in [
+            "item: Quick Claw",
+            "item: Custap Berry",
+            "ability: Quick Draw",
+        ] {
+            let log = FIRST.replace("|turn|1", &format!("|turn|1\n|-activate|p2a: Two|{effect}"));
+            assert!(observed(&log).is_empty(), "{effect}");
+        }
+        let typed = FIRST.replace(
+            "|move|p1a:",
+            "|-start|p2a: Two|typechange|Ghost|[from] ability: Protean\n|move|p1a:",
+        );
+        assert_eq!(observed(&typed)[&GENGAR].at_least, Some(306));
     }
 
     #[test]

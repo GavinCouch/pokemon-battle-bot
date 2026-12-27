@@ -21,3 +21,26 @@ const file = 'engine/ou-reserve.mask';
 if (process.argv.includes('--write')) writeFileSync(file,mask);
 assert.equal(readFileSync(file,'utf8').replaceAll('\r\n','\n'),mask);
 console.log('OU level-100 eligibility flags verified for', mask.replace(/\s/g,'').length, 'proposals.');
+
+// A second, experimental envelope tests one faster offensive spread for
+// otherwise uncovered species. Validate the actual alternate item and EVs.
+// Store only the approved spread code, in the same order as reserve().
+const {Dex} = require('#showdown');
+const maskRows = mask.trimEnd().split("\n");
+const fast = source.names.map((id, i) => source.species[id].sets.map(([, , ability,,teraType,moves,,ivs], j) => {
+  if (maskRows[i][j] !== '1') return '0';
+  const categories = moves.map(m => Dex.moves.get(m).category);
+  const physical = categories.filter(c => c === 'Physical').length;
+  const special = categories.filter(c => c === 'Special').length;
+  if (!physical && !special) return '0';
+  const jolly = physical > special || (physical === special && ivs[1] > 0);
+  const evs = jolly ? [0,252,0,0,4,252] : [0,0,0,252,4,252];
+  const set = {species:id, name:'', level:100, nature:jolly ? 'Jolly' : 'Timid', ability,
+    item:'Choice Scarf', teraType, moves:moves.slice(), evs:stats(evs), ivs:stats(ivs)};
+  const problems = validator.validateSet(set, {});
+  return problems || toID(set.species) !== id ? '0' : jolly ? 'P' : 'S';
+}).join('')).join('\n') + '\n';
+const fastFile = 'engine/ou-fast.mask';
+if (process.argv.includes('--write')) writeFileSync(fastFile, fast);
+assert.equal(readFileSync(fastFile, 'utf8').replaceAll('\r\n','\n'), fast);
+console.log('Alternate Speed spreads verified:', fast.replace(/[^PS]/g, '').length);
