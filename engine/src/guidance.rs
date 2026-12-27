@@ -23,13 +23,29 @@ pub struct Guidance<'a> {
 
 impl Scorer for Guidance<'_> {
     fn evaluate(&self, b: &Battle, root: Option<&ViewCtx<'_>>) -> Evaluation {
+        self.assess(b, root, None)
+    }
+    fn leaf(&self, b: &Battle, cache: &mut value::Matchups) -> Evaluation {
+        self.assess(b, None, Some(cache))
+    }
+}
+impl Guidance<'_> {
+    fn assess(
+        &self,
+        b: &Battle,
+        root: Option<&ViewCtx<'_>>,
+        cache: Option<&mut value::Matchups>,
+    ) -> Evaluation {
         let mut board = Analysis::new(b);
         let mut e = evaluate_with(&mut board);
         if let Some(value) = self.value
             && self.blend > 0.
         {
-            let learned =
-                value.predict(&value::encode_with(&mut board, value.width == value::SIDE));
+            let learned = value.predict(&value::encode_with(
+                &mut board,
+                value.width == value::SIDE,
+                cache,
+            ));
             e.value += self.blend * (learned - e.value);
         }
         let Some(observation) = root else {

@@ -69,16 +69,31 @@ pub(crate) fn unit(p: &PokemonState, k: usize) -> Unit {
 }
 
 pub(crate) fn best(f: &Field, u: &Unit, v: &Unit) -> (Hit, Option<MoveId>) {
+    scan(f, u, v, |_, _, _| {})
+}
+
+// Every retained estimate is tied to one immutable board and target.
+// Disabled attacks and status moves still use the ordinary fallback.
+fn scan(
+    f: &Field,
+    u: &Unit,
+    v: &Unit,
+    mut visit: impl FnMut(usize, MoveId, Hit),
+) -> (Hit, Option<MoveId>) {
     let mut hit = Hit::default();
     let mut m = None;
     if u.hp <= 0. || v.hp <= 0. || u.effects.has(P::MUST_RECHARGE) {
         return (hit, m);
     }
-    for id in u.moves.iter().flatten().copied() {
+    for (i, slot) in u.moves.iter().enumerate() {
+        let Some(id) = *slot else {
+            continue;
+        };
         if DEX.move_(id).category == MoveCategory::Status {
             continue;
         }
         let h = estimate(f, u, v, id);
+        visit(i, id, h);
         if h.score(v.hp) > hit.score(v.hp) {
             hit = h;
             m = Some(id);
@@ -257,9 +272,26 @@ pub(crate) struct Reserve {
     pub cost: f32,
     pub attack: Hit,
     pub incoming: Hit,
+    pub targeted: Option<Hit>,
+}
+
+#[derive(Clone, Copy, Default)]
+struct Attacks {
+    slots: [Option<Hit>; 4],
+    strongest: (Hit, Option<MoveId>),
+}
+
+impl Attacks {
+    fn collect(f: &Field, u: &Unit, v: &Unit) -> Self {
+        let mut slots = [None; 4];
+        let strongest = scan(f, u, v, |i, _, h| slots[i] = Some(h));
+        Self { slots, strongest }
+    }
 }
 
 pub(crate) struct Analysis<'a> {
+    attacks: [Attacks; 2],
+    transformed: [Option<(Attacks, Hit)>; 2],
     pub battle: &'a Battle,
     pub field: Field,
     pub current: [Unit; 2],
@@ -280,8 +312,12 @@ impl<'a> Analysis<'a> {
             lost: std::array::from_fn(|k| s[k].total_fainted),
         };
         let current = std::array::from_fn(|k| unit(&s[k].team[0], k));
-        let hits = std::array::from_fn(|k| best(&field, &current[k], &current[1 - k]));
+        let attacks =
+            std::array::from_fn(|k| Attacks::collect(&field, &current[k], &current[1 - k]));
+        let hits = attacks.map(|a| a.strongest);
         Self {
+            attacks,
+            transformed: [None; 2],
             battle: b,
             field,
             current,
@@ -289,6 +325,22 @@ impl<'a> Analysis<'a> {
             material: [material(b, 0), material(b, 1)],
             reserves: [[None; 6]; 2],
         }
+    }
+
+    fn transformed(&mut self, k: usize) -> &(Attacks, Hit) {
+        self.transformed[k].get_or_insert_with(|| {
+            let me = self.current[k].tera();
+            let foe = &self.current[1 - k];
+            (
+                Attacks::collect(&self.field, &me, foe),
+                best(&self.field, foe, &me).0,
+            )
+        })
+    }
+
+    pub fn tera_hits(&mut self, k: usize) -> (Hit, Hit) {
+        let (ours, theirs) = self.transformed(k);
+        (ours.strongest.0, *theirs)
     }
 
     pub fn reserve(&mut self, k: usize, index: usize) -> Reserve {
@@ -303,12 +355,20 @@ impl<'a> Analysis<'a> {
             reserve.hp -= cost;
             let foe = &self.current[1 - k];
             let attack = best(&self.field, &reserve, foe).0;
-            let incoming = best(&self.field, foe, &reserve).0;
+            let threat = self.hits[1 - k].1;
+            let mut targeted = None;
+            let incoming = scan(&self.field, foe, &reserve, |_, id, h| {
+                if Some(id) == threat {
+                    targeted = Some(h);
+                }
+            })
+            .0;
             Reserve {
                 unit: reserve,
                 cost,
                 attack,
                 incoming,
+                targeted,
             }
         })
     }
@@ -338,7 +398,7 @@ pub(crate) fn evaluate_with(board: &mut Analysis<'_>) -> Evaluation {
             diff += if k == 0 { scale } else { -scale } * threat(&field, me, foe, hit, risk);
         }
         let forced = matches!(b.request(side), Request::ForceSwitch { .. });
-        let mut tera_risk = None;
+
         for &act in b.legal_actions(side).slot(0) {
             let idx = crate::protocol::index(act);
             let score = if idx < 8 {
@@ -349,11 +409,19 @@ pub(crate) fn evaluate_with(board: &mut Analysis<'_>) -> Evaluation {
                     .unwrap_or(m::STRUGGLE);
                 if idx % 2 == 1 {
                     let tera = me.tera();
-                    let r = *tera_risk.get_or_insert_with(|| best(&field, foe, &tera).0);
-                    move_score(&field, &tera, foe, id, r, alive)
+                    let (attack, r) = board.transformed(k);
+                    move_score(&field, &tera, foe, id, *r, alive, attack.slots[idx / 2])
                         - if alive > 3 { 0.285 } else { 0.095 }
                 } else {
-                    move_score(&field, me, foe, id, risk, alive)
+                    move_score(
+                        &field,
+                        me,
+                        foe,
+                        id,
+                        risk,
+                        alive,
+                        board.attacks[k].slots[idx / 2],
+                    )
                 }
             } else if idx < 14 {
                 let Reserve {
@@ -361,6 +429,7 @@ pub(crate) fn evaluate_with(board: &mut Analysis<'_>) -> Evaluation {
                     cost,
                     attack,
                     incoming,
+                    targeted,
                 } = board.reserve(k, idx - 8);
                 if other.hp <= 0. {
                     -1.1
@@ -369,8 +438,11 @@ pub(crate) fn evaluate_with(board: &mut Analysis<'_>) -> Evaluation {
                     let enemy = threat(&field, foe, &other, incoming, attack);
                     let mut merit = 0.59 * (our - enemy) + 0.12 * other.hp - cost;
                     if !forced {
-                        let expected = danger
-                            .map_or(0., |id| estimate(&field, foe, &other, id).score(other.hp));
+                        let expected = danger.map_or(0., |id| {
+                            targeted
+                                .unwrap_or_else(|| estimate(&field, foe, &other, id))
+                                .score(other.hp)
+                        });
                         merit += 0.15 - 0.42 * expected - 0.16 * incoming.score(other.hp)
                             + 0.17 * risk.ko;
                     }
@@ -388,9 +460,17 @@ pub(crate) fn evaluate_with(board: &mut Analysis<'_>) -> Evaluation {
     Evaluation { value, logits }
 }
 
-fn move_score(f: &Field, us: &Unit, them: &Unit, id: MoveId, risk: Hit, alive: usize) -> f32 {
+fn move_score(
+    f: &Field,
+    us: &Unit,
+    them: &Unit,
+    id: MoveId,
+    risk: Hit,
+    alive: usize,
+    prior: Option<Hit>,
+) -> f32 {
     let md = DEX.move_(id);
-    let h = estimate(f, us, them, id);
+    let h = prior.unwrap_or_else(|| estimate(f, us, them, id));
     let order = first(f, us, them, h, risk);
     if h.hit <= 0. {
         return -0.9;
@@ -469,4 +549,88 @@ fn move_score(f: &Field, us: &Unit, them: &Unit, id: MoveId, risk: Hit, alive: u
         value *= 0.86;
     }
     value * (1. - (1. - order) * risk.ko * 0.86) - 0.39 * risk.score(us.hp) * (1. - avoids)
+}
+
+#[cfg(test)]
+mod reuse_tests {
+    use super::*;
+    use pikapro::{
+        Format, PokemonSet, Seed, Team,
+        data::{
+            Type,
+            gen9::species::{CORVIKNIGHT, MEW},
+        },
+    };
+
+    fn compare(a: Hit, b: Hit) {
+        let parts = |h: Hit| {
+            (
+                [h.damage, h.hit, h.ko, h.efficacy].map(f32::to_bits),
+                h.priority,
+                h.physical,
+                h.stab,
+            )
+        };
+        assert_eq!(parts(a), parts(b));
+    }
+
+    #[test]
+    fn attack_slots_respect_target_tera_empty_pp_and_status() {
+        let team = || {
+            Team::new(vec![
+                PokemonSet::new(MEW).with_moves(&[
+                    m::EARTHQUAKE,
+                    m::REST,
+                    m::FIRE_BLAST,
+                    m::ICE_BEAM,
+                ]),
+                PokemonSet::new(CORVIKNIGHT).with_moves(&[m::U_TURN]),
+            ])
+        };
+        let b = Battle::from_sample(
+            Format::gen9_random_battle(),
+            [team(), team()],
+            Seed::fast(41),
+            |state| {
+                state.turn = 4;
+                for side in &mut state.sides {
+                    side.active[0] = Some(0);
+                    side.team[0].moves[3].pp = 0;
+                    side.team[0].tera_type = Type::Fire;
+                }
+                [Request::Move; 2]
+            },
+        )
+        .unwrap();
+        let mut board = Analysis::new(&b);
+        let f = board.field;
+        for k in 0..2 {
+            let us = board.current[k];
+            let them = board.current[1 - k];
+            for (actor, slots) in [(us, board.attacks[k]), (us.tera(), board.transformed(k).0)] {
+                assert!(slots.slots[1].is_none() && slots.slots[3].is_none());
+                for (slot, id) in [(0, m::EARTHQUAKE), (2, m::FIRE_BLAST)] {
+                    compare(slots.slots[slot].unwrap(), estimate(&f, &actor, &them, id));
+                }
+                compare(slots.strongest.0, best(&f, &actor, &them).0);
+            }
+            let (attack, reply) = board.tera_hits(k);
+            compare(attack, best(&f, &us.tera(), &them).0);
+            compare(reply, best(&f, &them, &us.tera()).0);
+            let bench = board.reserve(k, 1);
+            let id = board.hits[1 - k].1.unwrap();
+            compare(
+                bench.targeted.unwrap(),
+                estimate(&f, &them, &bench.unit, id),
+            );
+            let mut spent = us;
+            spent.hp = 0.;
+            assert!(
+                Attacks::collect(&f, &spent, &them)
+                    .slots
+                    .iter()
+                    .all(Option::is_none)
+            );
+        }
+    }
 }

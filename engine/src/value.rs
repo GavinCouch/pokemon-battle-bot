@@ -1,8 +1,8 @@
 //! Symmetric position evaluator. The search caller supplies reconstructed
 //! hypotheses only. Synthetic training labels are recorded after play.
 use crate::{
-    damage::{Field, Hit, Unit, flag},
-    evaluate::{Analysis, Reserve, best, status_loss, threat},
+    damage::{Field, Unit, flag},
+    evaluate::{Analysis, Reserve, status_loss, threat},
     model::Linear,
     priors::REVISION,
 };
@@ -18,6 +18,7 @@ use safetensors::SafeTensors;
 use std::{error::Error, path::Path};
 
 mod coverage;
+pub use coverage::Matchups;
 pub const SIDE: usize = 192;
 pub type Input = [[f32; SIDE]; 2];
 
@@ -58,7 +59,14 @@ fn tactics(u: &Unit, f: &Field, out: &mut [f32]) {
     }
 }
 
-fn active(b: &Battle, f: &Field, u: &Unit, foe: &Unit, h: Hit, r: Hit, row: &mut [f32]) {
+fn active(board: &mut Analysis<'_>, k: usize, row: &mut [f32]) {
+    let (attack, defense) = board.tera_hits(k);
+    let b = board.battle;
+    let f = &board.field;
+    let u = &board.current[k];
+    let foe = &board.current[1 - k];
+    let h = board.hits[k].0;
+    let r = board.hits[1 - k].0;
     let p = &b.state().sides[u.side].team[0];
     row[32] = u.hp;
     row[33] = flag(u.hp == 1.);
@@ -111,9 +119,7 @@ fn active(b: &Battle, f: &Field, u: &Unit, foe: &Unit, h: Hit, r: Hit, row: &mut
     row[78] = flag(h.damage > 0. && h.damage * 2. >= foe.hp);
     row[79] = threat(f, u, foe, h, r);
     tactics(u, f, &mut row[80..96]);
-    let t = u.tera();
-    let (attack, _) = best(f, &t, foe);
-    let (defense, _) = best(f, foe, &t);
+
     row[96] = attack.damage.min(2.);
     row[97] = attack.ko;
     row[98] = defense.damage.min(2.);
@@ -134,17 +140,21 @@ fn active(b: &Battle, f: &Field, u: &Unit, foe: &Unit, h: Hit, r: Hit, row: &mut
 }
 
 pub fn encode(b: &Battle, full: bool) -> Input {
-    encode_with(&mut Analysis::new(b), full)
+    encode_with(&mut Analysis::new(b), full, None)
 }
 
-pub(crate) fn encode_with(board: &mut Analysis<'_>, full: bool) -> Input {
+pub(crate) fn encode_with(
+    board: &mut Analysis<'_>,
+    full: bool,
+    cache: Option<&mut Matchups>,
+) -> Input {
     let mut obs = [[0.; SIDE]; 2];
     let b = board.battle;
     let sides = &b.state().sides;
     let f = &b.state().field;
     let field = board.field;
     let current = board.current;
-    let hits = board.hits.map(|pair| pair.0);
+
     for k in 0..2 {
         let side = SideId::BOTH[k];
         let row = &mut obs[k];
@@ -167,7 +177,7 @@ pub(crate) fn encode_with(board: &mut Analysis<'_>, full: bool) -> Input {
         row[13] = c.toxic_spikes as f32 / 2.;
         row[14] = c.sticky_web as f32;
         row[15] = flag(s.future_moves[0].is_some());
-        active(b, &field, &current[k], foe, hits[k], hits[1 - k], row);
+        active(board, k, row);
         let mut alternatives = 0.;
         for (index, p) in s.team.iter().enumerate() {
             if p.hp == 0 {
@@ -213,6 +223,7 @@ pub(crate) fn encode_with(board: &mut Analysis<'_>, full: bool) -> Input {
                 cost,
                 attack: out,
                 incoming: risk,
+                ..
             } = board.reserve(k, index);
             row[112] += cost;
             if reserve.hp <= 0. {
@@ -245,7 +256,7 @@ pub(crate) fn encode_with(board: &mut Analysis<'_>, full: bool) -> Input {
         }
     }
     if full {
-        coverage::encode(board, &mut obs);
+        coverage::encode(board, &mut obs, cache);
     }
     obs
 }
@@ -289,26 +300,23 @@ impl Value {
     }
 
     pub fn predict(&self, x: &Input) -> f32 {
-        let mut h = [0.; 128];
-        for k in 0..2 {
-            self.shared
-                .apply(&x[k][..self.width], &mut h[k * 64..(k + 1) * 64]);
+        let [mut left, mut right] = self
+            .shared
+            .paired::<64>(&x[0][..self.width], &x[1][..self.width]);
+        for v in left.iter_mut().chain(&mut right) {
+            *v = v.max(0.);
         }
-        for a in h.iter_mut() {
-            *a = a.max(0.);
-        }
-        let mut y = [0.; 32];
-        let mut z = [0.];
-        let mut score = 2. * (x[0][0] - x[1][0]);
-        for k in 0..2 {
-            self.compare.apply(&h, &mut y);
-            for a in y.iter_mut() {
-                *a = a.max(0.);
+        let order = [[left, right], [right, left]];
+        let mut y = self
+            .compare
+            .paired::<32>(order[0].as_flattened(), order[1].as_flattened());
+        for row in &mut y {
+            for v in row {
+                *v = v.max(0.);
             }
-            self.output.apply(&y, &mut z);
-            score += if k == 0 { z[0] } else { -z[0] };
-            h.rotate_left(64);
         }
+        let [[p], [q]] = self.output.paired(&y[0], &y[1]);
+        let score = 2. * (x[0][0] - x[1][0]) + p - q;
         score.tanh()
     }
 }

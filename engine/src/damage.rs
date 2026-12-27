@@ -12,7 +12,7 @@ use pikapro_view::{ItemState, PublicVolatiles as V, StatusKind as Status};
 
 use crate::priors::Evidence;
 
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, PartialEq)]
 pub struct Field {
     pub weather: Option<Weather>,
     pub terrain: Option<Terrain>,
@@ -51,7 +51,7 @@ impl Field {
     }
 }
 
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, PartialEq)]
 pub struct Unit {
     pub side: usize,
     pub id: SpeciesId,

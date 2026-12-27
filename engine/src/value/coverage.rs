@@ -103,7 +103,41 @@ fn aggregate(rows: &[Opponents], dst: &mut [f32]) {
     }
 }
 
-pub(super) fn encode(board: &mut Analysis<'_>, dst: &mut super::Input) {
+/// Scratch space local to one independent sampled world. Reserve duels
+/// depend solely on the field and both combatants. Reuse a cell only
+/// across consecutive evaluations whose complete inputs match. The
+/// active slots and all reductions are always evaluated afresh.
+#[derive(Default)]
+pub struct Matchups {
+    field: Option<Field>,
+    party: [[Option<Unit>; 5]; 2],
+    cells: [[[Metrics; 2]; 5]; 5],
+}
+
+impl Matchups {
+    fn prepare(&mut self, f: &Field, teams: &[[Option<Unit>; 6]; 2]) -> [[bool; 6]; 2] {
+        let field_matches = self.field.as_ref() == Some(f);
+        self.field = Some(*f);
+        let mut same = [[false; 6]; 2];
+        for k in 0..2 {
+            for i in 1..6 {
+                let mon = teams[k][i];
+                if field_matches && mon.is_some() && self.party[k][i - 1] == mon {
+                    same[k][i] = true;
+                } else {
+                    self.party[k][i - 1] = mon;
+                }
+            }
+        }
+        same
+    }
+}
+
+pub(super) fn encode(
+    board: &mut Analysis<'_>,
+    dst: &mut super::Input,
+    mut cache: Option<&mut Matchups>,
+) {
     let b = board.battle;
     let field = board.field;
     let f = &field;
@@ -124,6 +158,10 @@ pub(super) fn encode(board: &mut Analysis<'_>, dst: &mut super::Input) {
         }
         party
     });
+    let same = cache
+        .as_deref_mut()
+        .map(|c| c.prepare(f, &teams))
+        .unwrap_or_default();
     let mut rows = [[Opponents::default(); 6]; 2];
     for (i, a) in teams[0].iter().enumerate() {
         let Some(a) = a else { continue };
@@ -139,10 +177,25 @@ pub(super) fn encode(board: &mut Analysis<'_>, dst: &mut super::Input) {
                     let v = board.reserve(0, i);
                     (v.attack, v.incoming)
                 }
+                _ if same[0][i] && same[1][j] => {
+                    let [out, incoming] =
+                        cache.as_deref().expect("Cache hit without a cache").cells[i - 1][j - 1];
+                    rows[0][i].see(out);
+                    rows[1][j].see(incoming);
+                    continue;
+                }
                 _ => (best(f, a, b).0, best(f, b, a).0),
             };
-            rows[0][i].see(duel(f, a, b, h, r));
-            rows[1][j].see(duel(f, b, a, r, h));
+            let out = duel(f, a, b, h, r);
+            let incoming = duel(f, b, a, r, h);
+            rows[0][i].see(out);
+            rows[1][j].see(incoming);
+            if i > 0
+                && j > 0
+                && let Some(c) = cache.as_deref_mut()
+            {
+                c.cells[i - 1][j - 1] = [out, incoming];
+            }
         }
     }
     for k in 0..2 {
@@ -153,6 +206,62 @@ pub(super) fn encode(board: &mut Analysis<'_>, dst: &mut super::Input) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn reserve_matrix_invalidates_field_and_either_combatant() {
+        use pikapro::{
+            Battle, Format, PokemonSet, Request, Seed, Team,
+            data::gen9::{
+                moves as m,
+                species::{COALOSSAL, MEW, SNORLAX},
+            },
+        };
+        let mut cache = Matchups::default();
+        let build = |left, right, reverse, alter: bool| {
+            let mut format = Format::gen9_random_battle();
+            format.team_size = (1, 6);
+            let team = || {
+                Team::new(vec![
+                    PokemonSet::new(MEW).with_moves(&[m::REST]),
+                    PokemonSet::new(SNORLAX).with_moves(&[m::EARTHQUAKE]),
+                    PokemonSet::new(COALOSSAL).with_moves(&[m::STONE_EDGE, m::FIRE_BLAST]),
+                ])
+            };
+            Battle::from_sample(format, [team(), team()], Seed::fast(1), |s| {
+                s.turn = 3;
+                s.field.trick_room_turns = reverse;
+                for (k, side) in s.sides.iter_mut().enumerate() {
+                    side.active[0] = Some(0);
+                    side.team[1].hp = [left, right][k];
+                    if alter && k == 0 {
+                        side.team.swap(1, 2);
+                    }
+                }
+                [Request::Move; 2]
+            })
+            .unwrap()
+        };
+        let mut states = Vec::new();
+        for (l, r, tr, swap) in [
+            (90, 300, 0, false),
+            (90, 300, 0, false),
+            (20, 300, 0, false),
+            (20, 1, 0, false),
+            (20, 1, 3, false),
+            (20, 1, 3, true),
+            (90, 300, 0, false),
+        ] {
+            let b = build(l, r, tr, swap);
+            let plain = crate::value::encode(&b, true);
+            let cached = crate::value::encode_with(&mut Analysis::new(&b), true, Some(&mut cache));
+            assert_eq!(plain, cached);
+            states.push(plain);
+        }
+        assert_eq!(states[0], states[1]);
+        assert_ne!(states[1][0][128..], states[2][0][128..]);
+        assert_ne!(states[2][1][128..], states[3][1][128..]);
+        assert_eq!(states[0], states[6]);
+    }
 
     #[test]
     fn rewards_checks_and_sweepers_and_skips_fainted_reserves() {
