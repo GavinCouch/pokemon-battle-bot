@@ -95,6 +95,10 @@ def clean(line, dex):
         if not move or move in ('Struggle', 'Recharge') or any(c.startswith('[from]') for c in cols[5:]):
             return '|indirect|' + side
         return prefix + '|' + move
+    if kind == '-heal' and (who.startswith(('p1:', 'p2:')) or
+                            '[from] move: Revival Blessing' in cols[4:]):
+        # A reserve recipient cannot be reconstructed after anonymization.
+        raise Reject('ambiguousIdentity')
     if kind in ('-damage', '-heal', '-sethp'):
         if not HEALTH.fullmatch(arg):
             raise Reject('unrecognizedHealth')

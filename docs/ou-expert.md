@@ -10,6 +10,14 @@ Reprocessing the training and validation folds removed 166 and 16 decisions resp
 
 The original filtering, prediction and battle results below preserve the [initial study at commit 03c1372](https://github.com/GavinCouch/pokemon-battle-bot/tree/03c1372862dbbee594034fed8ae9f744203b71a1). Its labels can include moves forced by a faster Encore. Use that revision for the original figures. Before making a new prediction claim, reserve a fresh player-, team- and time-disjoint evaluation.
 
+### A heal can target the bench
+
+In a local practice replay, Pawmot used Revival Blessing on turn 20. The observer gave Pelipper’s healing to Pawmot. On turn 21 it counted three survivors where the simulator had four. Pelipper’s next switch corrected that count, but the wrong HP for Pawmot persisted through turn 25.
+
+The observer now matches a public bench heal to a unique fainted reserve, tracking the display name only within that battle. Changing display names consistently leaves the model inputs unchanged. If the recipient is ambiguous the forecast is unavailable. The human replay reader already rejected Revival Blessing. It now also rejects a bench heal before removing its target, even when the initiating move is absent.
+
+Across 310 local practice games the repair changed the five affected turns. The other 309 games stayed identical. Replaying all 30,598 orders reproduced 149,154 public events. The two private channels, reduced to public features, matched the spectator in 26,530 comparisons. A separate check on 4,608 ordinary local training and validation games found no change in 184,237 turn snapshots. All were existing records. These checks add no games to the league and do not estimate playing strength.
+
 ## How much should we filter by rating?
 
 Use the full set of qualifying 1800+ games for this opponent forecast. In 21 new fits with the corrected Encore labels, raising the floor to 1900 for both players increased prediction error even on the 1900+ validation subset. Validation had only 12 such games. Only 13 training games had both pregame ratings at least 2000, too few to isolate that cohort reliably.

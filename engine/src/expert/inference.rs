@@ -436,60 +436,6 @@ impl Tactical {
     }
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use pikapro::data::gen9::{moves, species};
-
-    #[test]
-    fn probability_follows_identity_and_legal_groups() {
-        let mut f = Forecast {
-            kind: [0., 0., 0.],
-            moves: [0.; MOVES],
-            switch: [0.; 5],
-            family: [0.; 28],
-        };
-        f.moves[mv_slot(moves::EARTHQUAKE)] = 10.;
-        f.switch[1] = 8.;
-        let members = [
-            species::GARCHOMP,
-            species::SLOWKING,
-            species::DRAGONITE,
-            species::KINGAMBIT,
-            species::GHOLDENGO,
-            species::TORKOAL,
-        ];
-        let advice = Advice {
-            forecasts: [Some((f, members)), None],
-            weights: [0.92, 0.],
-        };
-        let mut team = members;
-        team.swap(1, 2);
-        let roster = |i| team.get(i).copied();
-        let attack = |i| [moves::EARTHQUAKE, moves::TOXIC].get(i).copied();
-        let mask = 0x00f | 0x0600;
-        let (weight, p) = advice.distribute(0, mask, attack, roster).unwrap();
-        assert_eq!(weight, 0.92);
-        assert!((p.iter().sum::<f32>() - 1.).abs() < 0.00001);
-        assert!((p[0] + p[2] - 1. / 3.).abs() < 0.00001);
-        assert!((p[1] + p[3] - 1. / 3.).abs() < 0.00001);
-        assert!(p[0] > p[2] && p[1] > p[3] && p[9] > p[10]);
-        for (i, &v) in p.iter().enumerate() {
-            assert_eq!(v > 0., mask & (1 << i) != 0);
-        }
-        let (_, q) = advice.distribute(0, mask & !3, attack, roster).unwrap();
-        assert_eq!(q[0], 0.);
-        assert!((q[2] - 1. / 3.).abs() < 0.00001);
-        assert!(advice.distribute(0, 0x600, attack, roster).is_none());
-        assert!(advice.distribute(1, mask, attack, roster).is_none());
-        team.swap(0, 1);
-        assert!(
-            advice
-                .distribute(0, mask, attack, |i| team.get(i).copied())
-                .is_none()
-        );
-    }
-}
 pub type Qualities = [[f32; 24]; MOVES];
 
 /// Tactical properties shared across species. These come entirely from
@@ -572,5 +518,60 @@ impl Mechanics {
                 out.moves[k] += -0.8 * (prior[k] + 2.) - scarcity;
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use pikapro::data::gen9::{moves, species};
+
+    #[test]
+    fn probability_follows_identity_and_legal_groups() {
+        let mut f = Forecast {
+            kind: [0., 0., 0.],
+            moves: [0.; MOVES],
+            switch: [0.; 5],
+            family: [0.; 28],
+        };
+        f.moves[mv_slot(moves::EARTHQUAKE)] = 10.;
+        f.switch[1] = 8.;
+        let members = [
+            species::GARCHOMP,
+            species::SLOWKING,
+            species::DRAGONITE,
+            species::KINGAMBIT,
+            species::GHOLDENGO,
+            species::TORKOAL,
+        ];
+        let advice = Advice {
+            forecasts: [Some((f, members)), None],
+            weights: [0.92, 0.],
+        };
+        let mut team = members;
+        team.swap(1, 2);
+        let roster = |i| team.get(i).copied();
+        let attack = |i| [moves::EARTHQUAKE, moves::TOXIC].get(i).copied();
+        let mask = 0x00f | 0x0600;
+        let (weight, p) = advice.distribute(0, mask, attack, roster).unwrap();
+        assert_eq!(weight, 0.92);
+        assert!((p.iter().sum::<f32>() - 1.).abs() < 0.00001);
+        assert!((p[0] + p[2] - 1. / 3.).abs() < 0.00001);
+        assert!((p[1] + p[3] - 1. / 3.).abs() < 0.00001);
+        assert!(p[0] > p[2] && p[1] > p[3] && p[9] > p[10]);
+        for (i, &v) in p.iter().enumerate() {
+            assert_eq!(v > 0., mask & (1 << i) != 0);
+        }
+        let (_, q) = advice.distribute(0, mask & !3, attack, roster).unwrap();
+        assert_eq!(q[0], 0.);
+        assert!((q[2] - 1. / 3.).abs() < 0.00001);
+        assert!(advice.distribute(0, 0x600, attack, roster).is_none());
+        assert!(advice.distribute(1, mask, attack, roster).is_none());
+        team.swap(0, 1);
+        assert!(
+            advice
+                .distribute(0, mask, attack, |i| team.get(i).copied())
+                .is_none()
+        );
     }
 }

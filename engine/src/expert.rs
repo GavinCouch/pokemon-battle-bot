@@ -160,6 +160,9 @@ impl Mon {
 #[derive(Default, Clone)]
 struct Team {
     members: Vec<Mon>,
+    // Transient public aliases let bench events follow their original
+    // recipients across swaps. They are never encoded or written to disk.
+    aliases: [Option<Box<str>>; 6],
     boosts: [i8; 7],
     effects: [bool; 7],
     conditions: [u8; 8],
@@ -174,6 +177,26 @@ struct Team {
 impl Team {
     fn slot(&self, id: SpeciesId) -> Option<usize> {
         self.members.iter().position(|m| base(m.id) == base(id))
+    }
+    fn revive(&mut self, who: &str, hp: &str) -> Option<()> {
+        let (side, alias) = who.split_once(": ")?;
+        if !matches!(side, "p1" | "p2") || alias.is_empty() {
+            return None;
+        }
+        // A nickname need not be its holder's species and may be shared.
+        // An unknown alias could be the same target, so fail closed.
+        let mut found = None;
+        for (i, member) in self.members.iter().enumerate().skip(1) {
+            if member.hp == 0. && self.aliases[i].as_deref()? == alias {
+                if found.is_some() {
+                    return None;
+                }
+                found = Some(i);
+            }
+        }
+        let recipient = &mut self.members[found?];
+        recipient.health(hp)?;
+        (recipient.hp > 0.).then_some(())
     }
     fn alive(&self) -> usize {
         self.members.iter().filter(|m| m.hp > 0.).count()
@@ -349,6 +372,17 @@ impl Position {
                 return Some(());
             }
             "replace" | "-transform" | "-revive" => return None,
+            "-heal"
+                if event
+                    .split('|')
+                    .skip(4)
+                    .any(|s| s == "[from] move: Revival Blessing") =>
+            {
+                return team.revive(who, arg);
+            }
+            // A raw singles message with no active letter names a reserve.
+            // Scrubbed training records use a bare side, without a colon.
+            "-heal" if who.starts_with("p1:") || who.starts_with("p2:") => return None,
             "switch" | "drag" => {
                 self.open = false;
                 if tag == "switch"
@@ -362,6 +396,8 @@ impl Position {
                 let id = species(arg)?;
                 let slot = team.slot(id)?;
                 team.members.swap(0, slot);
+                team.aliases.swap(0, slot);
+                team.aliases[0] = who.split_once(": ").map(|(_, name)| name.into());
                 team.age = 0;
                 team.boosts = [0; 7];
                 team.effects = [false; 7];
@@ -631,6 +667,96 @@ mod tests {
     }
     fn labels(p: &Position, events: &[&str]) -> Option<Label> {
         p.label(0, &events.iter().map(|s| s.to_string()).collect::<Vec<_>>())
+    }
+
+    fn revival(side: &str, first: &str, second: &str) -> Position {
+        let mut p = Position::default();
+        for seat in ["p1", "p2"] {
+            for name in [
+                "Garchomp",
+                "Kingambit",
+                "Pawmot",
+                "Slowking",
+                "Gholdengo",
+                "Torkoal",
+            ] {
+                p.observe(&format!("|poke|{seat}|{name}, M|"));
+            }
+        }
+        let other = if side == "p1" { "p2" } else { "p1" };
+        p.observe(&format!("|switch|{other}a: Rival|Garchomp, M|100/100"));
+        // Both benched members have fainted. A nickname may even be
+        // the name of a different species on the same roster.
+        for (label, species) in [(first, "Garchomp"), (second, "Kingambit")] {
+            p.observe(&format!("|switch|{side}a: {label}|{species}, M|100/100"));
+            p.observe(&format!("|faint|{side}a: {label}"));
+        }
+        p.observe(&format!("|switch|{side}a: Medic|Pawmot, M|73/100 par"));
+        p.observe("|turn|1");
+        p.observe(&format!(
+            "|move|{side}a: Medic|Revival Blessing|{side}a: Medic"
+        ));
+        p
+    }
+
+    #[test]
+    fn revival_updates_the_fainted_bench_target_on_either_side() {
+        for (k, side) in ["p1", "p2"].into_iter().enumerate() {
+            let mut previous = None;
+            for (first, second, amount) in [
+                ("Kingambit", "Garchomp", "50/100"),
+                ("One", "Two", "138/277"),
+            ] {
+                let mut p = revival(side, first, second);
+                p.observe(&format!(
+                    "|-heal|{side}: {first}|{amount}|[from] move: Revival Blessing"
+                ));
+                p.observe("|turn|2");
+                let row = p.input(k).unwrap();
+                let team = &p.teams[k];
+                let slot = |name| team.slot(species(name).unwrap()).unwrap();
+                assert_eq!(team.alive(), 5);
+                assert_eq!(row[6], 0.73);
+                assert_eq!(row[36], 1.);
+                assert_eq!(row[ROW * slot("Garchomp") + 6], 0.5);
+                assert_eq!(row[ROW * slot("Kingambit") + 6], 0.);
+                let rival = p.input(1 - k).unwrap();
+                assert_eq!(&row[..6 * ROW], &rival[6 * ROW..12 * ROW]);
+                if let Some(prior) = previous {
+                    assert_eq!(prior, row);
+                }
+                previous = Some(row);
+            }
+        }
+    }
+
+    #[test]
+    fn ambiguous_revivals_cannot_corrupt_the_active_member() {
+        for (second, marker) in [
+            ("Same", "p1: Same|50/100"),
+            ("Two", "p1: Missing|50/100"),
+            ("Two", "p1: Medic|50/100"),
+            ("Two", "p1|50/100"),
+            ("Two", "p1: Same|0 fnt"),
+            ("Two", "p1a: Medic|50/100"),
+        ] {
+            let mut p = revival("p1", "Same", second);
+            p.observe(&format!("|-heal|{marker}|[from] move: Revival Blessing"));
+            p.observe("|turn|2");
+            assert!(p.input(0).is_none(), "{marker}");
+            assert!(p.input(1).is_none());
+            assert_eq!(p.teams[0].members[0].hp, 0.73);
+        }
+    }
+
+    #[test]
+    fn revival_is_distinct_from_an_active_heal() {
+        let mut p = start();
+        p.observe("|-damage|p1a: Nick|22/100");
+        p.observe("|-heal|p1a: Nick|28/100|[from] item: Leftovers");
+        assert_eq!(p.input(0).unwrap()[6], 0.28);
+        p.observe("|-heal|p1|34/100|[from] item: Leftovers");
+        assert_eq!(p.input(0).unwrap()[6], 0.34);
     }
 
     #[test]

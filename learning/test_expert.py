@@ -64,6 +64,16 @@ class TestExpert(unittest.TestCase):
             with self.subTest(change=b), self.assertRaises(Reject):
                 extract({**row, 'log': row['log'].replace(a, b)}, dex)
 
+    def test_bench_heals_do_not_become_anonymous_active_heals(self):
+        from expert_replays import clean
+        dex, _ = sample()
+        self.assertEqual(clean('|-heal|p1a: Active|50/100', dex), '|-heal|p1|50/100')
+        for message in ('|-heal|p1: Bench|50/100',
+                        '|-heal|p1: Bench|50/100|[from] move: Revival Blessing',
+                        '|-heal|p2|50/100|[from] move: Revival Blessing'):
+            with self.subTest(event=message), self.assertRaises(Reject):
+                clean(message, dex)
+
     def test_partition(self):
         def game(i, time, person, team):
             return dict(number=i, month=time, people=(person,), teams=(team,),
