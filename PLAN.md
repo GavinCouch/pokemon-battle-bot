@@ -9,7 +9,7 @@ The product is a companion for **[play.pokemonshowdown.com](https://play.pokemon
 
 ## December 27 replay quality study
 
-[Forecasting high-rated decisions](docs/ou-expert.md) improved prediction on a later, player-disjoint and roster-disjoint test. Requiring 1900+ for the acting player or six opposing knockouts increased validation loss for the joint forecast. Preserve these comparisons. Keep replay forecasts separate from the action policy and outcome estimator. Score changes in local play under fixed teams, swapped seats and equal resources before considering them for release.
+[Forecasting high-rated decisions](docs/ou-expert.md) improved prediction on a later, player-disjoint and roster-disjoint test. Requiring 1900+ for the acting player or six opposing knockouts increased validation loss for the joint forecast. Preserve these comparisons. The updated reader filters same-turn Encore overrides. Validate later label changes against known local orders and reserve a fresh human evaluation before making another prediction claim. Keep replay forecasts separate from the action policy and outcome estimator. Score changes in local play under fixed teams, swapped seats and equal resources before considering them for release.
 
 Prioritize quality at the decision level. Retain only unambiguous labels available from a legal player view. Preserve disagreement between plausible hidden sets, and evaluate alternatives using the same opposing order before sampling new responses. Count games and training decisions separately. Keep team evolution independent from play experiments. Require a fresh test set for the next model selection cycle.
 

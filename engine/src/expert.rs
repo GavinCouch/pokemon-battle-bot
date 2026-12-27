@@ -539,6 +539,9 @@ impl Position {
             let arg = f.next().unwrap_or("");
             if actor == Some(k) {
                 match tag {
+                    // A faster Encore can change the displayed move after
+                    // both players commit. Its first turn is ambiguous too.
+                    "-start" if arg.trim_start_matches("move: ") == "Encore" => return None,
                     "faint" | "drag" | "replace" | "cant" | "indirect" | "-prepare"
                     | "-mustrecharge" => return None,
                     "-terastallize" => {
@@ -628,6 +631,20 @@ mod tests {
     }
     fn labels(p: &Position, events: &[&str]) -> Option<Label> {
         p.label(0, &events.iter().map(|s| s.to_string()).collect::<Vec<_>>())
+    }
+
+    #[test]
+    fn only_an_earlier_successful_encore_can_override_the_order() {
+        let p = start();
+        for marker in ["|-start|p1|Encore", "|-start|p1a: Nick|move: Encore"] {
+            let events = ["|move|p2|Encore", marker, "|move|p1|Earthquake"].map(str::to_owned);
+            assert!(p.label(0, &events).is_none());
+            let attacker = p.label(1, &events).unwrap();
+            assert_eq!(attacker.mv, mv_slot(DEX.move_by_name("Encore").unwrap()));
+            assert!(labels(&p, &["|move|p1|Earthquake", "|move|p2|Encore", marker]).is_some());
+            assert!(labels(&p, &["|move|p2|Encore", "|-fail|p2", "|move|p1|Earthquake"]).is_some());
+            assert!(labels(&p, &["|switch|p1|Kingambit|100/100", marker]).is_some());
+        }
     }
 
     #[test]

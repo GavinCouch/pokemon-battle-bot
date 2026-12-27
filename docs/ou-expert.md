@@ -2,6 +2,14 @@
 
 The replay model predicts unfamiliar players' actions better than a species-frequency model. Its first three head-to-head comparisons with guided search all include even. Keep the shipped policy, search settings, website companion and Mac installer unchanged.
 
+## Correction to the replay labels
+
+A faster Encore can change a move after both players have committed. A spectator then sees the forced move. The new reader drops that label when Encore starts before the affected player acts. It keeps the other player's order, moves already executed, and moves after a failed Encore. Rebuild the native label reader and use a new output directory. The corpus seal now requires `ou-public-rows-v2`.
+
+Reprocessing the training and validation folds removed 166 and 16 decisions respectively. All remaining labels and public features matched the first extraction. The same model configuration trained on 78,769 corrected decisions. On 8,448 corrected validation decisions in 144 games, the original checkpoint scored 1.93480 nats of joint loss and the new one scored 1.93652. The paired difference was +0.00172 [−0.01100, +0.01472] over 10,000 game resamples. This is a data correction with no demonstrated gain in accuracy. We did not reopen the human test set or change the default player.
+
+The tables and battle results below preserve the [initial study at commit 03c1372](https://github.com/GavinCouch/pokemon-battle-bot/tree/03c1372862dbbee594034fed8ae9f744203b71a1). Its labels can include moves forced by a faster Encore. Use that revision for the original figures. Before making a new prediction claim, reserve a fresh player-, team- and time-disjoint evaluation.
+
 ## Which games teach the model?
 
 We used an existing local subset of [Metamon raw replays](https://huggingface.co/datasets/jakegrigsby/metamon-raw-replays/tree/792a86b5cdbcab9696032e947483b218453a0d4f). The [input manifest](../learning/expert_shards.json) pins the first eight of 46 shards. No additional collection is needed for this study. The repository includes the code and [aggregate evidence](ou-expert.json). The source games, identity keys, extracted rows and model files stay local.
@@ -82,6 +90,8 @@ Across all nine arms, all 6,528 games replayed with 2,340,225 matching public ev
 There were no online matches. The synthetic team distribution differs from ranked play. A high rating in a historical upload is neither a quality certificate for each move nor a measure of the model's playing strength. Pokerus remains untested. Promotion still requires two independent positive 1,000-pair blocks and the existing opponent, regression, legality, parity, current-simulator and review checks.
 
 ## Reproduce offline
+
+Use the linked revision for the historical study. The commands on the current branch produce corrected labels and a new seal. Keep all historical files and the original test selection intact.
 
 Use an already prepared checkout with the pinned simulator, native dependencies, Python 3.11 or later, NumPy, PyTorch, safetensors and PyArrow. Supply a local, authorized directory of the pinned shards as `SHARDS` and a new private output directory outside this checkout as `STUDY`. The example uses MPS. CPU works too. Device, library and compiler differences may change exact training results. Keep all generated material local.
 

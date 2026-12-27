@@ -70,7 +70,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     out.flush()?;
     eprintln!(
         "{}",
-        json!({"counts":counts,"columns":["move","tera","switch","ambiguous","missing","games"],"width":WIDTH+10,"discarded":invalid,"rows":n})
+        json!({"schema":"ou-public-rows-v2","counts":counts,"columns":["move","tera","switch","ambiguous","missing","games"],"width":WIDTH+10,"discarded":invalid,"rows":n})
     );
     Ok(())
 }

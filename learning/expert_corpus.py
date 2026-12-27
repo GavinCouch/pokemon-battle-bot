@@ -11,6 +11,7 @@ import numpy as np
 
 from expert_replays import BOUNDARIES, PIN, SPLITS, VERSION, digest
 
+SCHEMA = 'ou-public-rows-v2'
 COLUMNS = 1114
 FILES = ('audit.json', 'decisions.gz', 'stats.json', 'rows.bin')
 
@@ -19,7 +20,8 @@ def metadata(directory):
     audit = json.loads((directory/'audit.json').read_text())
     stats = json.loads((directory/'stats.json').read_text())
     hashes = {file: digest(directory/file) for file in FILES}
-    if (audit['revision'] != VERSION or tuple(audit['boundaries']) != BOUNDARIES
+    if (stats.get('schema') != SCHEMA or audit['revision'] != VERSION
+            or tuple(audit['boundaries']) != BOUNDARIES
             or audit['data'] != hashes['decisions.gz'] or stats['width'] != COLUMNS
             or stats['discarded'] or stats['columns'] != ['move','tera','switch','ambiguous','missing','games']
             or len(stats['counts']) != 3 or (directory/'rows.bin').stat().st_size != stats['rows']*4*COLUMNS):
@@ -28,7 +30,7 @@ def metadata(directory):
         split = audit['splits'][name]
         if counts[4] or counts[5] != split['games'] or counts[5] != split['both1800']:
             raise ValueError('Invalid cohort')
-    return dict(schema='ou-public-rows-v1', revision=PIN, hashes=hashes, rows=stats['rows'])
+    return dict(schema=SCHEMA, revision=PIN, hashes=hashes, rows=stats['rows'])
 
 
 def check_rows(rows, sidecar, stats):
@@ -86,6 +88,8 @@ def encode(directory, executable, dex):
                 if events.wait() or result.returncode:
                     raise ValueError('Native row extraction failed')
         stats = json.loads(result.stderr)
+        if stats.get('schema') != SCHEMA:
+            raise ValueError('Rebuild the native label reader before encoding')
         rows = np.memmap(tmp.name, dtype='<f4', mode='r').reshape(-1,COLUMNS)
         check_rows(rows, sidecar, stats)
         dest = directory/'rows.bin'

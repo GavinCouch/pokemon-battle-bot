@@ -25,6 +25,12 @@ def sample():
 
 
 class TestExpert(unittest.TestCase):
+    def test_encore_marker_survives_cleaning(self):
+        dex, _ = sample()
+        for marker in ('Encore','move: Encore'):
+            event = '|-start|p1a: Private|' + marker
+            self.assertEqual(clean(event,dex),'|-start|p1|Encore')
+
     def test_locked_choice(self):
         from check_expert import choose, require_selection
         a = dict(sha256='a', overall=dict(joint=2.1))
