@@ -11,7 +11,7 @@ const lib = x=>require(join(process.cwd(),'dist','src',x));
 const {match,stream} = lib('battle');
 const {pipePlayer} = lib('competitor');
 const {knownTrap} = lib('players');
-const {nativeCommand} = lib('models');
+const {ouBaselineCommand,guidedOUCommand} = lib('models');
 const {REVISION} = lib('data');
 const dir=process.argv[2];
 assert(dir, 'Pass the local root of the eight archived combined development screens');
@@ -41,9 +41,8 @@ function metrics(){
     get(){return {n,brier:brier/n,predicted:predicted.map(v=>v/n),actual:counts.map(v=>v/n)};}
   };
 }
-const command=nativeCommand('hybrid','gen9ou');
-const players=[[],['--ou-guided','--ou-beliefs']].map(flags=>
-  pipePlayer([...command,...flags,'--worlds','4','--threads','1','--nodes','1024'],1000));
+const players=[ouBaselineCommand(),guidedOUCommand()].map(command=>
+  pipePlayer([...command,'--worlds','4','--threads','1','--nodes','1024'],1000));
 (async()=>{
   const results={};
   let games=0,common=0,eligible=0,differ=0,failures=0;

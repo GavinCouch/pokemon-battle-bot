@@ -124,8 +124,9 @@ const reasoning = process.argv.includes('--reasoning');
 const guided = process.argv.includes('--guided');
 assert(!(guided && reasoning));
 if (reasoning || guided) assert(format === 'gen9ou');
-const cmd = guided ? [...require('../dist/src/models.js').nativeCommand('hybrid', format), '--ou-guided', '--ou-beliefs'] :
-  reasoning ? [...require('../dist/src/models.js').nativeCommand('hybrid', format), '--reasoning', '--inspect'] :
+const { guidedOUCommand, ouBaselineCommand } = require('../dist/src/models.js');
+const cmd = guided ? guidedOUCommand() :
+  reasoning ? [...ouBaselineCommand(), '--reasoning', '--inspect'] :
   [engine('search')];
 const search = [1, 3].map(n => pipePlayer([...cmd, '--nodes', '144',
   '--worlds', '3', '--threads', String(n)], 1000));

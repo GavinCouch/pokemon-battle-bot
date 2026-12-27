@@ -6,7 +6,7 @@ import test from 'node:test';
 import { Teams, toID } from '#showdown';
 import { REVISION } from '../src/data';
 import { ouTeam, testFixture } from '../src/formats';
-import { nativeCommand, ouCommand } from '../src/models';
+import { guidedOUCommand, ouBaselineCommand } from '../src/models';
 import { stability } from '../src/stability';
 import { direct, type Direct } from '../src/ou-qualification';
 import { pairedStats } from '../src/statistics';
@@ -27,8 +27,7 @@ function fingerprint(index: number) {
 
 test('OU focused replies use the tested models, corrected engine comparison and two disjoint draws', () => {
   const used = new Set<string>();
-  const command = [...nativeCommand('hybrid', 'gen9ou'), '--focus-replies'];
-  assert.deepEqual(command, [...ouCommand(command[0]), '--focus-replies']);
+  const command = [...ouBaselineCommand(), '--focus-replies'];
   assert.deepEqual(command.slice(1), ['--ou-transfer', '--ou-policy', command[3],
     '--value', command[5], '--stratified', '--reply-weight', '0.72', '--focus-replies']);
   for (const id of ['isolate-a', 'isolate-b']) {
@@ -96,7 +95,7 @@ test('integrated control, disjoint fixtures and paired scores keep the failed se
   assert.equal(study.a.engine,study.b.engine);
   assert.deepEqual(study.a.args.filter((v:string)=>v!=='--focus-replies'),study.b.args);
   assert.equal(study.budgetMs,50);
-  const command=nativeCommand('hybrid','gen9ou');
+  const command=ouBaselineCommand();
   assert(!command.includes('--focus-replies'));
   assert.deepEqual(study.b.args,[...command.slice(1).map(v=>v.endsWith('.safetensors')?'sha256:'+hash(readFileSync(v)):v),
     '--worlds','8','--threads','1']);
@@ -197,11 +196,10 @@ test('repaired search retains diagnostic losses, fallback cases and matched cont
 
 test('guided OU evidence ties each swapped pair to a new draw and the frozen baseline', () => {
   const r=JSON.parse(readFileSync('docs/ou-guided.json','utf8'));
-  const command=nativeCommand('hybrid','gen9ou');
-  const shared=command.slice(1).map(x=>x.endsWith('.safetensors')?'sha256:'+hash(readFileSync(x)):x);
+  const args=(command:string[])=>command.slice(1).map(x=>x.endsWith('.safetensors')?'sha256:'+hash(readFileSync(x)):x);
   const budget=['--worlds','8','--threads','1'];
-  assert.deepEqual(r.b.args,[...shared,...budget]);
-  assert.deepEqual(r.a.args,[...shared,'--ou-guided','--ou-beliefs',...budget]);
+  assert.deepEqual(r.b.args,[...args(ouBaselineCommand()),...budget]);
+  assert.deepEqual(r.a.args,[...args(guidedOUCommand()),...budget]);
   assert.match(r.a.engine,/^[a-f0-9]{64}$/);
   assert.equal(r.a.engine,r.b.engine);
   assert.deepEqual([r.format,r.revision,r.trainingCredit,r.budgetMs,r.workers,r.blocks.length],

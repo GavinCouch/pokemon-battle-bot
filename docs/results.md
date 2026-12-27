@@ -1,5 +1,7 @@
 # Compare local battle results
 
+[December 27 OU qualification](ou-guided-field.md) records two positive direct comparisons on a newer simulator, separate opponent regressions, clock exceptions and the selected-tab checks. The two direct scores were 55.00% and 53.95%.
+
 [Guided OU follow-up](ou-guided.md) documents the response bias, startup delay, fixed-position comparisons, independent paired blocks and remaining limitations.
 
 [December 25 OU development screen](ou-apex.md) includes the paired search regression, diagnostic teacher and lineup checks, scope and reproduction steps.

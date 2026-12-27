@@ -1,15 +1,17 @@
 # Pokémon Battle Bot
 
-**Development plan · December 25, 2026 · Primary format · Gen 9 OU**
+**Development plan · December 27, 2026 · Primary format · Gen 9 OU**
 
 > [!WARNING]
 > **Unauthorized online automation can get your account banned.** Follow [Showdown’s bot policy](https://www.smogon.com/forums/threads/initial-policy-on-bots.3789528/), register your bot as required and respect opponent consent. Never use AI help in tournaments or other prohibited matches. The extension does not check your registration. You are responsible for permission before using suggestions or automated play.
 
 The product is a companion for **[play.pokemonshowdown.com](https://play.pokemonshowdown.com/)**. Select a battle in the website you already use. The extension asks an engine on your Mac for a recommendation and, only when requested, submits a legal choice through the selected room. You can leave Terminal closed. Website analysis needs no local web server.
 
-## Guided search follow-up
+## December 27 guided search
 
-[Guided OU search](docs/ou-guided.md) uses the projected neural replies, public evidence and strategic time allocation. Keep the original table solver available for diagnosis. Separate the effects of focused replies, the opponent model and added set coverage with fresh paired comparisons. Stress conservative play, desperation lines and missing set support. Verify longer clocks and the independent field before considering a new default.
+[Gen 9 OU guided search](docs/ou-guided-field.md) passed both 1,000-pair direct comparisons on the upstream test revision and the isolated companion checks. The native OU hybrid now defaults to `--ou-guided --ou-beliefs`. The earlier command remains available as `ouBaselineCommand()`. Keep other research modes explicit. Preserve the original production pin and separate model provenance from subsequent simulator tests.
+
+Continue testing at longer clocks, especially the 750 ms preset. Investigate public adapter clock overruns and invalid proposals before making broader claims. Validate high-rated imitation independently before computing the proposed weighted field. Separate the effects of focused replies, the opponent model and added set coverage. Check how much future knowledge the per-world search assumes. Keep league training stopped.
 
 ## December 25 integration
 

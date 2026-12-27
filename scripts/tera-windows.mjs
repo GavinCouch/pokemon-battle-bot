@@ -9,7 +9,7 @@ import { parseArgs } from 'node:util';
 import { compare, summarize, verify } from '../dist/src/tera-window.js';
 import { competitor } from '../dist/src/competitor.js';
 import { REVISION } from '../dist/src/data.js';
-import { nativeCommand } from '../dist/src/models.js';
+import { ouBaselineCommand } from '../dist/src/models.js';
 
 const { values: flags } = parseArgs({ options: {
   source: { type: 'string' }, out: { type: 'string' }, pairs: { type: 'string' },
@@ -27,7 +27,7 @@ const pairs = Number(flags.pairs ?? summary.pairs);
 assert(Number.isSafeInteger(pairs) && pairs > 0 && pairs <= summary.pairs);
 const rowsPath = flags.out + '.jsonl', reportPath = flags.out + '.json';
 const settings = { nodes: 144, worlds: 8, threads: 1 };
-const command = [...nativeCommand('hybrid', format), ...Object.entries(settings).flatMap(([k,v]) => ['--' + k, String(v)])];
+const command = [...ouBaselineCommand(), ...Object.entries(settings).flatMap(([k,v]) => ['--' + k, String(v)])];
 const meta = {
   format, revision, pool, seed, pairs, player: playerA.name, opponent: playerB.name,
   source: hash(join(flags.source, 'summary.json')), settings,

@@ -7,7 +7,7 @@ import models from '../dist/src/models.js';
 import display from '../dist/src/companion/advice.js';
 import {isDeepStrictEqual} from 'node:util';
 const format='gen9ou', seed=251220001;
-const base=models.nativeCommand('hybrid',format);
+const base=models.ouBaselineCommand();
 assert(!base.includes('--focus-replies'));
 const game=battle.match(seed,{p1:'test',p2:'control'},format,formats.testFixture(seed,'extended'));
 const preview=game.next().value;

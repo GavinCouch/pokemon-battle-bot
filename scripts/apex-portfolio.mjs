@@ -13,7 +13,7 @@ import stats from '../dist/src/statistics.js';
 import data from '../dist/src/data.js';
 const [out,flag]=process.argv.slice(2);
 assert(out && (!flag||flag==='--resume'));
-const cmd=[...pilots.nativeCommand('hybrid','gen9ou'),'--nodes','128','--worlds','4','--threads','1'];
+const cmd=[...pilots.ouBaselineCommand(),'--nodes','128','--worlds','4','--threads','1'];
 const budgetMs=50;
 const parents=[0,1], donors=[2,3,4,5], rounds=2;
 const identify=()=>inputs.benchmarkInputs('gen9ou',{name:'search',command:cmd},{name:'search',command:cmd});

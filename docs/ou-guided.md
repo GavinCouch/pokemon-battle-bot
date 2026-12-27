@@ -1,6 +1,8 @@
 # Guided Gen 9 OU search
 
-The opt-in configuration adds `--ou-guided --ou-beliefs` to the native OU hybrid. Use it offline with the V2 policy, the transferred value model and the pinned simulator. All the trials on this page earn zero training credit. The companion keeps its established player and time presets.
+The guided configuration adds `--ou-guided --ou-beliefs` to the native OU hybrid. These trials used the V2 policy, the transferred value model and the pinned simulator. They earn zero training credit. The companion keeps its existing time presets.
+
+The reproduction commands select the exact comparison arms independently of the shipping default. Use `ouBaselineCommand()` for the original OU hybrid and for experiments that add their own search mode. Use `guidedOUCommand()` for the repaired player. The native worker still accepts the original explicit command without either flag.
 
 ## Two independent paired blocks
 
@@ -28,7 +30,7 @@ Lower Brier values mean smaller squared prediction errors. Multiple predictions 
 
 The mixed block's NU guest slice was weakest at 48.20% [43.71%, 52.40%] over 167 pairs. In a separate exploratory grouping, 393 of 12,000 preview slots lacked a matching OU prior. The reserve contained a proposal for 316 of them. In the 732 pairs that already had full OU coverage the score was 50.55%. It was 55.47% across 192 pairs where the reserve covered all gaps and 56.58% across 76 pairs with remaining gaps. These are preview counts. They do not show which sampled moves were used or establish that the reserve caused the gains.
 
-The separate freshness check found upstream Showdown revision `54ec6f08` changed formats, data, simulator and library inputs. The November 2026 OU usage listing at 1695 passed. Preserve `fffbaec2` for reproduction. Revalidate the team generator, current simulator and broader field before considering a release. These matches establish no result against Pokerus, a high-rated imitation player or the live ladder.
+The separate freshness check found upstream Showdown revision `54ec6f08` changed formats, data, simulator and library inputs. The November 2026 OU usage listing at 1695 passed. Preserve `fffbaec2` for reproduction. The [later compatibility study](ou-guided-field.md) separately tested the upstream team generator, simulator and a broader selection of opponents. These matches establish no result against Pokerus, a high-rated imitation player or the live ladder.
 
 ## Additional mixed confirmation
 
@@ -105,8 +107,8 @@ pool=extended
 seed=260210000
 out="$HOME/ou-reproduction-$seed"
 test ! -e "$out"
-a=$(node -e "const b=require('./dist/src/models').nativeCommand('hybrid','gen9ou'); console.log(JSON.stringify([...b,'--ou-guided','--ou-beliefs','--worlds','8','--threads','1']))")
-b=$(node -e "const b=require('./dist/src/models').nativeCommand('hybrid','gen9ou'); console.log(JSON.stringify([...b,'--worlds','8','--threads','1']))")
+a=$(node -e "const a=require('./dist/src/models').guidedOUCommand(); console.log(JSON.stringify([...a,'--worlds','8','--threads','1']))")
+b=$(node -e "const b=require('./dist/src/models').ouBaselineCommand(); console.log(JSON.stringify([...b,'--worlds','8','--threads','1']))")
 node dist/src/benchmark.js --format gen9ou --ou-teams "$pool" --pairs 1000 --workers 19 --seed "$seed" --budget 50 --trace --keep all --out "$out" --a search --a-command "$a" --b search-reference --b-command "$b"
 node scripts/parity.mjs --replays "$out" --save
 node scripts/check-native.mjs --replays "$out" --guided --save

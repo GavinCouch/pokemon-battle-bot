@@ -17,9 +17,11 @@ All automated tests, training and benchmarks use local simulations. **Local prac
 
 ## Measured results
 
-**[Guided OU search](docs/ou-guided.md)** · The repaired player scored **56.35%** and **51.95%** against the corrected current policy in two local 1,000-pair blocks. Both paired intervals cleared 50%. The mixed result was sensitive to excluding pairs with a late decision. A separate mixed confirmation scored **53.80% [51.85%, 55.85%]** and remained positive after that exclusion. This is an experimental option on the pinned simulator. The companion keeps the existing default.
+**[Gen 9 OU guided search](docs/ou-guided-field.md)** is now the default for the native OU hybrid and the packaged companion. It beat the previous policy in two fresh 1,000-pair comparisons on Showdown revision `3d8b6ce7`. The scores were **55.00% [53.05–56.85%]** on extended teams and **53.95% [52.10–55.90%]** on mixed teams. Both paired intervals remained positive after excluding pairs with late decisions. The [original pinned study](docs/ou-guided.md) and the old policy remain reproducible.
 
-**[December 25 OU research build](docs/ou-apex.md)** · The local experiments cover shared decisions across hidden sets, Tera timing, opponent forecasts, endgame bounds, team selection and filtered training data. The combined search regressed in a small adversarial screen. The companion retains its V2 policy and previous OU search settings. The pinned simulator needs a new compatibility review.
+The 6,704 local test games included longer clocks, independent public opponents and seven simulated play styles. The smaller rival comparisons had wide intervals. Several public adapters exceeded their clocks or used fallback orders. These tests do not establish a general advantage over other bots. The installer keeps the original simulator and trained weights. [Review the limits and exact settings](docs/ou-guided-field.md#independent-rivals-and-longer-clocks).
+
+**[December 25 OU research build](docs/ou-apex.md)** · The local experiments cover shared decisions across hidden sets, Tera timing, opponent forecasts, endgame bounds, team selection and filtered training data. The combined search regressed in a small adversarial screen. The combined solver stays experimental. The guided configuration keeps the V2 actor and the transferred value network.
 
 **[December 24 Gen 9 OU review](docs/ou-review.md)** · The experimental v3 setup scored **48.50%** and **47.475%** in two new 1,000-pair local comparisons at 20 ms per decision. It failed the promotion criteria. All 4,000 games passed replay and state checks. The larger Apex model was a separate experiment. No direct Pokerus comparison was possible.
 
@@ -65,6 +67,8 @@ The [experiment register](benchmarks/research/) links to each branch and its loc
 - **Swift and a Manifest V3 extension** connect a selected browser tab to the engine using native messaging. Showdown handles the match. A separate loopback HTTP and WebSocket service starts only for local practice.
 
 ### Limitations
+
+Guided OU search uses observed turns to adjust opponent forecasts and spends more time on promising replies. Its hidden sets can miss rare combinations. Deeper simulations may assume too much information about the opposing set. The percentages are estimates and show [calibration error](docs/ou-guided-field.md).
 
 The optional Rust decision solver estimates a score from sampled play. Its bounds apply to that table alone. A Python cohort checker accepts reviewed public decision labels offline. It cannot establish permissions or identify human players. TypeScript replay forks and team generation operate separately from the installed companion. [See the coverage and failure cases](benchmarks/research/reasoning/).
 
