@@ -4,6 +4,8 @@ The player facing an unrevealed set has two different questions. How likely is t
 
 On 144 later high-rated development games, calibrating the action probabilities reduced log loss by **0.00529** and Brier loss by **0.00241** relative to the frozen move-pool forecaster. Lower scores are better. We could not isolate a reliable additional gain on both measures from learning this individual opponent's tendencies during the battle. These measurements concern forecasts. The playing default is unchanged.
 
+[History and Tera controls](ou-history.md) examine whether a longer memory helps and which moves accompany Tera.
+
 ## What qualified
 
 Use the [corrected public decision stream](ou-expert.md) with pregame ratings of at least 1800 on **both** sides. The 1,415 training games have 78,769 retained choices. Each of the 144 later games has the same weight in the evaluation, covering 8,448 usable decisions. The same development set has helped evaluate earlier ideas, so the comparison is exploratory. The held-out replay groups stayed closed for this work.
