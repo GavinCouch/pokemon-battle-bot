@@ -223,6 +223,7 @@ async function run() {
     assert(data.includes(review.usage.month));
     assert(data.includes(review.checkedAt.slice(0, 10)));
   } else assert(data.includes('Offline pin'));
+  assert.equal(await client.locator('#opponent').inputValue(), 'maximum');
   const label = await client.locator('#strength').innerText();
   if (values['expected-engine']) assert(label.split(' · ').slice(1).join(' · ').startsWith(values['expected-engine']), label);
   console.log('Cold start successful. Control is off.', label, data);
@@ -233,6 +234,11 @@ async function run() {
   const control = async () => {
     await popup(client, '#control');
     await client.locator('#controller button[data-id=suggest]').waitFor();
+    const picker = client.locator('#controller select');
+    if (await picker.isVisible()) {
+      assert.equal(await picker.inputValue(), 'maximum');
+      await picker.selectOption('balanced');
+    }
   };
   const press = key => client.locator('#controller button[data-id=' + key + ']').click();
   const note = client.locator('#controller output');
@@ -337,6 +343,7 @@ async function run() {
   await client.locator('#rules').selectOption(values.format);
   assert.equal(await client.locator('#lineup').isVisible(), values.format === 'gen9ou');
   if (values.format === 'gen9ou') await client.locator('#selection').selectOption('p2');
+  if (await client.locator('#opponent').isVisible()) await client.locator('#opponent').selectOption('eco');
   assert.equal(await client.locator('#timing').isVisible(),
     search && ['gen9ou', 'gen9randombattle'].includes(values.format));
   await client.locator('#create .primary').click();

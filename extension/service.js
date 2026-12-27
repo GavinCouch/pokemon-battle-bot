@@ -20,7 +20,7 @@ function status() {
     engine: selected?.site ? 'ready' : service?.engine ?? (problem.includes('Engine') ? 'failed' : 'off'),
     website: !!selected?.site,
     url: service?.url,
-    selection: selected && (selected.site ? selected.room + ' · ' + selected.mode :
+    selection: selected?.follow ? 'Queue · ' + selected.follow.format : selected && (selected.site ? selected.room + ' · ' + selected.mode :
       'Room ' + selected.room.slice(0, 6)) + ' · ' + selected.seat.toUpperCase(),
     error,
   };
@@ -101,7 +101,7 @@ async function release(reason = '') {
   c.epoch++;
   if (c.site) {
     await Promise.all([tell(c.id, { op: 'site-disable', reason, binding: c.binding }),
-      rpc({ op: 'site-close', key: c.key }).catch(() => {})]);
+      c.key && rpc({ op: 'site-close', key: c.key }).catch(() => {})]);
     disconnectIdle();
     return;
   }
@@ -199,7 +199,7 @@ api.tabs.onRemoved.addListener(id => {
 api.tabs.onUpdated.addListener((id, change) => {
   const c = selected;
   if (id === c?.id) {
-    if ((change.url && change.url !== c.url) || (!c.site && change.status === 'loading')) {
+    if ((change.url && change.url !== c.url && !(c.follow && isShowdown(change.url))) || (!c.site && change.status === 'loading')) {
       void release();
     } else if (c.site && c.mounted && change.status) {
       // The official client can replace the current history entry on a
@@ -218,7 +218,8 @@ api.tabs.onActivated.addListener(({ tabId }) => {
   if (c && c.id !== tabId) {
     c.epoch++;
     if (c.site) {
-      void rpc({ op: 'site-pause', key: c.key }).catch(() => {});
+      if (c.follow) c.follow.auto = false;
+      else void rpc({ op: 'site-pause', key: c.key }).catch(() => {});
       void tell(c.id, { op: 'site-pause', binding: c.binding, reason: 'Paused after switching tabs.' });
     } else {
       void rpc({ op: 'pause', ...identity(c) }).catch(() => {});

@@ -3,7 +3,7 @@
 > [!WARNING]
 > **Unauthorized online automation can get your account banned.** Follow [Showdown’s bot policy](https://www.smogon.com/forums/threads/initial-policy-on-bots.3789528/), register your bot as required and respect opponent consent. Never use AI help in tournaments or other prohibited matches. The extension does not check your registration. You are responsible for permission before using suggestions or automated play.
 
-Connect the extension to your existing [Pokémon Showdown](https://play.pokemonshowdown.com/) battle. The browser launches the local AI when needed. The [website guide](website.md) explains the controls, privacy and offline testing.
+Connect the extension to your existing [Pokémon Showdown](https://play.pokemonshowdown.com/) battle. The browser launches the local AI when needed. The [website guide](website.md) explains the controls, privacy and offline testing. **Auto queue** starts off. Review the format and team on Showdown Home and enable it only for an authorized, registered bot account. Autoplay is preselected. Keep the selected tab focused and the same panel will follow each verified game until you turn it off. [See the queue controls and safety checks](website.md#auto-queue). Local practice has no online matchmaking.
 
 ## Install or update from a trusted local build
 
@@ -50,7 +50,7 @@ The build includes the [Gen 9 OU policy](ou-learning.md), the [Random Battle pol
 | Balanced | 750 ms | Up to 4 | 20 |
 | Maximum | 3 seconds | Available cores minus two, between 1 and 64 | Four per thread |
 
-On a high-core-count Mac Studio, use Maximum to explore more opponent teams in parallel. A single forced choice returns immediately. Different clocks and scheduling can change which action wins the search. Maximum is the largest compute budget. Its win rate depends on the opponent.
+Timed search starts at **Maximum** on the website and in local practice. This can use most of the Mac’s cores. Choose Balanced or Eco for a shorter think time and lower CPU use. Tactical modes have no timed search setting. A single forced choice returns immediately. Different clocks and scheduling can change which action wins the search. Maximum is the largest compute budget. Its win rate depends on the opponent.
 
 ## Review a Gen 9 OU team
 

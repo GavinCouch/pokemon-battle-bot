@@ -13,7 +13,7 @@ import { observe } from '../tactics/view';
 import { closingPlan } from './closing';
 import { advice } from './advice';
 import { explain, WinTrend } from './explain';
-import { presets, engineMode, type Bundle, type Factory, type Policy, type Strength } from './engine';
+import { presets, defaultStrength, engineMode, type Bundle, type Factory, type Policy, type Strength } from './engine';
 import { layout, widerChoices } from './layout';
 
 export type SiteGame = 'singles' | 'doubles' | 'triples' | 'multi' | 'freeforall';
@@ -215,14 +215,14 @@ export class WebsiteBattle {
 
   async start() {
     checkData();
-    if (['singles', 'doubles'].includes(this.seat.gameType)) await this.open('balanced');
+    if (['singles', 'doubles'].includes(this.seat.gameType)) await this.open(defaultStrength);
     const { format } = this.seat;
     const mode = engineMode(this.bundle, format);
     return { key: this.key, engine: 'ready', mode, revision: REVISION, name: this.name,
       tested: FORMATS.includes(format) };
   }
 
-  async think(snap: Snapshot, strength: Strength, execute: boolean) {
+  async think(snap: Snapshot, strength: Strength = defaultStrength, execute: boolean) {
     assert(!this.closed && !this.busy && typeof execute === 'boolean', 'This engine is unavailable');
     // Keep the previous decision independent of callers that reuse a
     // snapshot object for Showdown's corrected request.

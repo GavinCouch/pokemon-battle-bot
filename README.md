@@ -7,7 +7,11 @@
 
 <img src="docs/showdown-panel.png" alt="The Battle Studio extension in a Gen 9 OU match shows a recommended move, alternatives, simulated replies and manual controls" width="338">
 
-Use **Suggest** for advice or **Suggest each turn** to keep it current without submitting anything. **Play one turn** submits the current decision and pauses. **Autoplay** is off until you enable it and stays with that seat in that tab. Press **Escape** or **Pause** to take over. **Stop** releases the connection. [See how the extension handles your battle](docs/website.md).
+Use **Suggest** for advice or **Suggest each turn** to keep it current without submitting anything. **Play one turn** submits the current decision and pauses. **Autoplay** starts off on an ordinary connection and stays in your selected tab. Press **Escape** or **Pause** to take over. **Stop** releases the connection. [See how the extension handles your battle](docs/website.md).
+
+**Maximum** is the default for timed search. Choose Balanced or Eco to use less time and CPU.
+
+**[Auto queue](docs/website.md#auto-queue)** starts off. For an authorized, registered bot account, check the format and team selected on Showdown Home and choose **Enable Auto queue** in the battle panel. Autoplay is preselected. The same panel stays open as Battle Studio searches after each verified result and plays each verified new battle. Use **Turn off queue & Autoplay** to stop both. Keep the selected tab focused. Ambiguous pairings need your confirmation.
 
 Before a battle, [review a Gen 9 OU team](docs/mac.md#review-a-gen-9-ou-team) from the extension. Paste a Showdown export to check legality, coverage, entry damage and Speed. Change the Tera user to see how the matchup changes.
 
@@ -72,7 +76,7 @@ Guided OU search uses observed turns to adjust opponent forecasts and spends mor
 
 The optional Rust decision solver estimates a score from sampled play. Its bounds apply to that table alone. A Python cohort checker accepts reviewed public decision labels offline. It cannot establish permissions or identify human players. TypeScript replay forks and team generation operate separately from the installed companion. [See the coverage and failure cases](benchmarks/research/reasoning/).
 
-The extension works with an existing player seat. It cannot sign you in, queue for battles or play console games. Changes to Showdown’s client or rules may break the integration. Search covers Gen 9 OU and Random Battle. Most other formats use tactical scoring. [Experimental layouts](benchmarks/website/) have less testing, and custom rules may require manual play. OU and Random Battle each have their own action model. Both use a position evaluator trained on Random Battle. The OU training teams cover only a sample of possible lineups. The sampled teams can be wrong. Unknown abilities, item swaps, Illusion and pending effects can change an evaluation. The search has finite depth, uses approximate values for unfinished lines and can overestimate a predictable opponent. Prediction scores are imperfectly calibrated. Random teams, misses, critical hits and opposing decisions can all turn a game. The project has no verified global ranking or guarantee of a particular win rate.
+The extension works with an existing player seat. It cannot sign you in or play console games. A queue request can fail if the tab, seat, team or format changes, or if the client rejects the selection. Changes to Showdown’s client or rules may break the integration. Search covers Gen 9 OU and Random Battle. Most other formats use tactical scoring. [Experimental layouts](benchmarks/website/) have less testing, and custom rules may require manual play. OU and Random Battle each have their own action model. Both use a position evaluator trained on Random Battle. The OU training teams cover only a sample of possible lineups. The sampled teams can be wrong. Unknown abilities, item swaps, Illusion and pending effects can change an evaluation. The search has finite depth, uses approximate values for unfinished lines and can overestimate a predictable opponent. Prediction scores are imperfectly calibrated. Random teams, misses, critical hits and opposing decisions can all turn a game. The project has no verified global ranking or guarantee of a particular win rate.
 
 
 ## Run a pair of battles

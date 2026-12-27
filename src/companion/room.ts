@@ -7,7 +7,7 @@ import { localFixture } from '../formats';
 import { REVISION } from '../data';
 import { advice } from './advice';
 import { present } from './present';
-import { formats, presets, type Factory, type Policy, type Strength } from './engine';
+import { formats, presets, defaultStrength, type Factory, type Policy, type Strength } from './engine';
 
 export const token = () => randomBytes(24).toString('base64url');
 export type Seat = Side | 'watch';
@@ -35,7 +35,7 @@ export class Room {
   private lastResult = '';
   private fault = '';
 
-  constructor(readonly format: string, readonly seat: Seat, readonly opponent: Strength,
+  constructor(readonly format: string, readonly seat: Seat, readonly opponent: Strength = defaultStrength,
       private readonly factory: Factory, private readonly update: () => void,
       private readonly seed = randomInt(0x1_0000_0000), selectedTeam?: unknown) {
     assert(formats.some(x => x.format === format), 'Unsupported local format');
@@ -118,7 +118,7 @@ export class Room {
     this.control = undefined;
   }
 
-  async suggest(key: string, request: string, proof: unknown, strength: Strength, execute: boolean) {
+  async suggest(key: string, request: string, proof: unknown, strength: Strength = defaultStrength, execute: boolean) {
     const offer = this.verify(request, proof);
     const c = this.held(key);
     const epoch = ++c.epoch;

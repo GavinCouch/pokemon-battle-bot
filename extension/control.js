@@ -205,7 +205,7 @@
     level.ariaLabel = 'Your bot’s thinking time';
     for (const option of by('opponent').options) level.add(option.cloneNode(true));
     level.hidden = data.timed !== 'true';
-    level.value = level.hidden ? 'eco' : 'balanced';
+    level.value = level.hidden ? 'eco' : 'maximum';
     level.title = level.ariaLabel;
     level.addEventListener('change', () => pause('Strength changed. Choose a mode to continue.'));
     controls.append(level);

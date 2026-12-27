@@ -76,6 +76,119 @@ async function connectSite() {
   }
 }
 
+// Keep the isolated panel alive while the old native seat is closed.
+// Never retry the search or carry a request number, key or advice forward.
+async function followQueue(c, message) {
+  const q = c.follow;
+  // Keep a continuously observed search alive. Bound both a missing
+  // acknowledgment and the gap between search removal and room setup.
+  const live = () => {
+    const now = Date.now();
+    const observed = q.observed ?? q.started;
+    return now >= observed && now - observed < 30_000 &&
+      (q.matching === undefined || now - q.matching < 8_000);
+  };
+  const matches = state => state.queue && ['format', 'key', 'label'].every(k => q.selection[k] === state.queue[k]);
+  const sameRequest = (a, b) => a && ['room', 'seat', 'rqid', 'turn'].every(k => a[k] === b[k]);
+  const epoch = c.epoch;
+  if (message.op === 'pause' || message.op === 'cancel-queue') {
+    const cancel = message.op === 'cancel-queue' && !q.blocked && !q.candidate && q.matching === undefined && live();
+    q.auto = false;
+    q.blocked = true;
+    q.shown = undefined;
+    const stopped = ++c.epoch;
+    if (cancel) {
+      const tab = await foreground();
+      if (tab?.id === c.id && selected === c && c.epoch === stopped) {
+        return inspectSite(tab, { follow: {
+          room: c.room, seat: c.seat, client: c.client, format: q.format, cancel: true,
+        } }, c);
+      }
+    }
+    return { ok: true };
+  }
+  if (!['queue-status', 'join'].includes(message.op) || q.opening) throw Error('Waiting for a new seat.');
+  const check = async () => {
+    const tab = await foreground();
+    if (tab?.id !== c.id || !tab.active || selected !== c || epoch !== c.epoch) return;
+    const state = await inspectSite(tab, { brief: true, follow: {
+      room: c.room, seat: c.seat, client: c.client, format: q.format,
+    } }, c);
+    if (selected === c && epoch === c.epoch) return { state, tab };
+  };
+  const paused = () => {
+    q.auto = false;
+    q.shown = undefined;
+    q.blocked = true;
+    return { queueState: 'paused' };
+  };
+  if (q.blocked) return { queueState: 'paused' };
+  const found = await check();
+  if (!found) return paused();
+  const { state, tab } = found;
+  if (!live()) q.auto = false;
+  if (state.queueState === 'searching') {
+    if (q.matching !== undefined || q.candidate) return paused();
+    q.shown = undefined;
+    q.ack = true;
+    q.observed = Date.now();
+    return { queueState: 'searching' };
+  }
+  if (state.room) {
+    if (state.room === c.room || c.visited?.has(state.room) || q.candidate && q.candidate !== state.room) return paused();
+    q.candidate = state.room;
+  } else if (q.candidate) return paused();
+  if (state.queueState === 'waiting' && live() && !q.shown) {
+    if (q.ack || q.candidate) q.matching ??= Date.now();
+    return { queueState: 'waiting' };
+  }
+  if (state.queueState !== 'ready' || !matches(state)) return paused();
+  const manual = message.op === 'join';
+  if (!manual && !(q.auto && q.ack && state.queuedLadder)) {
+    q.auto = false;
+    q.shown = { room: state.room, seat: state.seat, turn: state.turn, rqid: state.rqid };
+    return { queueState: 'ready', ...q.shown };
+  }
+  if (manual && (!sameRequest(q.shown, state) || !sameRequest(message, state))) return paused();
+  const { room, seat, format, client, gameType } = state;
+  const autoplay = manual ? message.autoplay === true : true;
+  q.auto = false;
+  q.opening = true;
+  let key;
+  try {
+    const result = await rpc({ op: 'site-open', seat: { room, seat, format, gameType } });
+    key = result.key;
+    let stats;
+    if (!tab.incognito) {
+      try { stats = battleHistory.create((await battleHistory.read()).epoch, format); }
+      catch { /* Recording remains optional. */ }
+    }
+    const next = await check();
+    if (!next || next.tab.url !== tab.url || !sameSeat(state, next.state) ||
+        !sameRequest(state, next.state) || !matches(next.state) || next.state.queueState !== 'ready' ||
+        (!manual && (!next.state.queuedLadder || !live()))) return paused();
+    const binding = crypto.randomUUID();
+    const response = await tell(c.id, { op: 'site-next', binding: c.binding, next: {
+      binding, room, seat, mode: result.mode, name: result.name, revision: result.revision,
+      tested: result.tested, autoplay, queue: q.selection, first: { rqid: state.rqid, turn: state.turn },
+    } });
+    if (!response?.ok || selected !== c || epoch !== c.epoch) {
+      if (response?.ok) void tell(c.id, { op: 'site-disable', binding });
+      return paused();
+    }
+    const visited = c.visited ?? new Set();
+    visited.add(c.room);
+    selected = { id: c.id, url: tab.url, visited, room, seat, format, gameType, client, binding, key,
+      documentId: c.documentId, documentStart: c.documentStart, site: true, mounted: true,
+      epoch: 0, mode: result.mode, stats };
+    key = undefined;
+    return { joined: true };
+  } finally {
+    q.opening = false;
+    if (key) await rpc({ op: 'site-close', key }).catch(() => {});
+  }
+}
+
 async function siteMessage(message, sender) {
   const c = selected;
   if (!c?.site || sender.frameId !== 0 || sender.tab?.id !== c.id || !isShowdown(sender.url) ||
@@ -85,13 +198,14 @@ async function siteMessage(message, sender) {
     await release();
     return { ok: true };
   }
+  if (c.follow) return followQueue(c, message);
   // A single-page navigation can leave the frame URL stale. Only
   // accept that case with independent live-tab and document evidence.
   if ((sender.tab.url && sender.tab.url !== c.url) ||
       (sender.url !== c.url && (!c.documentId || sender.documentId !== c.documentId || sender.tab.url !== c.url))) {
     throw Error('Select this tab again.');
   }
-  if (message.op === 'pause') {
+  if (message.op === 'pause' || message.op === 'cancel-queue') {
     c.epoch++;
     return rpc({ op: 'site-pause', key: c.key });
   }
@@ -112,15 +226,51 @@ async function siteMessage(message, sender) {
     if (message.op === 'status') return { inactive: true };
     throw Error('Inactive battle tab.');
   }
-  const finishFor = c.stats && { room: c.room, seat: c.seat, gameType: c.gameType };
-  const first = await inspectSite(initial, { brief: message.op === 'status', finishFor }, c);
+  const status = message.op === 'status';
+  const inspectQueue = status && message.inspectQueue === true;
+  const finishFor = (c.stats || inspectQueue) && { room: c.room, seat: c.seat, gameType: c.gameType, client: c.client };
+  const first = await inspectSite(initial, { brief: status, finishFor, inspectQueue }, c);
+  // A forfeit may arrive while an order is being prepared. Only the
+  // next status poll can verify the result, record it and request a search.
+  if (first.ended && !status) return { ended: true };
   if (first.error || !sameSeat(c, first)) {
     const reason = first.ended ? 'Battle finished.' : 'Room, seat or connection changed.';
     if (selected === c) {
+      const terminal = first.ended && first.outcome;
+      const eligible = inspectQueue && terminal && first.queue && !c.queueAttempted && c.epoch === epoch;
+      if (eligible && first.queuePending) {
+        c.settling ??= Date.now();
+        if (Date.now() - c.settling < 8_000) return { settling: true };
+      }
       const stats = c.stats;
       c.stats = null;
-      const terminal = first.ended && first.outcome;
-      const done = release(reason);
+      // Only the original isolated panel can authorize another search.
+      // At most one attempt per verified room, even across repeated polls.
+      if (eligible && !first.queuePending) {
+        c.queueAttempted = true;
+        try {
+          const reply = await tell(c.id, { op: 'site-confirm-queue', binding: c.binding, queue: first.queue });
+          if (reply?.ok) {
+            const tab = await present();
+            // Home can update the tab URL synchronously during the click.
+            // The document binding remains mandatory throughout this change.
+            c.follow = { started: Date.now(), format: first.queue.format, selection: first.queue, auto: reply.autoplay === true };
+            const sent = await inspectSite(tab, { finishFor, queueFor: first.queue }, c);
+            if (sent.requested && selected === c) {
+              const key = c.key;
+              c.key = undefined;
+              await rpc({ op: 'site-close', key });
+              if (stats) {
+                try { await battleHistory.finish(stats, terminal); }
+                catch { /* Keep the panel available after a storage failure. */ }
+              }
+              return { queued: first.queue.format };
+            }
+          }
+        } catch { /* Never retry a missing or uncertain search. */ }
+      }
+      c.follow = undefined;
+      const done = selected === c && release(reason);
       if (stats && terminal) {
         try { await battleHistory.finish(stats, terminal); }
         catch { /* A storage error never prevents release. */ }
@@ -130,7 +280,7 @@ async function siteMessage(message, sender) {
     throw Error(reason);
   }
   const { rqid, state, turn } = first;
-  if (message.op === 'status' || state !== 'ready') return { rqid, state, turn };
+  if (status || state !== 'ready') return { rqid, state, turn, ...(first.queue && { queue: first.queue }) };
   const execute = message.op === 'play';
   if (execute && rqid <= (c.submitted ?? 0)) throw Error('Already submitted. Check the battle or choose manually.');
   if (message.rqid !== rqid) throw Error('The request changed. Review the new turn.');
@@ -143,9 +293,11 @@ async function siteMessage(message, sender) {
     // Never retry an uncertain submission for this request, even on timeout.
     c.submitted = rqid;
     const sent = await inspectSite(tab, { expected: first.view, action: result.action }, c);
+    if (sent.ended) return { ended: true };
     if (!sent.sent || sent.rqid !== rqid) throw Error(sent.error ?? 'Order was not confirmed. Check the battle.');
   } else {
     const after = await inspectSite(tab, {}, c);
+    if (after.ended) return { ended: true };
     if (after.view !== first.view) throw Error('The position changed. Ask for a new suggestion.');
   }
   await present();

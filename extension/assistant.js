@@ -77,10 +77,15 @@
       input{accent-color:#7becc6;margin:0 2px 0 0}select{padding:5px;font-size:11px}
       footer{margin-top:11px;border-top:1px solid #303f4d;color:#f7bd9d;padding-top:9px;font-size:11px}
       section,section>div{display:flex;flex-direction:column;min-height:0}
-      header,.context,.actions,.settings,footer{flex-shrink:0}
+      header,.context,.actions,.settings,.queue,footer{flex-shrink:0}
+      .queue p{margin:5px 0}
+      .queue button{padding:5px 10px}
+      .queue label{margin:7px 0;color:#edf5fa;align-items:baseline}
+      .queue[open] summary{color:#a0efcf}
+      .queue summary{overflow-wrap:anywhere}
       .analysis{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;min-height:65px}
       .analysis:focus-visible{outline:1px solid #c2cfda;outline-offset:1px}
-      @media(max-height:400px){section>div{display:block;overflow:auto}.analysis{overflow:visible}}
+      @media(max-height:535px){section>div{display:block;overflow:auto}.analysis{overflow:visible}}
       .compact header i{background:#96f4ce;border-radius:50%;width:9px;height:9px;transform:none}
       .compact{width:min(298px,calc(100vw - 16px));padding:10px}
     `);
@@ -129,12 +134,18 @@
     const controls = element(body, 'div', '', 'actions');
     const suggest = button(controls, 'suggest', 'Suggest', () => decide('suggest'));
     const once = button(controls, 'once', 'Play one turn', () => decide('once'));
-    const auto = button(controls, 'auto', 'Autoplay', () => {
-      if (mode === 'auto') return halt('Autoplay paused.');
+    function startAutoplay() {
       always.checked = false;
+      paused = false;
       mode = 'auto';
       sync();
-      if (ready()) decide('auto');
+      // Refresh the actual request and any armed Home selection before
+      // starting. The normal watcher owns the only automatic play path.
+      void watch();
+    }
+    const auto = button(controls, 'auto', 'Autoplay', () => {
+      if (mode === 'auto') return halt('Autoplay paused.');
+      startAutoplay();
     });
     const settings = element(body, 'div', '', 'settings');
     const lab = element(settings, 'label');
@@ -146,8 +157,73 @@
     for (const [value, text] of [['eco', 'Eco · 120 ms'], ['balanced', 'Balanced · 750 ms'], ['maximum', 'Maximum · 3 s']]) {
       element(strength, 'option', text).value = value;
     }
-    strength.value = 'balanced';
+    strength.value = 'maximum';
     strength.hidden = session.mode === 'Tactical';
+    const queue = element(body, 'details', '', 'queue');
+    const queueTitle = element(queue, 'summary', 'Auto queue · Off');
+    const target = element(queue, 'p', 'Checking Showdown Home…');
+    target.setAttribute('aria-live', 'polite');
+    const consent = element(queue, 'p', 'I confirm this bot account is registered and authorized to queue in this format.');
+    const withPlay = document.createElement('label');
+    const startToo = element(withPlay, 'input');
+    startToo.type = 'checkbox';
+    startToo.checked = true;
+    const playLabel = document.createTextNode('');
+    withPlay.append(playLabel);
+    let pending, nextSeat, playNext = false, allowNext = false;
+    const join = button(body, 'join', 'Connect to next battle', async () => {
+      if (!pending || !nextSeat || busy || reading || document.hidden || !document.hasFocus()) return;
+      join.disabled = true;
+      busy = true;
+      try {
+        const result = await ask('join', { ...nextSeat, autoplay: playNext });
+        if (!result.joined) halt('The room changed. Check the new seat.');
+      } catch { halt('Could not connect. Check the new seat.'); }
+      finally { busy = false; }
+    });
+    join.hidden = join.disabled = true;
+    let offered, armed, linkedPlay = false, includePlay = true;
+    const confirm = button(queue, 'queue', 'Enable Auto queue', () => {
+      if (armed) {
+        if (pending) {
+          halt('Auto queue off. Check Showdown Home for any active search.', false);
+          void ask('cancel-queue').then(result => {
+            if (paused && pending && result.cancelRequested) clear('Auto queue off. Cancel requested on Showdown Home.');
+          }).catch(() => {});
+          return;
+        }
+        if (linkedPlay) return halt('Auto queue and Autoplay off.');
+        allowNext = false;
+        armed = undefined;
+      } else {
+        if (pending || !offered || !queue.open || state === 'manual' || busy && mode !== 'auto' ||
+            !document.hasFocus() || document.hidden) return;
+        armed = { ...offered };
+        // Arming an already playing seat must never toggle or restart it.
+        allowNext = includePlay && startToo.checked && startToo.isConnected;
+        linkedPlay = mode !== 'auto' && allowNext;
+        if (linkedPlay) startAutoplay();
+      }
+      renderQueue();
+      sync();
+    });
+    const matches = next => armed && next && ['format', 'key', 'label'].every(k => armed[k] === next[k]);
+    function renderQueue() {
+      queueTitle.textContent = 'Auto queue · ' + (armed ? armed.format + ' · On' : 'Off');
+      const text = offered ? offered.format + ' · ' + offered.label +
+        ' · Search after every battle until turned off.' : pending ? 'Auto queue off.' :
+        'Select an available format and team on Showdown Home before connecting. Finish any other searches or games.';
+      if (target.textContent !== text) target.textContent = text;
+      consent.hidden = !offered || !!armed;
+      confirm.textContent = linkedPlay ? 'Turn off queue & Autoplay' :
+        armed ? 'Turn off Auto queue' : 'Enable Auto queue';
+    }
+    function confirmQueue(next) {
+      if (closed || pending || !matches(next) || !host.isConnected || document.hidden || !document.hasFocus()) return false;
+      waitOnHome(next.format);
+      return true;
+    }
+    renderQueue();
     element(body, 'footer', 'Unauthorized automation risks a ban. Follow Showdown’s bot rules. Never use AI in tournaments.');
     document.documentElement.append(host);
 
@@ -186,15 +262,30 @@
       return answer;
     };
     function sync() {
+      auto.setAttribute('aria-pressed', String(mode === 'auto'));
+      if (pending) {
+        confirm.disabled = !armed;
+        pause.disabled = paused;
+        if (paused) {
+          status.textContent = 'Paused';
+          turn.textContent = 'Auto queue off';
+        }
+        return;
+      }
       const msg = busy ? 'Thinking…' : paused ? 'Paused' : mode === 'auto' ? 'Autoplay' :
         ready() ? 'Ready' : state === 'manual' ? 'Manual' : state === 'animating' ? 'Resolving' : 'Waiting';
       status.textContent = msg;
       status.dataset.busy = String(busy);
-      title.textContent = body.hidden ? msg : 'Battle Studio';
+      title.textContent = body.hidden ? msg + (armed ? ' · Queue on' : '') : 'Battle Studio';
       suggest.disabled = once.disabled = !ready() || mode === 'auto';
       auto.disabled = (busy && mode !== 'auto') || state === 'manual';
-      auto.setAttribute('aria-pressed', String(mode === 'auto'));
-      pause.disabled = paused && !busy;
+      if (queue.open && offered && !armed) {
+        playLabel.textContent = mode === 'auto' ? 'Keep Autoplay on for every matched battle' :
+          'Start Autoplay too · This and following battles';
+        if (!withPlay.isConnected) queue.insertBefore(withPlay, confirm);
+      } else withPlay.remove();
+      confirm.disabled = !offered || state === 'manual' || !armed && busy && mode !== 'auto';
+      pause.disabled = paused && !busy && !armed;
       strength.disabled = always.disabled = busy;
     }
     function clear(message = '') {
@@ -209,6 +300,12 @@
       busy = false;
       mode = '';
       paused = true;
+      linkedPlay = false;
+      playNext = allowNext = false;
+      join.disabled = true;
+      nextSeat = undefined;
+      armed = offered = undefined;
+      renderQueue();
       always.checked = false;
       clear(message);
       sync();
@@ -334,6 +431,11 @@
           { rqid: id, strength: strength.value });
         if (closed || version !== current) return;
         busy = false;
+        if (result.ended) {
+          state = 'waiting';
+          clear('Checking the battle result…');
+          return sync();
+        }
         if (result.rqid !== id || result.state !== 'ready' || !result.label) {
           halt('The decision changed. Review the new turn.');
           return;
@@ -353,24 +455,87 @@
         if (version === current && !closed) halt(e.message);
       }
     }
+    function waitOnHome(format) {
+      pending = format;
+      playNext = allowNext && mode === 'auto';
+      if (!playNext) mode = '';
+      paused = false;
+      state = 'waiting';
+      controls.hidden = settings.hidden = true;
+      join.hidden = false;
+      join.disabled = true;
+      title.textContent = 'Battle Studio';
+      meta.firstChild.textContent = format;
+      meta.firstChild.removeAttribute('title');
+      engine.textContent = 'Battle finished';
+      turn.textContent = playNext ? 'Autoplay on' : 'Queue only';
+      status.dataset.busy = 'false';
+      status.textContent = 'Search requested';
+      clear('Turn off Auto queue to stop searching. Check Showdown Home if a match has already started.');
+      sync();
+    }
+    function updateQueue(seen) {
+      if (seen.joined) return;
+      nextSeat = seen.queueState === 'ready' ?
+        { room: seen.room, seat: seen.seat, rqid: seen.rqid, turn: seen.turn } : undefined;
+      join.disabled = !nextSeat;
+      join.textContent = playNext ? 'Connect & Autoplay' : 'Connect to next battle';
+      if (nextSeat) {
+        status.textContent = 'Player seat found';
+        reason.textContent = nextSeat.room + ' · ' + seen.seat.toUpperCase() +
+          '. Check this room before connecting. The search could not be linked automatically.';
+      } else if (seen.queueState === 'paused') {
+        if (!paused) halt('Automatic connection paused. Check Showdown Home for the search or use Cancel.');
+      } else if (!paused) {
+        status.textContent = seen.queueState === 'searching' ? 'Searching' : 'Search requested';
+      }
+    }
     async function watch() {
       if (reading || closed || busy || document.hidden) return;
       if (!host.isConnected) return close(true);
+      if (pending && paused) return;
       const current = version;
       reading = true;
       try {
-        const seen = await ask('status');
-        if (closed || version !== current) return;
-        if (seen.inactive) {
-          if (!paused) halt('Paused after switching tabs.');
+        if (pending) {
+          join.disabled = true;
+          const seen = await ask('queue-status');
+          if (!closed && version === current) updateQueue(seen);
           return;
+        }
+        const inspectQueue = queue.open || !!armed;
+        const seen = await ask('status', { inspectQueue });
+        if (closed || version !== current) return;
+        if (seen.queued) return;
+        if (seen.settling) {
+          state = 'waiting';
+          clear('Battle finished. Waiting for Showdown Home to update…');
+          return sync();
+        }
+        if (seen.inactive) {
+          if (!paused || armed) halt('Paused after switching tabs.');
+          return;
+        }
+        if (inspectQueue) {
+          if (armed && !matches(seen.queue)) {
+            if (linkedPlay) return halt('Home selection changed. Auto queue and Autoplay paused.');
+            allowNext = false;
+            armed = undefined;
+          }
+          offered = seen.queue;
+          renderQueue();
+        }
+        if (session.first && mode === 'auto' && rqid === 0 &&
+            (seen.rqid !== session.first.rqid || seen.turn !== session.first.turn)) {
+          session.first = undefined;
+          return halt('The first request changed. Review the new seat.');
         }
         const changed = seen.rqid !== rqid;
         if (changed && rqid && !paused) clear('New decision available.');
         rqid = seen.rqid;
         state = seen.state;
         turn.textContent = seen.turn > 0 ? 'Turn ' + seen.turn : 'Team preview';
-        if (state === 'manual' && !paused) return halt('Manual choice detected. Finish it or cancel it on Showdown.');
+        if (state === 'manual' && (!paused || armed)) return halt('Manual choice detected. Finish it or cancel it on Showdown.');
         if (state === 'ready' && submitted === rqid && !paused) {
           return halt('Check the last order. This request will not be played twice.');
         }
@@ -383,8 +548,22 @@
         if (version === current && !closed) close(true);
       } finally { reading = false; }
     }
+    on(queue, 'toggle', () => {
+      if (!armed) {
+        offered = undefined;
+        renderQueue();
+        sync();
+      }
+      if (queue.open) void watch();
+    });
+    on(startToo, 'click', e => {
+      if (!e.isTrusted) return e.preventDefault();
+      includePlay = startToo.checked;
+    });
     on(always, 'change', e => {
       if (!e.isTrusted) return;
+      linkedPlay = allowNext = false;
+      renderQueue();
       mode = '';
       paused = false;
       advised = -1;
@@ -398,14 +577,47 @@
     });
     const takeOver = e => {
       if (!e.isTrusted || (e.composedPath().includes(host) && e.key !== 'Escape')) return;
-      if (busy || mode || always.checked || e.key === 'Escape') halt('Manual control. Autoplay paused.');
+      if (pending || busy || mode || always.checked || armed || e.key === 'Escape') halt('Manual control. Autoplay paused.');
     };
     on(window, 'pointerdown', takeOver);
     on(window, 'keydown', takeOver);
     on(window, 'pagehide', () => close(true));
-    on(window, 'blur', e => { if (e.target === window && (busy || mode || always.checked)) halt('Window lost focus. Paused.'); });
+    on(window, 'blur', e => { if (e.target === window && (pending || busy || mode || always.checked || armed)) halt('Window lost focus. Paused.'); });
     const poller = setInterval(watch, 550);
-    active = { session, close, halt };
+    active = { session, close, halt, confirmQueue,
+      autoplay: () => allowNext && mode === 'auto',
+      next(msg) {
+        if (!pending || !host.isConnected || document.hidden || !document.hasFocus() ||
+            (armed && !matches(msg.queue)) || (msg.autoplay && (!armed || !playNext || paused))) return false;
+        // Keep the user's panel, position, disclosure and budget. Everything
+        // that describes a decision belongs to exactly one player seat.
+        version++;
+        Object.assign(session, msg);
+        pending = nextSeat = undefined;
+        playNext = busy = paused = false;
+        mode = msg.autoplay ? 'auto' : '';
+        linkedPlay = allowNext = msg.autoplay;
+        state = '';
+        rqid = 0;
+        submitted = advised = -1;
+        always.checked = false;
+        controls.hidden = settings.hidden = false;
+        strength.hidden = session.mode === 'Tactical';
+        join.hidden = join.disabled = true;
+        meta.firstChild.textContent = session.name + ' · ' + session.seat.toUpperCase();
+        meta.firstChild.title = session.room;
+        engine.textContent = session.mode + (session.tested ? '' : ' · experimental');
+        engine.title = 'Running on this Mac · Showdown ' + session.revision.slice(0, 10);
+        turn.textContent = 'Reading turn…';
+        clear(msg.autoplay ? 'Checking the opening request…' : 'Choose Suggest for analysis. No moves will be played.');
+        renderQueue();
+        sync();
+        fit();
+        // The worker installs the fresh binding after our acknowledgment.
+        // Let the existing poller read the first request.
+        return true;
+      },
+    };
     sync();
     queueMicrotask(() => { if (!closed) void watch(); });
   }
@@ -416,6 +628,14 @@
       mount(msg);
       respond({ ok: true });
     } else if (active && active.session.binding === msg.binding) {
+      if (msg.op === 'site-confirm-queue') {
+        respond({ ok: active.confirmQueue(msg.queue), autoplay: active.autoplay() });
+        return false;
+      }
+      if (msg.op === 'site-next') {
+        respond({ ok: active.next(msg.next) });
+        return false;
+      }
       if (msg.op === 'site-disable') active.close();
       else if (msg.op === 'site-pause') active.halt(msg.reason, false);
       else if (msg.op !== 'site-bound') return false;
