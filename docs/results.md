@@ -4,7 +4,11 @@
 
 [Training depth in actual play](ou-teacher-play.md) covers 18,432 local games, including the control and an unequal-search diagnostic. At similar training cost, the deeper model changed the score against guided play by −5.52 [−9.47, −1.56] percentage points on extended teams and 0.00 [−3.52, +3.52] on mixed teams. The brackets show 95% intervals resampled by matchup. The [seat outcomes](ou-teacher-play.json) retain every draw. A separate repeat checks reproducibility and adds no games.
 
-[Combined value model](ou-teacher-direct.md) · The 8,188-game model **cleared both direct blocks** with scores of 53.700% and 53.400% against the guided player at 50 ms. The [250 ms follow-up](ou-combined-field.md) scored 54.69% on extended teams and 50.39% on mixed teams. The mixed result is inconclusive. A rival adapter failed during the Alakazam comparison. Guided search remains the default.
+[Combined value model](ou-teacher-direct.md) · The 8,188-game model **cleared both direct blocks** with scores of 53.700% and 53.400% against the guided player at 50 ms. The [250 ms follow-up](ou-combined-field.md) scored 54.69% on extended teams and 50.39% on mixed teams. The mixed result is inconclusive. An earlier Alakazam block stopped when the rival adapter could not map a switch. Guided search remains the default.
+
+**[Independent opponents](ou-teacher-rivals.md)** · In 4,736 additional local games the combined player scored 79.69% against Alakazam and 74.22% against Foul Play. Guided search scored 77.08% and 68.55%. Both intervals for the change include zero. None of the five rivals showed a clear gain in both blocks. Foul Play used its timing buffer in every game. No result is available for Pokerus.
+
+**[Training and search controls](ou-teacher-controls.md)** · Using high-rated players’ opening choices in synthetic training hurt on extended teams and gave an uncertain change on mixed teams. Splitting search equally among all legal choices hurt both pools. These tests hold the search budget fixed and check both seats with two simulator revisions.
 
 [December 27 OU qualification](ou-guided-field.md) records two positive direct comparisons on a newer simulator, separate opponent regressions, clock exceptions and the selected-tab checks. The two direct scores were 55.00% and 53.95%.
 

@@ -53,4 +53,6 @@ Main revision `d6bee60f6669bc38da39801d438232f429d75fd4`. All **1,024** included
 
 Use [the local referee instructions](ou-guided-field.md#reproducing-the-referee-test) with the [recorded schedules](ou-combined-field.json) and the [training recipe](ou-teacher.md#run-the-local-study). Keep the pins, clock overhead, thread counts, seeds and seat order together. Run the [aggregate tests](../test/combined-field.test.ts) with `npm test` to check every paired result and deadline sensitivity. Fresh tests are required after a simulator or baseline change.
 
+The [separate follow-up](ou-teacher-rivals.md) uses fresh matchups and reviewed rival adapters. It preserves the interrupted comparison above. [Opening and search controls](ou-teacher-controls.md) test training and decision changes at fixed work.
+
 The installer and default player remain unchanged. No games from these comparisons enter the training count. No claim of rank, overall superiority or performance against Pokerus follows from this study.
