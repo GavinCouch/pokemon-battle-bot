@@ -7,7 +7,8 @@ import test from 'node:test';
 import { Worker } from 'node:worker_threads';
 import { gunzipSync, gzipSync } from 'node:zlib';
 import { match, play, replay } from '../src/battle';
-import { publish } from '../src/benchmark';
+import { parseFixtureSeeds, publish } from '../src/benchmark';
+import { testFixture } from '../src/formats';
 import { pipePlayer } from '../src/competitor';
 import { pairedStats } from '../src/statistics';
 
@@ -228,4 +229,47 @@ test('deterministic player verification restores the recorded OU pool and reject
   record.fixture.reverse();
   writeFileSync(game, gzipSync(JSON.stringify(record)));
   assert.throws(verify, /Unexpected team fixture/);
+});
+
+test('registered fixture seeds require a complete, increasing OU schedule', () => {
+  assert.deepEqual(parseFixtureSeeds('[0, 13]', 2, 'extended'), [0, 13]);
+  assert.throws(() => parseFixtureSeeds('[3]', 1), /team pool/);
+  for (const invalid of ['[1,1]', '[2,1]', '[0,-1]', '[0,2.5]', '[1]', '[0,1,2]', '{}',
+      '[0,"1"]', '[0,null]', '[0,499500000]']) {
+    assert.throws(() => parseFixtureSeeds(invalid, 2, 'mixed'));
+  }
+});
+
+test('a held-out panel changes only the lineups and binds them to a resumed trial', t => {
+  const dir = mkdtempSync(join(tmpdir(), 'ou-panel-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const output = join(dir, 'results');
+  const selection = join(dir, 'teams.json');
+  const run = (...more: string[]) => JSON.parse(execFileSync(process.execPath, [
+    join(__dirname, '../src/benchmark.js'), '--seed', '389', '--pairs', '2',
+    '--workers', '2', '--format', 'gen9ou', '--ou-teams', 'mixed',
+    '--ou-fixture-seeds', selection, '--trace', '--out', output, ...more,
+  ], { encoding: 'utf8', stdio: 'pipe', timeout: 60_000 }));
+  const fixtures = [880, 884];
+  writeFileSync(selection, JSON.stringify(fixtures));
+  const original = run();
+  assert.deepEqual(original.fixtureSeeds, fixtures);
+  assert.equal(original.verifiedReplays, 4);
+  for (const [i, key] of fixtures.entries()) {
+    for (const leg of [1, 2]) {
+      const file = join(output, (389 + i) + '-' + leg + '.json.gz');
+      const log = JSON.parse(gunzipSync(readFileSync(file)).toString());
+      assert.equal(log.seed, 389 + i);
+      assert.deepEqual(log.fixture, testFixture(key, 'mixed'));
+      replay(log);
+    }
+  }
+  for (const name of ['summary.json', 'pairs.jsonl', '390-2.json.gz']) rmSync(join(output, name));
+  writeFileSync(selection, '[880,885]');
+  assert.throws(() => run('--resume'), /original matchup/);
+  writeFileSync(selection, JSON.stringify(fixtures));
+  const resumed = run('--resume');
+  assert.equal(resumed.restoredGames, 3);
+  assert.equal(resumed.verifiedReplays, 4);
+  assert.equal(resumed.score, original.score);
 });

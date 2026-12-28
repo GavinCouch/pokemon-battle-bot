@@ -39,6 +39,14 @@ const cache = new Map<number, string>();
 // assign direct, nonwrapping indices so each seed gets two new teams.
 const extended = 1_000_000;
 const mixed = 1_000_000_000;
+// Synthetic search-teacher stream. Neither testFixture variant can draw
+// these indices. The independent generator domain also separates rosters.
+const teaching = 2_000_000_000;
+export function teachingFixture(id: number): Fixture {
+  assert(Number.isSafeInteger(id) && id >= 0 && id < 100_000_000);
+  return [teaching + 2 * id, teaching + 2 * id + 1];
+}
+
 export type OUPool = 'extended' | 'mixed';
 export function testFixture(seed: number, pool?: OUPool): Fixture {
   if (pool !== undefined) {
@@ -70,16 +78,18 @@ export function validateOU(team: PokemonSet[]): string {
 }
 
 export function ouTeam(index: number): string {
-  assert(Number.isInteger(index) && index >= 0 && (index < TRAIN_TEAMS + TEST_TEAMS ||
+  const train = index >= teaching && index < teaching + 200_000_000;
+  assert(Number.isInteger(index) && index >= 0 && (train || index < TRAIN_TEAMS + TEST_TEAMS ||
     (index >= extended && index < 2 * mixed - extended)), 'Invalid OU pool index');
   const existing = cache.get(index);
   if (existing) return existing;
   for (let attempt = 0; attempt < 50; attempt++) {
-    const digest = createHash('sha256').update('ou-v1/' + index + '/' + attempt).digest('hex').slice(0, 16);
+    const domain = train ? 'ou-teacher-v1/' : 'ou-v1/';
+    const digest = createHash('sha256').update(domain + index + '/' + attempt).digest('hex').slice(0, 16);
     const generator = Teams.getGenerator('gen9battlefactory', ('gen5,' + digest) as PRNGSeed);
     generator.factoryTier = 'OU';
     const team = generator.getTeam();
-    if (index >= mixed) {
+    if (index >= mixed && !train) {
       // Stress-test less common species. None of these sets are drawn
       // from the engine's usage estimates. Both seats use the same recipe.
       const key = createHash('sha256').update('mix-v1/' + index + '/' + attempt).digest('hex').slice(0, 16);

@@ -17,6 +17,8 @@ All automated tests, training and benchmarks use local simulations. **Local prac
 
 ## Measured results
 
+**[Learning from checked Gen 9 OU games](docs/ou-teacher.md)** · A local model trained to predict final outcomes scored **52.40%** and **53.38%** against the guided player in separate 1,000-pair tests at 50 ms. The paired intervals stayed above even after counting games with a late choice as losses. The earlier model missed that standard. The new evaluator is experimental and the default player is unchanged.
+
 **[Gen 9 OU guided search](docs/ou-guided-field.md)** is now the default for the native OU hybrid and the packaged companion. It beat the previous policy in two fresh 1,000-pair comparisons on Showdown revision `3d8b6ce7`. The scores were **55.00% [53.05–56.85%]** on extended teams and **53.95% [52.10–55.90%]** on mixed teams. Both paired intervals remained positive after excluding pairs with late decisions. The [original pinned study](docs/ou-guided.md) and the old policy remain reproducible.
 
 The 6,704 local test games included longer clocks, independent public opponents and seven simulated play styles. The smaller rival comparisons had wide intervals. Several public adapters exceeded their clocks or used fallback orders. These tests do not establish a general advantage over other bots. The installer keeps the original simulator and trained weights. [Review the limits and exact settings](docs/ou-guided-field.md#independent-rivals-and-longer-clocks).
@@ -53,6 +55,18 @@ In [Gen 9 OU](benchmarks/stage-6/#search-after-ou-preview), search won **1,773 o
 
 ### Current Gen 9 OU experiments
 
+**[Which training games helped?](docs/ou-renewal-results.md)** The 20,468-game fit changed the score against the same guided opponent by +1.76 and -0.44 percentage points compared with the 8,188-game fit. The wider pool did not show a clear improvement over the earlier fit in both panels. Guided search remains the default.
+
+[Training quality and search depth](docs/ou-teacher.md#does-extra-search-make-better-training-data) compares fewer deeply searched games with a wider range of matchups. On 767 unseen local games, extra depth alone gave no clear advantage. Combining screened games from distinct matchups improved outcome prediction. That measure alone cannot establish better play.
+
+**[Does it win more often?](docs/ou-teacher-play.md)** At similar training search cost, 4,092 ordinary games produced a 56.49% score against guided search on extended teams. The model trained on 2,044 deeply searched games scored 50.98%. On mixed teams, both scored 51.76%. Each figure covers 512 matchups played in both seats. These development results leave the default unchanged.
+
+**[Equal-clock check](docs/ou-teacher-direct.md)** · The 8,188-game model **cleared both direct blocks** with scores of 53.700% and 53.400% against the guided player at 50 ms. The [250 ms follow-up](docs/ou-combined-field.md) scored 54.69% on extended teams and 50.39% on mixed teams. The mixed result is inconclusive. An earlier Alakazam block stopped when the rival adapter could not map a switch. Guided search remains the default.
+
+**[Independent opponents](docs/ou-teacher-rivals.md)** · In 4,736 additional local games the combined player scored 79.69% against Alakazam and 74.22% against Foul Play. Guided search scored 77.08% and 68.55%. Both intervals for the change include zero. None of the five rivals showed a clear gain in both blocks. Foul Play used its timing buffer in every game. No result is available for Pokerus.
+
+**[Training and search controls](docs/ou-teacher-controls.md)** · Using high-rated players’ opening choices in synthetic training hurt on extended teams and gave an uncertain change on mixed teams. Splitting search equally among all legal choices hurt both pools. These tests hold the search budget fixed and check both seats with two simulator revisions.
+
 The [OU reasoning experiment](benchmarks/research/reasoning/) tests mixed strategies, opponent forecasts, win conditions and replay alternatives. The control led in several local screens. The prototype remains off by default. No training volume, lineup changes or diagnostic games count as evidence of better decisions.
 
 The [experiment register](benchmarks/research/) links to each branch and its local test. It covers transformer policies, simultaneous search, opponent modeling, hidden sets, Tera timing, unusual EV spreads, population training, learned dynamics and team building. The checkpoints in the first comparison account for **1,413,731 local training games**, including 590 cut short at the turn limit. The shared starting run counts once. A candidate needs two independently positive 1,000-pair comparisons and a regression review before release.
@@ -61,12 +75,24 @@ The [experiment register](benchmarks/research/) links to each branch and its loc
 
 ## How it works
 
+The [offline teacher study](docs/ou-renewal.md) binds each saved game to its simulator, policy, value weights and order checks. We varied the value model while holding matchups, seeds and search budgets fixed. The private rosters, recordings, optimizer saves and new weights stay local.
+
+- **Local training data** can come from complete, fixed-budget OU games. TypeScript checks the legal menu at every step, a separate Rust observer checks battle outcomes and public events, and PyTorch trains the optional evaluator. The [reproduction guide](docs/ou-teacher.md#run-the-local-study) includes checksums, restart rules and result checks.
+- **Training checkpoints** include AdamW moments, optimizer steps and input digests. The depth study used PyTorch on Apple’s Metal Performance Shaders backend. The playing tests used one CPU thread per player. The [comparison tests](test/teacher-play.test.ts) rebuild every score and paired interval from the published seat outcomes.
+
+- **Paired evaluation** keeps both seats of a matchup together when estimating the score difference. [Control tests](test/teacher-controls.test.ts) and [rival tests](test/teacher-rivals.test.ts) rebuild the comparisons from the recorded seat outcomes, including the effect of late orders.
 - **TypeScript and Node.js** run the pinned Showdown simulator, split private messages between players, enforce legal choices and verify replays. No account is required.
 - **Rust and Rayon** sample plausible teams and explore simultaneous decisions through a pinned Pikapro build. The Monte Carlo search tests both sides' moves, switches and Tera options under different damage rolls, then combines results across hidden teams. The [search guide](docs/search.md) covers the algorithm, build, time controls and debugging.
 - **Python, PyTorch and NumPy** train on local self-play. A policy network ranks choices and forecasts the opponent's next action category. A second model estimates the chance of winning from sampled positions. The [reply predictor](benchmarks/stage-5/replies/) also estimates exact moves, Tera and switches from the opponent’s perspective using sampled sets. The [learning guide](docs/learning.md) covers PPO, search guidance, model verification and training. Rust runs the [Gen 9 OU](docs/ou-learning.md) and [Random Battle](models/random/) models directly.
 - **Swift and a Manifest V3 extension** connect a selected browser tab to the engine using native messaging. Showdown handles the match. A separate loopback HTTP and WebSocket service starts only for local practice.
 
 ### Limitations
+
+A successful replay checks mechanics and legal orders. A player can still make a strategic mistake. A lower prediction error on self-play can also fail to produce more wins against a different opponent. The [independent comparisons](docs/ou-teacher-rivals.md) and [forecast checks](docs/ou-renewal-results.md) measure different questions.
+
+A player can spend hundreds of turns switching with its opponent. The rival tests keep the resulting turn-limit draw and show the effect of charging it against the experimental player. Such a game is excluded from learning. The tests use specific local implementations and patched rival adapters. An untested version may behave differently.
+
+Self-play labels inherit the players’ strategic mistakes. Quality checks detect corrupt or incomplete examples and some repetitive play. They cannot certify that every choice was good. Controlled local wins do not predict a ladder rank. Teams, initialization, the opponent and the decision budget can change which training approach looks strongest. The two team pools are reported separately.
 
 Guided OU search uses observed turns to adjust opponent forecasts and spends more time on promising replies. Its hidden sets can miss rare combinations. Deeper simulations may assume too much information about the opposing set. The percentages are estimates and show [calibration error](docs/ou-guided-field.md).
 

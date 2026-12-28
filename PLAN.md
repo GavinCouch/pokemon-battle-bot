@@ -1,11 +1,32 @@
 # Pokémon Battle Bot
 
-**Development plan · December 27, 2026 · Primary format · Gen 9 OU**
+**Development plan · December 28, 2026 · Primary format · Gen 9 OU**
 
 > [!WARNING]
 > **Unauthorized online automation can get your account banned.** Follow [Showdown’s bot policy](https://www.smogon.com/forums/threads/initial-policy-on-bots.3789528/), register your bot as required and respect opponent consent. Never use AI help in tournaments or other prohibited matches. The extension does not check your registration. You are responsible for permission before using suggestions or automated play.
 
 The product is a companion for **[play.pokemonshowdown.com](https://play.pokemonshowdown.com/)**. Select a battle in the website you already use. The extension asks an engine on your Mac for a recommendation and, only when requested, submits a legal choice through the selected room. You can leave Terminal closed. Website analysis needs no local web server.
+
+## December 28 decision and training checks
+
+The [teacher comparison](docs/ou-renewal-results.md) checked 15 new fits against three frozen references. Both forecast checks passed for the larger pool. Use forecast evidence to choose the next controlled test. Keep timing, lineup, legality, replay, opponent and held-out playing requirements intact.
+
+Keep guided play as the default. In the [independent opponent study](docs/ou-teacher-rivals.md) both Alakazam and Foul Play left uncertainty about the gain. Keep the earlier failures separate from the new matchups. The [training and search controls](docs/ou-teacher-controls.md) weigh against copying opening choices into synthetic games or allocating visits uniformly.
+
+1. Keep the wider model experimental. Investigate where the forecast improvement fails to change playing decisions before spending more on timed qualification. Keep teacher replacement, matchup diversity and weighting separate.
+2. Check how much a decision depends on the opponent’s hidden team. Compare separate and shared root choices, then test spending simulations on the most uncertain comparisons. Keep rare winning lines. Record legal requests, both public histories and replay agreement.
+3. Review long switching sequences. Compare the cost of repeating a switch with the risk of a deliberate break under the same opposing response. Preserve rational draws and comeback chances. Keep postgame analysis separate from the player’s inputs.
+4. Repeat qualification on a fresh baseline after integration. Require two positive independent 1,000-pair blocks with the lower endpoint of each paired 95% interval above 50%, swapped seats, equal hardware and time, no unresolved technical failures, independent rivals, broader regression checks and passing CI.
+
+## December 27 training quality
+
+[Checked local trajectories](docs/ou-teacher.md) gave the outcome model two positive short-clock direct blocks. Keep the model experimental while evaluating long clocks and strong independent opponents. Record fallback, clock, state and legality failures even in a winning block. Recheck the simulator, usage, teams and main branch before a new claim. A change of baseline requires fresh direct tests.
+
+On [two new development panels](docs/ou-teacher-play.md), deeper training search did not consistently raise the win rate. The combined model cleared the predeclared development rule for another independent test. Preserve the first training seed and the full matched comparison. Any future model needs fresh direct and outside tests. Retain the guard against duplicated matchups, keep the guided control fixed, and report turn-limit draws and timing exceptions.
+
+The [clocked follow-up](docs/ou-teacher-direct.md) cleared both direct blocks. The [250 ms follow-up](docs/ou-combined-field.md) scored 54.69% on extended teams and 50.39% on mixed teams. The mixed result is inconclusive. An earlier Alakazam block stopped when the rival adapter could not map a switch. Guided search remains the default.
+
+Keep training, opponent forecasting and move selection separate. Use high-rated examples with reliable provenance for visible decision prediction. Include unusual lines and adversarial opponents in independent tests. Evaluate spending or conserving Tera and the last reliable check against each side’s win condition. Preserve failed learning targets, compare equal search budgets across unfamiliar teams and separate lineup effects. A lower prediction loss alone does not justify a player update.
 
 ## December 27 guided search
 

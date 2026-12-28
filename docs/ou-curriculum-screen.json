@@ -1,0 +1,2142 @@
+{
+  "id": "curriculum",
+  "review": "143acc3fe861908b77587c280fcfe73b6c1b1b6f39c2f0906a598ccd7adcb9b9",
+  "reservation": "a0ea74324a14d0b9829d817a59486557924f3cbab67231a6dc80560b332b1ae3",
+  "simulator": "3d8b6ce765e3545403a6f0e69b916681716b59ee",
+  "secondSimulator": "3d04c821e98f0eb57591433cd517e0a25963319e",
+  "panels": [
+    {
+      "pool": "extended",
+      "seed": 288010000,
+      "pairs": 512,
+      "budget": 1000,
+      "workers": 16,
+      "counts": [
+        3072,
+        3072
+      ],
+      "fixtureIndices": [
+        288310002,
+        288310003,
+        288310004,
+        288310006,
+        288310008,
+        288310009,
+        288310010,
+        288310011,
+        288310012,
+        288310013,
+        288310015,
+        288310017,
+        288310018,
+        288310019,
+        288310020,
+        288310021,
+        288310022,
+        288310023,
+        288310025,
+        288310026,
+        288310027,
+        288310028,
+        288310031,
+        288310032,
+        288310033,
+        288310035,
+        288310036,
+        288310038,
+        288310039,
+        288310045,
+        288310047,
+        288310048,
+        288310050,
+        288310052,
+        288310054,
+        288310055,
+        288310056,
+        288310058,
+        288310059,
+        288310063,
+        288310064,
+        288310065,
+        288310067,
+        288310070,
+        288310071,
+        288310072,
+        288310074,
+        288310077,
+        288310079,
+        288310080,
+        288310083,
+        288310085,
+        288310086,
+        288310087,
+        288310088,
+        288310089,
+        288310090,
+        288310093,
+        288310095,
+        288310096,
+        288310098,
+        288310105,
+        288310106,
+        288310107,
+        288310109,
+        288310111,
+        288310117,
+        288310118,
+        288310119,
+        288310120,
+        288310121,
+        288310123,
+        288310126,
+        288310127,
+        288310128,
+        288310129,
+        288310130,
+        288310131,
+        288310132,
+        288310134,
+        288310135,
+        288310137,
+        288310138,
+        288310140,
+        288310143,
+        288310146,
+        288310149,
+        288310150,
+        288310151,
+        288310152,
+        288310153,
+        288310154,
+        288310156,
+        288310157,
+        288310158,
+        288310160,
+        288310162,
+        288310165,
+        288310167,
+        288310168,
+        288310171,
+        288310172,
+        288310173,
+        288310174,
+        288310175,
+        288310176,
+        288310177,
+        288310178,
+        288310181,
+        288310183,
+        288310185,
+        288310186,
+        288310189,
+        288310190,
+        288310191,
+        288310193,
+        288310194,
+        288310196,
+        288310198,
+        288310201,
+        288310203,
+        288310205,
+        288310207,
+        288310208,
+        288310209,
+        288310211,
+        288310212,
+        288310213,
+        288310214,
+        288310216,
+        288310217,
+        288310219,
+        288310220,
+        288310223,
+        288310224,
+        288310225,
+        288310226,
+        288310227,
+        288310228,
+        288310229,
+        288310231,
+        288310232,
+        288310234,
+        288310236,
+        288310237,
+        288310239,
+        288310241,
+        288310243,
+        288310245,
+        288310246,
+        288310248,
+        288310249,
+        288310250,
+        288310251,
+        288310253,
+        288310254,
+        288310255,
+        288310256,
+        288310257,
+        288310259,
+        288310261,
+        288310264,
+        288310265,
+        288310269,
+        288310271,
+        288310274,
+        288310276,
+        288310278,
+        288310279,
+        288310280,
+        288310283,
+        288310284,
+        288310285,
+        288310286,
+        288310287,
+        288310288,
+        288310289,
+        288310290,
+        288310291,
+        288310292,
+        288310293,
+        288310296,
+        288310297,
+        288310298,
+        288310301,
+        288310303,
+        288310304,
+        288310306,
+        288310307,
+        288310308,
+        288310310,
+        288310312,
+        288310313,
+        288310314,
+        288310315,
+        288310317,
+        288310318,
+        288310321,
+        288310322,
+        288310323,
+        288310327,
+        288310329,
+        288310331,
+        288310332,
+        288310333,
+        288310335,
+        288310336,
+        288310337,
+        288310338,
+        288310339,
+        288310340,
+        288310342,
+        288310344,
+        288310346,
+        288310347,
+        288310348,
+        288310349,
+        288310351,
+        288310353,
+        288310356,
+        288310357,
+        288310358,
+        288310360,
+        288310361,
+        288310364,
+        288310365,
+        288310367,
+        288310368,
+        288310370,
+        288310371,
+        288310378,
+        288310381,
+        288310382,
+        288310385,
+        288310386,
+        288310387,
+        288310388,
+        288310389,
+        288310393,
+        288310394,
+        288310398,
+        288310399,
+        288310400,
+        288310401,
+        288310403,
+        288310406,
+        288310409,
+        288310414,
+        288310415,
+        288310416,
+        288310417,
+        288310418,
+        288310421,
+        288310422,
+        288310423,
+        288310424,
+        288310425,
+        288310426,
+        288310427,
+        288310428,
+        288310429,
+        288310432,
+        288310434,
+        288310436,
+        288310438,
+        288310440,
+        288310441,
+        288310442,
+        288310446,
+        288310448,
+        288310450,
+        288310451,
+        288310453,
+        288310454,
+        288310456,
+        288310457,
+        288310459,
+        288310460,
+        288310461,
+        288310462,
+        288310465,
+        288310466,
+        288310467,
+        288310468,
+        288310469,
+        288310470,
+        288310471,
+        288310473,
+        288310474,
+        288310475,
+        288310476,
+        288310479,
+        288310480,
+        288310483,
+        288310486,
+        288310488,
+        288310489,
+        288310490,
+        288310491,
+        288310492,
+        288310495,
+        288310497,
+        288310499,
+        288310500,
+        288310501,
+        288310503,
+        288310504,
+        288310505,
+        288310508,
+        288310509,
+        288310510,
+        288310511,
+        288310513,
+        288310514,
+        288310516,
+        288310517,
+        288310520,
+        288310521,
+        288310524,
+        288310526,
+        288310527,
+        288310529,
+        288310530,
+        288310531,
+        288310533,
+        288310535,
+        288310537,
+        288310538,
+        288310539,
+        288310543,
+        288310544,
+        288310545,
+        288310547,
+        288310548,
+        288310549,
+        288310551,
+        288310554,
+        288310557,
+        288310558,
+        288310559,
+        288310560,
+        288310562,
+        288310566,
+        288310568,
+        288310569,
+        288310572,
+        288310574,
+        288310575,
+        288310576,
+        288310577,
+        288310583,
+        288310585,
+        288310587,
+        288310591,
+        288310592,
+        288310593,
+        288310595,
+        288310596,
+        288310597,
+        288310599,
+        288310601,
+        288310602,
+        288310604,
+        288310609,
+        288310610,
+        288310611,
+        288310612,
+        288310613,
+        288310615,
+        288310616,
+        288310618,
+        288310619,
+        288310621,
+        288310622,
+        288310623,
+        288310624,
+        288310625,
+        288310628,
+        288310632,
+        288310633,
+        288310635,
+        288310636,
+        288310637,
+        288310638,
+        288310639,
+        288310640,
+        288310641,
+        288310643,
+        288310644,
+        288310646,
+        288310650,
+        288310651,
+        288310655,
+        288310658,
+        288310662,
+        288310663,
+        288310664,
+        288310668,
+        288310669,
+        288310670,
+        288310672,
+        288310675,
+        288310676,
+        288310678,
+        288310680,
+        288310682,
+        288310683,
+        288310684,
+        288310685,
+        288310687,
+        288310688,
+        288310689,
+        288310690,
+        288310691,
+        288310692,
+        288310693,
+        288310695,
+        288310696,
+        288310699,
+        288310700,
+        288310701,
+        288310702,
+        288310703,
+        288310704,
+        288310705,
+        288310707,
+        288310708,
+        288310709,
+        288310711,
+        288310712,
+        288310713,
+        288310714,
+        288310715,
+        288310716,
+        288310718,
+        288310721,
+        288310722,
+        288310723,
+        288310724,
+        288310725,
+        288310726,
+        288310728,
+        288310729,
+        288310732,
+        288310733,
+        288310734,
+        288310735,
+        288310736,
+        288310738,
+        288310739,
+        288310741,
+        288310743,
+        288310744,
+        288310747,
+        288310748,
+        288310749,
+        288310753,
+        288310757,
+        288310758,
+        288310760,
+        288310761,
+        288310762,
+        288310763,
+        288310765,
+        288310766,
+        288310769,
+        288310770,
+        288310772,
+        288310774,
+        288310775,
+        288310778,
+        288310779,
+        288310781,
+        288310784,
+        288310787,
+        288310789,
+        288310791,
+        288310793,
+        288310795,
+        288310796,
+        288310797,
+        288310798,
+        288310799,
+        288310800,
+        288310801,
+        288310802,
+        288310804,
+        288310806,
+        288310807,
+        288310808,
+        288310809,
+        288310811,
+        288310812,
+        288310814,
+        288310817,
+        288310818,
+        288310819,
+        288310820,
+        288310821,
+        288310822,
+        288310823,
+        288310824,
+        288310825,
+        288310826,
+        288310827,
+        288310830,
+        288310831,
+        288310833,
+        288310834,
+        288310835,
+        288310836,
+        288310837
+      ],
+      "arms": {
+        "control": {
+          "wins": 512,
+          "losses": 512,
+          "ties": 0,
+          "score": 0.5,
+          "score95": [
+            0.5,
+            0.5
+          ],
+          "turns": 40986,
+          "wallSeconds": 151.324,
+          "visits": 280621056,
+          "meanGameBrier": 0.16082196758222497,
+          "outcomes": "LWWLWLWLWLWLLWLWLWLWLWWLLWWLWLWLLWWLWLWLWLLWWLLWLWWLWLWLWLLWLWWLWLWLLWLWWLLWWLLWWLLWLWLWLWWLLWWLLWLWWLWLWLLWLWWLWLWLWLWLLWLWWLLWLWWLWLLWLWWLLWWLWLWLLWWLWLWLLWLWWLLWLWWLLWLWLWLWWLWLWLWLWLLWLWWLWLWLWLWLWLLWWLLWWLWLLWLWWLWLLWWLLWLWLWWLLWWLLWWLWLLWWLWLLWLWLWWLWLWLLWLWWLWLLWWLWLLWWLLWWLWLLWWLLWWLWLWLLWLWWLWLWLLWLWWLLWLWWLLWWLWLWLWLWLWLLWLWWLLWWLWLWLWLWLLWLWWLLWLWWLLWLWLWLWWLWLLWWLWLLWLWLWLWWLWLLWWLWLWLWLWLWLLWLWLWLWLWLWWLWLWLLWWLLWWLWLLWWLWLWLWLWLLWLWWLWLLWLWLWWLWLLWWLLWWLWLWLLWLWWLLWWLLWLWWLWLWLLWWLWLLWLWWLLWWLLWWLLWWLWLWLWLLWLWWLWLWLWLWLLWLWLWLWWLWLLWLWWLWLWLWLWLWLWLLWWLWLLWWLWLWLWLLWWLWLLWLWWLWLWLLWLWLWWLWLWLLWWLWLWLWLLWWLWLWLLWLWLWLWLWWLWLLWLWWLWLWLWLWLLWWLLWLWWLLWLWWLWLLWWLWLWLWLWLWLWLLWLWWLWLWLLWWLLWLWLWLWLWLWLWLWWLWLWLLWWLWLWLWLLWWLLWWLLWLWWLLWLWWLLWWLWLWLLWLWWLWLWLLWWLWLWLWLWLWLLWWLLWLWLWLWWLWLWLLWLWLWWLLWWLWLLWWLLWLWWLLWWLWLWLWLWLWLLWLWLWWLLWWLLWLWLWLWLWLWWLLWLWWLWLWLLWWLWLLWLWLWWLLWLWLWLWWLLWLWWLLWWLLWLWWLLWLWWLWLLWWLWLLWWLWLLWWLWLLWWLLWLWWLWLLWLWWLWLWLLWLWWLWLLWWLLWLWLWWLLWLWWLLWLWLWLWLWWLWLWLWLLWWLWLLW",
+          "late": [],
+          "effort": [
+            {
+              "searched": 45674,
+              "forced": 777,
+              "preview": 1024,
+              "visits": 140310528
+            },
+            {
+              "searched": 45674,
+              "forced": 777,
+              "preview": 1024,
+              "visits": 140310528
+            }
+          ],
+          "checks": [
+            {
+              "requests": 46451,
+              "typeChecks": 266178,
+              "boostChecks": 2987,
+              "hiddenChecks": 466
+            },
+            {
+              "requests": 46451,
+              "typeChecks": 266178,
+              "boostChecks": 2987,
+              "hiddenChecks": 466
+            }
+          ],
+          "fallbacks": 0,
+          "unavailable": 0,
+          "files": [
+            [
+              "a005d79eade5ba84f472e1a9c004939f7eb8a2acc2978375531388f77439e14b",
+              "d62443b03038fb9d069f5a63f46f5b76aed2795594ffe1b9ac7f18f73f2c6d3a",
+              "422c81a3539be1cde65283dbaaf550e9e4cabd582f55c3be74ed18c0662a0dfd"
+            ],
+            [
+              "a005d79eade5ba84f472e1a9c004939f7eb8a2acc2978375531388f77439e14b",
+              "d62443b03038fb9d069f5a63f46f5b76aed2795594ffe1b9ac7f18f73f2c6d3a",
+              "422c81a3539be1cde65283dbaaf550e9e4cabd582f55c3be74ed18c0662a0dfd"
+            ]
+          ]
+        },
+        "prior": {
+          "wins": 547,
+          "losses": 477,
+          "ties": 0,
+          "score": 0.53418,
+          "score95": [
+            0.507813,
+            0.561523
+          ],
+          "turns": 41942,
+          "wallSeconds": 183.815,
+          "visits": 286583808,
+          "meanGameBrier": 0.14946359646373028,
+          "outcomes": "LWLWLWWLWWWLWWLWWWLWLWLLLWWLWLLWWWLWLLWLWWLWWWWWLWWWWWWLWWLWWWWWWLLWWLLLWLWWWLLWWWLWLWWLLWLWWWLWWLLWLLLWLWLWWLWLWWWLWLLWWWWWLWLWLWWLWWLLWWWLWWLLWLLLLWLWWWLWWLWLWLLLLWWLLLLLWLLWWLWLWWWLWLLWWLWWWWWLWLWWWLWLWLLLLLWWLWLWWWLLLLWLWLLWLWLLLWWLWWWWWWWWWWWWWWWWLLWLWLLLLWLWLLWLLWWLWLLLWWLWLWWWWWWWWWWLWLWLWWLLWLWLWWLWLWLWLLWLWLWLLLWLLLWLLWWWWWLWWWWWLLWLWWLLWLLWWWWWLLLLWLLWWWWLLWWLLWWLWLLWWLLLLLWLWWWLLWWLLWLWWLWLWLLWLWLWLWWWLWLWWWWLLWLWLLWWLWLLLWLLWLWLLLLLLLLWWLLLWLWWWWLWWLWLWLWWWLWWLWWLWLLLWLLWLWWLWWWLWWWLWLLLLLWWWLWWLWWWWWWLWWLLLWWLLWWWWLLLWLWLWLWLLWLWWLWWWWWWLWLLLWWLWLWLLLLWWWWWLLWLWLWWWLLWWWWLLLLLWLWLWWLLWWLWWLLLLWWWLLWLLLLLWLLWWLLWWWLWLWWLLWLLLWWWWWWWWWLWWWWLLWWLWLLWLLLWLLWWWLWWLWWLWWWLLWWLWWLLWWLLWLLWLWWWLLLWWLWLLWLWLWLWLLWLWWLWLLLWLLWLWLWLLWLWWLWLLWLLWLWLLWLWWWLLWWLWWLLLWWWLWWLLWLWLWWWLLWWLLLWWLWLWWLLWLLWLWWLLWLWLWLLWLWLLLLLWWWLWWLWWWWWWWLWLWWLWLLLLLLLWLWWLLLLWLWLWWLLWLWLLWLWWWLWWWWLWLWLWLLLLWLLWWLWWLWWWWWWWLWLWLWWLLWLWWLLLWWLLLWLLLLLWLWWWWWWLWLWWLLLWLWLWWLLWLLLWWWLLWWLWLLLWWWWWLWWWWWWLWLWLLWLWLWLWWLLWWLWLLWWLLWWL",
+          "late": [],
+          "effort": [
+            {
+              "searched": 46587,
+              "forced": 716,
+              "preview": 1024,
+              "visits": 143115264
+            },
+            {
+              "searched": 46702,
+              "forced": 824,
+              "preview": 1024,
+              "visits": 143468544
+            }
+          ],
+          "checks": [
+            {
+              "requests": 47303,
+              "typeChecks": 271752,
+              "boostChecks": 2980,
+              "hiddenChecks": 421
+            },
+            {
+              "requests": 47526,
+              "typeChecks": 272667,
+              "boostChecks": 2995,
+              "hiddenChecks": 421
+            }
+          ],
+          "fallbacks": 0,
+          "unavailable": 0,
+          "files": [
+            [
+              "a005d79eade5ba84f472e1a9c004939f7eb8a2acc2978375531388f77439e14b",
+              "d62443b03038fb9d069f5a63f46f5b76aed2795594ffe1b9ac7f18f73f2c6d3a",
+              "ef58107b5fb0700660a54556ced8373d35c6e63d154f4d9c287d66e1b6aae5d2"
+            ],
+            [
+              "a005d79eade5ba84f472e1a9c004939f7eb8a2acc2978375531388f77439e14b",
+              "d62443b03038fb9d069f5a63f46f5b76aed2795594ffe1b9ac7f18f73f2c6d3a",
+              "422c81a3539be1cde65283dbaaf550e9e4cabd582f55c3be74ed18c0662a0dfd"
+            ]
+          ]
+        },
+        "ordinary": {
+          "wins": 544,
+          "losses": 480,
+          "ties": 0,
+          "score": 0.53125,
+          "score95": [
+            0.50293,
+            0.558594
+          ],
+          "turns": 41336,
+          "wallSeconds": 177.216,
+          "visits": 282172416,
+          "meanGameBrier": 0.15057202987149057,
+          "outcomes": "LLLWWWLLLLWLWLWWWWWWWLLWLWWLLLWWWWLWWLWLWLLWLLWLLLWWLLWLWLLWLLWLLLLWWWLLLWLWLLLWLLLWLWWLWLWLWWLWLWLWWLLWWWLWWLWLWWWLWLLWWWWWWLLWLWWLLLLLLLWLLWWLWLWWLLLLWWWWLLWLWLLLLWLLWLWLWLWWWWLWWLWLWLLWLWLWWLWWWLWWLLWLWWWLLWLLLWLWWLWWWLLWWLWWLLWLLWLLWWLWWLWLWWWWWWLWLLLLWLLLWWLWWLWLLWWWWWLWWLLLLWWWLWWLWWWWWLLWWWLLLWWLWLLWLWWWLWWWLLWLWWWWWLWLLLLLWWLWWLWLLLLLWLWLWWLWWWWLLWWWWLLWLWWWLWWLWLWWWWLLWWLLWLWLWLWLLWWLLWWWWWWLLLWLLWWWLWLWWWLWWWWLLWWWLLLWLLWLWWLLWLWLWLLLWLWLWLLLWLWWWWLLWLWLWWWWLWLWWWWWLLWWWWWWLWLLLLWLLWLLWLWLLLWWWLWLLWLLWLWLWLWLLLWWLWWLWLLLLLWLWLLLWWLWWLWLWWLWLWLLLLWLWLWLWLLWWWWLLLWLWLLLWLLWWWWLWWLWWLWLWWWWLWLWWWWWLWWLLWWLLWWWLLWWWWWLLWLLLWWLWWWWWWWWWLWWWLLLLWWLWWWLWLLWWLLWLWWWWLLWLLWWWWLLLWWLWLLLLWWLWLWWLWLLLLWWWWWLWWLWWWLWWLWLWWLWWWLWWLLLWWWWLLWWWLWLLLLLLWWLLLLWWWWLWWLWLLWWWWLWWLLLWLLLWWLWLWWWWLLWLWLLLLWWWWWLLWWWWLLLWLLWLWLLWLLWLWLLWWWWLWWWLLWLWLLWWLWLLWWWLLWLLWLWLLWWWLLLLWWWLLLLLWWWWLLLLWWLWWLWWLLLWLWWWLLLLWWLWLLWWWWLLWWWWLLLLWWLLLWWWLLLLWWWWWWWWLLWLWLWLLLWWLWWWLWLWWWLWLLWLLLLWWWLWWLWLWWWWWLLLWLWLWLLWLLWWLWLWWWLWWWL",
+          "late": [],
+          "effort": [
+            {
+              "searched": 45845,
+              "forced": 732,
+              "preview": 1024,
+              "visits": 140835840
+            },
+            {
+              "searched": 46008,
+              "forced": 807,
+              "preview": 1024,
+              "visits": 141336576
+            }
+          ],
+          "checks": [
+            {
+              "requests": 46577,
+              "typeChecks": 267441,
+              "boostChecks": 3026,
+              "hiddenChecks": 504
+            },
+            {
+              "requests": 46815,
+              "typeChecks": 268335,
+              "boostChecks": 3057,
+              "hiddenChecks": 504
+            }
+          ],
+          "fallbacks": 0,
+          "unavailable": 0,
+          "files": [
+            [
+              "a005d79eade5ba84f472e1a9c004939f7eb8a2acc2978375531388f77439e14b",
+              "d62443b03038fb9d069f5a63f46f5b76aed2795594ffe1b9ac7f18f73f2c6d3a",
+              "98fae95616abdf0222e9ed2209cd139e83fa93ffa955860257f3cda52fca3b93"
+            ],
+            [
+              "a005d79eade5ba84f472e1a9c004939f7eb8a2acc2978375531388f77439e14b",
+              "d62443b03038fb9d069f5a63f46f5b76aed2795594ffe1b9ac7f18f73f2c6d3a",
+              "422c81a3539be1cde65283dbaaf550e9e4cabd582f55c3be74ed18c0662a0dfd"
+            ]
+          ]
+        },
+        "layout": {
+          "wins": 569,
+          "losses": 455,
+          "ties": 0,
+          "score": 0.555664,
+          "score95": [
+            0.52832,
+            0.583008
+          ],
+          "turns": 41790,
+          "wallSeconds": 179.994,
+          "visits": 285032448,
+          "meanGameBrier": 0.14774090786871208,
+          "outcomes": "LLLWLLWWWLWLWWLWWWLWLWWLLWWLWLWWLWWWWLWLWWLWWWWWLWWLLWWLWLLWLWWWLWWLWLLLWWWWWWLWLLLWWWWLWWLLLWWWWLLWWLLWLWLWLWWLWLWLWWLLLWWWLWLWLWWLWLLWWLWLLLWWWLLWLWWWWWLWWLWLWLLLLWLWWWWLWLWLWWWLWWLLWLLWWLWLWWWWWLWWLWWLWLWLLWWWLWLWWLWWLLLWWLLWLLWLLWLWLLLWWLWLWLWLWWLWWWWWWLLLLWLLWLWLLLLWLWLWLLWWWWLWLLWLWWWLWLWLLWWWWWWLLWLWLWWWLWWWLLWLWWWWLLWLWWWWWLLWWLLWWWLWWLWLWWWWWLWWLLWWWLLWLWWWLWLLLLWLLWLWWWLWLWWLWLWLLWWLLWLWWWLLLWLWWWWLLWWLWWLLLLWLLWLLLWWWWLLLWWLLWLLLWLLLWLWLWLLWWLWWWWLWWLWWWLWWLWLWLWWWLLWLWWLWWWWLWWWLLLWLWLLLLWWLLLWLLWWLLWWLWWWLWWLWLWWLWLLWLLWLWWWLWWLWWLWWWWLWLLLLLWWLLWWLLWWWWLWLLLWLLLLWWLLWWWWLLLLWWLWLWWWWWWLWWWLLLLWLWWWLLWWLWLLWWLWLLLWWWWWLLWLLWWWWWLLLLWLLLWWLWLWLWLLWLLLWLWWWWLWWWLWLLWLWLWWLWWLLLWLWLLLLWWWLLWLWLLWWWWLWWWWWLWWLWWLWWWLWWWWWWLLLLWWWWLWLLLLLLWWLWWLLWLWWWLWWWLLLWWWWWWWWWLLLWWWWWWLLLLLWLWLWLLLWWWWWLWWWWLLWWLWLLWWLLLWWWWLLWLWWLWWWLLWLLLLWLLLLLLWLWWLWWWWWWWWLWLWWLWWLWWWWLWLLWLLWLWLLLWWLWLLWWLWLWWWWWWLLWWLWLLWWLWLWWLLWLWLLLWWWWLWWLWWWLWWLWLWWWLLLLWLWWWWWWLWLWWWLWLLWWLLWWWWWLWLWWWWLWLLLLWLLWWLWWLLLWLWWLWWLLWLW",
+          "late": [],
+          "effort": [
+            {
+              "searched": 46290,
+              "forced": 712,
+              "preview": 1024,
+              "visits": 142202880
+            },
+            {
+              "searched": 46494,
+              "forced": 882,
+              "preview": 1024,
+              "visits": 142829568
+            }
+          ],
+          "checks": [
+            {
+              "requests": 47002,
+              "typeChecks": 270279,
+              "boostChecks": 3008,
+              "hiddenChecks": 446
+            },
+            {
+              "requests": 47376,
+              "typeChecks": 271653,
+              "boostChecks": 2993,
+              "hiddenChecks": 446
+            }
+          ],
+          "fallbacks": 0,
+          "unavailable": 0,
+          "files": [
+            [
+              "a005d79eade5ba84f472e1a9c004939f7eb8a2acc2978375531388f77439e14b",
+              "d62443b03038fb9d069f5a63f46f5b76aed2795594ffe1b9ac7f18f73f2c6d3a",
+              "0db8927a482bf29d00852e3ea51e9a74541236599fdebc1cc485a1b1b6d2136a"
+            ],
+            [
+              "a005d79eade5ba84f472e1a9c004939f7eb8a2acc2978375531388f77439e14b",
+              "d62443b03038fb9d069f5a63f46f5b76aed2795594ffe1b9ac7f18f73f2c6d3a",
+              "422c81a3539be1cde65283dbaaf550e9e4cabd582f55c3be74ed18c0662a0dfd"
+            ]
+          ]
+        },
+        "active": {
+          "wins": 529,
+          "losses": 495,
+          "ties": 0,
+          "score": 0.516602,
+          "score95": [
+            0.488281,
+            0.543945
+          ],
+          "turns": 42279,
+          "wallSeconds": 179.548,
+          "visits": 288906240,
+          "meanGameBrier": 0.15431079223779717,
+          "outcomes": "LWLLWWWLWWWWLWLWWWWLLWLWLWWLWLLLLWLWLWWLWWLWWLWWLWLWLLLLWWLWLWWLLWWWWWLWWWLLLLLWLWLWWWWLLLLLWWLWWWLWWLLWWLLWLLWLWWLLWLWLWWWWWLLLWWWLLWWWWWLLWWLLWLWWLLWLWWWLWLLLWLLLWLWWLLWLLWWWWLWLWLWWWLLWLWWWWWWWLLWLWWWLLWLLWLLWLLLWLLLLWLLWWLLWLWWWLWLLWLLLWLWLWWWLWWLWLLWWWLLLLWLWWLWLWWLWWWLWLWLWLWWWWLWLLWWWWLLWWWLWLWWLWLLLLWWWLWWLLWWLWLWLWLWWWLWLWWLWWLWWLLWLWLWLWWLWLWWLWWWWWLLWLLLLLWWLWWLWLWWLWWLLLLLLWWWLLWWLLWLWWLWLLLLWLLWWLWWLWWLWWWLLWWLLWLLLLLLWWWWLLLWLWWWWLWWWWLLLLWLLLLLWWLWWWLWLLWWLLLWLWWLLWWLWLWWLLWWLLLLWWLWLWLWWLWWLLWWLWLWLWWWLLLLWLWWLWLLWLLWLWLWLLWLWWLWLLLLWLWLLLWWWWLWLWLLWLLWLWLWLLLLWWLLWWLLLLLLWWLWWWWLWLWLWWLLWLLWLWWWWLWWLWWLWLLWWLLWWLWWLLWWLWWLWWLWWWWLLLWWLWLWWWLLWLLWWLLWLWLLLLWWLWWWWWWWWWLLLWWWLWLLLLLLLLWLWLWLLWWLLWWLWLLWLWWLWLLLWWWWWWLWLLLWWWLLLLLWLLWWLWWLLWWWLWLWLWLWLLLWWWLWWLLLWWWWLLWWLWLLWLWLWWLLWWLLLLWLWWLWWWWWWLWLLWLLWWWLLWLWWLWLWWWWLLLLWWLLLLLWLLWWWWLLWLWLWWLLWWWLLLLWWLLWLWLLWLWLLWLLLLLWWLLLWLWWWWWWLLLLWWLWLLWWLWLWLLWLLLWLWWLWWLWLLWLWWLLLWLLLWLWLWLWWWWLLLWWWLWWWLWLLWWWWLWWLWWWWLWLWLLWLLLWLWWLLWWLWLWWLLWWWW",
+          "late": [],
+          "effort": [
+            {
+              "searched": 46994,
+              "forced": 797,
+              "preview": 1024,
+              "visits": 144365568
+            },
+            {
+              "searched": 47051,
+              "forced": 862,
+              "preview": 1024,
+              "visits": 144540672
+            }
+          ],
+          "checks": [
+            {
+              "requests": 47791,
+              "typeChecks": 274455,
+              "boostChecks": 3001,
+              "hiddenChecks": 570
+            },
+            {
+              "requests": 47913,
+              "typeChecks": 274875,
+              "boostChecks": 2993,
+              "hiddenChecks": 570
+            }
+          ],
+          "fallbacks": 0,
+          "unavailable": 0,
+          "files": [
+            [
+              "a005d79eade5ba84f472e1a9c004939f7eb8a2acc2978375531388f77439e14b",
+              "d62443b03038fb9d069f5a63f46f5b76aed2795594ffe1b9ac7f18f73f2c6d3a",
+              "a34f33f142c6845fbaf5cbc264fa1c2028850202a74456903971329d8144a4ad"
+            ],
+            [
+              "a005d79eade5ba84f472e1a9c004939f7eb8a2acc2978375531388f77439e14b",
+              "d62443b03038fb9d069f5a63f46f5b76aed2795594ffe1b9ac7f18f73f2c6d3a",
+              "422c81a3539be1cde65283dbaaf550e9e4cabd582f55c3be74ed18c0662a0dfd"
+            ]
+          ]
+        }
+      },
+      "effects": {
+        "layout-to-active": {
+          "full": {
+            "before": 0.555664,
+            "after": 0.516602,
+            "delta": -0.039063,
+            "delta95": [
+              -0.075195,
+              -0.003906
+            ],
+            "improved": 158,
+            "worsened": 198
+          },
+          "boundary": {
+            "before": 0.555664,
+            "after": 0.516602,
+            "delta": -0.039063,
+            "delta95": [
+              -0.075195,
+              -0.003906
+            ],
+            "improved": 158,
+            "worsened": 198
+          }
+        },
+        "ordinary-to-active": {
+          "full": {
+            "before": 0.53125,
+            "after": 0.516602,
+            "delta": -0.014648,
+            "delta95": [
+              -0.051758,
+              0.022461
+            ],
+            "improved": 162,
+            "worsened": 177
+          },
+          "boundary": {
+            "before": 0.53125,
+            "after": 0.516602,
+            "delta": -0.014648,
+            "delta95": [
+              -0.051758,
+              0.022461
+            ],
+            "improved": 162,
+            "worsened": 177
+          }
+        },
+        "ordinary-to-layout": {
+          "full": {
+            "before": 0.53125,
+            "after": 0.555664,
+            "delta": 0.024414,
+            "delta95": [
+              -0.011719,
+              0.060547
+            ],
+            "improved": 181,
+            "worsened": 156
+          },
+          "boundary": {
+            "before": 0.53125,
+            "after": 0.555664,
+            "delta": 0.024414,
+            "delta95": [
+              -0.011719,
+              0.060547
+            ],
+            "improved": 181,
+            "worsened": 156
+          }
+        },
+        "control-to-prior": {
+          "full": {
+            "before": 0.5,
+            "after": 0.53418,
+            "delta": 0.03418,
+            "delta95": [
+              0.007813,
+              0.061523
+            ],
+            "improved": 219,
+            "worsened": 184
+          },
+          "boundary": {
+            "before": 0.5,
+            "after": 0.53418,
+            "delta": 0.03418,
+            "delta95": [
+              0.007813,
+              0.061523
+            ],
+            "improved": 219,
+            "worsened": 184
+          }
+        },
+        "prior-to-ordinary": {
+          "full": {
+            "before": 0.53418,
+            "after": 0.53125,
+            "delta": -0.00293,
+            "delta95": [
+              -0.039063,
+              0.03418
+            ],
+            "improved": 168,
+            "worsened": 171
+          },
+          "boundary": {
+            "before": 0.53418,
+            "after": 0.53125,
+            "delta": -0.00293,
+            "delta95": [
+              -0.039063,
+              0.03418
+            ],
+            "improved": 168,
+            "worsened": 171
+          }
+        },
+        "control-to-ordinary": {
+          "full": {
+            "before": 0.5,
+            "after": 0.53125,
+            "delta": 0.03125,
+            "delta95": [
+              0.00293,
+              0.058594
+            ],
+            "improved": 215,
+            "worsened": 183
+          },
+          "boundary": {
+            "before": 0.5,
+            "after": 0.53125,
+            "delta": 0.03125,
+            "delta95": [
+              0.00293,
+              0.058594
+            ],
+            "improved": 215,
+            "worsened": 183
+          }
+        },
+        "prior-to-layout": {
+          "full": {
+            "before": 0.53418,
+            "after": 0.555664,
+            "delta": 0.021484,
+            "delta95": [
+              -0.012695,
+              0.055664
+            ],
+            "improved": 176,
+            "worsened": 154
+          },
+          "boundary": {
+            "before": 0.53418,
+            "after": 0.555664,
+            "delta": 0.021484,
+            "delta95": [
+              -0.012695,
+              0.055664
+            ],
+            "improved": 176,
+            "worsened": 154
+          }
+        },
+        "control-to-layout": {
+          "full": {
+            "before": 0.5,
+            "after": 0.555664,
+            "delta": 0.055664,
+            "delta95": [
+              0.02832,
+              0.083008
+            ],
+            "improved": 232,
+            "worsened": 175
+          },
+          "boundary": {
+            "before": 0.5,
+            "after": 0.555664,
+            "delta": 0.055664,
+            "delta95": [
+              0.02832,
+              0.083008
+            ],
+            "improved": 232,
+            "worsened": 175
+          }
+        },
+        "prior-to-active": {
+          "full": {
+            "before": 0.53418,
+            "after": 0.516602,
+            "delta": -0.017578,
+            "delta95": [
+              -0.051758,
+              0.016602
+            ],
+            "improved": 165,
+            "worsened": 183
+          },
+          "boundary": {
+            "before": 0.53418,
+            "after": 0.516602,
+            "delta": -0.017578,
+            "delta95": [
+              -0.051758,
+              0.016602
+            ],
+            "improved": 165,
+            "worsened": 183
+          }
+        },
+        "control-to-active": {
+          "full": {
+            "before": 0.5,
+            "after": 0.516602,
+            "delta": 0.016602,
+            "delta95": [
+              -0.011719,
+              0.043945
+            ],
+            "improved": 206,
+            "worsened": 189
+          },
+          "boundary": {
+            "before": 0.5,
+            "after": 0.516602,
+            "delta": 0.016602,
+            "delta95": [
+              -0.011719,
+              0.043945
+            ],
+            "improved": 206,
+            "worsened": 189
+          }
+        }
+      },
+      "changedPreviews": 0,
+      "threads": 1,
+      "worlds": 8
+    },
+    {
+      "pool": "mixed",
+      "seed": 288020000,
+      "pairs": 512,
+      "budget": 1000,
+      "workers": 16,
+      "counts": [
+        3072,
+        3072
+      ],
+      "fixtureIndices": [
+        288320000,
+        288320001,
+        288320002,
+        288320003,
+        288320004,
+        288320005,
+        288320006,
+        288320007,
+        288320008,
+        288320009,
+        288320010,
+        288320011,
+        288320012,
+        288320013,
+        288320014,
+        288320015,
+        288320016,
+        288320017,
+        288320018,
+        288320019,
+        288320020,
+        288320021,
+        288320022,
+        288320023,
+        288320024,
+        288320025,
+        288320026,
+        288320027,
+        288320028,
+        288320029,
+        288320030,
+        288320031,
+        288320032,
+        288320033,
+        288320034,
+        288320035,
+        288320036,
+        288320037,
+        288320038,
+        288320039,
+        288320040,
+        288320041,
+        288320042,
+        288320043,
+        288320044,
+        288320045,
+        288320046,
+        288320047,
+        288320048,
+        288320049,
+        288320050,
+        288320051,
+        288320052,
+        288320053,
+        288320054,
+        288320055,
+        288320056,
+        288320057,
+        288320058,
+        288320059,
+        288320060,
+        288320061,
+        288320062,
+        288320063,
+        288320064,
+        288320065,
+        288320066,
+        288320067,
+        288320068,
+        288320069,
+        288320070,
+        288320071,
+        288320072,
+        288320073,
+        288320074,
+        288320075,
+        288320076,
+        288320077,
+        288320078,
+        288320079,
+        288320080,
+        288320081,
+        288320082,
+        288320083,
+        288320084,
+        288320085,
+        288320086,
+        288320087,
+        288320088,
+        288320089,
+        288320090,
+        288320091,
+        288320092,
+        288320093,
+        288320094,
+        288320095,
+        288320096,
+        288320097,
+        288320098,
+        288320099,
+        288320100,
+        288320101,
+        288320102,
+        288320103,
+        288320104,
+        288320105,
+        288320106,
+        288320107,
+        288320108,
+        288320109,
+        288320110,
+        288320111,
+        288320112,
+        288320113,
+        288320114,
+        288320115,
+        288320116,
+        288320117,
+        288320118,
+        288320119,
+        288320120,
+        288320121,
+        288320122,
+        288320123,
+        288320124,
+        288320125,
+        288320126,
+        288320127,
+        288320128,
+        288320129,
+        288320130,
+        288320131,
+        288320132,
+        288320133,
+        288320134,
+        288320135,
+        288320136,
+        288320137,
+        288320138,
+        288320139,
+        288320140,
+        288320141,
+        288320142,
+        288320143,
+        288320144,
+        288320145,
+        288320146,
+        288320147,
+        288320148,
+        288320149,
+        288320150,
+        288320151,
+        288320152,
+        288320153,
+        288320154,
+        288320155,
+        288320156,
+        288320157,
+        288320158,
+        288320159,
+        288320160,
+        288320161,
+        288320162,
+        288320163,
+        288320164,
+        288320165,
+        288320166,
+        288320167,
+        288320168,
+        288320169,
+        288320170,
+        288320171,
+        288320172,
+        288320173,
+        288320174,
+        288320175,
+        288320176,
+        288320177,
+        288320178,
+        288320179,
+        288320180,
+        288320181,
+        288320182,
+        288320183,
+        288320184,
+        288320185,
+        288320186,
+        288320187,
+        288320188,
+        288320189,
+        288320190,
+        288320191,
+        288320192,
+        288320193,
+        288320194,
+        288320195,
+        288320196,
+        288320197,
+        288320198,
+        288320199,
+        288320200,
+        288320201,
+        288320202,
+        288320203,
+        288320204,
+        288320205,
+        288320206,
+        288320207,
+        288320208,
+        288320209,
+        288320210,
+        288320211,
+        288320212,
+        288320213,
+        288320214,
+        288320215,
+        288320216,
+        288320217,
+        288320218,
+        288320219,
+        288320220,
+        288320221,
+        288320222,
+        288320223,
+        288320224,
+        288320225,
+        288320226,
+        288320227,
+        288320228,
+        288320229,
+        288320230,
+        288320231,
+        288320232,
+        288320233,
+        288320234,
+        288320235,
+        288320236,
+        288320237,
+        288320238,
+        288320239,
+        288320240,
+        288320241,
+        288320242,
+        288320243,
+        288320244,
+        288320245,
+        288320246,
+        288320247,
+        288320248,
+        288320249,
+        288320250,
+        288320251,
+        288320252,
+        288320253,
+        288320254,
+        288320255,
+        288320256,
+        288320257,
+        288320258,
+        288320259,
+        288320260,
+        288320261,
+        288320262,
+        288320263,
+        288320264,
+        288320265,
+        288320266,
+        288320267,
+        288320268,
+        288320269,
+        288320270,
+        288320271,
+        288320272,
+        288320273,
+        288320274,
+        288320275,
+        288320276,
+        288320277,
+        288320278,
+        288320279,
+        288320280,
+        288320281,
+        288320282,
+        288320283,
+        288320284,
+        288320285,
+        288320286,
+        288320287,
+        288320288,
+        288320289,
+        288320290,
+        288320291,
+        288320292,
+        288320293,
+        288320294,
+        288320295,
+        288320296,
+        288320297,
+        288320298,
+        288320299,
+        288320300,
+        288320301,
+        288320302,
+        288320303,
+        288320304,
+        288320305,
+        288320306,
+        288320307,
+        288320308,
+        288320309,
+        288320310,
+        288320311,
+        288320312,
+        288320313,
+        288320314,
+        288320315,
+        288320316,
+        288320317,
+        288320318,
+        288320319,
+        288320320,
+        288320321,
+        288320322,
+        288320323,
+        288320324,
+        288320325,
+        288320326,
+        288320327,
+        288320328,
+        288320329,
+        288320330,
+        288320331,
+        288320332,
+        288320333,
+        288320334,
+        288320335,
+        288320336,
+        288320337,
+        288320338,
+        288320339,
+        288320340,
+        288320341,
+        288320342,
+        288320343,
+        288320344,
+        288320345,
+        288320346,
+        288320347,
+        288320348,
+        288320349,
+        288320350,
+        288320351,
+        288320352,
+        288320353,
+        288320354,
+        288320355,
+        288320356,
+        288320357,
+        288320358,
+        288320359,
+        288320360,
+        288320361,
+        288320362,
+        288320363,
+        288320364,
+        288320365,
+        288320366,
+        288320367,
+        288320368,
+        288320369,
+        288320370,
+        288320371,
+        288320372,
+        288320373,
+        288320374,
+        288320375,
+        288320376,
+        288320377,
+        288320378,
+        288320379,
+        288320380,
+        288320381,
+        288320382,
+        288320384,
+        288320385,
+        288320386,
+        288320387,
+        288320388,
+        288320389,
+        288320390,
+        288320391,
+        288320392,
+        288320393,
+        288320394,
+        288320395,
+        288320396,
+        288320397,
+        288320398,
+        288320399,
+        288320400,
+        288320401,
+        288320402,
+        288320403,
+        288320404,
+        288320405,
+        288320406,
+        288320407,
+        288320408,
+        288320409,
+        288320410,
+        288320411,
+        288320412,
+        288320413,
+        288320414,
+        288320415,
+        288320416,
+        288320417,
+        288320418,
+        288320419,
+        288320420,
+        288320421,
+        288320422,
+        288320423,
+        288320424,
+        288320425,
+        288320426,
+        288320427,
+        288320428,
+        288320430,
+        288320431,
+        288320432,
+        288320433,
+        288320434,
+        288320435,
+        288320436,
+        288320437,
+        288320438,
+        288320439,
+        288320440,
+        288320441,
+        288320442,
+        288320443,
+        288320444,
+        288320445,
+        288320446,
+        288320447,
+        288320448,
+        288320449,
+        288320450,
+        288320451,
+        288320452,
+        288320453,
+        288320454,
+        288320455,
+        288320456,
+        288320457,
+        288320458,
+        288320459,
+        288320460,
+        288320461,
+        288320462,
+        288320463,
+        288320464,
+        288320465,
+        288320466,
+        288320467,
+        288320468,
+        288320469,
+        288320470,
+        288320471,
+        288320472,
+        288320473,
+        288320474,
+        288320475,
+        288320476,
+        288320477,
+        288320478,
+        288320479,
+        288320480,
+        288320481,
+        288320482,
+        288320483,
+        288320484,
+        288320485,
+        288320486,
+        288320487,
+        288320488,
+        288320489,
+        288320490,
+        288320491,
+        288320492,
+        288320493,
+        288320494,
+        288320495,
+        288320496,
+        288320497,
+        288320498,
+        288320499,
+        288320500,
+        288320501,
+        288320502,
+        288320503,
+        288320504,
+        288320505,
+        288320506,
+        288320507,
+        288320508,
+        288320509,
+        288320510,
+        288320511,
+        288320512,
+        288320513
+      ],
+      "arms": {
+        "control": {
+          "wins": 512,
+          "losses": 512,
+          "ties": 0,
+          "score": 0.5,
+          "score95": [
+            0.5,
+            0.5
+          ],
+          "turns": 38652,
+          "wallSeconds": 138.819,
+          "visits": 265248768,
+          "meanGameBrier": 0.15589747117206515,
+          "outcomes": "WLWLWLWLLWWLLWLWWLWLLWLWWLLWWLLWWLWLWLWLWLWLWLWLLWLWLWWLLWLWLWWLWLWLWLWLWLLWLWLWLWLWLWWLWLLWWLWLLWLWWLLWWLWLWLLWLWLWWLLWLWWLWLWLWLWLLWLWLWWLWLLWWLWLWLWLWLLWWLLWLWLWLWLWLWWLWLWLWLWLLWLWWLLWWLLWLWWLLWWLLWWLWLWLLWWLLWLWLWWLWLLWLWWLWLLWLWWLWLWLWLWLWLWLWLWLWLLWLWLWLWWLWLWLLWWLLWLWLWLWLWWLLWWLLWWLWLWLWLWLWLWLWLLWLWWLWLWLLWLWWLLWLWWLWLLWLWLWWLWLLWWLWLLWWLLWWLWLWLLWWLWLWLLWWLLWLWWLLWLWLWWLWLLWLWLWWLLWLWWLLWLWLWLWLWLWWLLWLWWLLWLWLWWLWLWLLWLWWLWLWLWLWLLWWLLWLWLWLWWLLWWLWLLWLWWLLWLWWLLWWLLWLWLWWLWLWLWLLWLWLWLWWLWLWLLWLWWLWLWLLWWLWLLWLWLWLWWLWLLWWLWLLWWLLWLWWLWLLWWLLWLWLWWLWLWLLWWLLWWLWLWLWLWLLWLWWLWLLWLWWLWLLWLWWLWLWLWLLWLWWLLWLWLWLWLWLWLWLWWLLWWLWLWLWLWLLWLWWLLWWLWLWLWLLWLWLWLWWLLWWLLWWLLWWLWLWLLWWLLWLWLWLWLWLWWLLWLWWLWLWLWLWLWLWLLWWLLWWLWLLWLWLWWLLWWLLWWLWLWLLWWLWLWLWLWLWLWLWLWLLWWLLWLWWLLWWLWLLWWLWLLWLWWLLWLWLWWLWLLWWLWLLWWLWLLWLWLWLWWLLWLWLWWLLWLWWLLWWLLWLWWLLWWLWLWLLWWLWLLWWLLWLWWLLWLWWLWLLWWLLWWLLWWLLWLWWLWLWLLWLWLWLWWLLWWLWLLWLWLWLWLWLWLWLWLWWLWLWLLWWLLWWLWLLWLWWLWLWLWLLWWLLWWLLWLWWLWLWLWLWLWLLWLWWLWLLWWLLWWLLWLW",
+          "late": [],
+          "effort": [
+            {
+              "searched": 43172,
+              "forced": 836,
+              "preview": 1024,
+              "visits": 132624384
+            },
+            {
+              "searched": 43172,
+              "forced": 836,
+              "preview": 1024,
+              "visits": 132624384
+            }
+          ],
+          "checks": [
+            {
+              "requests": 44008,
+              "typeChecks": 251571,
+              "boostChecks": 1756,
+              "hiddenChecks": 466
+            },
+            {
+              "requests": 44008,
+              "typeChecks": 251571,
+              "boostChecks": 1756,
+              "hiddenChecks": 466
+            }
+          ],
+          "fallbacks": 0,
+          "unavailable": 0,
+          "files": [
+            [
+              "a005d79eade5ba84f472e1a9c004939f7eb8a2acc2978375531388f77439e14b",
+              "d62443b03038fb9d069f5a63f46f5b76aed2795594ffe1b9ac7f18f73f2c6d3a",
+              "422c81a3539be1cde65283dbaaf550e9e4cabd582f55c3be74ed18c0662a0dfd"
+            ],
+            [
+              "a005d79eade5ba84f472e1a9c004939f7eb8a2acc2978375531388f77439e14b",
+              "d62443b03038fb9d069f5a63f46f5b76aed2795594ffe1b9ac7f18f73f2c6d3a",
+              "422c81a3539be1cde65283dbaaf550e9e4cabd582f55c3be74ed18c0662a0dfd"
+            ]
+          ]
+        },
+        "prior": {
+          "wins": 565,
+          "losses": 459,
+          "ties": 0,
+          "score": 0.551758,
+          "score95": [
+            0.525391,
+            0.578125
+          ],
+          "turns": 39225,
+          "wallSeconds": 167.135,
+          "visits": 269356032,
+          "meanGameBrier": 0.15170088641270751,
+          "outcomes": "LWWLWWWWLWWWWWLWWLWWLWLWWLWLWLWWLWLLLLLLWLWLWLLWWLWWWWWLWLLWWLWWWLWWLWWWLLWWLWWWWWLLLLWLLWWWLLWLWLWWWLWWLWWWLLWLWWLWWLWWLLLLWWWLWWLWLLLWWLLLLLLWWLWLWWWLWLLWLLWLLWLWLWLWWWWLLLWWLLLLLWLWWWWLWLLWLWWWWWLLWWLWWLWLLWWLWWLWLLWWWLWWLWWLWLLLLLWWLLLWLWLLWLWLWWLLLWWWLWLWWLLLLLWLWLLLLWLWLWLWLWWWLWWLWWWWLWWWWWWWLLWLLWLWLWLWWWWLLWLWWLLWWLWLWLLWLLWWWLWLLWWWLWWLLWLWWLWLWLLWLLWLWLLWWLWWLWWWLWLWLWLLLWWLLWWWLLWLLLWLWWWWLWWLLLLLWWLLLWWWLWLLLWWWWLWWLWLWWLWWLWLLLWWLWLLLWWLLLWLWLLWWLWLWWLWLLWWWWWLLLWWWLWWWWLWLLWWWLWWWWWWLWWLWWLLLLWLLLWWLWLLLWLLLLWLLWWWWWWWLWWWWWWWLLWWWWWWWLWWLLWLWLWWLWLWLLWWWLLWWWLWLLWWLLLLWWLWLLLLWWWWLLWLWLLWLWLWWLWLWWLLLWWLWWLWLLLWWLWWWLLWLWLWLWLWLWWWWWLWLLWLWWLWWLLLWWLLWWLLWLLWWLWLWLLWWWLWLWLLWWLLWLLLWWWWLWLLWWWLLLWWWWWWWWWLWLWLWWWWLLWLLWLWLLLWWLWLWLWWLLWLLWLWWWWWWLLLWWWLLLWLWWLLWLWWLWWLWWWLWLLLWLWWLLWWLLWWLWLWWWLWWWLWLWWLWLWLWLWLLWWWLWWWLWLWLLWLWLLLWLWWWLWWLWLLWLWWLWLWWWWLWLWWLWWLLLWLWLWLLWWWLLLWWWWLWWLLWWLWLLLLWWWWWLWLWWWLWLWLLWWLWLWLWWWLWWWLWWWLWWWLWWWWWLLWWLWLWWLLLWWWLLWWLLWWWLLWLWLWWLWLWLWLWWWWLLWWLLWWWWWLW",
+          "late": [],
+          "effort": [
+            {
+              "searched": 43786,
+              "forced": 739,
+              "preview": 1024,
+              "visits": 134510592
+            },
+            {
+              "searched": 43895,
+              "forced": 834,
+              "preview": 1024,
+              "visits": 134845440
+            }
+          ],
+          "checks": [
+            {
+              "requests": 44525,
+              "typeChecks": 255102,
+              "boostChecks": 1693,
+              "hiddenChecks": 607
+            },
+            {
+              "requests": 44729,
+              "typeChecks": 255498,
+              "boostChecks": 1693,
+              "hiddenChecks": 607
+            }
+          ],
+          "fallbacks": 0,
+          "unavailable": 0,
+          "files": [
+            [
+              "a005d79eade5ba84f472e1a9c004939f7eb8a2acc2978375531388f77439e14b",
+              "d62443b03038fb9d069f5a63f46f5b76aed2795594ffe1b9ac7f18f73f2c6d3a",
+              "ef58107b5fb0700660a54556ced8373d35c6e63d154f4d9c287d66e1b6aae5d2"
+            ],
+            [
+              "a005d79eade5ba84f472e1a9c004939f7eb8a2acc2978375531388f77439e14b",
+              "d62443b03038fb9d069f5a63f46f5b76aed2795594ffe1b9ac7f18f73f2c6d3a",
+              "422c81a3539be1cde65283dbaaf550e9e4cabd582f55c3be74ed18c0662a0dfd"
+            ]
+          ]
+        },
+        "ordinary": {
+          "wins": 542,
+          "losses": 482,
+          "ties": 0,
+          "score": 0.529297,
+          "score95": [
+            0.50293,
+            0.554688
+          ],
+          "turns": 38850,
+          "wallSeconds": 164.055,
+          "visits": 266711040,
+          "meanGameBrier": 0.1511154329670531,
+          "outcomes": "LLLLWWWLWWWWWWWWLLWWLWLWWLWWLLLLLWLLWLLWWLLLWLWLWWLLWLLWLLLWLWWWWLLLLLWWWLLLLLWWLLWLWLLLWWLWLWWLWLWWWLWWWLLWLWWLLWWLWLWWLLLLWWLLWWLWLWWWLLWWWLLWWLWLLWWLWLLWWLWWWLWLWLLWLWWLWWWLWWWLLWLWWLWLWLLWWWWLLWWLLLWLWLWLLWWLLWLWWLWWWLWLLWWLWLWWLWLWLLLLLLWLWWWLWWWWWWWLLWLLWLLWLLWLWLWLLWLWLWLLLLLLLWWLWWWWWLLWWLWLWLWLLWLWWWLLLWWWLWLWWLLWLWWLWLLWLLWLWWWLLLWLLWWWWLLLLLLWWLLWWLWLWLLWWWWLLWWWLWLWLWLLLWWLLWWWLWWLWLWLLLLWLWWWLLLLWWWWLWWLWLLWLWLLWLWWLWLWWWLWLLLLWWWWWLWWLWLLLWWWLLWWWLLWWLWLLWLWLLWLLWLWLWLWWLWWWLWWWWWWWWWWLWWWWLWWLWWLWWWWWLLWWLLWLWLLLWWLWWWLWWLLWLLLLWLLWWWLWLWWLWLWLWWLWLWLLWWWWWWLWLWWWWWLWLLWWLWWLWWLWWWLLWLWWLWLWLWWLWLLLWWWWWLLLWWWWLWWLWWLWLLLWLWLWLWWLWLLWLWWLWLLLWWLWWWLWLWWWWWWWLWLLWWWLLWWWLLLWWWWLWLWLLLWWWLLLWWWWLWLLLWLWLWWLWLWLWWLWLWLLWLLLWWLLLWLLWLLWWWLWLWLLLWWLLWLWLLWLLWLWLLLLWLLWWWLWLWLLWWWWLLWWWWLLWWLWWLWWLWWWLWLLLLWWLLWLLLWLWWLWWWLWWWLWLWLLWLWLWLWLWWLLWWLWLWWLWWWLLWLLWWWLWWLLLLLLWWWLWWLWWWLLLWLWWWLWLLLLWWLWWLWWLWLWLWWWWWWWWLWWLLWLLWLLWWWWLLWLLLLWWLWWLWLLLWLWWLWWLLLLLWLWLWLLLLWLLLLWLWWLWLWLWLWWLLWWWWLLWWWLLLW",
+          "late": [],
+          "effort": [
+            {
+              "searched": 43339,
+              "forced": 779,
+              "preview": 1024,
+              "visits": 133137408
+            },
+            {
+              "searched": 43481,
+              "forced": 833,
+              "preview": 1024,
+              "visits": 133573632
+            }
+          ],
+          "checks": [
+            {
+              "requests": 44118,
+              "typeChecks": 252489,
+              "boostChecks": 1728,
+              "hiddenChecks": 480
+            },
+            {
+              "requests": 44314,
+              "typeChecks": 253242,
+              "boostChecks": 1715,
+              "hiddenChecks": 480
+            }
+          ],
+          "fallbacks": 0,
+          "unavailable": 0,
+          "files": [
+            [
+              "a005d79eade5ba84f472e1a9c004939f7eb8a2acc2978375531388f77439e14b",
+              "d62443b03038fb9d069f5a63f46f5b76aed2795594ffe1b9ac7f18f73f2c6d3a",
+              "98fae95616abdf0222e9ed2209cd139e83fa93ffa955860257f3cda52fca3b93"
+            ],
+            [
+              "a005d79eade5ba84f472e1a9c004939f7eb8a2acc2978375531388f77439e14b",
+              "d62443b03038fb9d069f5a63f46f5b76aed2795594ffe1b9ac7f18f73f2c6d3a",
+              "422c81a3539be1cde65283dbaaf550e9e4cabd582f55c3be74ed18c0662a0dfd"
+            ]
+          ]
+        },
+        "layout": {
+          "wins": 535,
+          "losses": 489,
+          "ties": 0,
+          "score": 0.522461,
+          "score95": [
+            0.495117,
+            0.549805
+          ],
+          "turns": 40337,
+          "wallSeconds": 174.101,
+          "visits": 276154368,
+          "meanGameBrier": 0.1568534764152005,
+          "outcomes": "WWWLWWWWLLWWLWWLLLWLWLLWWLWLWLLLLWLLWLLLWLWLWLWLWLWLWLWLLLLWLWWLWLWWWLWWWLWWLWWLLWWLWLWWLLLLWWWLLWWLLLLWWLWWLWWLWWLWWLWWLLLWLWWLWWLWLLLWWWWLWWWLWLLLWWWWWLWLWLLLLWWWWLWWLWWLLLWLLWWWLWLWWWLLWLLWLWWLLLWLLWLWWWWLLWWWLWLLWLLWWLWWWWWLWLLWLLWLLWLLWWWWWWWLLWLWLLWWLWLWLLLLLWLLWLWLLLLWLWLWLWLWLWLLLWWLLWLWLLWWLWWLLWLLLWLWLWWWLLLWWLLWWLWLWLLLLLWWWWWWLLWWWWWLWWWWWWLLWLLWWLWLWWLWWLWLLWLLLWLLLWLLLWLLLWLWLWWLLLWLWLLWLWLWLWLLLLWLWWLLWLWWLWWLLLWWLWWWWWWLLLLWLWWWLLLLWWLLLLLWLLLLLLLWLWWWLWLLWWWWLWWWLWWLWLLLLLWLWWWWWWLWWLLWWLLLWLWLLWWWWWWWWLLLLWWWWWWLWLWLWWLLLWWLLWLWWWLWLWLLLWWWLWWLWLWLLWWWWWWWWLWLWWWLLLLLWWWWLWLWLWLLLWLLWLWWWLLLLWLLWWWWLLLLWWWLWWLWWWWLLWWLWLWLLLWLWLLLWWWLWLLWLWWLWLWWWLWWWWLLWLWWLWLWLLWWWLWLWLLWLWLWLLLWWWLLLLLWWWLWLWLWWWWWLWLWLWLWWLWLLWLWWLWLLLWLLWWWLLWLWWWLWLWLLWWWWLWLWLWLLWLWWLWLLWWLWLWLWWLLWLLWLLWLLWWWLWLLWLLWWLWLWLLLWWWWLWLLLWWWWLWLWLWLWLWLLWLWLLLWLWWLLWWWWLWWLWWLLWWWLWLLWWLLWWLWLLLWWLLLWLWWWWWWWWLWWLLWLLWLWLLWLWWLLWWLWWLWLWWWWWLWLWWWLWWWWWLWWLLLWWLLWLWLLLWWLWLWWLWWWWWLWLLLLLLWWWLLLLLWLWLWLWLWWLWWLWWLLWWWWLLW",
+          "late": [],
+          "effort": [
+            {
+              "searched": 44952,
+              "forced": 779,
+              "preview": 1024,
+              "visits": 138092544
+            },
+            {
+              "searched": 44942,
+              "forced": 875,
+              "preview": 1024,
+              "visits": 138061824
+            }
+          ],
+          "checks": [
+            {
+              "requests": 45731,
+              "typeChecks": 262110,
+              "boostChecks": 1840,
+              "hiddenChecks": 502
+            },
+            {
+              "requests": 45817,
+              "typeChecks": 262188,
+              "boostChecks": 1835,
+              "hiddenChecks": 502
+            }
+          ],
+          "fallbacks": 0,
+          "unavailable": 0,
+          "files": [
+            [
+              "a005d79eade5ba84f472e1a9c004939f7eb8a2acc2978375531388f77439e14b",
+              "d62443b03038fb9d069f5a63f46f5b76aed2795594ffe1b9ac7f18f73f2c6d3a",
+              "0db8927a482bf29d00852e3ea51e9a74541236599fdebc1cc485a1b1b6d2136a"
+            ],
+            [
+              "a005d79eade5ba84f472e1a9c004939f7eb8a2acc2978375531388f77439e14b",
+              "d62443b03038fb9d069f5a63f46f5b76aed2795594ffe1b9ac7f18f73f2c6d3a",
+              "422c81a3539be1cde65283dbaaf550e9e4cabd582f55c3be74ed18c0662a0dfd"
+            ]
+          ]
+        },
+        "active": {
+          "wins": 557,
+          "losses": 467,
+          "ties": 0,
+          "score": 0.543945,
+          "score95": [
+            0.517578,
+            0.572266
+          ],
+          "turns": 39509,
+          "wallSeconds": 164.771,
+          "visits": 270833664,
+          "meanGameBrier": 0.15750157262643877,
+          "outcomes": "WWLLWWWWLWWWWWWWWLWLWWLWLLWLWLWWLWWLLLWLWLWLWLLLWWWLLLWLLLLWWLWWWLWWWLLWWLLLLWLLWWWLWLLWLWWWWWWLWWWLWWWWLWWWLLWWLWWWLLWWWLLLWWWLWLLWLWWWLWWWWLLWWLWLWWWLWWLWWLLLLLWLLWWWWWWLWWWLWWWWLWLWWLLWWLLWLWWLWWLWLWLWLLWLLWWLWLWWWWWWWLWWLWWLWLLWLLWWLWWWWWWWWLWLWWWWWLLLLWLLWWLLLWLWWLLLLLLWLWLLLWWWWWLWWWWLLWLWWLWLLLWLWWLLLWWWWLLLLWLWLLWWWWWLWLLWWWLWLWWWLLWWLWWLWLLWLWWLWLLWWLWLWLLWLLWLLWLWLWWWLWLLWWLLLWWWWWLLLWWLWWLWLWWWLWLLWLWLWWWLLWLLLWWWLLWWLWLWLWLWLLLWLLLLWLLLWWLLLWWWWLWWLLLWLLWLLWLWLWWWLWLWLWWWWLWLWWWLLWLWWWWWWWLWWLWLLLWLLWWWWWLWWLWWWLLWLWLWLLLLWWWWWLWLLWWWWWLWWWLLWWLLWLWLWLWLLWLLLWWLLLWLLWLLLWLLWWWLLWLWLWLLLWLWWWWLWLWLWWLLLWLWLLLLLWWWWLLWLWLLWWLLWLWLLLWLWWWLWLWWWLLWLWWLLLLWWLLWWWLWLWLLWWLWLLWWWLWWLLLWLWWWLLLWWWWWLWLWWLWWLWLLLWWLWLLWLWWWWWWLLWLLWLWWLWWLLWWWWLLWLWWLWLLWLWLLLLLWLLWLLWLWLWLLLLLLWWLLWWLLWLLWLLWLLWWWWWWLWLWWWLWWLLLLWLLWLWLWLWWWWWWLWWWLLLLWLWLWLLLWLWWLLWWLWLWWWWWLWLWWWWLWLWWLWWLWLWLLWWLLWWWLWWWLWWWLWLLLWWLLLWLWWLWLLWLWWWLWWWLWWLLWLWWWLLWLWWLWWWLWWWLWWLWLLWWWWLLWWLWLLWWLLWLLLLLWWLWLWLWWLWLLWWLWWLLWWWWLLWWWLWLW",
+          "late": [],
+          "effort": [
+            {
+              "searched": 44079,
+              "forced": 731,
+              "preview": 1024,
+              "visits": 135410688
+            },
+            {
+              "searched": 44083,
+              "forced": 874,
+              "preview": 1024,
+              "visits": 135422976
+            }
+          ],
+          "checks": [
+            {
+              "requests": 44810,
+              "typeChecks": 256803,
+              "boostChecks": 1753,
+              "hiddenChecks": 503
+            },
+            {
+              "requests": 44957,
+              "typeChecks": 256947,
+              "boostChecks": 1748,
+              "hiddenChecks": 503
+            }
+          ],
+          "fallbacks": 0,
+          "unavailable": 0,
+          "files": [
+            [
+              "a005d79eade5ba84f472e1a9c004939f7eb8a2acc2978375531388f77439e14b",
+              "d62443b03038fb9d069f5a63f46f5b76aed2795594ffe1b9ac7f18f73f2c6d3a",
+              "a34f33f142c6845fbaf5cbc264fa1c2028850202a74456903971329d8144a4ad"
+            ],
+            [
+              "a005d79eade5ba84f472e1a9c004939f7eb8a2acc2978375531388f77439e14b",
+              "d62443b03038fb9d069f5a63f46f5b76aed2795594ffe1b9ac7f18f73f2c6d3a",
+              "422c81a3539be1cde65283dbaaf550e9e4cabd582f55c3be74ed18c0662a0dfd"
+            ]
+          ]
+        }
+      },
+      "effects": {
+        "layout-to-active": {
+          "full": {
+            "before": 0.522461,
+            "after": 0.543945,
+            "delta": 0.021484,
+            "delta95": [
+              -0.011719,
+              0.055664
+            ],
+            "improved": 174,
+            "worsened": 152
+          },
+          "boundary": {
+            "before": 0.522461,
+            "after": 0.543945,
+            "delta": 0.021484,
+            "delta95": [
+              -0.011719,
+              0.055664
+            ],
+            "improved": 174,
+            "worsened": 152
+          }
+        },
+        "ordinary-to-active": {
+          "full": {
+            "before": 0.529297,
+            "after": 0.543945,
+            "delta": 0.014648,
+            "delta95": [
+              -0.019531,
+              0.048828
+            ],
+            "improved": 180,
+            "worsened": 165
+          },
+          "boundary": {
+            "before": 0.529297,
+            "after": 0.543945,
+            "delta": 0.014648,
+            "delta95": [
+              -0.019531,
+              0.048828
+            ],
+            "improved": 180,
+            "worsened": 165
+          }
+        },
+        "ordinary-to-layout": {
+          "full": {
+            "before": 0.529297,
+            "after": 0.522461,
+            "delta": -0.006836,
+            "delta95": [
+              -0.041992,
+              0.02832
+            ],
+            "improved": 173,
+            "worsened": 180
+          },
+          "boundary": {
+            "before": 0.529297,
+            "after": 0.522461,
+            "delta": -0.006836,
+            "delta95": [
+              -0.041992,
+              0.02832
+            ],
+            "improved": 173,
+            "worsened": 180
+          }
+        },
+        "control-to-prior": {
+          "full": {
+            "before": 0.5,
+            "after": 0.551758,
+            "delta": 0.051758,
+            "delta95": [
+              0.025391,
+              0.078125
+            ],
+            "improved": 214,
+            "worsened": 161
+          },
+          "boundary": {
+            "before": 0.5,
+            "after": 0.551758,
+            "delta": 0.051758,
+            "delta95": [
+              0.025391,
+              0.078125
+            ],
+            "improved": 214,
+            "worsened": 161
+          }
+        },
+        "prior-to-ordinary": {
+          "full": {
+            "before": 0.551758,
+            "after": 0.529297,
+            "delta": -0.022461,
+            "delta95": [
+              -0.056641,
+              0.011719
+            ],
+            "improved": 158,
+            "worsened": 181
+          },
+          "boundary": {
+            "before": 0.551758,
+            "after": 0.529297,
+            "delta": -0.022461,
+            "delta95": [
+              -0.056641,
+              0.011719
+            ],
+            "improved": 158,
+            "worsened": 181
+          }
+        },
+        "control-to-ordinary": {
+          "full": {
+            "before": 0.5,
+            "after": 0.529297,
+            "delta": 0.029297,
+            "delta95": [
+              0.00293,
+              0.054688
+            ],
+            "improved": 203,
+            "worsened": 173
+          },
+          "boundary": {
+            "before": 0.5,
+            "after": 0.529297,
+            "delta": 0.029297,
+            "delta95": [
+              0.00293,
+              0.054688
+            ],
+            "improved": 203,
+            "worsened": 173
+          }
+        },
+        "prior-to-layout": {
+          "full": {
+            "before": 0.551758,
+            "after": 0.522461,
+            "delta": -0.029297,
+            "delta95": [
+              -0.063477,
+              0.004883
+            ],
+            "improved": 143,
+            "worsened": 173
+          },
+          "boundary": {
+            "before": 0.551758,
+            "after": 0.522461,
+            "delta": -0.029297,
+            "delta95": [
+              -0.063477,
+              0.004883
+            ],
+            "improved": 143,
+            "worsened": 173
+          }
+        },
+        "control-to-layout": {
+          "full": {
+            "before": 0.5,
+            "after": 0.522461,
+            "delta": 0.022461,
+            "delta95": [
+              -0.004883,
+              0.049805
+            ],
+            "improved": 213,
+            "worsened": 190
+          },
+          "boundary": {
+            "before": 0.5,
+            "after": 0.522461,
+            "delta": 0.022461,
+            "delta95": [
+              -0.004883,
+              0.049805
+            ],
+            "improved": 213,
+            "worsened": 190
+          }
+        },
+        "prior-to-active": {
+          "full": {
+            "before": 0.551758,
+            "after": 0.543945,
+            "delta": -0.007813,
+            "delta95": [
+              -0.041016,
+              0.026367
+            ],
+            "improved": 155,
+            "worsened": 163
+          },
+          "boundary": {
+            "before": 0.551758,
+            "after": 0.543945,
+            "delta": -0.007813,
+            "delta95": [
+              -0.041016,
+              0.026367
+            ],
+            "improved": 155,
+            "worsened": 163
+          }
+        },
+        "control-to-active": {
+          "full": {
+            "before": 0.5,
+            "after": 0.543945,
+            "delta": 0.043945,
+            "delta95": [
+              0.017578,
+              0.072266
+            ],
+            "improved": 205,
+            "worsened": 160
+          },
+          "boundary": {
+            "before": 0.5,
+            "after": 0.543945,
+            "delta": 0.043945,
+            "delta95": [
+              0.017578,
+              0.072266
+            ],
+            "improved": 205,
+            "worsened": 160
+          }
+        }
+      },
+      "changedPreviews": 0,
+      "threads": 1,
+      "worlds": 8
+    }
+  ],
+  "counts": {
+    "games": 10240,
+    "orders": 938702,
+    "events": 4591275,
+    "rejections": 0,
+    "credit": 0
+  },
+  "eligibleForRelease": false,
+  "defaultChanged": false
+}
