@@ -8,6 +8,7 @@ const direct = payload('teacher-direct');
 const design = {
   curriculum: ['control', 'prior', 'ordinary', 'layout', 'active'],
   'root-evidence': ['control', 'guided', 'uniform', 'halving'],
+  'teacher-play': ['control', 'guided', 'left', 'right'],
 };
 
 function games(seed: number, outcomes: string, late: number[], penalty?: 0|1): Matchup[] {
@@ -69,7 +70,16 @@ test('fixed-work results include every arm, swapped seat, simulation and disjoin
         for (const f of a.files[0]) assert.match(f,/^[a-f0-9]{64}$/);
         assert.equal(base[1], 'd62443b03038fb9d069f5a63f46f5b76aed2795594ffe1b9ac7f18f73f2c6d3a');
         assert.equal(base[2], '422c81a3539be1cde65283dbaaf550e9e4cabd582f55c3be74ed18c0662a0dfd');
-        if (id !== 'curriculum' && k !== 'control') assert.equal(a.files[0][2],direct.model);
+        if (id === 'root-evidence' && k !== 'control') assert.equal(a.files[0][2],direct.model);
+        if (id === 'teacher-play') {
+          const values: Record<string,string> = {
+            control: base[2], guided: direct.model,
+            left: '3896a3b94d22f88b5fa95beec7bd7c588631f14c40ee31256912566ed80a8f16',
+            right: '3fb3a0d75f0cddce98db4ad32bb46d7de86e992bed615b011f58c62ad3917d90',
+          };
+          assert.equal(a.files[0][2], values[k]);
+          assert.equal(new Set(Object.values(values)).size, 4);
+        }
         const rows = games(p.seed,a.outcomes,a.late);
         const result = pairedStats(rows.map(r => r.games.map(g => g.score)));
         if (k === 'control') assert.equal(result.evenPairs,p.pairs);

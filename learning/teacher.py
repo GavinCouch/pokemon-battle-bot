@@ -107,7 +107,17 @@ def provenance(run):
             and a['files']==b['files'] and a['commandSHA256']==b['commandSHA256']
             and [f['index'] for f in a['files']]==[0,3,5], 'Unexpected players or input models')
     hashes = [run['script'],run['observer'],inputs['referee'],a['commandSHA256']]
-    for key in ('review', 'identities'):
+    if 'binding' in run or 'control' in run or 'evaluator' in run:
+        require('binding' in run and 'control' in run and
+                (run['control'] != a['commandSHA256']) == ('evaluator' in run),
+                'Unexpected teacher command')
+    if 'evaluator' in run:
+        value = run['evaluator']
+        require(isinstance(value, dict) and 'binding' in run and 'fixtureIds' in run
+                and set(value) == {'sha256', 'training', 'fit', 'parent'}
+                and value['sha256'] == a['files'][2]['sha256'], 'Wrong teacher value')
+        hashes.extend(value.values())
+    for key in ('review', 'identities', 'binding', 'control'):
         if key in run:
             hashes.append(run[key])
     hashes.extend(f['sha256'] for f in a['files'])

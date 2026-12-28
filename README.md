@@ -55,6 +55,8 @@ In [Gen 9 OU](benchmarks/stage-6/#search-after-ou-preview), search won **1,773 o
 
 ### Current Gen 9 OU experiments
 
+**[Which training games helped?](docs/ou-renewal-results.md)** The 20,468-game fit changed the score against the same guided opponent by +1.76 and -0.44 percentage points compared with the 8,188-game fit. The wider pool did not show a clear improvement over the earlier fit in both panels. Guided search remains the default.
+
 [Training quality and search depth](docs/ou-teacher.md#does-extra-search-make-better-training-data) compares fewer deeply searched games with a wider range of matchups. On 767 unseen local games, extra depth alone gave no clear advantage. Combining screened games from distinct matchups improved outcome prediction. That measure alone cannot establish better play.
 
 **[Does it win more often?](docs/ou-teacher-play.md)** At similar training search cost, 4,092 ordinary games produced a 56.49% score against guided search on extended teams. The model trained on 2,044 deeply searched games scored 50.98%. On mixed teams, both scored 51.76%. Each figure covers 512 matchups played in both seats. These development results leave the default unchanged.
@@ -73,6 +75,8 @@ The [experiment register](benchmarks/research/) links to each branch and its loc
 
 ## How it works
 
+The [offline teacher study](docs/ou-renewal.md) binds each saved game to its simulator, policy, value weights and order checks. We varied the value model while holding matchups, seeds and search budgets fixed. The private rosters, recordings, optimizer saves and new weights stay local.
+
 - **Local training data** can come from complete, fixed-budget OU games. TypeScript checks the legal menu at every step, a separate Rust observer checks battle outcomes and public events, and PyTorch trains the optional evaluator. The [reproduction guide](docs/ou-teacher.md#run-the-local-study) includes checksums, restart rules and result checks.
 - **Training checkpoints** include AdamW moments, optimizer steps and input digests. The depth study used PyTorch on Apple’s Metal Performance Shaders backend. The playing tests used one CPU thread per player. The [comparison tests](test/teacher-play.test.ts) rebuild every score and paired interval from the published seat outcomes.
 
@@ -83,6 +87,8 @@ The [experiment register](benchmarks/research/) links to each branch and its loc
 - **Swift and a Manifest V3 extension** connect a selected browser tab to the engine using native messaging. Showdown handles the match. A separate loopback HTTP and WebSocket service starts only for local practice.
 
 ### Limitations
+
+A successful replay checks mechanics and legal orders. A player can still make a strategic mistake. A lower prediction error on self-play can also fail to produce more wins against a different opponent. The [independent comparisons](docs/ou-teacher-rivals.md) and [forecast checks](docs/ou-renewal-results.md) measure different questions.
 
 A player can spend hundreds of turns switching with its opponent. The rival tests keep the resulting turn-limit draw and show the effect of charging it against the experimental player. Such a game is excluded from learning. The tests use specific local implementations and patched rival adapters. An untested version may behave differently.
 

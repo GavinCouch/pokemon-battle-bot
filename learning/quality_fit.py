@@ -210,7 +210,30 @@ def metrics(model, data):
     return report, vectors
 
 
-def fit(folder, run, data, validation, seed, recipe, device, model, through=None):
+def weighted_run(run, ids, factors):
+    """Keep the legacy run ID for an ordinary fit. Bind an optional weight vector."""
+    if factors is None:
+        return run
+    factors = np.asarray(factors)
+    require(
+        factors.dtype == np.float32
+        and factors.shape == ids.shape
+        and len(ids) > 0
+        and np.isfinite(factors).all()
+        and factors.min() >= 0.2
+        and factors.max() <= 5.0,
+        "Invalid training emphasis",
+    )
+    counts = np.bincount(ids)
+    require(
+        counts.min() > 0 and np.allclose(np.bincount(ids, weights=factors), counts, rtol=1e-6, atol=1e-6),
+        "Changed game weight",
+    )
+    return digest([run, "value-emphasis-v1", sha(factors.tobytes())])
+
+
+def fit(folder, run, data, validation, seed, recipe, device, model, through=None, *, factors=None):
+    run = weighted_run(run, data.ids, factors)
     folder.mkdir(exist_ok=True, parents=True, mode=0o700)
     model.to(device)
     opt = torch.optim.AdamW(model.parameters(), lr=recipe.start, weight_decay=recipe.decay)
@@ -220,6 +243,8 @@ def fit(folder, run, data, validation, seed, recipe, device, model, through=None
     target = recipe.epochs if through is None else through
     require(0 < target <= recipe.epochs and len(history) <= target, "Invalid restart point")
     x, y, w = (v.to(device) for v in arrays(data, 192, 0.0))
+    if factors is not None:
+        w = w * torch.from_numpy(factors).to(device)
     vx, vy, _ = arrays(validation, 192, 0.0)
     vx = vx.to(device)
     best = min((h["game_brier"] for h in history), default=math.inf)

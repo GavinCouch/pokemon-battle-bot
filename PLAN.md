@@ -9,9 +9,11 @@ The product is a companion for **[play.pokemonshowdown.com](https://play.pokemon
 
 ## December 28 decision and training checks
 
+The [teacher comparison](docs/ou-renewal-results.md) checked 15 new fits against three frozen references. Both forecast checks passed for the larger pool. Use forecast evidence to choose the next controlled test. Keep timing, lineup, legality, replay, opponent and held-out playing requirements intact.
+
 Keep guided play as the default. In the [independent opponent study](docs/ou-teacher-rivals.md) both Alakazam and Foul Play left uncertainty about the gain. Keep the earlier failures separate from the new matchups. The [training and search controls](docs/ou-teacher-controls.md) weigh against copying opening choices into synthetic games or allocating visits uniformly.
 
-1. Test whether replacing the teacher’s evaluator improves play on new matchups at the same search budget. Screen every proposed source before fitting. Save excluded outcomes and their reasons. Check the fitted evaluator on separately drawn games from both teachers before considering full play tests.
+1. Keep the wider model experimental. Investigate where the forecast improvement fails to change playing decisions before spending more on timed qualification. Keep teacher replacement, matchup diversity and weighting separate.
 2. Check how much a decision depends on the opponent’s hidden team. Compare separate and shared root choices, then test spending simulations on the most uncertain comparisons. Keep rare winning lines. Record legal requests, both public histories and replay agreement.
 3. Review long switching sequences. Compare the cost of repeating a switch with the risk of a deliberate break under the same opposing response. Preserve rational draws and comeback chances. Keep postgame analysis separate from the player’s inputs.
 4. Repeat qualification on a fresh baseline after integration. Require two positive independent 1,000-pair blocks with the lower endpoint of each paired 95% interval above 50%, swapped seats, equal hardware and time, no unresolved technical failures, independent rivals, broader regression checks and passing CI.

@@ -1,5 +1,7 @@
 # Compare local battle results
 
+**[Forecasts and playing outcomes](ou-renewal-results.md)** · The 20,468-game fit changed the score against the same guided opponent by +1.76 and -0.44 percentage points compared with the 8,188-game fit. The wider pool did not show a clear improvement over the earlier fit in both panels. See [all seed metrics](ou-renewal-results.json) and [the paired playing results](ou-teacher-play-screen.json).
+
 [Training quality and playing strength](ou-teacher.md) records the two OU value model trials, schedule overlap, late choices, both-seat replay checks and a separate training depth comparison. The [pair scores](ou-teacher.json) and [learning curves](ou-depth.json) can be checked with `npm test`.
 
 [Training depth in actual play](ou-teacher-play.md) covers 18,432 local games, including the control and an unequal-search diagnostic. At similar training cost, the deeper model changed the score against guided play by −5.52 [−9.47, −1.56] percentage points on extended teams and 0.00 [−3.52, +3.52] on mixed teams. The brackets show 95% intervals resampled by matchup. The [seat outcomes](ou-teacher-play.json) retain every draw. A separate repeat checks reproducibility and adds no games.

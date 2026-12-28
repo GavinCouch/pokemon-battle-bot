@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { identity } from './teacher-roster.mjs';
 import { createHash, randomUUID } from 'node:crypto';
-import { existsSync, linkSync, mkdirSync, readFileSync, statfsSync, unlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, linkSync, mkdirSync, readFileSync, readdirSync, statfsSync, unlinkSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -12,6 +12,7 @@ import { gzipSync, gunzipSync } from 'node:zlib';
 
 const require = createRequire(import.meta.url);
 const { replayTeacher } = require('../dist/src/teacher-review');
+const { teacherOption, checkTeacherFile, teachingCommand, checkTeacherOrder } = require('../dist/src/teacher-model');
 const { match, stream } = require('../dist/src/battle');
 const { competitor } = require('../dist/src/competitor');
 const { checkData, REVISION } = require('../dist/src/data');
@@ -33,10 +34,6 @@ function publish(path, body) {
   try { linkSync(tmp,path); } finally { unlinkSync(tmp); }
 }
 
-function command(nodes,worlds) {
-  return [...guidedOUCommand(), '--nodes',String(nodes),'--worlds',String(worlds),'--threads','1'];
-}
-
 // Team indices stay in the private teaching domain. Resolve them only
 // inside the referee. Neither pipe receives a roster or fixture index.
 function scheduled(spec,id) {
@@ -45,16 +42,27 @@ function scheduled(spec,id) {
   return teachingFixture(spec.fixtureIds===undefined?id:spec.fixtureIds[k]);
 }
 
-function manifest(seed,games,nodes,worlds,path) {
+function manifest(seed,games,nodes,worlds,path,option) {
   const fixtureIds=path===undefined?undefined:JSON.parse(readFileSync(path,'utf8'));
   if (path!==undefined) {
     assert(Array.isArray(fixtureIds) && fixtureIds.length===games &&
       fixtureIds.every((n,i)=>Number.isSafeInteger(n) && n>=0 && n<100_000_000 &&
         (i===0 || n>fixtureIds[i-1])), 'Invalid sorted teacher schedule');
   }
-  const cmd = command(nodes,worlds);
+  const evaluator=option ? checkTeacherFile(option,REVISION) : undefined;
+  const cmd = teachingCommand(guidedOUCommand(),nodes,worlds,option);
   const inputs = benchmarkInputs(format,{name:roles.p1,command:cmd},{name:roles.p2,command:cmd});
+  if (evaluator) {
+    assert(fixtureIds,'Changing the teacher requires an explicit fixture schedule');
+    for (const player of [inputs.a,inputs.b]) {
+      assert.deepEqual(player.files.map(f=>f.index),[0,3,5]);
+      assert.equal(player.files[2].sha256,evaluator.sha256);
+    }
+  }
   return {source:'teacher-v1',...(fixtureIds ? {fixtureIds}:{}),revision:REVISION, format,seed,games,nodes,worlds, inputs,
+    ...(evaluator ? {evaluator} : {}),
+    control:hash(JSON.stringify(teachingCommand(guidedOUCommand(),nodes,worlds))),
+    binding:hash(readFileSync(require.resolve('../dist/src/teacher-model'))),
     script:hash(readFileSync(new URL(import.meta.url))),
     review:hash(readFileSync(require.resolve('../dist/src/teacher-review'))),
     identities:hash(readFileSync(new URL('./teacher-roster.mjs',import.meta.url))), observer:hash(readFileSync(observer))};
@@ -85,6 +93,7 @@ function quality(log, decisions, spec) {
 
 function label(log, decisions, spec) {
   replayTeacher(log, decisions, spec.fixtureIds?.[log.seed-spec.seed] ?? log.seed);
+  for (const batch of decisions) for (const order of batch) checkTeacherOrder(order,spec);
   const rejected = quality(log,decisions,spec);
   if (rejected) return {rejected};
   const query = {
@@ -115,30 +124,39 @@ function label(log, decisions, spec) {
   return {states:reply.Ok.length,digest:hash(data),data:data.toString('base64')};
 }
 
-async function generate(agents,spec,id) {
+async function generate(agents,spec,id,incident) {
   const fixture=scheduled(spec,id);
   const game=match(id,roles,format,fixture);
   const decisions=[];
+  let pending=[], offered, finished;
   try {
     await Promise.all(seats.map(side=>agents[side].start({format,side,seed:stream(id,side+'-bot')})));
     let item=game.next();
     while (!item.done) {
       if (item.value[0].view.events.includes('|turn|201')) return {rejected:'cut'};
-      const batch=[];
+      const batch=pending=[];
       // Only the corresponding view and legal menu cross a player's pipe.
       // Both orders remain sealed until the batch has been committed.
       for (const offer of item.value) {
         const {side,view,legal}=offer;
+        offered={side,legal};
         const d=await agents[side].decide(offer);
         assert(legal.includes(d.action));
         const search=legal.length>1 && !view.request.teamPreview;
         batch.push({side,action:d.action,search,fallback:!!d.fallback,
           ...(search && {probability:d.probability, simulations:d.simulations, worlds:d.worlds})});
+        checkTeacherOrder(batch.at(-1),spec);
       }
       decisions.push(batch);
+      pending=[];
+      offered=undefined;
       item=game.next(batch.map(d=>d.action));
     }
-    return {log:item.value,decisions,...label(item.value,decisions,spec)};
+    finished=item.value;
+    return {log:finished,decisions,...label(finished,decisions,spec)};
+  } catch (error) {
+    incident({decisions,pending,offered,finished,error:String(error)});
+    throw error;
   } finally { game.return(); }
 }
 
@@ -161,9 +179,12 @@ function validate(record, spec, id, run) {
   }
 }
 
-async function work({out,spec,run,index,workers}) {
+async function work({out,spec,run,index,workers,option}) {
+  const command=teachingCommand(guidedOUCommand(),spec.nodes,spec.worlds,option);
+  assert.deepEqual(option ? checkTeacherFile(option,REVISION) : undefined,spec.evaluator);
+  assert.deepEqual(benchmarkInputs(format,{name:roles.p1,command},{name:roles.p2,command}),spec.inputs);
   const agents=Object.fromEntries(seats.map(side=>[side,competitor({name:roles[side],
-      command:command(spec.nodes,spec.worlds),budgetMs:5000})]));
+      command,budgetMs:5000})]));
   try {
     for (let i=index; i<spec.games; i+=workers) {
       const id=spec.seed+i, path=file(out,id);
@@ -177,10 +198,14 @@ async function work({out,spec,run,index,workers}) {
         validate(record,spec,id,run);
       } else {
         const rosters=scheduled(spec,id).map(k=>identity(ouTeam(k)));
-        record={run,id,rosters,...await generate(agents,spec,id)};
+        const incident=detail=>publish(join(out,'incident-'+id+'.json.gz'),
+          gzipSync(JSON.stringify({run,id,rosters,...detail})));
+        record={run,id,rosters,...await generate(agents,spec,id,incident)};
         stored=gzipSync(JSON.stringify(record),{level:3});
         publish(path,stored);
       }
+      assert(!record.rejected || ['cut','tie','length','nonstandardFinish','switchCycle'].includes(record.rejected),
+        'Technical exclusion at '+id+': '+record.rejected);
       parentPort.postMessage({id,restored,rosters:record.rosters,sha256:hash(stored),rejected:record.rejected,
         error:record.error,states:record.states??0,turns:record.log?.turns??0,events:record.log?.events.length??0,
         decisions:record.decisions?.flat().filter(d=>d.search).length??0});
@@ -192,7 +217,9 @@ async function work({out,spec,run,index,workers}) {
 
 async function run() {
   const [directory,...args]=process.argv.slice(2);
-  assert(directory && (args.length===5||args.length===6),'Expected OUTPUT SEED GAMES WORKERS NODES WORLDS [TEAM_INDICES]');
+  assert(directory && [5,6,9].includes(args.length),
+    'Expected OUTPUT SEED GAMES WORKERS NODES WORLDS [TEAM_INDICES [--teacher-value FILE SHA256]]');
+  const option=teacherOption(args.slice(6));
   const [seed,games,workers,nodes,worlds]=args.slice(0,5).map(Number);
   assert([seed,games,workers,nodes,worlds].every(Number.isSafeInteger));
   assert(seed>=0 && games>=1 && games<=50000 && seed+games<=100000000);
@@ -201,7 +228,8 @@ async function run() {
   checkData();
   const out=resolve(directory);
   mkdirSync(out,{recursive:true,mode:0o700});
-  const spec=manifest(seed,games,nodes,worlds,args[5]);
+  assert(!readdirSync(out).some(name=>name.startsWith('incident-')), 'Preserve and review teacher incident first');
+  const spec=manifest(seed,games,nodes,worlds,args[5],option);
   const digest=hash(JSON.stringify(spec));
   const path=join(out,'run.json');
   if (existsSync(path)) assert.deepEqual(JSON.parse(readFileSync(path)),spec);
@@ -210,7 +238,7 @@ async function run() {
   const done=[];
   const totals={seen:0,restored:0,eligible:0,states:0,events:0,decisions:0,rejected:{}};
   const tasks=Array.from({length:workers},(_,index)=>new Worker(new URL(import.meta.url),
-    {workerData:{out,spec,index,workers,run:digest}}));
+    {workerData:{out,spec,index,workers,run:digest,option}}));
   try {
     await Promise.all(tasks.map(task=>new Promise((ok,fail)=>{
       task.on('message',r=>{
@@ -232,7 +260,7 @@ async function run() {
       task.once('exit',code=>code===0?ok():fail(Error('Teacher worker stopped')));
     })));
   } finally {await Promise.all(tasks.map(task=>task.terminate()));}
-  assert.deepEqual(manifest(seed,games,nodes,worlds,args[5]),spec,'Inputs changed');
+  assert.deepEqual(manifest(seed,games,nodes,worlds,args[5],option),spec,'Inputs changed');
   done.sort((a,b)=>a.id-b.id);
   assert(done.length===games && done.every((r,i)=>r.id===seed+i));
   assert.equal(new Set(done.flatMap(r=>r.rosters)).size,games*2,'Duplicate full team');
