@@ -1,6 +1,6 @@
 # Does the combined evaluator win with the same clock?
 
-The 8,188-game model **cleared both direct blocks** with scores of 53.700% and 53.400% against the guided player at 50 ms. The result permits a separate regression study. Assess longer clocks, the independent opponents and every unresolved failure before any change to the default.
+The 8,188-game model **cleared both direct blocks** with scores of 53.700% and 53.400% against the guided player at 50 ms. The [250 ms follow-up](ou-combined-field.md) scored 54.69% on extended teams and 50.39% on mixed teams. The mixed result is inconclusive. A rival adapter failed during the Alakazam comparison. Guided search remains the default.
 
 The [fixed-work development screen](ou-teacher-play.md) identified one eligible evaluator. The training set combined 4,096 original games and 4,092 games from distinct matchups. We kept the first initialization, 271227. None of the other five models could replace it. The newly reserved teams and battle seeds are separate from training, checkpoint selection and the earlier comparisons.
 

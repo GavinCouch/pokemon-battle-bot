@@ -13,7 +13,7 @@ The product is a companion for **[play.pokemonshowdown.com](https://play.pokemon
 
 On [two new development panels](docs/ou-teacher-play.md), deeper training search did not consistently raise the win rate. The combined model cleared the predeclared development rule for another independent test. Preserve the first training seed and the full matched comparison. Any future model needs fresh direct and outside tests. Retain the guard against duplicated matchups, keep the guided control fixed, and report turn-limit draws and timing exceptions.
 
-The [clocked follow-up](docs/ou-teacher-direct.md) cleared both direct blocks. The result permits a separate regression study. Assess longer clocks, the independent opponents and every unresolved failure before any change to the default.
+The [clocked follow-up](docs/ou-teacher-direct.md) cleared both direct blocks. The [250 ms follow-up](docs/ou-combined-field.md) scored 54.69% on extended teams and 50.39% on mixed teams. The mixed result is inconclusive. A rival adapter failed during the Alakazam comparison. Guided search remains the default.
 
 Keep training, opponent forecasting and move selection separate. Use high-rated examples with reliable provenance for visible decision prediction. Include unusual lines and adversarial opponents in independent tests. Evaluate spending or conserving Tera and the last reliable check against each side’s win condition. Preserve failed learning targets, compare equal search budgets across unfamiliar teams and separate lineup effects. A lower prediction loss alone does not justify a player update.
 

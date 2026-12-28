@@ -59,7 +59,7 @@ In [Gen 9 OU](benchmarks/stage-6/#search-after-ou-preview), search won **1,773 o
 
 **[Does it win more often?](docs/ou-teacher-play.md)** At similar training search cost, 4,092 ordinary games produced a 56.49% score against guided search on extended teams. The model trained on 2,044 deeply searched games scored 50.98%. On mixed teams, both scored 51.76%. Each figure covers 512 matchups played in both seats. These development results leave the default unchanged.
 
-**[Equal-clock check](docs/ou-teacher-direct.md)** · The 8,188-game model **cleared both direct blocks** with scores of 53.700% and 53.400% against the guided player at 50 ms. The result permits a separate regression study. Assess longer clocks, the independent opponents and every unresolved failure before any change to the default.
+**[Equal-clock check](docs/ou-teacher-direct.md)** · The 8,188-game model **cleared both direct blocks** with scores of 53.700% and 53.400% against the guided player at 50 ms. The [250 ms follow-up](docs/ou-combined-field.md) scored 54.69% on extended teams and 50.39% on mixed teams. The mixed result is inconclusive. A rival adapter failed during the Alakazam comparison. Guided search remains the default.
 
 The [OU reasoning experiment](benchmarks/research/reasoning/) tests mixed strategies, opponent forecasts, win conditions and replay alternatives. The control led in several local screens. The prototype remains off by default. No training volume, lineup changes or diagnostic games count as evidence of better decisions.
 
