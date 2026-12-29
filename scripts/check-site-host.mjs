@@ -36,7 +36,12 @@ function noServer() {
   const check = spawnSync('/usr/sbin/lsof', ['-nP', '-a', '-p', pids[0], '-iTCP', '-sTCP:LISTEN'], { encoding: 'utf8' });
   assert.equal(check.status, 1, check.stdout + check.stderr);
   assert.equal(check.stdout, '');
-  assert.equal(check.stderr, '');
+  // macOS may deny stat on another user's translocated app mount.
+  // Ignore only that mount warning. A listener, a failed command or any
+  // other diagnostic must still fail this check.
+  const warning = /^lsof: WARNING: can't stat\(\) nullfs file system [^\n]*\/AppTranslocation\/[-a-fA-F0-9]+\n +Output information may be incomplete\.\n +assuming "dev=[a-fA-F0-9]+" from mount table\n/gm;
+  assert.equal(check.stderr.replace(warning, ''), '');
+  assert.deepEqual(daemon(), pids, 'The monitored engine exited during inspection');
 }
 try {
   for (const format of ['gen9ou', 'gen9randombattle', 'gen9randomdoublesbattle']) {
