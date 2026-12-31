@@ -63,7 +63,7 @@ pub(super) fn count(history: &[String], foe: SideId, worlds: usize) -> usize {
                 pending = false;
             }
             "cant" => pending = false,
-            "-terastallize" => odds -= 6.5,
+            "-terastallize" | "-mega" => odds -= 6.5,
             _ => {}
         }
         odds = odds.clamp(-12., 4.);

@@ -32,12 +32,19 @@ fn choose(proof: &Evidence, rng: &mut BattleRng) -> PokemonSet {
     }
     let id = proof.species;
     current.cloned().unwrap_or_else(|| {
-        PokemonSet::new(id)
-            .with_ability(DEX.species(id).abilities.primary)
-            .with_investment(Investment::Evs {
-                evs: Stats([85; 6]),
-                ivs: Stats([31; 6]),
-            })
+        if proof.champions {
+            PokemonSet::new(id)
+                .with_level(50)
+                .with_ability(pikapro::data::champions::DEX.species(id).abilities.primary)
+                .with_investment(Investment::StatPoints(Stats([11; 6])))
+        } else {
+            PokemonSet::new(id)
+                .with_ability(DEX.species(id).abilities.primary)
+                .with_investment(Investment::Evs {
+                    evs: Stats([85; 6]),
+                    ivs: Stats([31; 6]),
+                })
+        }
     })
 }
 
@@ -67,8 +74,8 @@ pub(crate) fn likelihood(ctx: &ViewCtx<'_>, other: &MonRef<'_>, set: &PokemonSet
     let field = Field::from_view(ctx);
     let own = Unit::read(us, ctx.tables);
     let mut foe = Unit::read(other, ctx.tables);
-    if ctx.tables.format == "gen9ou" {
-        foe.use_spread(set);
+    if crate::protocol::is_constructed(ctx.tables.format) {
+        foe.use_spread(set, ctx.tables.dex);
     }
     if other.item() == ItemState::Unknown {
         foe.item = set.item;
@@ -109,20 +116,56 @@ fn observed(
     mon: &MonRef<'_>,
     rng: &mut BattleRng,
     clues: Option<crate::evidence::Draw<'_>>,
+    taken_items: Option<&std::collections::HashSet<pikapro::data::ItemId>>,
 ) -> PokemonSet {
     let proof = Evidence::from_mon(mon, ctx.tables.format);
     let mut set = if mon.own {
-        PokemonSet::new(proof.species).with_investment(Investment::Evs {
-            evs: Stats([85; 6]),
-            ivs: Stats([31; 6]),
-        })
+        if proof.champions {
+            PokemonSet::new(proof.species)
+                .with_level(50)
+                .with_investment(Investment::StatPoints(Stats([11; 6])))
+        } else {
+            PokemonSet::new(proof.species).with_investment(Investment::Evs {
+                evs: Stats([85; 6]),
+                ivs: Stats([31; 6]),
+            })
+        }
     } else if let Some(set) = clues.and_then(|c| c.sample(mon, rng)) {
-        set
+        let mut chosen = set;
+        if mon.item() == ItemState::Unknown
+            && let Some(taken) = taken_items
+            && chosen.item.is_some_and(|id| taken.contains(&id))
+        {
+            for _ in 0..8 {
+                let candidate = choose(&proof, rng);
+                if candidate.item.is_none_or(|id| !taken.contains(&id)) {
+                    chosen = candidate;
+                    break;
+                }
+            }
+        }
+        chosen
     } else {
         let mut sample = choose(&proof, rng);
+        if mon.item() == ItemState::Unknown
+            && let Some(taken) = taken_items
+            && sample.item.is_some_and(|id| taken.contains(&id))
+        {
+            for _ in 0..8 {
+                let candidate = choose(&proof, rng);
+                if candidate.item.is_none_or(|id| !taken.contains(&id)) {
+                    sample = candidate;
+                    break;
+                }
+            }
+        }
         if mon.is_active() && proof.bucket().is_some_and(|entry| entry.sets.len() > 1) {
             for _ in 0..6 {
-                if unit(rng) < likelihood(ctx, mon, &sample) {
+                let ok_item = mon.item() != ItemState::Unknown
+                    || taken_items.is_none_or(|taken| {
+                        sample.item.is_none_or(|id| !taken.contains(&id))
+                    });
+                if ok_item && unit(rng) < likelihood(ctx, mon, &sample) {
                     break;
                 }
                 sample = choose(&proof, rng);
@@ -139,12 +182,15 @@ fn observed(
         ItemState::Known(id) => Some(id),
         _ => None,
     };
-    set.tera_type = DEX
-        .species(set.species)
-        .required_tera_type
-        .map(|ty| ty.ty())
-        .or(mon.tera_type(ctx.tables))
-        .or(set.tera_type);
+    set.tera_type = if proof.champions {
+        None
+    } else {
+        DEX.species(set.species)
+            .required_tera_type
+            .map(|ty| ty.ty())
+            .or(mon.tera_type(ctx.tables))
+            .or(set.tera_type)
+    };
     let guesses = set.moves;
     set.moves.clear();
     for id in proof
@@ -454,6 +500,9 @@ fn restore_mon(
         }
     }
     if let Some(r) = mon.request {
+        if !r.can_mega_evo {
+            p.can_mega_evo = None;
+        }
         match r.moves {
             OwnMoves::Struggle => {
                 p.effect_disabled = 0x0f;
@@ -736,18 +785,53 @@ pub fn draw(
     activations: [Activation; 2],
     clues: Option<crate::evidence::Draw<'_>>,
 ) -> Result<Battle, TeamError> {
+    let mut format = Format::by_id(ctx.tables.format).unwrap_or_else(Format::gen9_random_battle);
     let mut own: Vec<_> = ctx.mons[0]
         .iter()
         .filter(|m| m.team_pos.is_some())
         .collect();
     own.sort_by_key(|p| p.team_pos);
     let foes = foe_order(ctx);
-    let ours = own.iter().map(|m| observed(ctx, m, rng, clues)).collect();
-    let mut theirs: Vec<_> = foes.iter().map(|m| observed(ctx, m, rng, clues)).collect();
+    let ours = own
+        .iter()
+        .map(|m| observed(ctx, m, rng, clues, None))
+        .collect();
+    let mut taken_items = std::collections::HashSet::new();
+    if format.clauses.item {
+        for m in &foes {
+            match m.item() {
+                ItemState::Known(id) if !m.active.is_some_and(|a| a.item_received) => {
+                    taken_items.insert(id);
+                }
+                ItemState::Gone { item: Some(id), .. } => {
+                    taken_items.insert(id);
+                }
+                _ => {}
+            }
+        }
+    }
+    let mut theirs: Vec<_> = foes
+        .iter()
+        .map(|m| {
+            let set = observed(
+                ctx,
+                m,
+                rng,
+                clues,
+                format.clauses.item.then_some(&taken_items),
+            );
+            if format.clauses.item
+                && let Some(id) = set.item
+            {
+                taken_items.insert(id);
+            }
+            set
+        })
+        .collect();
     let expected = ctx.sides[1].team_size.clamp(1, 6);
-    // OU exposes every species during preview. An incomplete observation
-    // must never be filled with partners from Random Battle.
-    if ctx.tables.format == "gen9ou" && theirs.len() != expected as usize {
+    // Constructed formats expose every species during preview. An incomplete
+    // observation must never be filled with partners from Random Battle.
+    if crate::protocol::is_constructed(ctx.tables.format) && theirs.len() != expected as usize {
         return Err(TeamError::Size {
             len: theirs.len(),
             min: expected,
@@ -769,11 +853,10 @@ pub fn draw(
         theirs.push(choose(&proof, rng));
     }
     let seed = Seed::fast(rng.next_u32() as u64);
-    let format = if ctx.tables.format == "gen9ou" {
-        Format::gen9_ou()
-    } else {
-        Format::gen9_random_battle()
-    };
+    // Mid-battle swaps (Trick/Switcheroo) or rare single-set priors can legitimately
+    // produce duplicate items on a reconstructed snapshot; keep Item Clause for
+    // opponent set sampling above without discarding valid worlds here.
+    format.clauses.item = false;
     Battle::from_sample(
         format,
         [Team::new(ours), Team::new(theirs)],
@@ -832,6 +915,12 @@ pub fn draw(
                 s.total_fainted = known.fainted;
                 if known.tera_used {
                     s.gimmicks_used.insert(Gimmick::Terastallize);
+                }
+                if known.mega_used {
+                    s.gimmicks_used.insert(Gimmick::MegaEvolve);
+                    for mon in s.team.iter_mut() {
+                        mon.can_mega_evo = None;
+                    }
                 }
                 for cond in SideCondition::ALL {
                     let data = known.condition(cond);

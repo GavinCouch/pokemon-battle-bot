@@ -11,7 +11,8 @@ const { match, play, stream } = require('../dist/src/battle.js');
 const { competitor, pipePlayer } = require('../dist/src/competitor.js');
 const { FORMAT, REVISION } = require('../dist/src/data.js');
 const target = process.env.CARGO_TARGET_DIR || 'engine/target';
-const engine = name => join(target, 'release', name);
+const ext = process.platform === 'win32' ? '.exe' : '';
+const engine = name => join(target, 'release', name + ext);
 // Private requests keep the original species label across temporary form
 // changes. Use the latest public form in this stay on the field.
 function displayedSpecies(mon, view, side) {
@@ -90,8 +91,8 @@ const dir = process.argv[2] === '--replays' ? process.argv[3] : undefined;
 const otherSeat = process.argv.includes('--other-seat');
 assert(!otherSeat || dir, '--other-seat requires --replays');
 const summary = dir ? JSON.parse(readFileSync(join(dir, 'summary.json'))) : undefined;
-const format = summary?.format ?? (process.argv.includes('--ou') ? 'gen9ou' : FORMAT);
-assert([FORMAT, 'gen9ou'].includes(format));
+const format = summary?.format ?? (process.argv.includes('--champions-ou') ? 'gen9championsou' : process.argv.includes('--ou') ? 'gen9ou' : FORMAT);
+assert([FORMAT, 'gen9ou', 'gen9championsou'].includes(format));
 if (summary) {
   assert.equal(summary.revision, REVISION);
   assert.equal(summary.pairs * 2, summary.games);
@@ -99,7 +100,7 @@ if (summary) {
 const count = summary?.games ?? Number(process.argv[2] ?? 12);
 assert(Number.isSafeInteger(count) && count > 0);
 const players = { p1: 'damage', p2: 'random' };
-if (format === 'gen9ou') {
+if (format === 'gen9ou' || format === 'gen9championsou') {
   // The native battle worker has a 14-option mask. A preview must go
   // through the lead policy even for a custom --a-command.
   const command = [engine('search'), '--nodes', '144'];

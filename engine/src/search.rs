@@ -16,7 +16,7 @@ use crate::{
     protocol::{self, Position},
     sample,
 };
-use pikapro::{Battle, BattleRng, Choice, Request, Seed, SideId};
+use pikapro::{Battle, BattleRng, Choice, Gimmick, Request, Seed, SideId};
 use pikapro_rl::encode::ViewCtx;
 use rayon::prelude::*;
 use serde_json::{Value, json};
@@ -343,7 +343,11 @@ fn edge(parent: usize, pair: [usize; 2], mask: [Legal; 2], b: &Battle) -> Edge {
             pikapro::Status::Toxic { .. } => 5,
             pikapro::Status::Freeze { .. } => 6,
         };
-        let mut x = hp + (p.id as u64) * 8 + status * 64 + u64::from(p.terastallized) * 512;
+        let mut x = hp
+            + (p.id as u64) * 8
+            + status * 64
+            + u64::from(p.terastallized) * 512
+            + (p.species.index() as u64) * 1024;
         let q = p.boosts;
         for v in [q.atk, q.def, q.spa, q.spd, q.spe, q.accuracy, q.evasion] {
             x = x * 13 + (v + 6) as u64;
@@ -362,9 +366,13 @@ fn edge(parent: usize, pair: [usize; 2], mask: [Legal; 2], b: &Battle) -> Edge {
 fn play(b: &mut Battle, pair: [usize; 2]) -> bool {
     // A queued switch may be resolved by the first submission. Snapshot
     // waiting seats before either submission starts a new decision.
+    let gimmick = protocol::format_gimmick(b.format().id);
     let waiting = SideId::BOTH.map(|s| b.request(s) == Request::Wait);
     for (s, act) in SideId::BOTH.into_iter().zip(pair) {
-        if !waiting[s.index()] && b.submit(s, Choice::single(protocol::slot(act))).is_err() {
+        if !waiting[s.index()]
+            && b.submit(s, Choice::single(protocol::slot_for(act, gimmick)))
+                .is_err()
+        {
             return false;
         }
     }
@@ -388,7 +396,8 @@ struct Summary {
 // Detailed inspection stays opt-in. Every field here is from the sampled
 // world or statistics gathered during the search, never the referee.
 fn inspect(b: &Battle, root: &Node) -> Value {
-    use pikapro::data::gen9::DEX;
+    let dex = b.format().dex;
+    let gimmick = protocol::format_gimmick(b.format().id);
     let sides = [0_usize, 1].map(|k| {
         let team = &b.state().sides[k].team;
         let p = &team[0];
@@ -399,17 +408,17 @@ fn inspect(b: &Battle, root: &Node) -> Value {
                     0..=7 => p
                         .moves
                         .get(i / 2)
-                        .map(|m| DEX.move_(m.id).name)
+                        .map(|m| dex.move_(m.id).name)
                         .unwrap_or("locked move"),
-                    8..=13 => DEX.species(team[i - 8].species).name,
+                    8..=13 => dex.species(team[i - 8].species).name,
                     _ => "wait",
                 };
-                json!({"choice":protocol::command(i), "name":name, "visits":s.n,
+                json!({"choice":protocol::command_for(i, gimmick), "name":name, "visits":s.n,
                 "prior":s.prior, "mean":(s.n>0).then(|| 0.5 + 0.5*s.total/s.n as f32)})
             })
             .collect::<Vec<_>>();
-        json!({"active":DEX.species(p.species).name,"hp":[p.hp,p.max_hp()],
-               "item":p.item.map(|id|DEX.item(id).name),"ability":DEX.ability(p.ability).name,
+        json!({"active":dex.species(p.species).name,"hp":[p.hp,p.max_hp()],
+               "item":p.item.map(|id|dex.item(id).name),"ability":dex.ability(p.ability).name,
                "tera":format!("{:?}",p.tera_type),"used":p.terastallized,
                "boosts":[p.boosts.atk,p.boosts.def,p.boosts.spa,p.boosts.spd,p.boosts.spe],
                "actions":actions})
@@ -615,7 +624,8 @@ fn reply_visits<'a>(roots: impl Iterator<Item = &'a Node>) -> [u64; 3] {
 // Only the simulator's move request can identify a forced action. Looking
 // up slot zero directly can call a Recharge or Struggle the wrong move.
 fn reply_names(b: &Battle, mask: Legal) -> [Option<&'static str>; 4] {
-    use pikapro::{data::gen9::DEX, request::MoveChoices};
+    use pikapro::request::MoveChoices;
+    let dex = b.format().dex;
     if mask & 0xff == 0 {
         return [None; 4];
     }
@@ -624,9 +634,9 @@ fn reply_names(b: &Battle, mask: Legal) -> [Option<&'static str>; 4] {
     };
     match request.moves {
         MoveChoices::Recharge => [Some("Recharge"); 4],
-        MoveChoices::Locked(id) => [Some(DEX.move_(id).name); 4],
+        MoveChoices::Locked(id) => [Some(dex.move_(id).name); 4],
         MoveChoices::Moves(moves) if b.state().sides[1].team[0].has_usable_move() => {
-            std::array::from_fn(|i| moves.get(i).map(|m| DEX.move_(m.id).name))
+            std::array::from_fn(|i| moves.get(i).map(|m| dex.move_(m.id).name))
         }
         _ => [Some("Struggle"); 4],
     }
@@ -656,7 +666,7 @@ fn explored_moves(samples: &[Summary]) -> Vec<Value> {
         .collect()
 }
 
-fn pick(samples: &[Summary], legal: Legal, inspect: bool) -> Option<Value> {
+fn pick(samples: &[Summary], legal: Legal, inspect: bool, gimmick: Gimmick) -> Option<Value> {
     let mut results = vec![];
     let mut high = f32::NEG_INFINITY;
     let mut choice = 0;
@@ -699,7 +709,7 @@ fn pick(samples: &[Summary], legal: Legal, inspect: bool) -> Option<Value> {
         }
         results.push((
             rank,
-            json!({"action":protocol::command(a),"mean":probability,"fraction":mass*scale,
+            json!({"action":protocol::command_for(a, gimmick),"mean":probability,"fraction":mass*scale,
             "visits":visits,"prior":prior*scale,"samples":count,
             "ownFaints":faints[0],"foeFaints":faints[1]}),
         ));
@@ -716,7 +726,7 @@ fn pick(samples: &[Summary], legal: Legal, inspect: bool) -> Option<Value> {
         .map(|w| w.root.visits as usize)
         .sum::<usize>();
     let terminals = samples.iter().map(|w| w.terminals).sum::<usize>();
-    let mut out = json!({"action":protocol::command(choice),"probability":prob,"nodes":edges,
+    let mut out = json!({"action":protocol::command_for(choice, gimmick),"probability":prob,"nodes":edges,
         "worlds":worlds,"simulations":sims,"depth":depth,"terminal":terminals,
         "reason":format!("Compared simultaneous replies across {worlds} sampled teams, reaching {depth} decisions ahead")});
     let [ordinary, tera, switches] = reply_visits(samples.iter().map(|s| &s.root));
@@ -739,15 +749,17 @@ fn pick(samples: &[Summary], legal: Legal, inspect: bool) -> Option<Value> {
 }
 
 pub fn search(pos: Position<'_>, opt: &Options, scorer: &dyn Scorer) -> Result<Value, String> {
+    let format = pos.channel.tables().format;
     if (opt.reasoning || opt.adaptive || opt.refine || opt.guided)
-        && pos.channel.tables().format != "gen9ou"
+        && !protocol::is_constructed(format)
     {
-        return Err("Experimental reasoning requires Gen 9 OU".into());
+        return Err("Experimental reasoning requires a constructed OU format".into());
     }
     if pos.legal.len() == 1 {
         return Ok(json!({"action":pos.legal[0],"reason":"Only legal choice","nodes":0}));
     }
-    let mask = protocol::mask(pos.legal)
+    let gimmick = protocol::format_gimmick(format);
+    let mask = protocol::mask_for(pos.legal, gimmick)
         .into_iter()
         .enumerate()
         .fold(0u16, |m, (i, x)| m | ((x as u16) << i));
@@ -970,7 +982,8 @@ pub fn consider(pos: &Information<'_, '_>, opt: &Options, scorer: &dyn Scorer) -
     };
     items.sort_by_key(|(i, _)| *i);
     let samples: Vec<_> = items.into_iter().map(|(_, s)| s).collect();
-    let mut result = pick(&samples, mask, opt.inspect || opt.reasoning)?;
+    let gimmick = protocol::format_gimmick(ctx.tables.format);
+    let mut result = pick(&samples, mask, opt.inspect || opt.reasoning, gimmick)?;
     if opt.reasoning {
         if !opt.inspect {
             result.as_object_mut()?.remove("samples");
@@ -982,6 +995,7 @@ pub fn consider(pos: &Information<'_, '_>, opt: &Options, scorer: &dyn Scorer) -
             pos.seed,
             &mut result,
             opt.inspect,
+            gimmick,
         );
         if let Some(plan) = &routes {
             result["plan"] = plan.describe();
@@ -1145,7 +1159,7 @@ mod tests {
                     .unwrap(),
                 );
             }
-            let decision = pick(&runs, 5, true).unwrap();
+            let decision = pick(&runs, 5, true, Gimmick::Terastallize).unwrap();
             assert_eq!(decision["action"], desired, "{decision}");
             assert!(decision["terminal"].as_u64().unwrap() > 6_000);
         }
@@ -1175,8 +1189,8 @@ mod tests {
                     .unwrap()
                 })
                 .collect();
-            let mut out = pick(&runs, 5, true).unwrap();
-            reasoning::decide(&runs, 5, None, 42, &mut out, true);
+            let mut out = pick(&runs, 5, true, Gimmick::Terastallize).unwrap();
+            reasoning::decide(&runs, 5, None, 42, &mut out, true, Gimmick::Terastallize);
             assert_eq!(out["action"], desired);
             let r = &out["reasoning"];
             assert_eq!(r["status"], "estimated");
@@ -1218,7 +1232,7 @@ mod tests {
                 .unwrap()
             })
             .collect();
-        let result = pick(&samples, 5, true).unwrap();
+        let result = pick(&samples, 5, true, Gimmick::Terastallize).unwrap();
         let rows = result["alternatives"].as_array().unwrap();
         let top = rows.iter().find(|x| x["action"] == "move 2").unwrap();
         let risk = rows.iter().find(|x| x["action"] == "move 1").unwrap();

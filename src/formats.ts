@@ -131,8 +131,16 @@ export function championsOuTeam(index: number): string {
     const generator = Teams.getGenerator('gen9championsrandombattle', ('gen5,' + digest) as PRNGSeed);
     for (const raw of generator.getTeam()) {
       if (team.length >= 6) break;
-      const set: PokemonSet = { ...raw, level: 50 };
-      const sp = dex.species.get(set.species);
+      const sp = dex.species.get(raw.species);
+      const baseSpecies = dex.species.get(sp.baseSpecies);
+      const cosmetic = Boolean(baseSpecies.cosmeticFormes?.includes(sp.name));
+      const set: PokemonSet = {
+        ...raw,
+        species: cosmetic ? baseSpecies.name : raw.species,
+        name: cosmetic && raw.name === raw.species ? baseSpecies.name : raw.name,
+        nature: raw.nature || 'Serious',
+        level: 50,
+      };
       const base = toID(sp.baseSpecies);
       const item = toID(set.item);
       const isMega = Boolean(dex.items.get(item).megaStone);

@@ -5,7 +5,7 @@ use battle_engine::{
     features::{Features, WIDTH},
     guidance::Guidance,
     model::Network,
-    priors::{REVISION, ou_priors, priors},
+    priors::{REVISION, champions_ou_priors, ou_priors, priors},
     protocol,
     search::{self, Information, Options},
     value::{self, Input},
@@ -56,6 +56,7 @@ impl Source {
 }
 
 struct Config {
+    format: Format,
     tables: Tables,
     generator: Source,
     policy: Network,
@@ -95,9 +96,14 @@ impl Agent<'_> {
         mid_turn: bool,
         save: bool,
     ) -> (SlotAction, Option<Vec<f32>>, bool) {
+        let gimmick = protocol::format_gimmick(self.cfg.tables.format);
         let mask = protocol::playable(mask);
         if mask.is_power_of_two() {
-            return (protocol::slot(mask.trailing_zeros() as usize), None, false);
+            return (
+                protocol::slot_for(mask.trailing_zeros() as usize, gimmick),
+                None,
+                false,
+            );
         }
         let valid: [bool; 14] = std::array::from_fn(|k| mask & (1 << k) != 0);
         let cfg = self.cfg;
@@ -125,7 +131,7 @@ impl Agent<'_> {
             };
             if let Some(result) = search::consider(&info, &cfg.options, &guide) {
                 let k = (0..14)
-                    .find(|&j| valid[j] && result["action"] == protocol::command(j))
+                    .find(|&j| valid[j] && result["action"] == protocol::command_for(j, gimmick))
                     .expect("unoffered demonstration");
                 let example = (save && cfg.demonstrations).then(|| {
                     let mut row = Vec::with_capacity(WIDTH + 16);
@@ -135,7 +141,7 @@ impl Agent<'_> {
                     row.extend_from_slice(&x);
                     row
                 });
-                return (protocol::slot(k), example, false);
+                return (protocol::slot_for(k, gimmick), example, false);
             }
         }
         let mut best = f32::NEG_INFINITY;
@@ -152,7 +158,7 @@ impl Agent<'_> {
             }
         }
         assert!(chosen < 14);
-        (protocol::slot(chosen), None, self.use_search)
+        (protocol::slot_for(chosen, gimmick), None, self.use_search)
     }
 }
 
@@ -161,11 +167,7 @@ fn play(cfg: &Config, index: usize) -> Trial {
         cfg.seed
             .wrapping_add(0x9e3779b97f4a7c15u64.wrapping_mul(index as u64)),
     ));
-    let format = if matches!(cfg.generator, Source::Ou(_)) {
-        Format::gen9_ou()
-    } else {
-        Format::gen9_random_battle()
-    };
+    let format = cfg.format.clone();
     let mut tracker = PublicTracker::for_format(&format);
     let teams = std::array::from_fn(|_| cfg.generator.team(&mut rng));
     let mut own = teams
@@ -312,19 +314,43 @@ impl Trial {
 
 fn main() -> Result<(), Box<dyn Error>> {
     let mut a: Vec<_> = env::args().skip(1).collect();
-    let ou_pool = if let Some(i) = a.iter().position(|a| a == "--ou-pool") {
+    let pool_path = if let Some(i) = a.iter().position(|a| a == "--pool" || a == "--ou-pool") {
         a.remove(i);
         if i >= a.len() {
-            return Err("Missing OU training pool".into());
+            return Err("Missing training pool".into());
         }
         Some(a.remove(i))
     } else {
         None
     };
-    let format_id = if ou_pool.is_some() {
-        "gen9ou"
+    let (format, format_id, generator) = if let Some(path) = pool_path {
+        let file = flate2::read::GzDecoder::new(File::open(path)?);
+        let data: Pool = serde_json::from_reader(file)?;
+        if !protocol::is_constructed(&data.format)
+            || data.revision != REVISION
+            || data.split != "train"
+        {
+            return Err("Expected a matching constructed training split".into());
+        }
+        let format = Format::by_id(&data.format).ok_or("Unsupported format in training pool")?;
+        if data.format == "gen9championsou" {
+            champions_ou_priors();
+        } else {
+            ou_priors();
+        }
+        let (pool, rejects) = pikapro_rl::teams::import_pool(&data.teams, &format);
+        if pool.is_empty() || !rejects.is_empty() {
+            return Err("Invalid training pool".into());
+        }
+        let teams = pool.into_iter().map(|sheet| sheet.team).collect();
+        let format_id = format.id;
+        (format, format_id, Source::Ou(teams))
     } else {
-        "gen9randombattle"
+        priors();
+        let format = Format::gen9_random_battle();
+        let g = TeamGenerator::new(&format, Mode::Sets)?;
+        let format_id = format.id;
+        (format, format_id, Source::Random(Box::new(g)))
     };
     let critic = if let Some(i) = a.iter().position(|a| a == "--value") {
         a.remove(i);
@@ -337,7 +363,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     };
     if a.len() != 8 && a.len() != 9 {
         return Err(
-            "Expected POLICY OUTPUT GAMES SEED THREADS STRIDE NODES WORLDS [DEMONSTRATIONS] [--value CHECKPOINT] [--ou-pool TRAINING_SET]".into(),
+            "Expected POLICY OUTPUT GAMES SEED THREADS STRIDE NODES WORLDS [DEMONSTRATIONS] [--value CHECKPOINT] [--pool TRAINING_SET]".into(),
         );
     }
     let count: usize = a[2].parse()?;
@@ -361,31 +387,13 @@ fn main() -> Result<(), Box<dyn Error>> {
         .num_threads(threads)
         .stack_size(4 * 1024 * 1024)
         .build_global()?;
-    let (format, generator) = if let Some(path) = ou_pool {
-        ou_priors();
-        let file = flate2::read::GzDecoder::new(File::open(path)?);
-        let data: Pool = serde_json::from_reader(file)?;
-        if data.format != format_id || data.revision != REVISION || data.split != "train" {
-            return Err("Expected a matching OU training split".into());
-        }
-        let format = Format::gen9_ou();
-        let (pool, rejects) = pikapro_rl::teams::import_pool(&data.teams, &format);
-        if pool.is_empty() || !rejects.is_empty() {
-            return Err("Invalid OU training pool".into());
-        }
-        let teams = pool.into_iter().map(|sheet| sheet.team).collect();
-        (format, Source::Ou(teams))
-    } else {
-        priors();
-        let format = Format::gen9_random_battle();
-        let g = TeamGenerator::new(&format, Mode::Sets)?;
-        (format, Source::Random(Box::new(g)))
-    };
+    let tables = Tables::for_format(&format);
     let cfg = Config {
+        format,
         policy: Network::load_for(Path::new(&a[0]), format_id)?,
         critic,
         generator,
-        tables: Tables::for_format(&format),
+        tables,
         options,
         stride,
         demonstrations: a.len() == 9,

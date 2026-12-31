@@ -66,8 +66,13 @@ export function guidedOUCommand(binary = nativeBinary('hybrid'), dir?: string) {
 export const ouCommand = guidedOUCommand;
 
 export function nativeCommand(name: NativePlayer, format: string = FORMAT, platform = process.platform) {
-  assert(format === FORMAT || format === 'gen9ou', 'Unsupported native format ' + format);
+  assert(format === FORMAT || format === 'gen9ou' || format === 'gen9championsou',
+    'Unsupported native format ' + format);
   const binary = nativeBinary(name, platform);
+  if (format === 'gen9championsou') {
+    assert(name === 'search', 'No verified trained weights for ' + format + ' yet');
+    return [binary];
+  }
   if (format === 'gen9ou' && name === 'hybrid') return ouCommand(binary);
   if (format === 'gen9ou' && name === 'policy') return [binary, checkpoint('ouPolicy'), '--ou'];
   if (name === 'policy') return [binary, checkpoint('standalone')];

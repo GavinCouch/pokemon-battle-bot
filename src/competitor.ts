@@ -114,7 +114,8 @@ export function competitor({ name, command, budgetMs }: Settings): Competitor {
     let format: string;
     return {
       start(game) {
-        assert(game.format === FORMAT || game.format === 'gen9ou', 'Unsupported search format ' + game.format);
+        assert(game.format === FORMAT || game.format === 'gen9ou' || game.format === 'gen9championsou',
+          'Unsupported search format ' + game.format);
         if (!engine || game.format !== format) {
           engine?.stop();
           format = game.format;

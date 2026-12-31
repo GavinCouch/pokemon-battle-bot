@@ -10,18 +10,20 @@ import { isDeepStrictEqual } from 'node:util';
 import assert from 'node:assert/strict';
 
 const require = createRequire(import.meta.url);
-const { ouTeam } = require('../dist/src/formats.js');
+const { constructedTeam, isConstructed } = require('../dist/src/formats.js');
 const { Teams } = require('#showdown');
 const { play, stream } = require('../dist/src/battle.js');
 const { FORMAT, REVISION } = require('../dist/src/data.js');
 const target = process.env.CARGO_TARGET_DIR || 'engine/target';
-const worker = spawn(join(target, 'release/parity'), [], { stdio: ['pipe', 'pipe', 'inherit'] });
+const ext = process.platform === 'win32' ? '.exe' : '';
+const worker = spawn(join(target, 'release', 'parity' + ext), [], { stdio: ['pipe', 'pipe', 'inherit'] });
 worker.on('error', e => { throw e; });
 const lines = createInterface({ input: worker.stdout })[Symbol.asyncIterator]();
 const dir = process.argv[2] === '--replays' ? process.argv[3] : undefined;
 const summary = dir ? JSON.parse(readFileSync(join(dir, 'summary.json'))) : undefined;
-const format = summary?.format ?? (process.argv.includes('--ou') ? 'gen9ou' : FORMAT);
-assert([FORMAT, 'gen9ou'].includes(format));
+const format = summary?.format ?? (process.argv.includes('--champions-ou') ? 'gen9championsou' :
+  process.argv.includes('--ou') ? 'gen9ou' : FORMAT);
+assert([FORMAT, 'gen9ou', 'gen9championsou'].includes(format));
 if (summary) {
   assert.equal(summary.revision, REVISION);
   assert.equal(summary.pairs * 2, summary.games);
@@ -41,7 +43,7 @@ for (let index = 0; index < count; index++) {
   assert.equal(log.format, format);
   const game = {
     format, seed: stream(seed, 'battle').slice(5).match(/.{4}/g).map(n => parseInt(n, 16)),
-    teams: format === 'gen9ou' ? log.fixture.map(ouTeam) :
+    teams: isConstructed(format) ? log.fixture.map(i => constructedTeam(format, i)) :
       ['p1', 'p2'].map(s => Teams.pack(Teams.generate(format, { seed: stream(seed, s + '-team') }))),
     inputs: log.inputs, unavailable: log.unavailable,
   };

@@ -96,7 +96,7 @@ impl Network {
     }
 
     pub fn load_for(path: &Path, format: &str) -> Result<Self> {
-        if !matches!(format, "gen9randombattle" | "gen9ou") {
+        if !matches!(format, "gen9randombattle" | "gen9ou" | "gen9championsou") {
             return Err("Unsupported model format".into());
         }
         let bytes = std::fs::read(path)?;

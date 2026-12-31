@@ -95,8 +95,8 @@ pub(crate) fn paradox_bonus(stats: &mut [f32; 6], stat: u8) {
 }
 
 impl Unit {
-    pub fn use_spread(&mut self, set: &pikapro::PokemonSet) {
-        let base = DEX.species(self.id).base_stats;
+    pub fn use_spread(&mut self, set: &pikapro::PokemonSet, dex: &pikapro::data::Dex) {
+        let base = dex.species(self.id).base_stats;
         let (evs, ivs) = set.investment.effective();
         self.stats = pikapro::data::Stat::ALL.map(|st| {
             pikapro::stats::calc_stat(st, base[st], ivs[st], evs[st], self.level, set.nature) as f32
@@ -105,7 +105,7 @@ impl Unit {
 
     pub fn read(mon: &MonRef<'_>, tables: &Tables) -> Self {
         let id = mon.species().unwrap_or_default();
-        let species = DEX.species(id);
+        let species = tables.dex.species(id);
         let evidence = Evidence::from_mon(mon, tables.format);
         let set = if !mon.own && mon.present() {
             evidence.mode()
@@ -150,6 +150,7 @@ impl Unit {
                 }
             }
         }
+        let champions = tables.mechanics == pikapro::Mechanics::Champions;
         let types = mon.types(tables).map_or(species.types, |t| t.set);
         let mut result = Self {
             side: usize::from(!mon.own),
@@ -158,10 +159,17 @@ impl Unit {
             hp: mon.hp_frac(),
             original: species.types,
             types,
-            tera: mon
-                .tera_type(tables)
-                .or_else(|| set.and_then(|s| s.tera_type)),
-            used: mon.terastallized(),
+            tera: if champions {
+                None
+            } else {
+                mon.tera_type(tables)
+                    .or_else(|| set.and_then(|s| s.tera_type))
+            },
+            used: mon.terastallized()
+                || (champions
+                    && mon
+                        .public
+                        .is_some_and(|p| p.flags.has(pikapro_view::MonFlags::MEGA))),
             stats,
             boosts: mon.boosts(),
             ability,
@@ -175,7 +183,7 @@ impl Unit {
         if evidence.ou
             && let Some(s) = set
         {
-            result.use_spread(s);
+            result.use_spread(s, tables.dex);
         }
         result
     }
@@ -186,6 +194,37 @@ impl Unit {
             if t != Type::Stellar {
                 self.types = TypeSet::mono(t);
             }
+        }
+        self
+    }
+
+    pub fn gimmick(mut self, dex: &pikapro::data::Dex, champions: bool) -> Self {
+        if !champions {
+            return self.tera();
+        }
+        let Some(item) = self.item else {
+            return self;
+        };
+        let old = dex.species(self.id);
+        let stone = dex.item(item);
+        let mega_id = stone
+            .mega
+            .iter()
+            .find(|&&(base, _)| base == self.id)
+            .or_else(|| stone.mega.iter().find(|&&(base, _)| base == old.base_species))
+            .map(|&(_, mega)| mega);
+        let Some(mega_id) = mega_id else {
+            return self;
+        };
+        let form = dex.species(mega_id);
+        self.used = true;
+        self.id = mega_id;
+        self.types = form.types;
+        self.ability = form.abilities.primary;
+        let scale = 2. * self.level as f32 * 0.01;
+        for k in 1..6 {
+            let delta = (form.base_stats.0[k] as f32 - old.base_stats.0[k] as f32) * scale;
+            self.stats[k] = (self.stats[k] + delta.round()).max(1.);
         }
         self
     }

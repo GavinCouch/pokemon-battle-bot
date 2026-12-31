@@ -153,7 +153,12 @@ pub(crate) fn encode_with(board: &mut Analysis<'_>, full: bool) -> Input {
         let c = s.conditions;
         row[0] = board.material[k] / 6.;
         row[1] = s.pokemon_left() as f32 / 6.;
-        row[2] = flag(!s.gimmicks_used.contains(Gimmick::Terastallize));
+        let gimmick = if b.format().gimmicks.contains(Gimmick::MegaEvolve) {
+            Gimmick::MegaEvolve
+        } else {
+            Gimmick::Terastallize
+        };
+        row[2] = flag(!s.gimmicks_used.contains(gimmick));
         row[3] = flag(matches!(b.request(side), Request::ForceSwitch { .. }));
         row[4] = flag(b.request(side) == Request::Wait);
         row[5] = (b.state().turn as f32 / 50.).min(1.);
@@ -263,7 +268,7 @@ impl Value {
     }
 
     pub fn load_for(path: &Path, format: &str) -> Result<Self, Box<dyn Error>> {
-        if !matches!(format, "gen9randombattle" | "gen9ou") {
+        if !matches!(format, "gen9randombattle" | "gen9ou" | "gen9championsou") {
             return Err("Unsupported model format".into());
         }
         let data = std::fs::read(path)?;
