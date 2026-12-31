@@ -35,7 +35,7 @@ def verify(binary, checkpoint, log=None):
     x = np.concatenate([x, np.zeros((1, 2 * width), dtype=np.float32)])
     expected = value(torch.from_numpy(x).view(-1, 2, width)).tanh()
     inputs = "".join(json.dumps(row.tolist(), allow_nan=False) + "\n" for row in x)
-    result = subprocess.check_output([binary, checkpoint] + (["--ou"] if fmt == "gen9ou" else []), text=True, input=inputs)
+    result = subprocess.check_output([binary, checkpoint, "--format", fmt], text=True, input=inputs)
     actual = torch.tensor([float(n) for n in result.splitlines()])
     torch.testing.assert_close(actual, expected, rtol=2e-5, atol=5e-6)
     print("Compared", len(x), "pairs of boards. Maximum absolute error", (expected - actual).abs().max().item())

@@ -44,10 +44,37 @@ The Rust engine (`engine/` + `pikapro`) now supports `[Gen 9 Champions] OU` (`ge
     - **25–5–0 (83.33%, 95% CI `[70.00%, 93.33%]`)**, 10 ahead / 5 even / 0 behind pairs, 30/30 verified replays, 4,394,856 nodes, 98.91 ms median, **0 fallbacks**.
   - **Full TypeScript suite:** 346/346 tests passed (including 12/12 Windows companion tests).
 
-## Next Phases (Battle Training & Promotion)
+## Phase 3: Champions OU Battle Training & Verification (Complete)
 
-- **Phase 3 — Battle Training (`learning/`, RTX 4060 CUDA GPU):**
-  1. Install Python 3.12 + CUDA PyTorch + `numpy`/`safetensors`/`maturin` and build the PyO3 rollouts extension (`cd learning && maturin develop --release --locked`).
-  2. Build disjoint Champions OU `train` (16,384 teams) and `dev` (2,048 teams) pools, parameterize `learning/src/lib.rs` (`Rollouts::new` accepting `format`) and `learning/train.py` for any constructed format (`--format gen9championsou`), warm-start `shared-v2` PPO self-play (75% live / 25% frozen checkpoints), and train/evaluate a dedicated Champions OU `value-v1` critic (plus test `--transfer` against the Random Battle value network, matching `docs/ou-learning.md` and `docs/ou-guided.md`).
-- **Phase 4 — Verification & Promotion:**
-  - Verify Rust↔PyTorch inference parity (`check_inference.py`, `check_value.py` `< 1e-6`), `check-native.mjs --champions-ou`, and two independent 1,000-pair seat-swapped local Showdown benchmarks (`hybrid` vs `search` and `tactical`), then pin verified SHA-256 digests in `src/models.ts` and route `gen9championsou` in `src/companion/engine.ts`.
+The `learning/` pipeline is now format-parameterized (`--pool`, `--dev`, `--format`) so the exact Gen 9 OU competitive learning method (`docs/ou-learning.md`, `docs/ou-guided.md`) runs on `gen9championsou` and can be reused for other constructed tiers (`gen9uu`, `gen9ru`, future OUs) without altering Gen 9 OU or Random Battle.
+
+- **Generalized Training Pipeline (`learning/src/lib.rs`, `learning/train.py`, `learning/compare.py`, `learning/train_value.py`, `learning/check_inference.py`, `learning/check_value.py`, `scripts/ou-train-pool.mjs`, `scripts/check-ou-learning.mjs`):**
+  - `Rollouts::new(..., ou_teams, format)` accepts any constructed format ID and preloads the format's priors.
+  - `aux_loss()` detects formats without Terastallization (`tera.sum() == 0`) and continues training the 8 opponent item/ability indicator heads cleanly on every valid active turn while remaining mathematically identical on Gen 9 OU / Random Battle.
+  - `scripts/ou-train-pool.mjs` accepts an optional format argument (`gen9championsou`) using independent, Showdown-validated Level 50 Champions OU seeds (`train`: `16,384` teams, `0` rejected, SHA-256 `9fcb70e7...`; `dev`: `2,048` teams, `0` rejected, SHA-256 `47e682ea...`).
+  - All `27/27` Python `learning/` unit tests pass (including a new `gen9championsou` multi-thread determinism & finite-observation test and Windows `np.memmap` temp-file cleanup fix).
+- **PPO Self-Play Training (`runs/ppo-champions-ou-a`, NVIDIA RTX 4060 CUDA):**
+  - Warm-started from `models/ou/policy.safetensors` (`shared-v2`, width `128`, prior `3.5`) with the exact Gen 9 OU hyperparameters (`batch 768`, `horizon 32`, `minibatch 6144`, `lr 0.00021` cosine decay, `freeze 250`, `old-fraction 0.25 --diverse`, `entropy 0.012`, `gae 0.94`, `aux 0.025`, `legal-kl 0.0007`).
+  - Ran `1,500` updates in `47.1` minutes (**1,183,201 games**, `64,512,000` samples, `~24k` samples/sec, only `16` turn cuts).
+  - Held-out `dev` vs `simple` (2,048 games): **84.13%** (step 500) → **85.79%** (step 1,000) → **85.30%** (step 1,500).
+  - Held-out `learning/compare.py` (2,048 seat-swapped pairs = 4,096 games each):
+    - `step-250` vs Gen 9 OU policy: **59.77%** `[58.42%, 61.08%]`
+    - `step-500` vs Gen 9 OU policy: **60.14%** `[58.86%, 61.45%]`
+    - `step-750` vs Gen 9 OU policy: **60.86%** `[59.57%, 62.18%]`
+    - `step-1000` vs Gen 9 OU policy: **63.48%** `[62.18%, 64.77%]`
+    - `step-1500` vs Gen 9 OU policy: **63.67%** `[62.38%, 64.94%]` (0 cuts)
+    - `step-1500` vs `step-1000`: **51.88%** `[50.66%, 53.10%]` (0 cuts) — selected `step-1500.safetensors`.
+- **Dedicated Champions OU Value Critic (`runs/champions-ou-v1.safetensors`):**
+  - Generated `200,000` self-play games (`selfplay.exe --pool runs/champions-ou-train.json.gz`, 117 s, `199,997` usable games, `1,576,970` positions, `0` fallbacks, `0` rejected orders, `3` cuts).
+  - Trained 12 epochs of symmetric `value-v1` (width `128`) on CUDA: held-out validation accuracy **75.60%**, Brier **0.15835** vs **0.18462** material baseline, log loss **0.47242** across `78,558` positions.
+- **Verification Gates & Showdown Benchmarks:**
+  - `check_inference.py` (`step-1500.safetensors` vs `policy.exe`): 289 real Showdown turns, max `probability` diff **`3.58e-7`**, max `logits` diff `6.10e-5`, 100% action agreement.
+  - `check_value.py` (`champions-ou-v1.safetensors` vs `value_check.exe`): 1,035 board pairs, max absolute error **`4.17e-7`**, exact side-swap antisymmetry.
+  - `check-ou-learning.mjs --format gen9championsou`: 155 Showdown requests, 1-vs-3-thread determinism verified, wrong-format rejection verified.
+  - **Guided Champions OU `hybrid` vs plain Rust `search`** (50 pairs / 100 verified Showdown games, 100 ms/turn, seed `8446300`): **61–39–0 (61.00%, 95% CI `[54.0%, 69.0%]`)**, 14 ahead / 33 even / 3 behind pairs, 98.81 ms median, **0 fallbacks**.
+  - **Dedicated `champions-ou-v1` vs transferred Random Battle `value.safetensors`** (50 pairs / 100 verified Showdown games, 100 ms/turn, seed `8446400`): **49–51–0 (49.00%, 95% CI `[41.0%, 57.0%]`)**, 8 ahead / 33 even / 9 behind pairs — matching Gen 9 OU's finding that the transferred Random Battle value critic matches a dedicated OU value critic inside guided search.
+
+## Next Phase (Phase 4: Promotion & Packaging)
+
+- Run the formal paired local Showdown promotion benchmarks (e.g., 250–1,000 pairs comparing Champions OU guided `hybrid` vs plain `search` and vs `tactical`), record under `benchmarks/stage-6/champions-ou/`.
+- Copy the verified `step-1500.safetensors` to `models/champions-ou/policy.safetensors`, pin its SHA-256 digest in `src/models.ts`, wire `gen9championsou` into `src/companion/engine.ts` and `scripts/package-mac.mjs` (so both Windows and macOS companions use the trained Champions OU guided hybrid bot automatically), and verify all tests.

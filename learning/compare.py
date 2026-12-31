@@ -14,13 +14,14 @@ from safetensors.torch import load_file
 import torch
 
 from network import Policy
-from train import REVISION, Rollouts, unpack, tensor, terminal_scores, ou_pool
+from train import REVISION, Rollouts, unpack, tensor, terminal_scores, pool_with_format
 
 
-def load(path, device, ou=False):
+def load(path, device, fmt="gen9randombattle"):
     with safe_open(path, framework="pt") as f:
         meta = f.metadata()
-    if (meta["revision"] != REVISION or meta["format"] not in ({"gen9randombattle", "gen9ou"} if ou else {"gen9randombattle"})
+    allowed = {"gen9randombattle", "gen9ou", fmt} if fmt != "gen9randombattle" else {"gen9randombattle"}
+    if (meta["revision"] != REVISION or meta["format"] not in allowed
             or meta["architecture"] != "shared-v2"):
         raise ValueError("Incompatible policy")
     model = Policy(int(meta["width"]), float(meta["prior"]))
@@ -29,8 +30,8 @@ def load(path, device, ou=False):
 
 
 @torch.inference_mode()
-def play(agents, seed, n, threads, device, teams=None):
-    env = Rollouts(n, threads, "self", seed, 200, teams)
+def play(agents, seed, n, threads, device, teams=None, fmt=None):
+    env = Rollouts(n, threads, "self", seed, 200, teams, fmt)
     obs, mask, *_ = unpack(env.reset(seed))
     remaining = np.ones(n, dtype=bool)
     scores = np.zeros(n)
@@ -60,7 +61,7 @@ def compare(first, second, args):
     cuts = 0
     for offset in range(0, args.pairs, args.batch):
         size = min(args.batch, args.pairs - offset)
-        params = (args.seed + offset, size, args.threads, args.device, args.teams)
+        params = (args.seed + offset, size, args.threads, args.device, args.teams, args.fmt)
         x, a = play([first, second], *params)
         y, b = play([second, first], *params)
         scores.append(np.column_stack([x, 1. - y]))
@@ -86,12 +87,14 @@ if __name__ == "__main__":
     parser.add_argument("--batch", type=int, default=1024)
     parser.add_argument("--device", default="cpu")
     parser.add_argument("--ou-dev")
+    parser.add_argument("--dev")
     args = parser.parse_args()
-    args.teams = ou_pool(args.ou_dev, "dev")
+    args.teams, fmt = pool_with_format(args.dev or args.ou_dev, "dev")
+    args.fmt = fmt or "gen9randombattle"
     torch.set_num_threads(2)
-    reference = load(args.reference, args.device, bool(args.teams))
+    reference = load(args.reference, args.device, args.fmt)
     for candidate in args.candidates:
         start = time.perf_counter()
-        result = compare(load(candidate, args.device, bool(args.teams)), reference, args)
+        result = compare(load(candidate, args.device, args.fmt), reference, args)
         print(json.dumps({"candidate": str(candidate), "reference": str(args.reference),
                           "seconds": time.perf_counter() - start, **result}), flush=True)

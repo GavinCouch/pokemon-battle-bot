@@ -80,7 +80,7 @@ class Data:
             header = stream.readline()
         meta = json.loads(header)
         self.meta = meta
-        checked = "quality_version" in meta or fmt == "gen9ou"
+        checked = "quality_version" in meta or fmt != "gen9randombattle"
         if checked:
             quality_header(meta)
         if (meta["revision"] != REVISION or meta["format"] != fmt
@@ -180,7 +180,7 @@ def main(args):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("data", nargs="+")
-    parser.add_argument("--format", choices=("gen9ou", "gen9randombattle"), default="gen9randombattle")
+    parser.add_argument("--format", choices=("gen9ou", "gen9championsou", "gen9randombattle"), default="gen9randombattle")
     parser.add_argument("--out", required=True)
     parser.add_argument("--device", default="cpu")
     parser.add_argument("--threads", type=int, default=2)

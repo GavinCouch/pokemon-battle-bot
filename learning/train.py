@@ -22,17 +22,25 @@ ROOT = Path(__file__).resolve().parents[1]
 REVISION = json.loads((ROOT / "package.json").read_text())["showdown"]["revision"]
 
 
-def ou_pool(path, split):
+CONSTRUCTED_FORMATS = ("gen9ou", "gen9championsou")
+
+
+def pool_with_format(path, split):
     if not path:
-        return None
+        return None, None
     raw = Path(path).read_bytes()
     data = json.loads(gzip.decompress(raw))
-    if (data["format"], data["revision"], data["split"]) != ("gen9ou", REVISION, split):
+    if data["format"] not in CONSTRUCTED_FORMATS or (data["revision"], data["split"]) != (REVISION, split):
         raise ValueError("Incompatible OU team pool or split")
     if not data["teams"] or not all(isinstance(team, str) and team for team in data["teams"]):
         raise ValueError("Empty or malformed OU teams")
-    print("OU", split, len(data["teams"]), data["seed"], hashlib.sha256(raw).hexdigest(), flush=True)
-    return data["teams"]
+    print("POOL", data["format"], split, len(data["teams"]), data["seed"], hashlib.sha256(raw).hexdigest(), flush=True)
+    return data["teams"], data["format"]
+
+
+def ou_pool(path, split):
+    teams, _ = pool_with_format(path, split)
+    return teams
 
 
 def tensor(x, device):
@@ -65,14 +73,14 @@ def terminal_scores(winners):
 
 
 @torch.no_grad()
-def evaluation(policy, device, bots, seed, threads, count, n, rival=None, teams=None):
+def evaluation(policy, device, bots, seed, threads, count, n, rival=None, teams=None, fmt=None):
     # Use the same number of *started* battles on all runs. Freeze each
     # result the first time its vector slot terminates to avoid length bias.
     total = np.zeros(3, dtype=np.int64)
     maxsteps = cuts = 0
     for start in range(0, count, n):
         k = min(n, count - start)
-        env = Rollouts(k, threads, bots, seed + start, 180, teams)
+        env = Rollouts(k, threads, bots, seed + start, 180, teams, fmt)
         obs, mask, *_ = unpack(env.reset(seed + start))
         playing = np.ones(k, dtype=bool)
         for step in range(512):
@@ -135,12 +143,19 @@ def aux_labels(observations):
     return y.reshape(-1, 2, 27)[:, ::-1].reshape(-1, 27).copy()
 
 
-def aux_loss(output, labels):
+def aux_loss(output, labels, valid_mask=None):
     tera, flags = labels[:, :19], labels[:, 19:]
-    weight = tera.sum(dim=1)
-    types = -(tera * F.log_softmax(output[:, :19], -1)).sum(1)
+    has_tera = tera.sum(dim=1)
+    if has_tera.sum().item() > 0:
+        weight = has_tera
+        types = -(tera * F.log_softmax(output[:, :19], -1)).sum(1)
+        items = F.binary_cross_entropy_with_logits(output[:, 19:], flags, reduction="none").mean(1)
+        return ((types + 2 * items) * weight).sum() / weight.sum().clamp_min(1)
+    # Formats without Terastallization (e.g. Champions OU) still train the 8
+    # item/ability indicator heads on every valid active opponent row.
+    weight = valid_mask if valid_mask is not None else (flags.sum(dim=1) > 0).float()
     items = F.binary_cross_entropy_with_logits(output[:, 19:], flags, reduction="none").mean(1)
-    return ((types + 2 * items) * weight).sum() / weight.sum().clamp_min(1)
+    return (2 * items * weight).sum() / weight.sum().clamp_min(1)
 
 
 def legal_divergence(logp, valid):
@@ -158,11 +173,13 @@ def run(args):
         raise ValueError('old-fraction must lie between zero and one')
     if not 0 <= args.legal_kl <= 1:
         raise ValueError('legal-kl must lie between zero and one')
-    teams = ou_pool(args.ou_pool, "train")
-    dev = ou_pool(args.ou_dev, "dev")
-    fmt = "gen9ou" if teams else "gen9randombattle"
+    teams, train_fmt = pool_with_format(args.pool or args.ou_pool, "train")
+    dev, dev_fmt = pool_with_format(args.dev or args.ou_dev, "dev")
+    if train_fmt and dev_fmt and train_fmt != dev_fmt:
+        raise ValueError("Training and development pools must use the same format")
+    fmt = train_fmt or "gen9randombattle"
     if (dev and not teams) or (args.evaluate and teams and not dev):
-        raise ValueError("OU evaluation needs separate training and development pools")
+        raise ValueError("Constructed evaluation needs separate training and development pools")
     if teams and dev and not set(teams).isdisjoint(dev):
         raise ValueError("An exact training team occurs in the development pool")
     device = args.device
@@ -173,7 +190,7 @@ def run(args):
     if args.init:
         with safe_open(args.init, framework="pt") as f:
             meta = f.metadata()
-        if (meta["revision"] != REVISION or meta["format"] not in {fmt, "gen9randombattle"} or
+        if (meta["revision"] != REVISION or meta["format"] not in {fmt, "gen9ou", "gen9randombattle"} or
                 meta["architecture"] != "shared-v2" or float(meta["prior"]) != args.prior):
             raise ValueError("Incompatible initialization")
         expand(policy, load_file(args.init))
@@ -192,7 +209,7 @@ def run(args):
     n = args.batch
     width = 2 * n
     horizon = args.horizon
-    env = Rollouts(n, args.threads, "self", args.seed, 180, teams)
+    env = Rollouts(n, args.threads, "self", args.seed, 180, teams, fmt)
     x, mask, *_ = unpack(env.reset(args.seed))
     actions = np.empty((horizon, width), dtype=np.int64)
     labels = np.empty((horizon, width), dtype=np.int64)
@@ -262,7 +279,10 @@ def run(args):
             opposing = labels.reshape(-1, 2)[:, ::-1].reshape(-1).copy()
             opposing_t = tensor(opposing, device)
             if extra is not None:
-                aux_t = tensor(aux_labels(xs.reshape(-1, WIDTH)), device)
+                flat_x = xs.reshape(-1, WIDTH)
+                aux_t = tensor(aux_labels(flat_x), device)
+                opp_valid = ((flat_x[:, 32] > 0) & (flat_x[:, 13] == 0)).reshape(-1, 2)[:, ::-1].reshape(-1).astype(np.float32).copy()
+                aux_valid_t = tensor(opp_valid, device)
         rollout_time += time.perf_counter() - t
         t = time.perf_counter()
         samples += len(train_idx)
@@ -291,7 +311,7 @@ def run(args):
                     loss = loss + args.legal_kl * legal_divergence(logp, valid)
                 aux = torch.zeros((), device=device)
                 if extra is not None:
-                    aux = aux_loss(extra(ctx), aux_t[idx])
+                    aux = aux_loss(extra(ctx), aux_t[idx], aux_valid_t[idx])
                     loss = loss + args.aux * aux
                 optimizer.zero_grad(set_to_none=True)
                 loss.backward()
@@ -330,7 +350,7 @@ def run(args):
                 save(policy, out / f"step-{update}.safetensors", games, samples, args.seed, fmt)
         if args.evaluate and (final or update % args.evaluate == 0):
             t = time.perf_counter()
-            result = evaluation(policy, device, "simple", 80_311_000, args.threads, 2048, 1024, teams=dev)
+            result = evaluation(policy, device, "simple", 80_311_000, args.threads, 2048, 1024, teams=dev, fmt=fmt)
             result["update"] = update
             print("dev", result, flush=True)
             with (out / "development.jsonl").open("a") as f:
@@ -344,6 +364,8 @@ if __name__ == "__main__":
     p.add_argument("--init")
     p.add_argument("--ou-pool")
     p.add_argument("--ou-dev")
+    p.add_argument("--pool")
+    p.add_argument("--dev")
     p.add_argument("--diverse", action="store_true")
     p.add_argument("--decay", action="store_true")
     p.add_argument("--device", default="mps" if torch.backends.mps.is_available() else
