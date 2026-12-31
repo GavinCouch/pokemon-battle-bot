@@ -9,8 +9,8 @@ import { gzipSync, gunzipSync } from 'node:zlib';
 import { match, replay, stream, type Replay, type Side } from './battle';
 import { competitor, type Competitor, type Decision, type Settings } from './competitor';
 import { checkData, FORMAT, REVISION } from './data';
-import { current, ouStats } from './freshness';
-import { rules, testFixture, type OUPool } from './formats';
+import { current, championsOuStats, ouStats } from './freshness';
+import { isConstructed, rules, testFixture, type OUPool } from './formats';
 import { benchmarkInputs } from './benchmark-inputs';
 import { pairedStats, timing } from './statistics';
 
@@ -132,7 +132,7 @@ async function runGame(config: Config, seed: number, swap: boolean,
     const log: Replay = read('.json.gz');
     assert.equal(log.seed, seed);
     assert.equal(log.format, config.format);
-    if (config.format === 'gen9ou') assert.deepEqual(log.fixture, testFixture(seed, config.pool));
+    if (isConstructed(config.format)) assert.deepEqual(log.fixture, testFixture(seed, config.pool));
     assert.deepEqual(log.players, players);
     replay(log);
     const trace: { side: Side; decision: Decision; ms: number }[] = read('.trace.json.gz');
@@ -197,7 +197,7 @@ function result(log: Replay, side: Record<Side, 'a' | 'b'>): GameResult {
   const events: Record<string, number> = {};
   for (const line of log.events) {
     const [, kind, who] = line.split('|');
-    if (!['-miss', '-crit', '-terastallize', 'faint', 'switch'].includes(kind)) continue;
+    if (!['-miss', '-crit', '-terastallize', '-mega', 'faint', 'switch'].includes(kind)) continue;
     const target = who?.slice(0, 2);
     if (target !== 'p1' && target !== 'p2') continue;
     const k = side[target] + '.' + kind.replace(/^-/, '');
@@ -306,7 +306,8 @@ export async function benchmark(args: string[]) {
   const report = {
     inputs,
     ...rules(config.format), revision: REVISION, checkedAt,
-    ...(config.format === 'gen9ou' ? { usage: ouStats, pool: config.pool } : {}), seed, pairs, workers: config.workers, budgetMs,
+    ...(config.format === 'gen9ou' ? { usage: ouStats, pool: config.pool } :
+      config.format === 'gen9championsou' ? { usage: championsOuStats } : {}), seed, pairs, workers: config.workers, budgetMs,
     ...(config.resume && { restoredGames: chunks.reduce((n, c) => n + c.restored, 0),
       resumeCheckedAt: latest, secondsIncludingInterruptions: (Date.now() - firstStart) / 1000 }),
     playerA: totals('a'), playerB: totals('b'), ...pairedStats(rows.map(r => r.games.map(g => g.score))),

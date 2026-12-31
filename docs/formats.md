@@ -27,6 +27,7 @@ Pick a format in [Local practice](mac.md) or pass its ID to `--format`. The runn
 | --- | --- |
 | `gen9randombattle` | Tactical, inference, [search](search.md), [policy or guided search](learning.md) |
 | `gen9ou` | Tactical previews, then Tactical, search, [OU policy or guided search](ou-learning.md) |
+| `gen9championsou` | Tactical previews (Champions OU lead priors + Level 50), then Tactical with Mega Evolution ([guide](champions-ou.md)) |
 | `gen9championsrandombattle` | Tactical with Champions rules |
 | `gen1randombattle` through `gen8randombattle` | Tactical using each generation's rules |
 | `gen9randomdoublesbattle` and `gen9championsrandomdoublesbattle` | Tactical with joint commands and targets |
@@ -55,7 +56,7 @@ After preview, search draws complete sets for the visible roster. Its [OU table]
 
 The app can give one seat the winning lineup from the [team tournament](../benchmarks/stage-6/#does-choosing-a-team-help-in-ou). Standard benchmarks never force that lineup. The lead model and team choices were evaluated separately.
 
-See [OU opponent sets and independent test teams](ou-coverage.md) for the extended coverage, current bans and the mixed-team stress test.
+See [OU opponent sets and independent test teams](ou-coverage.md) for the extended coverage, current bans and the mixed-team stress test. See [Champions OU support](champions-ou.md) for `gen9championsou` details and the search/training roadmap.
 
 ## Keeping rules and estimates current
 

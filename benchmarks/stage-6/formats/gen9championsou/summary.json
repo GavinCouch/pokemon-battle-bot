@@ -1,0 +1,64 @@
+{
+  "format": "gen9championsou",
+  "gen": 9,
+  "mod": "champions",
+  "gameType": "singles",
+  "name": "[Gen 9 Champions] OU",
+  "revision": "fffbaec21d70695badea6bdf6b6c2d2747c56954",
+  "checkedAt": null,
+  "usage": {
+    "format": "gen9championsou",
+    "month": "2026-11",
+    "cutoff": 1630
+  },
+  "seed": 8193000,
+  "pairs": 1000,
+  "workers": 8,
+  "budgetMs": 1000,
+  "playerA": {
+    "name": "tactical",
+    "decisions": 39955,
+    "medianMs": 1.217,
+    "p95Ms": 3.517,
+    "maxMs": 17.199,
+    "overBudget": 0,
+    "fallbacks": 0,
+    "nodes": 0
+  },
+  "playerB": {
+    "name": "damage",
+    "decisions": 43856,
+    "medianMs": 0.061,
+    "p95Ms": 0.133,
+    "maxMs": 6.964,
+    "overBudget": 0,
+    "fallbacks": 0,
+    "nodes": 0
+  },
+  "games": 2000,
+  "wins": 1651,
+  "ties": 0,
+  "losses": 349,
+  "score": 0.8255,
+  "margin": 0.651,
+  "score95": [
+    0.809,
+    0.8415
+  ],
+  "margin95": [
+    0.618,
+    0.683
+  ],
+  "replicates": 10000,
+  "degenerate": false,
+  "aheadPairs": 678,
+  "evenPairs": 295,
+  "behindPairs": 27,
+  "verifiedReplays": 2000,
+  "turns": 32034,
+  "unavailable": 0,
+  "cpu": "Intel(R) Core(TM) i7-14650HX",
+  "node": "v26.15.1",
+  "nodePeakKiB": 1813664,
+  "wallSeconds": 46.04
+}

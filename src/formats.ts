@@ -1,27 +1,32 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { Dex, Teams, TeamValidator } from '#showdown';
+import { Dex, Teams, TeamValidator, toID } from '#showdown';
 import { FORMAT } from './data';
 
 // Adding a Showdown mod also requires a request test and a replay benchmark.
 // The search model has a much smaller support set than the simulator.
 export const FORMATS: readonly string[] = [
-  FORMAT, 'gen9ou', 'gen9championsrandombattle', 'gen8randombattle', 'gen7randombattle',
+  FORMAT, 'gen9ou', 'gen9championsou', 'gen9championsrandombattle', 'gen8randombattle', 'gen7randombattle',
   'gen6randombattle', 'gen5randombattle', 'gen4randombattle', 'gen3randombattle',
   'gen2randombattle', 'gen1randombattle', 'gen9randomdoublesbattle', 'gen9championsrandomdoublesbattle',
 ];
+
+export function isConstructed(id: string): boolean {
+  return id === 'gen9ou' || id === 'gen9championsou';
+}
 
 export function rules(id: string) {
   assert(FORMATS.includes(id), 'Unsupported format ' + id);
   const f = Dex.formats.get(id);
   const dex = Dex.forFormat(f);
   const table = dex.formats.getRuleTable(f);
+  const constructed = isConstructed(id);
   assert(f.exists && String(f.id) === id && dex.gen === Number(id[3]) &&
     f.mod === (id.includes('champions') ? 'champions' : id.slice(0, 4)) &&
     f.gameType === (id.includes('doubles') ? 'doubles' : 'singles'), 'Unexpected format rules for ' + id);
   assert(table.maxTeamSize === 6 && table.maxMoveCount === 4 &&
-    table.has('teampreview') === (id === 'gen9ou') && !table.pickedTeamSize &&
-    f.team === (id === 'gen9ou' ? undefined : 'random'), 'Unexpected team rules for ' + id);
+    table.has('teampreview') === constructed && !table.pickedTeamSize &&
+    f.team === (constructed ? undefined : 'random'), 'Unexpected team rules for ' + id);
   return { format: id, gen: dex.gen, mod: f.mod, gameType: f.gameType, name: f.name };
 }
 
@@ -96,4 +101,58 @@ export function ouTeam(index: number): string {
     return packed;
   }
   throw Error('Unable to build a legal team for index ' + index);
+}
+
+const championsCache = new Map<number, string>();
+
+export function validateChampionsOU(team: PokemonSet[]): string {
+  assert(team.length === 6, 'Expected six Champions OU members');
+  const problems = TeamValidator.get('gen9championsou').validateTeam(team);
+  assert(!problems, problems?.join('\n') ?? 'Invalid Champions OU team');
+  return Teams.pack(team);
+}
+
+// Deterministic, usage-independent Champions OU rosters assembled from
+// Showdown's Champions set generator at Level 50, respecting Item Clause,
+// Species Clause, banlist and a single Mega Evolution per team.
+export function championsOuTeam(index: number): string {
+  assert(Number.isInteger(index) && index >= 0 && (index < TRAIN_TEAMS + TEST_TEAMS ||
+    (index >= extended && index < 2 * mixed - extended)), 'Invalid Champions OU pool index');
+  const existing = championsCache.get(index);
+  if (existing) return existing;
+  const dex = Dex.forFormat('gen9championsou');
+  const validator = TeamValidator.get('gen9championsou');
+  const team: PokemonSet[] = [];
+  const species = new Set<string>();
+  const items = new Set<string>();
+  let megas = 0;
+  for (let attempt = 0; attempt < 50 && team.length < 6; attempt++) {
+    const digest = createHash('sha256').update('champions-ou-v1/' + index + '/' + attempt).digest('hex').slice(0, 16);
+    const generator = Teams.getGenerator('gen9championsrandombattle', ('gen5,' + digest) as PRNGSeed);
+    for (const raw of generator.getTeam()) {
+      if (team.length >= 6) break;
+      const set: PokemonSet = { ...raw, level: 50 };
+      const sp = dex.species.get(set.species);
+      const base = toID(sp.baseSpecies);
+      const item = toID(set.item);
+      const isMega = Boolean(dex.items.get(item).megaStone);
+      if (species.has(base) || (item && items.has(item)) || (isMega && megas >= 1)) continue;
+      if (validator.validateSet(structuredClone(set), {})) continue;
+      team.push(set);
+      species.add(base);
+      if (item) items.add(item);
+      if (isMega) megas++;
+    }
+  }
+  assert(team.length === 6 && !validator.validateTeam(structuredClone(team)),
+    'Unable to build a legal Champions OU team for index ' + index);
+  const packed = validateChampionsOU(Teams.unpack(Teams.pack(team))!);
+  championsCache.set(index, packed);
+  return packed;
+}
+
+export function constructedTeam(format: string, index: number): string {
+  if (format === 'gen9ou') return ouTeam(index);
+  if (format === 'gen9championsou') return championsOuTeam(index);
+  throw Error('Unsupported constructed format ' + format);
 }

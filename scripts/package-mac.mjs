@@ -60,7 +60,7 @@ manifest.browser_specific_settings = {
   gecko: { id: firefoxId, strict_min_version: '140.0', data_collection_permissions: { required: ['none'] } },
 };
 writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n');
-for (const src of ['package.json', 'dist/src', 'client', 'models/ou.json', 'models/gen1.json', '.showdown/dist', '.showdown/LICENSE',
+for (const src of ['package.json', 'dist/src', 'client', 'models/ou.json', 'models/champions-ou.json', 'models/gen1.json', '.showdown/dist', '.showdown/LICENSE',
   '.showdown/package.json', '.showdown/pin.json', 'node_modules/ts-chacha20', 'node_modules/ws']) {
   cpSync(src, join(root, src), { recursive: true, filter: f => !/\.map$|\.d\.ts$|\.DS_Store$/.test(f) });
 }

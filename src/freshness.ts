@@ -11,6 +11,13 @@ const root = dirname(findPackageJSON('./', __filename)!);
 const installed: { format: string; month: string; cutoff: number } = require(join(root, 'models/ou.json'));
 const { format, month, cutoff } = installed;
 export const ouStats = { format, month, cutoff };
+const championsInstalled: { format: string; month: string; cutoff: number } =
+  require(join(root, 'models/champions-ou.json'));
+export const championsOuStats = {
+  format: championsInstalled.format,
+  month: championsInstalled.month,
+  cutoff: championsInstalled.cutoff,
+};
 type Read = (path: string) => Promise<string>;
 
 async function read(path: string) {
@@ -21,28 +28,38 @@ async function read(path: string) {
   return response.text();
 }
 
-export async function verifyOU(load: Read = read) {
-  assert.equal(format, 'gen9ou');
-  assert.match(month, /^20\d\d-(0[1-9]|1[0-2])$/);
-  assert.equal(cutoff, 1695);
+async function verifyStats(target: { format: string; month: string; cutoff: number }, load: Read) {
+  assert.match(target.month, /^20\d\d-(0[1-9]|1[0-2])$/);
   const listing = await load('');
   const months = [...listing.matchAll(/href=["'](20\d\d-(?:0[1-9]|1[0-2]))\/["']/g)]
     .map(m => m[1]).sort().reverse();
-  assert(months.includes(month), 'Cannot determine the date of the OU statistics');
-  const file = format + '-' + cutoff;
+  assert(months.includes(target.month), 'Cannot determine the date of the OU statistics');
+  const file = target.format + '-' + target.cutoff;
   function present(listing: string, suffix: string) {
     return listing.split(/[\s"'<>]+/).includes(file + suffix);
   }
   for (const candidate of months) {
     const [sets, leads] = await Promise.all([load(candidate + '/chaos/'), load(candidate + '/leads/')]);
     if (present(sets, '.json') && present(leads, '.txt')) {
-      assert.equal(candidate, month, 'New OU statistics available for ' + candidate +
+      assert.equal(candidate, target.month, 'New OU statistics available for ' + candidate +
         '. Review both tables and retest the lead selector.');
-      return ouStats;
+      return target;
     }
-    assert(candidate !== month, 'Pinned OU statistics are incomplete');
+    assert(candidate !== target.month, 'Pinned OU statistics are incomplete');
   }
   throw Error('Missing OU statistics');
+}
+
+export async function verifyOU(load: Read = read) {
+  assert.equal(format, 'gen9ou');
+  assert.equal(cutoff, 1695);
+  return verifyStats(ouStats, load);
+}
+
+export async function verifyChampionsOU(load: Read = read) {
+  assert.equal(championsOuStats.format, 'gen9championsou');
+  assert.equal(championsOuStats.cutoff, 1630);
+  return verifyStats(championsOuStats, load);
 }
 
 export function latestGeneration(formats: readonly { name: string; mod: string }[]) {
@@ -102,7 +119,8 @@ export async function current(selected?: string, upstream = checkUpstream, table
   assert.equal(generation, 9, 'Unreviewed simulator generation ' + generation);
   const upstreamRevision = await upstream();
   await compareInputs(upstreamRevision, load);
-  const usage = formats.some(f => f.format === 'gen9ou') ? await tables() : undefined;
+  const usage = selected === 'gen9championsou' ? await (tables === verifyOU ? verifyChampionsOU() : tables()) :
+    formats.some(f => f.format === 'gen9ou') ? await tables() : undefined;
   return { revision: REVISION, upstreamRevision, generation, formats, usage, checkedAt: new Date().toISOString() };
 }
 
