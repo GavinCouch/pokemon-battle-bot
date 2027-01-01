@@ -111,6 +111,121 @@ pub(crate) fn likelihood(ctx: &ViewCtx<'_>, other: &MonRef<'_>, set: &PokemonSet
     w
 }
 
+// Invert our own Pokémon's exact Showdown stats back into a consistent
+// (Nature, Investment) spread so Mega Evolution and mid-battle forme changes
+// (e.g. Aegislash, Palafin) recalculate from our real Nature and Stat Points/EVs
+// instead of wiping them out with a dummy neutral spread.
+fn infer_own_spread(
+    dex: &pikapro::data::Dex,
+    species: SpeciesId,
+    level: u8,
+    exact: [u16; 6],
+    champions: bool,
+) -> (pikapro::data::Nature, Investment) {
+    let base = dex.species(species).base_stats;
+    if champions {
+        let mut best: Option<(u32, u32, pikapro::data::Nature, [u8; 6])> = None;
+        for nature in pikapro::data::Nature::ALL {
+            let mut sp = [0u8; 6];
+            let mut err = 0u32;
+            let mut total = 0u32;
+            for (idx, stat) in pikapro::data::Stat::ALL.into_iter().enumerate() {
+                let target = exact[idx];
+                let mut best_s = (u32::MAX, 0u8);
+                for cand in 0u8..=32 {
+                    let v = pikapro::stats::calc_stat(
+                        stat,
+                        base[stat],
+                        31,
+                        pikapro::stats::stat_points_to_evs(cand),
+                        level,
+                        nature,
+                    );
+                    let d = target.abs_diff(v) as u32;
+                    if d < best_s.0 {
+                        best_s = (d, cand);
+                        if d == 0 {
+                            break;
+                        }
+                    }
+                }
+                err += best_s.0;
+                sp[idx] = best_s.1;
+                total += best_s.1 as u32;
+            }
+            if total > 66 {
+                let mut over = total - 66;
+                for v in &mut sp {
+                    let cut = (*v as u32).min(over);
+                    *v -= cut as u8;
+                    over -= cut;
+                }
+                err += total - 66;
+            }
+            let key = (err, total);
+            if best.is_none_or(|b| key < (b.0, b.1)) {
+                best = Some((err, total, nature, sp));
+            }
+        }
+        let (_, _, nature, sp) = best.unwrap();
+        (nature, Investment::StatPoints(Stats(sp)))
+    } else {
+        let mut best: Option<(u32, u32, pikapro::data::Nature, [u8; 6], [u8; 6])> = None;
+        for nature in pikapro::data::Nature::ALL {
+            let mut evs = [0u8; 6];
+            let mut ivs = [31u8; 6];
+            let mut err = 0u32;
+            let mut total = 0u32;
+            for (idx, stat) in pikapro::data::Stat::ALL.into_iter().enumerate() {
+                let target = exact[idx];
+                let mut best_s = (u32::MAX, 0u8, 31u8);
+                let iv_cands: &[u8] = if idx == 1 || idx == 5 { &[31, 0] } else { &[31] };
+                for &iv in iv_cands {
+                    for step in 0u8..=63 {
+                        let ev = step * 4;
+                        let v = pikapro::stats::calc_stat(stat, base[stat], iv, ev, level, nature);
+                        let d = target.abs_diff(v) as u32;
+                        if d < best_s.0 {
+                            best_s = (d, ev, iv);
+                            if d == 0 {
+                                break;
+                            }
+                        }
+                    }
+                    if best_s.0 == 0 {
+                        break;
+                    }
+                }
+                err += best_s.0;
+                evs[idx] = best_s.1;
+                ivs[idx] = best_s.2;
+                total += best_s.1 as u32;
+            }
+            if total > 510 {
+                let mut over = total - 510;
+                for v in &mut evs {
+                    let cut = (*v as u32).min(over);
+                    *v -= cut as u8;
+                    over -= cut;
+                }
+                err += total - 510;
+            }
+            let key = (err, total);
+            if best.is_none_or(|b| key < (b.0, b.1)) {
+                best = Some((err, total, nature, evs, ivs));
+            }
+        }
+        let (_, _, nature, evs, ivs) = best.unwrap();
+        (
+            nature,
+            Investment::Evs {
+                evs: Stats(evs),
+                ivs: Stats(ivs),
+            },
+        )
+    }
+}
+
 fn observed(
     ctx: &ViewCtx<'_>,
     mon: &MonRef<'_>,
@@ -120,7 +235,21 @@ fn observed(
 ) -> PokemonSet {
     let proof = Evidence::from_mon(mon, ctx.tables.format);
     let mut set = if mon.own {
-        if proof.champions {
+        let level = if proof.champions {
+            50
+        } else if proof.level > 0 {
+            proof.level
+        } else {
+            100
+        };
+        if let Some(exact) = mon.exact_stats() {
+            let (nature, investment) =
+                infer_own_spread(ctx.tables.dex, proof.species, level, exact, proof.champions);
+            PokemonSet::new(proof.species)
+                .with_level(level)
+                .with_nature(nature)
+                .with_investment(investment)
+        } else if proof.champions {
             PokemonSet::new(proof.species)
                 .with_level(50)
                 .with_investment(Investment::StatPoints(Stats([11; 6])))
@@ -988,4 +1117,41 @@ pub fn pivot(b: &mut Battle, ctx: &ViewCtx<'_>, rng: &mut BattleRng) {
         }
     }
     b.resume_pivot(reply);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use pikapro::data::{
+        Nature, Stat,
+        champions::{DEX as CDEX, species::{LATIOS, LATIOS_MEGA}},
+    };
+
+    #[test]
+    fn infer_own_spread_preserves_champions_nature_and_stat_points_across_mega() {
+        // Timid Latios L50 with 32 SpA / 32 Spe / 2 HP Stat Points.
+        let expected_sp = [2u8, 0, 0, 32, 0, 32];
+        let base = CDEX.species(LATIOS).base_stats;
+        let exact: [u16; 6] = std::array::from_fn(|k| {
+            let s = Stat::ALL[k];
+            pikapro::stats::calc_stat(
+                s,
+                base[s],
+                31,
+                pikapro::stats::stat_points_to_evs(expected_sp[k]),
+                50,
+                Nature::Timid,
+            )
+        });
+        let (nature, inv) = infer_own_spread(&CDEX, LATIOS, 50, exact, true);
+        assert_eq!(nature, Nature::Timid);
+        assert_eq!(inv, Investment::StatPoints(Stats(expected_sp)));
+        let (evs, ivs) = inv.effective();
+        let mega_base = CDEX.species(LATIOS_MEGA).base_stats;
+        // Mega Latios must keep its 178 Spe and jump to 212 SpA (not drop to 141 Spe!).
+        let mega_spa = pikapro::stats::calc_stat(Stat::SpA, mega_base[Stat::SpA], ivs[Stat::SpA], evs[Stat::SpA], 50, nature);
+        let mega_spe = pikapro::stats::calc_stat(Stat::Spe, mega_base[Stat::Spe], ivs[Stat::Spe], evs[Stat::Spe], 50, nature);
+        assert_eq!(mega_spa, 212);
+        assert_eq!(mega_spe, 178);
+    }
 }

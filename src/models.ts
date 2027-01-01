@@ -19,7 +19,7 @@ const trained = {
   championsOuPolicy: { architecture: 'shared-v2', bytes: 1130012,
     hash: 'b4dd9e58aff0742cdc6fcf92a8f1527e4804e24af136fa67c3dec21c8816a064' },
   championsOuValue: { architecture: 'value-v3', bytes: 297116,
-    hash: '4163d8234bdb0b337eff5eccfd1499ce6a39f56023cf6b518a0e92673bc67d3d' },
+    hash: 'e2af04deefe02979315502f58a1cdb65738d7f0e3c7afd55f6de1c3dbf8ea493' },
   policy: { architecture: 'shared-v2', bytes: 1130020,
     hash: '1f37d71f09b21617b1d70ba229c12894f9a1d2338bf811de104eab4ba6c21fdb' },
   value: { architecture: 'value-v1', bytes: 50332,

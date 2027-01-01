@@ -64,7 +64,7 @@ fn active(b: &Battle, f: &Field, u: &Unit, foe: &Unit, h: Hit, r: Hit, row: &mut
     row[33] = flag(u.hp == 1.);
     row[34] = flag(u.hp <= 0.);
     row[35] = flag(u.item.is_some());
-    row[36] = flag(u.used);
+    row[36] = flag(p.terastallized);
     row[37] = flag(u.turns <= 1);
     row[38] = flag(u.choice() && u.last.is_some());
     row[39] = status_loss(p);
@@ -153,12 +153,19 @@ pub(crate) fn encode_with(board: &mut Analysis<'_>, full: bool) -> Input {
         let c = s.conditions;
         row[0] = board.material[k] / 6.;
         row[1] = s.pokemon_left() as f32 / 6.;
-        let gimmick = if b.format().gimmicks.contains(Gimmick::MegaEvolve) {
-            Gimmick::MegaEvolve
+        row[2] = if b.format().gimmicks.contains(Gimmick::MegaEvolve) {
+            let dex = b.format().dex;
+            let mega_alive = s.team.iter().any(|p| {
+                p.hp > 0
+                    && p.item
+                        .is_some_and(|it| dex.item(it).mega.iter().any(|&(_, mega)| mega == p.species))
+            });
+            let mega_ready = !s.gimmicks_used.contains(Gimmick::MegaEvolve)
+                && s.team.iter().any(|p| p.hp > 0 && p.can_mega_evo.is_some());
+            flag(mega_alive || mega_ready)
         } else {
-            Gimmick::Terastallize
+            flag(!s.gimmicks_used.contains(Gimmick::Terastallize))
         };
-        row[2] = flag(!s.gimmicks_used.contains(gimmick));
         row[3] = flag(matches!(b.request(side), Request::ForceSwitch { .. }));
         row[4] = flag(b.request(side) == Request::Wait);
         row[5] = (b.state().turn as f32 / 50.).min(1.);
@@ -325,5 +332,81 @@ impl Value {
             pair.rotate_left(self.hidden);
         }
         score.tanh()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use pikapro::{
+        Format, PokemonSet, Seed, Team,
+        data::champions::{
+            abilities as ca, items as ci, moves as cm,
+            species::{LATIOS, LATIOS_MEGA, ROTOM_WASH},
+        },
+    };
+
+    #[test]
+    fn champions_mega_feature_stays_active_while_mega_lives() {
+        let mut format = Format::gen9_champions_ou();
+        format.team_size = (1, 6);
+        let latios = PokemonSet::new(LATIOS)
+            .with_level(50)
+            .with_ability(ca::LEVITATE)
+            .with_item(ci::LATIOSITE)
+            .with_investment(pikapro::Investment::StatPoints(pikapro::data::Stats([0; 6])))
+            .with_moves(&[cm::DRACO_METEOR, cm::LUSTER_PURGE]);
+        let rotom = PokemonSet::new(ROTOM_WASH)
+            .with_level(50)
+            .with_ability(ca::LEVITATE)
+            .with_investment(pikapro::Investment::StatPoints(pikapro::data::Stats([0; 6])))
+            .with_moves(&[cm::HYDRO_PUMP]);
+        let before = Battle::from_sample(
+            format.clone(),
+            [Team::new(vec![latios.clone()]), Team::new(vec![rotom.clone()])],
+            Seed::fast(1),
+            |state| {
+                state.turn = 1;
+                state.sides[0].active[0] = Some(0);
+                state.sides[1].active[0] = Some(0);
+                state.sides[0].team[0].can_mega_evo = Some(LATIOS_MEGA);
+                [Request::Move; 2]
+            },
+        )
+        .unwrap();
+        let after = Battle::from_sample(
+            format.clone(),
+            [Team::new(vec![latios.clone()]), Team::new(vec![rotom.clone()])],
+            Seed::fast(1),
+            |state| {
+                state.turn = 1;
+                state.sides[0].active[0] = Some(0);
+                state.sides[1].active[0] = Some(0);
+                state.sides[0].gimmicks_used.insert(Gimmick::MegaEvolve);
+                state.sides[0].team[0].species = LATIOS_MEGA;
+                state.sides[0].team[0].can_mega_evo = None;
+                [Request::Move; 2]
+            },
+        )
+        .unwrap();
+        let fainted = Battle::from_sample(
+            format,
+            [Team::new(vec![latios]), Team::new(vec![rotom])],
+            Seed::fast(1),
+            |state| {
+                state.turn = 1;
+                state.sides[0].active[0] = Some(0);
+                state.sides[1].active[0] = Some(0);
+                state.sides[0].gimmicks_used.insert(Gimmick::MegaEvolve);
+                state.sides[0].team[0].species = LATIOS_MEGA;
+                state.sides[0].team[0].hp = 0;
+                [Request::Move; 2]
+            },
+        )
+        .unwrap();
+        assert_eq!(encode(&before, true)[0][2], 1.0);
+        assert_eq!(encode(&after, true)[0][2], 1.0);
+        assert_eq!(encode(&after, true)[0][36], 0.0);
+        assert_eq!(encode(&fainted, true)[0][2], 0.0);
     }
 }
