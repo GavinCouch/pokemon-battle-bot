@@ -176,7 +176,7 @@
     });
     on(header, 'pointermove', e => { if (drag) move(e.clientX - drag[0], e.clientY - drag[1]); });
     on(header, 'lostpointercapture', () => { drag = undefined; });
-    let version = 0, closed = false, busy = false, paused = false, reading = false;
+    let version = 0, closed = false, busy = false, playing = false, paused = false, reading = false;
     let mode = '', state = '', rqid = 0, submitted = -1, advised = -1;
     const ready = () => !closed && !busy && state === 'ready' && rqid > submitted &&
       document.visibilityState === 'visible';
@@ -204,12 +204,13 @@
       options.replaceChildren();
       replies.replaceChildren();
     }
-    function halt(message, notify = true) {
+    function halt(message, notify = true, keepSuggest = false) {
       version++;
       busy = false;
+      playing = false;
       mode = '';
-      paused = true;
-      always.checked = false;
+      paused = !keepSuggest;
+      if (!keepSuggest) always.checked = false;
       clear(message);
       sync();
       if (notify) void ask('pause').catch(() => close());
@@ -259,7 +260,8 @@
         element(replies, 'p', 'Simulated replies');
         const bar = element(replies, 'div', '', 'bar');
         const names = element(replies, 'div', '', 'reply');
-        for (const [label, n] of [['Move', a], ['With Tera', b - a], ['Switch', 100 - b]]) {
+        const gimmickLabel = session.name?.includes('Champions') ? 'With Mega' : 'With Tera';
+        for (const [label, n] of [['Move', a], [gimmickLabel, b - a], ['Switch', 100 - b]]) {
           element(bar, 'i').style.width = n + '%';
           const span = element(names, 'span', label + ' ');
           element(span, 'b', n + '%');
@@ -325,17 +327,19 @@
       const id = rqid;
       paused = false;
       busy = true;
+      playing = intent !== 'suggest';
       if (intent !== 'auto') mode = '';
       if (intent === 'once') always.checked = false;
       sync();
-      clear('Comparing legal choices on this Mac…');
+      clear('Comparing legal choices…');
       try {
         const result = await ask(intent === 'suggest' ? 'suggest' : 'play',
           { rqid: id, strength: strength.value });
         if (closed || version !== current) return;
         busy = false;
+        playing = false;
         if (result.rqid !== id || result.state !== 'ready' || !result.label) {
-          halt('The decision changed. Review the new turn.');
+          halt('The decision changed. Review the new turn.', true, !playing && always.checked);
           return;
         }
         if (result.sent) {
@@ -362,7 +366,7 @@
         const seen = await ask('status');
         if (closed || version !== current) return;
         if (seen.inactive) {
-          if (!paused) halt('Paused after switching tabs.');
+          if (!paused && (mode || playing)) halt('Paused after switching tabs.');
           return;
         }
         const changed = seen.rqid !== rqid;
@@ -370,7 +374,9 @@
         rqid = seen.rqid;
         state = seen.state;
         turn.textContent = seen.turn > 0 ? 'Turn ' + seen.turn : 'Team preview';
-        if (state === 'manual' && !paused) return halt('Manual choice detected. Finish it or cancel it on Showdown.');
+        if (state === 'manual' && !paused && (mode || playing)) {
+          return halt('Manual choice detected. Finish it or cancel it on Showdown.');
+        }
         if (state === 'ready' && submitted === rqid && !paused) {
           return halt('Check the last order. This request will not be played twice.');
         }
@@ -393,17 +399,18 @@
     });
     on(strength, 'change', () => { advised = -1; clear('Search budget changed.'); });
     on(document, 'visibilitychange', () => {
-      if (document.hidden) halt('Paused after switching tabs.');
-      else void watch();
+      if (document.hidden && (mode || playing)) halt('Paused after switching tabs.');
+      else if (!document.hidden) void watch();
     });
     const takeOver = e => {
       if (!e.isTrusted || (e.composedPath().includes(host) && e.key !== 'Escape')) return;
-      if (busy || mode || always.checked || e.key === 'Escape') halt('Manual control. Autoplay paused.');
+      if (e.key === 'Escape') halt('Paused.');
+      else if (mode || playing) halt('Manual control. Autoplay paused.');
     };
     on(window, 'pointerdown', takeOver);
     on(window, 'keydown', takeOver);
     on(window, 'pagehide', () => close(true));
-    on(window, 'blur', e => { if (e.target === window && (busy || mode || always.checked)) halt('Window lost focus. Paused.'); });
+    on(window, 'blur', e => { if (e.target === window && (mode || playing)) halt('Window lost focus. Paused.'); });
     const poller = setInterval(watch, 550);
     active = { session, close, halt };
     sync();

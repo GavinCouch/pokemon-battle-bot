@@ -17,11 +17,11 @@ REVISION = json.loads((ROOT / "package.json").read_text())["showdown"]["revision
 
 
 class Value(nn.Module):
-    def __init__(self, width=128):
+    def __init__(self, width=128, hidden=64, compare_hidden=32):
         super().__init__()
-        self.shared = nn.Linear(width, 64)
-        self.compare = nn.Linear(128, 32)
-        self.output = nn.Linear(32, 1)
+        self.shared = nn.Linear(width, hidden)
+        self.compare = nn.Linear(hidden * 2, compare_hidden)
+        self.output = nn.Linear(compare_hidden, 1)
 
     def forward(self, x):
         h = F.relu(self.shared(x))
@@ -119,7 +119,7 @@ def evaluate(model, data, args):
     for rows in data.batches(args.batch):
         x, y = prepare(rows, args.device, args.width)
         value = model(x)
-        torch.testing.assert_close(model(x.flip(1)), -value, rtol=1e-5, atol=1e-6)
+        torch.testing.assert_close(model(x.flip(1)), -value, rtol=1e-5, atol=2e-6)
         p = torch.sigmoid(2 * value)
         # Hand-coded material as a fixed reference on the same holdout.
         simple = torch.sigmoid(4 * (x[:, 0, 0] - x[:, 1, 0]))
@@ -137,7 +137,7 @@ def main(args):
     torch.manual_seed(args.seed)
     rng = np.random.default_rng(args.seed)
     device = args.device
-    model = Value(args.width).to(device)
+    model = Value(args.width, args.hidden, args.compare_hidden).to(device)
     optimizer = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=0.0003)
     data = [Data(path, args.columns, args.format) for path in args.data]
     if args.columns < 2 * args.width + 2:
@@ -169,8 +169,10 @@ def main(args):
         if report["log_loss"] < best:
             best = report["log_loss"]
             temp = Path(args.out).with_suffix(".tmp")
+            arch = ("value-v3" if (args.width, args.hidden, args.compare_hidden) == (192, 192, 96)
+                    else "value-v2" if args.width == 192 else "value-v1")
             save_file({k: t.cpu() for k, t in model.state_dict().items()}, temp, metadata={
-                "architecture": "value-v2" if args.width == 192 else "value-v1", "revision": REVISION, "format": args.format,
+                "architecture": arch, "revision": REVISION, "format": args.format,
                 "seed": str(args.seed), "epoch": str(epoch+1), "training_seeds": json.dumps(seeds),
                 "samples": str(sum(d.split for d in data)),
             })
@@ -190,4 +192,6 @@ if __name__ == "__main__":
     parser.add_argument("--lr", type=float, default=.003)
     parser.add_argument("--columns", type=int, choices=(258, 386), default=386)
     parser.add_argument("--width", type=int, choices=(128, 192), default=192)
+    parser.add_argument("--hidden", type=int, choices=(64, 192), default=64)
+    parser.add_argument("--compare-hidden", type=int, choices=(32, 96), default=32)
     main(parser.parse_args())

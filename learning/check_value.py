@@ -19,13 +19,14 @@ def verify(binary, checkpoint, log=None):
     with safe_open(checkpoint, framework='pt') as data:
         fmt = data.metadata()['format']
     weights = load_file(checkpoint)
-    width = weights["shared.weight"].shape[1]
-    value = Value(width).eval()
+    hidden, width = weights["shared.weight"].shape
+    compare_hidden = weights["compare.weight"].shape[0]
+    value = Value(width, hidden, compare_hidden).eval()
     value.load_state_dict(weights)
     if log:
         with Path(log).open("rb") as f:
             columns = json.loads(f.readline())["columns"]
-        if columns not in (258, 386) or columns <= width * 2:
+        if columns not in (258, 386) or columns < width * 2 + 2:
             raise ValueError("Unexpected data width")
         data = Data(log, columns, fmt)
         x = data.rows[data.split::max(1, (len(data.rows) - data.split) // 1024), 2:].copy()

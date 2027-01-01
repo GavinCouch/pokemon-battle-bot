@@ -307,6 +307,22 @@ impl Node {
         }
         chosen
     }
+    fn sample_prior(&self, k: usize, rng: &mut BattleRng) -> usize {
+        let mask = self.mask[k];
+        if mask.is_power_of_two() {
+            return mask.trailing_zeros() as usize;
+        }
+        let mut u = (rng.next_u32() >> 8) as f32 / 16_777_216.;
+        let mut last = PASS;
+        for a in indices(mask) {
+            last = a;
+            u -= self.stats[k][a].prior;
+            if u <= 0. {
+                return a;
+            }
+        }
+        last
+    }
     fn record(&mut self, pair: [usize; 2], value: f32) {
         self.sum += value;
         self.visits += 1;
@@ -527,13 +543,15 @@ fn simulate(
             let mut pair = if let Some(game) = solver.as_ref().filter(|_| n == 0) {
                 game.select(node, rng)
             } else {
-                [
-                    node.select(0, exploration, n == 0),
-                    // Cover every legal action of our own at the root. On
-                    // the other side, optionally let the prior guide early
-                    // visits just as it does deeper in the tree.
-                    node.select(1, exploration, n == 0 && !opt.focus_replies),
-                ]
+                // In guided mode, anchor 1/3 of root opponent replies to the
+                // public-information prior so the simulated opponent cannot
+                // omnisciently converge to dodging our unrevealed KOs.
+                let foe_action = if n == 0 && reads.is_some() && i % 3 == 0 {
+                    node.sample_prior(1, rng)
+                } else {
+                    node.select(1, exploration, n == 0 && !opt.focus_replies)
+                };
+                [node.select(0, exploration, n == 0), foe_action]
             };
             if n == 0
                 && let Some(table) = &evidence
@@ -1482,5 +1500,89 @@ mod tests {
         ] {
             assert!(Options::parse(&args.map(String::from)).is_err());
         }
+    }
+
+    #[test]
+    fn guided_search_takes_guaranteed_priority_ko_instead_of_overthinking_omniscient_dodge() {
+        use pikapro::{
+            data::gen9::{
+                abilities as a,
+                species::{CORVIKNIGHT, DARKRAI, RILLABOOM},
+            },
+            state::Terrain,
+        };
+        // Reproduces the Rillaboom (Grassy Glide / Drain Punch) vs Darkrai (Ice Beam)
+        // + Corviknight bench case: if Darkrai stays in, Grassy Glide KOs first while
+        // Drain Punch gets KO'd; if Darkrai omnisciently switches to Corviknight,
+        // Drain Punch hits harder than Grassy Glide. With a public-info opponent
+        // prior anchored at the root, guided search must take the guaranteed KO.
+        struct PublicPrior;
+        impl Scorer for PublicPrior {
+            fn evaluate(&self, b: &Battle, root: Option<&ViewCtx<'_>>) -> Evaluation {
+                let mut e = evaluate::evaluate(b);
+                // Simulate a public-info opponent prior where Darkrai stays in
+                // and attacks ~70% of the time (unaware of unrevealed Grassy Glide).
+                if root.is_none() && b.state().turn == 1 {
+                    e.logits[1] = [0.; N];
+                    e.logits[1][0] = 2.0; // Darkrai Ice Beam
+                    e.logits[1][9] = 1.0; // Switch to Corviknight
+                }
+                e
+            }
+        }
+        let our = PokemonSet::new(RILLABOOM)
+            .with_ability(a::GRASSY_SURGE)
+            .with_moves(&[m::GRASSY_GLIDE, m::DRAIN_PUNCH]);
+        let foe_lead = PokemonSet::new(DARKRAI).with_moves(&[m::ICE_BEAM]);
+        let foe_wall = PokemonSet::new(CORVIKNIGHT).with_moves(&[m::BRAVE_BIRD, m::ROOST]);
+        let mut format = Format::gen9_ou();
+        format.team_size = (1, 6);
+        let b = Battle::from_sample(
+            format,
+            [Team::new(vec![our]), Team::new(vec![foe_lead, foe_wall])],
+            Seed::fast(7),
+            |state| {
+                state.turn = 1;
+                state.field.terrain = Some(Terrain::Grassy);
+                state.field.terrain_turns = 5;
+                state.sides[0].active[0] = Some(0);
+                state.sides[1].active[0] = Some(0);
+                state.sides[0].gimmicks_used.insert(Gimmick::Terastallize);
+                state.sides[1].gimmicks_used.insert(Gimmick::Terastallize);
+                // Rillaboom can OHKO Darkrai with Grassy Glide, while Darkrai
+                // outspeeds and OHKOs Rillaboom with Ice Beam if it uses Drain Punch.
+                let r = &mut state.sides[0].team[0];
+                r.stats = Stats([341, 383, 216, 140, 176, 206]);
+                r.set_stats = r.stats;
+                r.hp = 120;
+                let d = &mut state.sides[1].team[0];
+                d.stats = Stats([281, 194, 216, 405, 216, 383]);
+                d.set_stats = d.stats;
+                d.hp = 110;
+                [Request::Move; 2]
+            },
+        )
+        .unwrap();
+        let opt = Options::parse(&["--ou-guided".into()]).unwrap();
+        let reads = read_model::Reads::default();
+        let mut rng = BattleRng::new(Seed::fast(901));
+        let mut runs = vec![];
+        for _ in 0..4 {
+            runs.push(
+                simulate(
+                    &b,
+                    5, // move 1 (Grassy Glide) vs move 2 (Drain Punch)
+                    &mut rng,
+                    &PublicPrior,
+                    &opt,
+                    (600, None),
+                    (false, None),
+                    Some(&reads),
+                )
+                .unwrap(),
+            );
+        }
+        let decision = pick(&runs, 5, true, Gimmick::Terastallize).unwrap();
+        assert_eq!(decision["action"], "move 1", "{decision}");
     }
 }

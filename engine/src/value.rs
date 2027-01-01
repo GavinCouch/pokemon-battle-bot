@@ -257,6 +257,8 @@ pub(crate) fn encode_with(board: &mut Analysis<'_>, full: bool) -> Input {
 
 pub struct Value {
     pub width: usize,
+    hidden: usize,
+    compare_hidden: usize,
     shared: Linear,
     compare: Linear,
     output: Linear,
@@ -274,11 +276,13 @@ impl Value {
         let data = std::fs::read(path)?;
         let (_, header) = SafeTensors::read_metadata(&data)?;
         let metadata = header.metadata().as_ref().ok_or("Missing value manifest")?;
-        let width = match metadata.get("architecture").map(String::as_str) {
-            Some("value-v1") => 128,
-            Some("value-v2") => SIDE,
-            _ => return Err("Invalid evaluator architecture".into()),
-        };
+        let (width, hidden, compare_hidden) =
+            match metadata.get("architecture").map(String::as_str) {
+                Some("value-v1") => (128, 64, 32),
+                Some("value-v2") => (SIDE, 64, 32),
+                Some("value-v3") => (SIDE, 192, 96),
+                _ => return Err("Invalid evaluator architecture".into()),
+            };
         for (key, expected) in [("revision", REVISION), ("format", format)] {
             if metadata.get(key).map(String::as_str) != Some(expected) {
                 return Err(format!("Value {key} mismatch").into());
@@ -287,32 +291,38 @@ impl Value {
         let file = SafeTensors::deserialize(&data)?;
         Ok(Self {
             width,
-            shared: Linear::load(&file, "shared", width, 64)?,
-            compare: Linear::load(&file, "compare", 128, 32)?,
-            output: Linear::load(&file, "output", 32, 1)?,
+            hidden,
+            compare_hidden,
+            shared: Linear::load(&file, "shared", width, hidden)?,
+            compare: Linear::load(&file, "compare", hidden * 2, compare_hidden)?,
+            output: Linear::load(&file, "output", compare_hidden, 1)?,
         })
     }
 
     pub fn predict(&self, x: &Input) -> f32 {
-        let mut h = [0.; 128];
+        let mut h = [0.; 384];
+        let pair = &mut h[..self.hidden * 2];
         for k in 0..2 {
-            self.shared
-                .apply(&x[k][..self.width], &mut h[k * 64..(k + 1) * 64]);
+            self.shared.apply(
+                &x[k][..self.width],
+                &mut pair[k * self.hidden..(k + 1) * self.hidden],
+            );
         }
-        for a in h.iter_mut() {
+        for a in pair.iter_mut() {
             *a = a.max(0.);
         }
-        let mut y = [0.; 32];
+        let mut y_buf = [0.; 96];
+        let y = &mut y_buf[..self.compare_hidden];
         let mut z = [0.];
         let mut score = 2. * (x[0][0] - x[1][0]);
         for k in 0..2 {
-            self.compare.apply(&h, &mut y);
+            self.compare.apply(pair, y);
             for a in y.iter_mut() {
                 *a = a.max(0.);
             }
-            self.output.apply(&y, &mut z);
+            self.output.apply(y, &mut z);
             score += if k == 0 { z[0] } else { -z[0] };
-            h.rotate_left(64);
+            pair.rotate_left(self.hidden);
         }
         score.tanh()
     }
