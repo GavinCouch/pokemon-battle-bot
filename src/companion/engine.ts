@@ -6,7 +6,7 @@ import { dirname, join } from 'node:path';
 import { match, stream, type Offer, type Side } from '../battle';
 import { competitor, type Competitor, type Decision, type Settings } from '../competitor';
 import { FORMATS, rules } from '../formats';
-import { hybridCommand, ouCommand } from '../models';
+import { championsOuCommand, hybridCommand, ouCommand } from '../models';
 import { checkData, FORMAT } from '../data';
 
 export const root = dirname(findPackageJSON('./', __filename)!);
@@ -35,14 +35,17 @@ export interface Bundle {
   search: string;
   hybrid?: string[];
   ou?: string[];
+  championsOu?: string[];
   title: string;
 }
 
 // Each supported ruleset has its own separately verified model command.
 export function settingsFor(bundle: Bundle | undefined, format: string, strength: Strength): Settings {
   const { threads, worlds, budgetMs } = limits(strength);
-  if (!bundle || (format !== FORMAT && format !== 'gen9ou')) return { name: 'tactical', budgetMs };
-  const hybrid = format === FORMAT ? bundle.hybrid : bundle.ou;
+  if (!bundle || (format !== FORMAT && format !== 'gen9ou' && format !== 'gen9championsou')) {
+    return { name: 'tactical', budgetMs };
+  }
+  const hybrid = format === FORMAT ? bundle.hybrid : format === 'gen9ou' ? bundle.ou : bundle.championsOu;
   const command = [...(hybrid ?? [bundle.search]), '--threads', String(threads), '--worlds', String(worlds)];
   return { name: hybrid ? 'hybrid' : 'search', command, budgetMs };
 }
@@ -96,6 +99,9 @@ export function bundledEngine(dir = root, platform = process.platform): Bundle |
   try {
     bundle.ou = ouCommand(binary, join(dir, 'models'));
   } catch { /* OU also has an independent non-neural path. */ }
+  try {
+    bundle.championsOu = championsOuCommand(binary, join(dir, 'models'));
+  } catch { /* Champions OU also has an independent non-neural path. */ }
   return bundle;
 }
 

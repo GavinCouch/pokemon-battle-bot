@@ -1,5 +1,5 @@
 //! Local newline-delimited JSON protocol. The engine never opens a socket.
-use crate::priors::{REVISION, ou_priors, priors};
+use crate::priors::{REVISION, champions_ou_priors, champions_ou_usage, ou_priors, priors};
 use pikapro::{Gimmick, SideId, SlotAction};
 use pikapro_rl::session::{ChannelSession, SessionOptions};
 use pikapro_rl::vec::{MaskLayout, SwitchBy};
@@ -44,12 +44,24 @@ pub fn index(action: SlotAction) -> usize {
     }
 }
 
-pub fn slot(n: usize) -> SlotAction {
+pub fn is_constructed(format: &str) -> bool {
+    matches!(format, "gen9ou" | "gen9championsou")
+}
+
+pub fn format_gimmick(format: &str) -> Gimmick {
+    if format.contains("champions") {
+        Gimmick::MegaEvolve
+    } else {
+        Gimmick::Terastallize
+    }
+}
+
+pub fn slot_for(n: usize, gimmick: Gimmick) -> SlotAction {
     if n < 8 {
         SlotAction::Move {
             index: (n / 2) as u8,
             target: None,
-            gimmick: (n % 2 == 1).then_some(Gimmick::Terastallize),
+            gimmick: (n % 2 == 1).then_some(gimmick),
         }
     } else if n < 14 {
         SlotAction::Switch((n - 8) as u8)
@@ -58,18 +70,26 @@ pub fn slot(n: usize) -> SlotAction {
     }
 }
 
-pub fn command(n: usize) -> String {
+pub fn slot(n: usize) -> SlotAction {
+    slot_for(n, Gimmick::Terastallize)
+}
+
+pub fn command_for(n: usize, gimmick: Gimmick) -> String {
     if n < 8 {
-        format!(
-            "move {}{}",
-            n / 2 + 1,
-            if n % 2 == 1 { " terastallize" } else { "" }
-        )
+        let suffix = match gimmick {
+            Gimmick::MegaEvolve => " mega",
+            Gimmick::Terastallize => " terastallize",
+        };
+        format!("move {}{}", n / 2 + 1, if n % 2 == 1 { suffix } else { "" })
     } else if n < 14 {
         format!("switch {}", n - 7)
     } else {
         String::from("pass")
     }
+}
+
+pub fn command(n: usize) -> String {
+    command_for(n, Gimmick::Terastallize)
 }
 
 /// The singles UI always offers a revival target when there is one.
@@ -80,8 +100,12 @@ pub fn playable(mask: u16) -> u16 {
     if actions == 0 { mask } else { actions }
 }
 
+pub fn mask_for(legal: &[String], gimmick: Gimmick) -> [bool; 14] {
+    std::array::from_fn(|i| legal.contains(&command_for(i, gimmick)))
+}
+
 pub fn mask(legal: &[String]) -> [bool; 14] {
-    std::array::from_fn(|i| legal.contains(&command(i)))
+    mask_for(legal, Gimmick::Terastallize)
 }
 
 struct Game {
@@ -100,13 +124,25 @@ pub fn run_projected(illusion: bool, decide: impl FnMut(Position<'_>) -> Result<
     run_inner(&["gen9randombattle"], illusion, decide);
 }
 
-/// Unguided search also supports post-preview OU with its own set prior.
+/// Unguided search supports Random Battle, Gen 9 OU and Gen 9 Champions OU.
 pub fn run_search(illusion: bool, decide: impl FnMut(Position<'_>) -> Result<Value, String>) {
-    run_inner(&["gen9randombattle", "gen9ou"], illusion, decide);
+    run_inner(
+        &["gen9randombattle", "gen9ou", "gen9championsou"],
+        illusion,
+        decide,
+    );
 }
 
 pub fn run_ou(illusion: bool, decide: impl FnMut(Position<'_>) -> Result<Value, String>) {
     run_inner(&["gen9ou"], illusion, decide);
+}
+
+pub fn run_format(
+    format: &str,
+    illusion: bool,
+    decide: impl FnMut(Position<'_>) -> Result<Value, String>,
+) {
+    run_inner(&[format], illusion, decide);
 }
 
 fn run_inner(
@@ -155,6 +191,9 @@ fn run_inner(
                         // Decode before ready. A newly seen form or item can require
                         // the larger fallback table even late in a timed game.
                         crate::priors::ou_usage();
+                    } else if format == "gen9championsou" {
+                        champions_ou_priors();
+                        champions_ou_usage();
                     } else {
                         priors();
                     }
@@ -234,5 +273,25 @@ mod tests {
         assert_eq!(command(1), "move 1 terastallize");
         assert_eq!(command(13), "switch 6");
         assert_eq!(command(7), "move 4 terastallize");
+    }
+
+    #[test]
+    fn champions_uses_mega_gimmick_slots_and_commands() {
+        let g = format_gimmick("gen9championsou");
+        assert_eq!(g, Gimmick::MegaEvolve);
+        assert!(is_constructed("gen9championsou"));
+        for i in 0..15 {
+            assert_eq!(index(slot_for(i, g)), i);
+        }
+        assert_eq!(command_for(1, g), "move 1 mega");
+        assert_eq!(command_for(7, g), "move 4 mega");
+        assert_eq!(command_for(13, g), "switch 6");
+        let legal = vec![
+            "move 1".to_string(),
+            "move 1 mega".to_string(),
+            "switch 2".to_string(),
+        ];
+        let m = mask_for(&legal, g);
+        assert!(m[0] && m[1] && !m[2] && m[9]);
     }
 }

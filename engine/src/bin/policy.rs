@@ -8,26 +8,37 @@ use serde_json::json;
 use std::path::PathBuf;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let path = std::env::args_os()
-        .nth(1)
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    let path = args
+        .first()
         .map(PathBuf::from)
         .ok_or("Expected a .safetensors checkpoint")?;
-    let ou = std::env::args().any(|s| s == "--ou");
-    let model = Network::load_for(&path, if ou { "gen9ou" } else { "gen9randombattle" })?;
-    let inspect = std::env::args().any(|s| s == "--inspect");
-    let forecast = std::env::args().any(|s| s == "--forecast");
+    let format = args
+        .windows(2)
+        .find_map(|w| (w[0] == "--format").then(|| w[1].as_str()))
+        .unwrap_or_else(|| {
+            if args.iter().any(|s| s == "--ou") {
+                "gen9ou"
+            } else {
+                "gen9randombattle"
+            }
+        });
+    let model = Network::load_for(&path, format)?;
+    let gimmick = protocol::format_gimmick(format);
+    let inspect = args.iter().any(|s| s == "--inspect");
+    let forecast = args.iter().any(|s| s == "--forecast");
     let decide = |pos: protocol::Position<'_>| {
         let view = pos.channel.view();
         let mut x = [0.; WIDTH];
         Features.encode(&view, pos.channel.tables(), &mut x);
-        let mask = protocol::mask(pos.legal);
+        let mask = protocol::mask_for(pos.legal, gimmick);
         let pred = model.predict(&x, &mask);
         let action = (0..14)
             .filter(|&i| mask[i])
             .max_by(|&i, &j| pred.logits[i].total_cmp(&pred.logits[j]))
             .ok_or("No supported action")?;
         let mut result = json!({
-            "action":protocol::command(action),
+            "action":protocol::command_for(action, gimmick),
             "probability":(1.+pred.value)/2.,
             "reason":"Highest-scoring legal action from the self-play policy",
         });
@@ -41,7 +52,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 .filter(|&i| mask[i])
                 .map(|i| {
                     (
-                        protocol::command(i),
+                        protocol::command_for(i, gimmick),
                         json!(x[GLOBAL + i * ROW + 95] as usize),
                     )
                 })
@@ -51,10 +62,6 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         Ok(result)
     };
-    if ou {
-        protocol::run_ou(false, decide);
-    } else {
-        protocol::run(decide);
-    }
+    protocol::run_format(format, false, decide);
     Ok(())
 }

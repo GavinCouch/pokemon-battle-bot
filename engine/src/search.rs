@@ -16,7 +16,7 @@ use crate::{
     protocol::{self, Position},
     sample,
 };
-use pikapro::{Battle, BattleRng, Choice, Request, Seed, SideId};
+use pikapro::{Battle, BattleRng, Choice, Gimmick, Request, Seed, SideId};
 use pikapro_rl::encode::ViewCtx;
 use rayon::prelude::*;
 use serde_json::{Value, json};
@@ -307,6 +307,22 @@ impl Node {
         }
         chosen
     }
+    fn sample_prior(&self, k: usize, rng: &mut BattleRng) -> usize {
+        let mask = self.mask[k];
+        if mask.is_power_of_two() {
+            return mask.trailing_zeros() as usize;
+        }
+        let mut u = (rng.next_u32() >> 8) as f32 / 16_777_216.;
+        let mut last = PASS;
+        for a in indices(mask) {
+            last = a;
+            u -= self.stats[k][a].prior;
+            if u <= 0. {
+                return a;
+            }
+        }
+        last
+    }
     fn record(&mut self, pair: [usize; 2], value: f32) {
         self.sum += value;
         self.visits += 1;
@@ -343,7 +359,11 @@ fn edge(parent: usize, pair: [usize; 2], mask: [Legal; 2], b: &Battle) -> Edge {
             pikapro::Status::Toxic { .. } => 5,
             pikapro::Status::Freeze { .. } => 6,
         };
-        let mut x = hp + (p.id as u64) * 8 + status * 64 + u64::from(p.terastallized) * 512;
+        let mut x = hp
+            + (p.id as u64) * 8
+            + status * 64
+            + u64::from(p.terastallized) * 512
+            + (p.species.index() as u64) * 1024;
         let q = p.boosts;
         for v in [q.atk, q.def, q.spa, q.spd, q.spe, q.accuracy, q.evasion] {
             x = x * 13 + (v + 6) as u64;
@@ -362,9 +382,13 @@ fn edge(parent: usize, pair: [usize; 2], mask: [Legal; 2], b: &Battle) -> Edge {
 fn play(b: &mut Battle, pair: [usize; 2]) -> bool {
     // A queued switch may be resolved by the first submission. Snapshot
     // waiting seats before either submission starts a new decision.
+    let gimmick = protocol::format_gimmick(b.format().id);
     let waiting = SideId::BOTH.map(|s| b.request(s) == Request::Wait);
     for (s, act) in SideId::BOTH.into_iter().zip(pair) {
-        if !waiting[s.index()] && b.submit(s, Choice::single(protocol::slot(act))).is_err() {
+        if !waiting[s.index()]
+            && b.submit(s, Choice::single(protocol::slot_for(act, gimmick)))
+                .is_err()
+        {
             return false;
         }
     }
@@ -388,7 +412,8 @@ struct Summary {
 // Detailed inspection stays opt-in. Every field here is from the sampled
 // world or statistics gathered during the search, never the referee.
 fn inspect(b: &Battle, root: &Node) -> Value {
-    use pikapro::data::gen9::DEX;
+    let dex = b.format().dex;
+    let gimmick = protocol::format_gimmick(b.format().id);
     let sides = [0_usize, 1].map(|k| {
         let team = &b.state().sides[k].team;
         let p = &team[0];
@@ -399,17 +424,17 @@ fn inspect(b: &Battle, root: &Node) -> Value {
                     0..=7 => p
                         .moves
                         .get(i / 2)
-                        .map(|m| DEX.move_(m.id).name)
+                        .map(|m| dex.move_(m.id).name)
                         .unwrap_or("locked move"),
-                    8..=13 => DEX.species(team[i - 8].species).name,
+                    8..=13 => dex.species(team[i - 8].species).name,
                     _ => "wait",
                 };
-                json!({"choice":protocol::command(i), "name":name, "visits":s.n,
+                json!({"choice":protocol::command_for(i, gimmick), "name":name, "visits":s.n,
                 "prior":s.prior, "mean":(s.n>0).then(|| 0.5 + 0.5*s.total/s.n as f32)})
             })
             .collect::<Vec<_>>();
-        json!({"active":DEX.species(p.species).name,"hp":[p.hp,p.max_hp()],
-               "item":p.item.map(|id|DEX.item(id).name),"ability":DEX.ability(p.ability).name,
+        json!({"active":dex.species(p.species).name,"hp":[p.hp,p.max_hp()],
+               "item":p.item.map(|id|dex.item(id).name),"ability":dex.ability(p.ability).name,
                "tera":format!("{:?}",p.tera_type),"used":p.terastallized,
                "boosts":[p.boosts.atk,p.boosts.def,p.boosts.spa,p.boosts.spd,p.boosts.spe],
                "actions":actions})
@@ -421,7 +446,12 @@ fn inspect(b: &Battle, root: &Node) -> Value {
 // rectangular search overpredicted switches and spending Tera. Correct the
 // prior odds softly, then adapt using completed opposing decisions only.
 // This influences exploration. It cannot eliminate a move or modify its payoff.
-fn guide_replies(node: &mut Node, names: &[Option<&str>; 4], reads: &read_model::Reads) {
+fn guide_replies(
+    node: &mut Node,
+    names: &[Option<&str>; 4],
+    reads: &read_model::Reads,
+    champions: bool,
+) {
     let legal = node.mask[1];
     if legal & 0x55 == 0 || legal.is_power_of_two() {
         return;
@@ -431,7 +461,7 @@ fn guide_replies(node: &mut Node, names: &[Option<&str>; 4], reads: &read_model:
         let name = names.get(i / 2).copied().flatten();
         let class = if i >= 8 {
             0.70
-        } else if i % 2 == 1 {
+        } else if !champions && i % 2 == 1 {
             0.40
         } else {
             1.
@@ -473,7 +503,8 @@ fn simulate(
     let mut nodes = Vec::with_capacity(limit.clamp(16, 2048));
     nodes.push(Node::new(legal, scorer.evaluate(b, observation)));
     if let Some(reads) = reads {
-        guide_replies(&mut nodes[0], &reply_names(b, legal[1]), reads);
+        let champions = b.format().mechanics == pikapro::Mechanics::Champions;
+        guide_replies(&mut nodes[0], &reply_names(b, legal[1]), reads, champions);
     }
     let mut evidence = opt
         .reasoning
@@ -512,13 +543,15 @@ fn simulate(
             let mut pair = if let Some(game) = solver.as_ref().filter(|_| n == 0) {
                 game.select(node, rng)
             } else {
-                [
-                    node.select(0, exploration, n == 0),
-                    // Cover every legal action of our own at the root. On
-                    // the other side, optionally let the prior guide early
-                    // visits just as it does deeper in the tree.
-                    node.select(1, exploration, n == 0 && !opt.focus_replies),
-                ]
+                // In guided mode, anchor 1/3 of root opponent replies to the
+                // public-information prior so the simulated opponent cannot
+                // omnisciently converge to dodging our unrevealed KOs.
+                let foe_action = if n == 0 && reads.is_some() && i % 3 == 0 {
+                    node.sample_prior(1, rng)
+                } else {
+                    node.select(1, exploration, n == 0 && !opt.focus_replies)
+                };
+                [node.select(0, exploration, n == 0), foe_action]
             };
             if n == 0
                 && let Some(table) = &evidence
@@ -615,7 +648,8 @@ fn reply_visits<'a>(roots: impl Iterator<Item = &'a Node>) -> [u64; 3] {
 // Only the simulator's move request can identify a forced action. Looking
 // up slot zero directly can call a Recharge or Struggle the wrong move.
 fn reply_names(b: &Battle, mask: Legal) -> [Option<&'static str>; 4] {
-    use pikapro::{data::gen9::DEX, request::MoveChoices};
+    use pikapro::request::MoveChoices;
+    let dex = b.format().dex;
     if mask & 0xff == 0 {
         return [None; 4];
     }
@@ -624,9 +658,9 @@ fn reply_names(b: &Battle, mask: Legal) -> [Option<&'static str>; 4] {
     };
     match request.moves {
         MoveChoices::Recharge => [Some("Recharge"); 4],
-        MoveChoices::Locked(id) => [Some(DEX.move_(id).name); 4],
+        MoveChoices::Locked(id) => [Some(dex.move_(id).name); 4],
         MoveChoices::Moves(moves) if b.state().sides[1].team[0].has_usable_move() => {
-            std::array::from_fn(|i| moves.get(i).map(|m| DEX.move_(m.id).name))
+            std::array::from_fn(|i| moves.get(i).map(|m| dex.move_(m.id).name))
         }
         _ => [Some("Struggle"); 4],
     }
@@ -656,7 +690,7 @@ fn explored_moves(samples: &[Summary]) -> Vec<Value> {
         .collect()
 }
 
-fn pick(samples: &[Summary], legal: Legal, inspect: bool) -> Option<Value> {
+fn pick(samples: &[Summary], legal: Legal, inspect: bool, gimmick: Gimmick) -> Option<Value> {
     let mut results = vec![];
     let mut high = f32::NEG_INFINITY;
     let mut choice = 0;
@@ -699,7 +733,7 @@ fn pick(samples: &[Summary], legal: Legal, inspect: bool) -> Option<Value> {
         }
         results.push((
             rank,
-            json!({"action":protocol::command(a),"mean":probability,"fraction":mass*scale,
+            json!({"action":protocol::command_for(a, gimmick),"mean":probability,"fraction":mass*scale,
             "visits":visits,"prior":prior*scale,"samples":count,
             "ownFaints":faints[0],"foeFaints":faints[1]}),
         ));
@@ -716,7 +750,7 @@ fn pick(samples: &[Summary], legal: Legal, inspect: bool) -> Option<Value> {
         .map(|w| w.root.visits as usize)
         .sum::<usize>();
     let terminals = samples.iter().map(|w| w.terminals).sum::<usize>();
-    let mut out = json!({"action":protocol::command(choice),"probability":prob,"nodes":edges,
+    let mut out = json!({"action":protocol::command_for(choice, gimmick),"probability":prob,"nodes":edges,
         "worlds":worlds,"simulations":sims,"depth":depth,"terminal":terminals,
         "reason":format!("Compared simultaneous replies across {worlds} sampled teams, reaching {depth} decisions ahead")});
     let [ordinary, tera, switches] = reply_visits(samples.iter().map(|s| &s.root));
@@ -739,15 +773,17 @@ fn pick(samples: &[Summary], legal: Legal, inspect: bool) -> Option<Value> {
 }
 
 pub fn search(pos: Position<'_>, opt: &Options, scorer: &dyn Scorer) -> Result<Value, String> {
+    let format = pos.channel.tables().format;
     if (opt.reasoning || opt.adaptive || opt.refine || opt.guided)
-        && pos.channel.tables().format != "gen9ou"
+        && !protocol::is_constructed(format)
     {
-        return Err("Experimental reasoning requires Gen 9 OU".into());
+        return Err("Experimental reasoning requires a constructed OU format".into());
     }
     if pos.legal.len() == 1 {
         return Ok(json!({"action":pos.legal[0],"reason":"Only legal choice","nodes":0}));
     }
-    let mask = protocol::mask(pos.legal)
+    let gimmick = protocol::format_gimmick(format);
+    let mask = protocol::mask_for(pos.legal, gimmick)
         .into_iter()
         .enumerate()
         .fold(0u16, |m, (i, x)| m | ((x as u16) << i));
@@ -970,7 +1006,8 @@ pub fn consider(pos: &Information<'_, '_>, opt: &Options, scorer: &dyn Scorer) -
     };
     items.sort_by_key(|(i, _)| *i);
     let samples: Vec<_> = items.into_iter().map(|(_, s)| s).collect();
-    let mut result = pick(&samples, mask, opt.inspect || opt.reasoning)?;
+    let gimmick = protocol::format_gimmick(ctx.tables.format);
+    let mut result = pick(&samples, mask, opt.inspect || opt.reasoning, gimmick)?;
     if opt.reasoning {
         if !opt.inspect {
             result.as_object_mut()?.remove("samples");
@@ -982,6 +1019,7 @@ pub fn consider(pos: &Information<'_, '_>, opt: &Options, scorer: &dyn Scorer) -
             pos.seed,
             &mut result,
             opt.inspect,
+            gimmick,
         );
         if let Some(plan) = &routes {
             result["plan"] = plan.describe();
@@ -1070,7 +1108,7 @@ mod tests {
                 },
             );
             let old = node.clone();
-            guide_replies(&mut node, &names, &reads);
+            guide_replies(&mut node, &names, &reads, false);
             let priors = |x: &Node, k: usize| x.stats[k].map(|a| a.prior);
             let p = priors(&node, 1);
             assert_eq!(node.mask, old.mask);
@@ -1145,7 +1183,7 @@ mod tests {
                     .unwrap(),
                 );
             }
-            let decision = pick(&runs, 5, true).unwrap();
+            let decision = pick(&runs, 5, true, Gimmick::Terastallize).unwrap();
             assert_eq!(decision["action"], desired, "{decision}");
             assert!(decision["terminal"].as_u64().unwrap() > 6_000);
         }
@@ -1175,8 +1213,8 @@ mod tests {
                     .unwrap()
                 })
                 .collect();
-            let mut out = pick(&runs, 5, true).unwrap();
-            reasoning::decide(&runs, 5, None, 42, &mut out, true);
+            let mut out = pick(&runs, 5, true, Gimmick::Terastallize).unwrap();
+            reasoning::decide(&runs, 5, None, 42, &mut out, true, Gimmick::Terastallize);
             assert_eq!(out["action"], desired);
             let r = &out["reasoning"];
             assert_eq!(r["status"], "estimated");
@@ -1218,7 +1256,7 @@ mod tests {
                 .unwrap()
             })
             .collect();
-        let result = pick(&samples, 5, true).unwrap();
+        let result = pick(&samples, 5, true, Gimmick::Terastallize).unwrap();
         let rows = result["alternatives"].as_array().unwrap();
         let top = rows.iter().find(|x| x["action"] == "move 2").unwrap();
         let risk = rows.iter().find(|x| x["action"] == "move 1").unwrap();
@@ -1462,5 +1500,89 @@ mod tests {
         ] {
             assert!(Options::parse(&args.map(String::from)).is_err());
         }
+    }
+
+    #[test]
+    fn guided_search_takes_guaranteed_priority_ko_instead_of_overthinking_omniscient_dodge() {
+        use pikapro::{
+            data::gen9::{
+                abilities as a,
+                species::{CORVIKNIGHT, DARKRAI, RILLABOOM},
+            },
+            state::Terrain,
+        };
+        // Reproduces the Rillaboom (Grassy Glide / Drain Punch) vs Darkrai (Ice Beam)
+        // + Corviknight bench case: if Darkrai stays in, Grassy Glide KOs first while
+        // Drain Punch gets KO'd; if Darkrai omnisciently switches to Corviknight,
+        // Drain Punch hits harder than Grassy Glide. With a public-info opponent
+        // prior anchored at the root, guided search must take the guaranteed KO.
+        struct PublicPrior;
+        impl Scorer for PublicPrior {
+            fn evaluate(&self, b: &Battle, root: Option<&ViewCtx<'_>>) -> Evaluation {
+                let mut e = evaluate::evaluate(b);
+                // Simulate a public-info opponent prior where Darkrai stays in
+                // and attacks ~70% of the time (unaware of unrevealed Grassy Glide).
+                if root.is_none() && b.state().turn == 1 {
+                    e.logits[1] = [0.; N];
+                    e.logits[1][0] = 2.0; // Darkrai Ice Beam
+                    e.logits[1][9] = 1.0; // Switch to Corviknight
+                }
+                e
+            }
+        }
+        let our = PokemonSet::new(RILLABOOM)
+            .with_ability(a::GRASSY_SURGE)
+            .with_moves(&[m::GRASSY_GLIDE, m::DRAIN_PUNCH]);
+        let foe_lead = PokemonSet::new(DARKRAI).with_moves(&[m::ICE_BEAM]);
+        let foe_wall = PokemonSet::new(CORVIKNIGHT).with_moves(&[m::BRAVE_BIRD, m::ROOST]);
+        let mut format = Format::gen9_ou();
+        format.team_size = (1, 6);
+        let b = Battle::from_sample(
+            format,
+            [Team::new(vec![our]), Team::new(vec![foe_lead, foe_wall])],
+            Seed::fast(7),
+            |state| {
+                state.turn = 1;
+                state.field.terrain = Some(Terrain::Grassy);
+                state.field.terrain_turns = 5;
+                state.sides[0].active[0] = Some(0);
+                state.sides[1].active[0] = Some(0);
+                state.sides[0].gimmicks_used.insert(Gimmick::Terastallize);
+                state.sides[1].gimmicks_used.insert(Gimmick::Terastallize);
+                // Rillaboom can OHKO Darkrai with Grassy Glide, while Darkrai
+                // outspeeds and OHKOs Rillaboom with Ice Beam if it uses Drain Punch.
+                let r = &mut state.sides[0].team[0];
+                r.stats = Stats([341, 383, 216, 140, 176, 206]);
+                r.set_stats = r.stats;
+                r.hp = 120;
+                let d = &mut state.sides[1].team[0];
+                d.stats = Stats([281, 194, 216, 405, 216, 383]);
+                d.set_stats = d.stats;
+                d.hp = 110;
+                [Request::Move; 2]
+            },
+        )
+        .unwrap();
+        let opt = Options::parse(&["--ou-guided".into()]).unwrap();
+        let reads = read_model::Reads::default();
+        let mut rng = BattleRng::new(Seed::fast(901));
+        let mut runs = vec![];
+        for _ in 0..4 {
+            runs.push(
+                simulate(
+                    &b,
+                    5, // move 1 (Grassy Glide) vs move 2 (Drain Punch)
+                    &mut rng,
+                    &PublicPrior,
+                    &opt,
+                    (600, None),
+                    (false, None),
+                    Some(&reads),
+                )
+                .unwrap(),
+            );
+        }
+        let decision = pick(&runs, 5, true, Gimmick::Terastallize).unwrap();
+        assert_eq!(decision["action"], "move 1", "{decision}");
     }
 }

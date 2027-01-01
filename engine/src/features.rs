@@ -163,7 +163,11 @@ fn global(
             .sum::<f32>();
         out[i] = (alive - damage) / 6.;
         out[i + 2] = alive / 6.;
-        out[i + 4] = flag(!side.tera_used);
+        out[i + 4] = flag(if ctx.tables.mechanics == pikapro::Mechanics::Champions {
+            !side.mega_used
+        } else {
+            !side.tera_used
+        });
         out[i + 6] = mons
             .iter()
             .filter(|p| p.present() && !p.is_fainted() && p.status() != Status::None)
@@ -575,9 +579,15 @@ fn replies(
     foe: Unit,
     move_id: Option<MoveId>,
     reserve: &[Unit],
-    can_tera: bool,
+    can_gimmick: bool,
+    dex: &pikapro::data::Dex,
+    champions: bool,
 ) {
-    let alternate = if can_tera { foe.tera() } else { foe };
+    let alternate = if can_gimmick {
+        foe.gimmick(dex, champions)
+    } else {
+        foe
+    };
     let alt = move_id.map_or_else(
         || potential(f, &us, &alternate).best,
         |id| estimate(f, &us, &alternate, id),
@@ -588,7 +598,7 @@ fn replies(
     row[98] = reply.best.damage.min(2.);
     row[99] = reply.best.ko;
     row[100] = reply.priority;
-    row[101] = flag(can_tera);
+    row[101] = flag(can_gimmick);
     let mut highest = 0f32;
     let mut lowest = 1.5f32;
     let mut total = 0.;
@@ -612,7 +622,7 @@ fn replies(
     row[105] = kos / 5.;
     row[106] = revenge;
     row[107] = reserve.len() as f32 / 5.;
-    let tera = us.tera();
+    let tera = us.gimmick(dex, champions);
     let after = potential(f, &tera, &foe).best;
     let risk = potential(f, &foe, &tera).best;
     row[108] = after.damage.min(2.);
@@ -683,7 +693,12 @@ impl Encoder for Features {
         global(&ctx, &field, our, foe, best, incoming, &mut out[..GLOBAL]);
         let forced = matches!(view.own.request, OwnRequest::ForceSwitch { .. });
         context(&ctx, &field, our, foe, out);
-        let can_tera = !ctx.sides[1].tera_used;
+        let champions = tables.mechanics == pikapro::Mechanics::Champions;
+        let can_gimmick = if champions {
+            !ctx.sides[1].mega_used
+        } else {
+            !ctx.sides[1].tera_used
+        };
         let mut reserves = [foe; 6];
         let mut n = 0;
         for m in &ctx.mons[1] {
@@ -693,7 +708,7 @@ impl Encoder for Features {
             }
         }
         let possible = &reserves[..n];
-        let transformed = our.tera();
+        let transformed = our.gimmick(tables.dex, champions);
         let after = potential(&field, &foe, &transformed);
         for (idx, row) in out[GLOBAL..].chunks_exact_mut(ROW).enumerate() {
             if idx < 8 {
@@ -711,7 +726,17 @@ impl Encoder for Features {
                     if tera { after } else { incoming },
                     tera,
                 );
-                replies(row, &field, *u, foe, Some(id), possible, can_tera);
+                replies(
+                    row,
+                    &field,
+                    *u,
+                    foe,
+                    Some(id),
+                    possible,
+                    can_gimmick,
+                    tables.dex,
+                    champions,
+                );
             } else if let Some(mon) = ctx.mons[0]
                 .iter()
                 .find(|m| m.team_pos == Some((idx - 8) as u8))
@@ -721,7 +746,17 @@ impl Encoder for Features {
                 }
                 let unit = Unit::read(mon, tables);
                 encode_switch(row, &field, unit, &foe, &our, incoming, forced);
-                replies(row, &field, unit, foe, None, possible, can_tera);
+                replies(
+                    row,
+                    &field,
+                    unit,
+                    foe,
+                    None,
+                    possible,
+                    can_gimmick,
+                    tables.dex,
+                    champions,
+                );
             }
         }
     }

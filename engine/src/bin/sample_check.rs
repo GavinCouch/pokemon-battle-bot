@@ -1,11 +1,10 @@
 //! Compare hypothetical battles against player-visible Showdown requests.
 use battle_engine::{
-    protocol::{self, command, index},
+    protocol::{self, command_for, format_gimmick, index},
     sample,
 };
 use pikapro::{
     BattleRng, Seed, SideId,
-    data::gen9::DEX,
     state::{SlotCondition as C, Volatiles},
 };
 use serde_json::json;
@@ -29,16 +28,18 @@ fn main() {
                 None,
             )
             .map_err(|e| format!("{e:?}"))?;
+            let dex = b.format().dex;
+            let gimmick = format_gimmick(b.format().id);
             if draw == 0 {
                 for p in b.state().sides[0].team.iter() {
                     roster.push(json!({
-                        "name": DEX.species(p.species).name,
+                        "name": dex.species(p.species).name,
                         "hp": p.hp,
                         // A request shows the original stats during Transform.
                         "stats":p.volatile_counters.transform.map_or(p.stats.0, |t| t.stats.0),
-                        "ability":DEX.ability(p.ability).name,
-                        "item":p.item.map_or("", |id|DEX.item(id).name),
-                        "moves":p.moves.iter().map(|mv| (DEX.move_(mv.id).name,mv.pp)).collect::<Vec<_>>()
+                        "ability":dex.ability(p.ability).name,
+                        "item":p.item.map_or("", |id|dex.item(id).name),
+                        "moves":p.moves.iter().map(|mv| (dex.move_(mv.id).name,mv.pp)).collect::<Vec<_>>()
                     }));
                 }
             }
@@ -50,19 +51,19 @@ fn main() {
                     let future = side.future_moves[0];
                     slots.push(json!({
                         "wishDue":slot.has(C::Wish).then_some(slot.wish.starting_turn+2),
-                        "wisher":slot.has(C::Wish).then(|| DEX.species(slot.wish.wisher).name),
+                        "wisher":slot.has(C::Wish).then(|| dex.species(slot.wish.wisher).name),
                         "healingWish":slot.has(C::HealingWish),
                         "lunarDance":slot.has(C::LunarDance),
                         "reviving":slot.has(C::RevivalBlessing),
-                        "transformed":active.volatile_counters.transform.map(|t|DEX.species(t.species).name),
-                        "originalMoves":active.volatile_counters.transform.map(|t| t.moves.iter().map(|m|DEX.move_(m.id).name).collect::<Vec<_>>()),
+                        "transformed":active.volatile_counters.transform.map(|t|dex.species(t.species).name),
+                        "originalMoves":active.volatile_counters.transform.map(|t| t.moves.iter().map(|m|dex.move_(m.id).name).collect::<Vec<_>>()),
                         "stats":active.stats.0,
                         "paradox":active.volatiles.has(Volatiles::PROTOSYNTHESIS | Volatiles::QUARK_DRIVE).then_some(active.volatile_counters.paradox_stat),
                         "booster":active.volatile_counters.paradox_booster,
                         "unburden":active.volatiles.has(Volatiles::UNBURDEN),
                         "abilityStats":battle_engine::evaluate::ability_stats(active),
                         "baseStats":active.set_stats.0,
-                        "moves":active.moves.iter().map(|m|DEX.move_(m.id).name).collect::<Vec<_>>(),
+                        "moves":active.moves.iter().map(|m|dex.move_(m.id).name).collect::<Vec<_>>(),
                         "foreseen":future.map(|f| f.ending_turn+1),
                         "roost":active.volatiles.has(Volatiles::ROOST),
                         "flying": active.types.contains(pikapro::data::Type::Flying)
@@ -94,7 +95,7 @@ fn main() {
             );
             let actions: Vec<String> = (0..15)
                 .filter(|i| (1 << i) & mask != 0)
-                .map(command)
+                .map(|i| command_for(i, gimmick))
                 .collect();
             for a in pos.legal {
                 if !actions.contains(a) && !missing.contains(a) {

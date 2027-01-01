@@ -261,6 +261,7 @@ pub(super) fn decide(
     seed: u64,
     out: &mut Value,
     inspect: bool,
+    gimmick: pikapro::Gimmick,
 ) {
     let actions = indices(mask).collect::<Vec<_>>();
     let n = actions.len();
@@ -405,7 +406,7 @@ pub(super) fn decide(
     });
     let mut rows = vec![];
     for &i in &order {
-        let action = protocol::command(actions[i]);
+        let action = protocol::command_for(actions[i], gimmick);
         let Some(v) = out["alternatives"]
             .as_array()
             .and_then(|arr| arr.iter().find(|x| x["action"] == action))
@@ -420,7 +421,7 @@ pub(super) fn decide(
         "levelKWorlds":completed, "sharedColumns":shared, "probes":probes,"observedCells":observed,"cells":n*worlds.iter().map(|w|w.replies.len()).sum::<usize>(),
         "support":covered.clamp(0.,1.),"historyTurns":reads.map_or(0,|r|r.turns()),
         "trust":trust,"security":ans.floor,"upper":ans.upper,"policyFloor":decision::floor(&worlds,&mix,n),
-        "bestResponse":protocol::command(actions[ans.best]),"actions":actions.iter().map(|&a|protocol::command(a)).collect::<Vec<_>>(),
+        "bestResponse":protocol::command_for(actions[ans.best], gimmick),"actions":actions.iter().map(|&a|protocol::command_for(a, gimmick)).collect::<Vec<_>>(),
         "policy":&mix[..n],"robust":&ans.mix[..n],"estimates":&ans.expected[..n]});
     if average {
         r["counterPressure"] = json!(pressure);

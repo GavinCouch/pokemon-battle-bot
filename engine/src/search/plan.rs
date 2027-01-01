@@ -286,7 +286,7 @@ fn side(
 pub(super) fn identify(ctx: &ViewCtx<'_>, mask: u16) -> Plan {
     let field = Field::from_view(ctx);
     let mut incomplete = false;
-    let mut ambiguous = ctx.tables.format != "gen9ou";
+    let mut ambiguous = !crate::protocol::is_constructed(ctx.tables.format);
     let teams = [0, 1].map(|k| {
         let mut team = Vec::new();
         incomplete |= ctx.mons[k].iter().filter(|m| m.present()).count() < 6;
@@ -335,11 +335,16 @@ pub(super) fn identify(ctx: &ViewCtx<'_>, mask: u16) -> Plan {
     }
     let mut pivotal = false;
     let sides = [0, 1].map(|k| {
+        let gimmick_ready = if ctx.tables.mechanics == pikapro::Mechanics::Champions {
+            !ctx.sides[k].mega_used
+        } else {
+            !ctx.sides[k].tera_used
+        };
         let (out, important) = side(
             &field,
             &teams[k],
             &teams[1 - k],
-            !ctx.sides[k].tera_used,
+            gimmick_ready,
             (k == 0).then_some(mask),
         );
         pivotal |= important;

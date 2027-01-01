@@ -51,6 +51,26 @@ class Tests(unittest.TestCase):
             actions = legal.argmax(axis=1).astype(np.int64)
             x, y = small.step(actions), parallel.step(actions)
 
+    def test_champions_ou_rollouts_are_deterministic_and_finite(self):
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "champ.json.gz"
+            subprocess.run(["node", "scripts/ou-train-pool.mjs", str(path), "train", "8", "gen9championsou"],
+                           cwd=ROOT, check=True, stdout=subprocess.DEVNULL)
+            teams = ou_pool(path, "train")
+            self.assertEqual(len(teams), 8)
+        small = Rollouts(8, 1, "self", 101, 30, teams, "gen9championsou")
+        parallel = Rollouts(8, 3, "self", 101, 30, teams, "gen9championsou")
+        x, y = small.reset(101), parallel.reset(101)
+        for _ in range(36):
+            for a, b in zip(x, y):
+                np.testing.assert_array_equal(a, b)
+            obs, legal, _, _, needs, _ = unpack(x)
+            self.assertEqual(legal.shape, (16, 14))
+            self.assertTrue(legal[needs].any(axis=1).all())
+            self.assertTrue(np.isfinite(obs).all())
+            actions = legal.argmax(axis=1).astype(np.int64)
+            x, y = small.step(actions), parallel.step(actions)
+
     def test_recorded_demos_keep_both_seats_together_and_reverse_the_target(self):
         rows = np.zeros((40, GLOBAL + 14 * ROW + 19), dtype='<f4')
         rows[:, 0] = np.arange(40)
@@ -78,6 +98,7 @@ class Tests(unittest.TestCase):
             bad.write_bytes((json.dumps(meta) + "\n").encode() + rows.tobytes())
             with self.assertRaisesRegex(ValueError, "ordered"):
                 demonstrations(bad)
+            del data
         rows[0, 4] = 0
         with self.assertRaisesRegex(ValueError, "Unavailable"):
             unpack_teacher(rows, "cpu")

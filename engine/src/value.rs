@@ -64,7 +64,7 @@ fn active(b: &Battle, f: &Field, u: &Unit, foe: &Unit, h: Hit, r: Hit, row: &mut
     row[33] = flag(u.hp == 1.);
     row[34] = flag(u.hp <= 0.);
     row[35] = flag(u.item.is_some());
-    row[36] = flag(u.used);
+    row[36] = flag(p.terastallized);
     row[37] = flag(u.turns <= 1);
     row[38] = flag(u.choice() && u.last.is_some());
     row[39] = status_loss(p);
@@ -153,7 +153,19 @@ pub(crate) fn encode_with(board: &mut Analysis<'_>, full: bool) -> Input {
         let c = s.conditions;
         row[0] = board.material[k] / 6.;
         row[1] = s.pokemon_left() as f32 / 6.;
-        row[2] = flag(!s.gimmicks_used.contains(Gimmick::Terastallize));
+        row[2] = if b.format().gimmicks.contains(Gimmick::MegaEvolve) {
+            let dex = b.format().dex;
+            let mega_alive = s.team.iter().any(|p| {
+                p.hp > 0
+                    && p.item
+                        .is_some_and(|it| dex.item(it).mega.iter().any(|&(_, mega)| mega == p.species))
+            });
+            let mega_ready = !s.gimmicks_used.contains(Gimmick::MegaEvolve)
+                && s.team.iter().any(|p| p.hp > 0 && p.can_mega_evo.is_some());
+            flag(mega_alive || mega_ready)
+        } else {
+            flag(!s.gimmicks_used.contains(Gimmick::Terastallize))
+        };
         row[3] = flag(matches!(b.request(side), Request::ForceSwitch { .. }));
         row[4] = flag(b.request(side) == Request::Wait);
         row[5] = (b.state().turn as f32 / 50.).min(1.);
@@ -252,6 +264,8 @@ pub(crate) fn encode_with(board: &mut Analysis<'_>, full: bool) -> Input {
 
 pub struct Value {
     pub width: usize,
+    hidden: usize,
+    compare_hidden: usize,
     shared: Linear,
     compare: Linear,
     output: Linear,
@@ -263,17 +277,19 @@ impl Value {
     }
 
     pub fn load_for(path: &Path, format: &str) -> Result<Self, Box<dyn Error>> {
-        if !matches!(format, "gen9randombattle" | "gen9ou") {
+        if !matches!(format, "gen9randombattle" | "gen9ou" | "gen9championsou") {
             return Err("Unsupported model format".into());
         }
         let data = std::fs::read(path)?;
         let (_, header) = SafeTensors::read_metadata(&data)?;
         let metadata = header.metadata().as_ref().ok_or("Missing value manifest")?;
-        let width = match metadata.get("architecture").map(String::as_str) {
-            Some("value-v1") => 128,
-            Some("value-v2") => SIDE,
-            _ => return Err("Invalid evaluator architecture".into()),
-        };
+        let (width, hidden, compare_hidden) =
+            match metadata.get("architecture").map(String::as_str) {
+                Some("value-v1") => (128, 64, 32),
+                Some("value-v2") => (SIDE, 64, 32),
+                Some("value-v3") => (SIDE, 192, 96),
+                _ => return Err("Invalid evaluator architecture".into()),
+            };
         for (key, expected) in [("revision", REVISION), ("format", format)] {
             if metadata.get(key).map(String::as_str) != Some(expected) {
                 return Err(format!("Value {key} mismatch").into());
@@ -282,33 +298,115 @@ impl Value {
         let file = SafeTensors::deserialize(&data)?;
         Ok(Self {
             width,
-            shared: Linear::load(&file, "shared", width, 64)?,
-            compare: Linear::load(&file, "compare", 128, 32)?,
-            output: Linear::load(&file, "output", 32, 1)?,
+            hidden,
+            compare_hidden,
+            shared: Linear::load(&file, "shared", width, hidden)?,
+            compare: Linear::load(&file, "compare", hidden * 2, compare_hidden)?,
+            output: Linear::load(&file, "output", compare_hidden, 1)?,
         })
     }
 
     pub fn predict(&self, x: &Input) -> f32 {
-        let mut h = [0.; 128];
+        let mut h = [0.; 384];
+        let pair = &mut h[..self.hidden * 2];
         for k in 0..2 {
-            self.shared
-                .apply(&x[k][..self.width], &mut h[k * 64..(k + 1) * 64]);
+            self.shared.apply(
+                &x[k][..self.width],
+                &mut pair[k * self.hidden..(k + 1) * self.hidden],
+            );
         }
-        for a in h.iter_mut() {
+        for a in pair.iter_mut() {
             *a = a.max(0.);
         }
-        let mut y = [0.; 32];
+        let mut y_buf = [0.; 96];
+        let y = &mut y_buf[..self.compare_hidden];
         let mut z = [0.];
         let mut score = 2. * (x[0][0] - x[1][0]);
         for k in 0..2 {
-            self.compare.apply(&h, &mut y);
+            self.compare.apply(pair, y);
             for a in y.iter_mut() {
                 *a = a.max(0.);
             }
-            self.output.apply(&y, &mut z);
+            self.output.apply(y, &mut z);
             score += if k == 0 { z[0] } else { -z[0] };
-            h.rotate_left(64);
+            pair.rotate_left(self.hidden);
         }
         score.tanh()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use pikapro::{
+        Format, PokemonSet, Seed, Team,
+        data::champions::{
+            abilities as ca, items as ci, moves as cm,
+            species::{LATIOS, LATIOS_MEGA, ROTOM_WASH},
+        },
+    };
+
+    #[test]
+    fn champions_mega_feature_stays_active_while_mega_lives() {
+        let mut format = Format::gen9_champions_ou();
+        format.team_size = (1, 6);
+        let latios = PokemonSet::new(LATIOS)
+            .with_level(50)
+            .with_ability(ca::LEVITATE)
+            .with_item(ci::LATIOSITE)
+            .with_investment(pikapro::Investment::StatPoints(pikapro::data::Stats([0; 6])))
+            .with_moves(&[cm::DRACO_METEOR, cm::LUSTER_PURGE]);
+        let rotom = PokemonSet::new(ROTOM_WASH)
+            .with_level(50)
+            .with_ability(ca::LEVITATE)
+            .with_investment(pikapro::Investment::StatPoints(pikapro::data::Stats([0; 6])))
+            .with_moves(&[cm::HYDRO_PUMP]);
+        let before = Battle::from_sample(
+            format.clone(),
+            [Team::new(vec![latios.clone()]), Team::new(vec![rotom.clone()])],
+            Seed::fast(1),
+            |state| {
+                state.turn = 1;
+                state.sides[0].active[0] = Some(0);
+                state.sides[1].active[0] = Some(0);
+                state.sides[0].team[0].can_mega_evo = Some(LATIOS_MEGA);
+                [Request::Move; 2]
+            },
+        )
+        .unwrap();
+        let after = Battle::from_sample(
+            format.clone(),
+            [Team::new(vec![latios.clone()]), Team::new(vec![rotom.clone()])],
+            Seed::fast(1),
+            |state| {
+                state.turn = 1;
+                state.sides[0].active[0] = Some(0);
+                state.sides[1].active[0] = Some(0);
+                state.sides[0].gimmicks_used.insert(Gimmick::MegaEvolve);
+                state.sides[0].team[0].species = LATIOS_MEGA;
+                state.sides[0].team[0].can_mega_evo = None;
+                [Request::Move; 2]
+            },
+        )
+        .unwrap();
+        let fainted = Battle::from_sample(
+            format,
+            [Team::new(vec![latios]), Team::new(vec![rotom])],
+            Seed::fast(1),
+            |state| {
+                state.turn = 1;
+                state.sides[0].active[0] = Some(0);
+                state.sides[1].active[0] = Some(0);
+                state.sides[0].gimmicks_used.insert(Gimmick::MegaEvolve);
+                state.sides[0].team[0].species = LATIOS_MEGA;
+                state.sides[0].team[0].hp = 0;
+                [Request::Move; 2]
+            },
+        )
+        .unwrap();
+        assert_eq!(encode(&before, true)[0][2], 1.0);
+        assert_eq!(encode(&after, true)[0][2], 1.0);
+        assert_eq!(encode(&after, true)[0][36], 0.0);
+        assert_eq!(encode(&fainted, true)[0][2], 0.0);
     }
 }

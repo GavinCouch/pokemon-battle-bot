@@ -44,7 +44,7 @@ fn opponent(name: &str) -> PyResult<Opponent> {
 #[pymethods]
 impl Rollouts {
     #[new]
-    #[pyo3(signature=(n, threads, bots, seed, max_turns, ou_teams=None))]
+    #[pyo3(signature=(n, threads, bots, seed, max_turns, ou_teams=None, format=None))]
     fn new(
         n: usize,
         threads: usize,
@@ -52,9 +52,17 @@ impl Rollouts {
         seed: u64,
         max_turns: u16,
         ou_teams: Option<Vec<String>>,
+        format: Option<&str>,
     ) -> PyResult<Self> {
         let mut config = if let Some(teams) = ou_teams {
-            let format = Format::by_id("gen9ou").unwrap();
+            let fmt_id = format.unwrap_or("gen9ou");
+            let format = Format::by_id(fmt_id)
+                .ok_or_else(|| PyValueError::new_err(format!("Unsupported format {fmt_id}")))?;
+            if fmt_id == "gen9championsou" {
+                battle_engine::priors::champions_ou_priors();
+            } else if fmt_id == "gen9ou" {
+                battle_engine::priors::ou_priors();
+            }
             let (pool, rejects) = import_pool(&teams, &format);
             if pool.is_empty() || !rejects.is_empty() {
                 return Err(PyValueError::new_err(format!(
@@ -73,7 +81,9 @@ impl Rollouts {
             config.preview = PreviewMode::Random;
             config
         } else {
-            let format = Format::by_id("gen9randombattle").unwrap();
+            let fmt_id = format.unwrap_or("gen9randombattle");
+            let format = Format::by_id(fmt_id)
+                .ok_or_else(|| PyValueError::new_err(format!("Unsupported format {fmt_id}")))?;
             let teams = generator(&format, Mode::Sets, Options::default())
                 .map_err(PyValueError::new_err)?;
             EnvConfig::new(format, n, Teams::Generator(teams))

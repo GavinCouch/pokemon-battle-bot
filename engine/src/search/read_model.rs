@@ -233,7 +233,7 @@ impl Reads {
                     }
                     hp = after;
                 }
-                "-terastallize" => {
+                "-terastallize" | "-mega" => {
                     has_tera = false;
                     seen.spent = open;
                 }

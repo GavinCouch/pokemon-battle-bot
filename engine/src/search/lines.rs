@@ -199,11 +199,11 @@ impl Bounds {
             self.open[a] += mass;
         }
     }
-    fn describe(&self, mask: Legal, scale: f64) -> Vec<Value> {
+    fn describe(&self, mask: Legal, scale: f64, gimmick: pikapro::Gimmick) -> Vec<Value> {
         indices(mask)
             .map(|i| {
                 let survival=[0,1].map(|k| (self.seen[k][i]>0.).then(|| (self.survived[k][i]/self.seen[k][i]).clamp(0.,1.)));
-                json!({"action":protocol::command(i),"finisherAlive":survival,"finisherSupport":[self.seen[0][i]/scale,self.seen[1][i]/scale],
+                json!({"action":protocol::command_for(i, gimmick),"finisherAlive":survival,"finisherSupport":[self.seen[0][i]/scale,self.seen[1][i]/scale],
             "low":(self.lower[i]/scale).clamp(0.,1.),
             "high":((self.lower[i]+self.open[i])/scale).clamp(0.,1.)})
             })
@@ -211,6 +211,7 @@ impl Bounds {
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 fn reduce(
     mask: Legal,
     samples: &[Summary],
@@ -220,12 +221,13 @@ fn reduce(
     reads: &read_model::Reads,
     seed: u64,
     inspect: bool,
+    gimmick: pikapro::Gimmick,
 ) -> Option<Value> {
-    let mut result = pick(samples, mask, true)?;
+    let mut result = pick(samples, mask, true, gimmick)?;
     if !inspect {
         result.as_object_mut()?.remove("samples");
     }
-    reasoning::decide(samples, mask, Some(reads), seed, &mut result, inspect);
+    reasoning::decide(samples, mask, Some(reads), seed, &mut result, inspect, gimmick);
     if result["reasoning"]["status"] != "estimated" {
         return None;
     }
@@ -234,11 +236,11 @@ fn reduce(
     let order = indices(mask).collect::<Vec<_>>();
     for (k, &i) in order.iter().enumerate() {
         if i < 8 && i % 2 == 0 && order.get(k + 1) == Some(&(i + 1)) {
-            tera.push(json!({"action":protocol::command(i),"spendMinusSave":values[k+1].as_f64()?-values[k].as_f64()?}));
+            tera.push(json!({"action":protocol::command_for(i, gimmick),"spendMinusSave":values[k+1].as_f64()?-values[k].as_f64()?}));
         }
     }
     result["pairedLines"] = json!({"sweeps":sweeps, "tera":tera,
-        "sampledLeafEnvelope":bounds.describe(mask,mass*sweeps as f64)});
+        "sampledLeafEnvelope":bounds.describe(mask,mass*sweeps as f64, gimmick)});
     Some(result)
 }
 
@@ -403,6 +405,7 @@ pub(super) fn run(
             }
         }
     }
+    let gimmick = protocol::format_gimmick(ctx.tables.format);
     if rounds == 0 {
         // Incomplete rectangles do not vote. Returning None would cause an
         // arbitrary order. Instead retain the projected root policy and
@@ -414,7 +417,7 @@ pub(super) fn run(
             }
         }
         return Some(
-            json!({"action":protocol::command(pick_order(mask,&p)),"fallback":true,
+            json!({"action":protocol::command_for(pick_order(mask,&p), gimmick),"fallback":true,
             "reason":"Insufficient budget for a complete reply table","nodes":0,"pairedLines":{"sweeps":0,"required":cost}}),
         );
     }
@@ -432,6 +435,7 @@ pub(super) fn run(
         reads,
         pos.seed,
         opt.inspect,
+        gimmick,
     )?;
     if opt.adaptive && deadline.is_some() {
         out["pairedLines"]["targetMs"] = json!(allocation);
@@ -526,7 +530,7 @@ mod tests {
         b.record(&t, 0.1);
         t.terminal = false;
         b.record(&t, 0.7);
-        let v = b.describe(4, 1.);
+        let v = b.describe(4, 1., pikapro::Gimmick::Terastallize);
         assert_eq!(v[0]["finisherAlive"], json!([1., 0.]));
         assert!((v[0]["low"].as_f64().unwrap() - 0.2).abs() < 1e-8);
         assert!((v[0]["high"].as_f64().unwrap() - 0.9).abs() < 1e-8);

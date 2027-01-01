@@ -21,8 +21,9 @@ pub fn ability_stats(p: &PokemonState) -> [f32; 6] {
     stats
 }
 
-pub(crate) fn unit(p: &PokemonState, k: usize) -> Unit {
-    let b = p.boosts;
+pub(crate) fn unit(b: &Battle, p: &PokemonState, k: usize) -> Unit {
+    let champions = b.format().mechanics == pikapro::Mechanics::Champions;
+    let b_boosts = p.boosts;
     let mut effects = P::default();
     if p.volatiles.has(V::SUBSTITUTE) {
         effects.set(P::SUBSTITUTE);
@@ -34,6 +35,15 @@ pub(crate) fn unit(p: &PokemonState, k: usize) -> Unit {
         effects.set(P::MUST_RECHARGE);
     }
     let stats = ability_stats(p);
+    let mega_used = champions
+        && p.item.is_some_and(|it| {
+            b.format()
+                .dex
+                .item(it)
+                .mega
+                .iter()
+                .any(|&(_, mega)| mega == p.species)
+        });
     Unit {
         side: k,
         id: p.species,
@@ -41,10 +51,18 @@ pub(crate) fn unit(p: &PokemonState, k: usize) -> Unit {
         hp: p.hp as f32 / p.max_hp().max(1) as f32,
         original: p.base_types,
         types: p.tera_types().unwrap_or(p.types),
-        tera: Some(p.tera_type),
-        used: p.terastallized,
+        tera: (!champions).then_some(p.tera_type),
+        used: p.terastallized || mega_used,
         stats,
-        boosts: [b.atk, b.def, b.spa, b.spd, b.spe, b.accuracy, b.evasion],
+        boosts: [
+            b_boosts.atk,
+            b_boosts.def,
+            b_boosts.spa,
+            b_boosts.spd,
+            b_boosts.spe,
+            b_boosts.accuracy,
+            b_boosts.evasion,
+        ],
         ability: p.ability,
         item: p.item,
         moves: std::array::from_fn(|idx| {
@@ -212,7 +230,21 @@ pub(crate) fn material(b: &Battle, k: usize) -> f32 {
         }
         total += score;
     }
-    if !s.gimmicks_used.contains(Gimmick::Terastallize) {
+    if b.format().gimmicks.contains(Gimmick::MegaEvolve) {
+        let dex = b.format().dex;
+        let mega_alive = s.team.iter().any(|p| {
+            p.hp > 0
+                && p.item
+                    .is_some_and(|it| dex.item(it).mega.iter().any(|&(_, mega)| mega == p.species))
+        });
+        if mega_alive {
+            total += 0.12;
+        } else if !s.gimmicks_used.contains(Gimmick::MegaEvolve)
+            && s.team.iter().any(|p| p.hp > 0 && p.can_mega_evo.is_some())
+        {
+            total += 0.06;
+        }
+    } else if !s.gimmicks_used.contains(Gimmick::Terastallize) {
         total += 0.31;
     }
     total += 0.045 * (c.reflect.min(5) + c.light_screen.min(5)) as f32
@@ -279,7 +311,7 @@ impl<'a> Analysis<'a> {
             guards: std::array::from_fn(|k| C::ALL.map(|c| s[k].conditions.turns(c))),
             lost: std::array::from_fn(|k| s[k].total_fainted),
         };
-        let current = std::array::from_fn(|k| unit(&s[k].team[0], k));
+        let current = std::array::from_fn(|k| unit(b, &s[k].team[0], k));
         let hits = std::array::from_fn(|k| best(&field, &current[k], &current[1 - k]));
         Self {
             battle: b,
@@ -294,7 +326,7 @@ impl<'a> Analysis<'a> {
     pub fn reserve(&mut self, k: usize, index: usize) -> Reserve {
         *self.reserves[k][index].get_or_insert_with(|| {
             let p = &self.battle.state().sides[k].team[index];
-            let mut reserve = unit(p, k);
+            let mut reserve = unit(self.battle, p, k);
             // Revival Blessing can offer a fainted target.
             if p.hp == 0 {
                 reserve.hp = 0.5;
@@ -348,10 +380,17 @@ pub(crate) fn evaluate_with(board: &mut Analysis<'_>) -> Evaluation {
                     .map(|m| m.id)
                     .unwrap_or(m::STRUGGLE);
                 if idx % 2 == 1 {
-                    let tera = me.tera();
-                    let r = *tera_risk.get_or_insert_with(|| best(&field, foe, &tera).0);
-                    move_score(&field, &tera, foe, id, r, alive)
-                        - if alive > 3 { 0.285 } else { 0.095 }
+                    let champions = b.format().mechanics == pikapro::Mechanics::Champions;
+                    let transformed = me.gimmick(b.format().dex, champions);
+                    let r = *tera_risk.get_or_insert_with(|| best(&field, foe, &transformed).0);
+                    let save_cost = if champions {
+                        0.
+                    } else if alive > 3 {
+                        0.285
+                    } else {
+                        0.095
+                    };
+                    move_score(&field, &transformed, foe, id, r, alive) - save_cost
                 } else {
                     move_score(&field, me, foe, id, risk, alive)
                 }

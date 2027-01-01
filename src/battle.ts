@@ -5,7 +5,7 @@ import { Battle, PRNG, toID } from '#showdown';
 import { extractChannelMessages } from '#showdown/battle';
 import type { ChoiceRequest } from '#showdown/side';
 import { FORMAT, REVISION } from './data';
-import { ouTeam, rules, testFixture, type Fixture } from './formats';
+import { constructedTeam, isConstructed, rules, testFixture, type Fixture } from './formats';
 import { chooseAction, legalChoices, type PlayerView } from './players';
 
 export type Side = 'p1' | 'p2';
@@ -94,13 +94,14 @@ export function* match(seed: number, players: Players, format = FORMAT, fixture?
   let forked = false;
   assert(Number.isSafeInteger(seed) && seed >= 0, 'Invalid matchup seed');
   const { gen, mod } = rules(format);
-  assert(!fixture || (format === 'gen9ou' && fixture.length === 2), 'Unexpected team fixture');
-  if (format === 'gen9ou') fixture ??= testFixture(seed);
+  const constructed = isConstructed(format);
+  assert(!fixture || (constructed && fixture.length === 2), 'Unexpected team fixture');
+  if (constructed) fixture ??= testFixture(seed);
   const channels = new PlayerChannels();
   const battle = new Battle({
     formatid: toID(format), send: channels.receive, seed: stream(seed, 'battle'),
-    p1: { name: 'p1', seed: stream(seed, 'p1-team'), team: fixture ? ouTeam(fixture[0]) : undefined },
-    p2: { name: 'p2', seed: stream(seed, 'p2-team'), team: fixture ? ouTeam(fixture[1]) : undefined },
+    p1: { name: 'p1', seed: stream(seed, 'p1-team'), team: fixture ? constructedTeam(format, fixture[0]) : undefined },
+    p2: { name: 'p2', seed: stream(seed, 'p2-team'), team: fixture ? constructedTeam(format, fixture[1]) : undefined },
   });
   const inputs: Input[] = [];
   let forcedSwitches = 0;

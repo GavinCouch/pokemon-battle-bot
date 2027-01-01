@@ -60,7 +60,7 @@ manifest.browser_specific_settings = {
   gecko: { id: firefoxId, strict_min_version: '140.0', data_collection_permissions: { required: ['none'] } },
 };
 writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n');
-for (const src of ['package.json', 'dist/src', 'client', 'models/ou.json', 'models/gen1.json', '.showdown/dist', '.showdown/LICENSE',
+for (const src of ['package.json', 'dist/src', 'client', 'models/ou.json', 'models/champions-ou.json', 'models/gen1.json', '.showdown/dist', '.showdown/LICENSE',
   '.showdown/package.json', '.showdown/pin.json', 'node_modules/ts-chacha20', 'node_modules/ws']) {
   cpSync(src, join(root, src), { recursive: true, filter: f => !/\.map$|\.d\.ts$|\.DS_Store$/.test(f) });
 }
@@ -80,6 +80,11 @@ if (values.search) {
     command('codesign', ['--force', '--sign', '-', join(root, 'bin/hybrid')]);
     mkdirSync(join(root, 'models/ou'), { recursive: true });
     cpSync('models/ou/policy.safetensors', join(root, 'models/ou/policy.safetensors'));
+    mkdirSync(join(root, 'models/champions-ou'), { recursive: true });
+    for (const name of ['policy', 'value']) {
+      const file = 'models/champions-ou/' + name + '.safetensors';
+      cpSync(file, join(root, file));
+    }
     mkdirSync(join(root, 'models/random'), { recursive: true });
     for (const name of ['policy', 'value']) {
       const file = 'models/random/' + name + '.safetensors';
@@ -94,11 +99,11 @@ command('plutil', ['-lint', join(contents, 'Info.plist')]);
 command(node, ['-e', `
   const { engineFactory, bundledEngine, verifyEngine } = require(process.argv[1]);
   const bundle = bundledEngine();
-  if (['hybrid', 'ou'].some(key => Boolean(bundle?.[key]) !== (process.argv[2] === 'hybrid'))) {
+  if (['hybrid', 'ou', 'championsOu'].some(key => Boolean(bundle?.[key]) !== (process.argv[2] === 'hybrid'))) {
     throw Error('Invalid packaged model');
   }
   (async () => {
-    for (const format of ['gen9randombattle', 'gen9ou']) {
+    for (const format of ['gen9randombattle', 'gen9ou', 'gen9championsou']) {
       if (bundle?.hybrid) await verifyEngine(engineFactory({ search: bundle.search }), format);
       await verifyEngine(engineFactory(bundle), format);
     }

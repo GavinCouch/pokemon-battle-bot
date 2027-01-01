@@ -5,7 +5,10 @@ import { dirname, join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { FORMATS } from '../src/formats';
 import { bundledEngine, limits, settingsFor, engineMode } from '../src/companion/engine';
-import { checkpoint, guidedOUCommand, hybridCommand, nativeCommand, ouBaselineCommand, ouCommand } from '../src/models';
+import {
+  championsOuBaselineCommand, championsOuCommand, checkpoint, guidedChampionsOUCommand,
+  guidedOUCommand, hybridCommand, nativeCommand, ouBaselineCommand, ouCommand,
+} from '../src/models';
 
 test('bind automatic model selection to the evaluated bytes and current rules', () => {
   const command = nativeCommand('hybrid');
@@ -62,7 +65,7 @@ test('Mac settings select a verified engine for every format and budget', () => 
       const tactics = { name: 'tactical', budgetMs };
       const ordinary = { name: 'search', command: [bundle.search, ...flags], budgetMs };
       const guided = { name: 'hybrid', command: [...bundle.hybrid, ...flags], budgetMs };
-      const native = format === 'gen9randombattle' || format === 'gen9ou';
+      const native = format === 'gen9randombattle' || format === 'gen9ou' || format === 'gen9championsou';
       assert.deepEqual(settingsFor(bundle, format, preset),
         format === 'gen9randombattle' ? guided : native ? ordinary : tactics);
       assert.deepEqual(settingsFor({ ...bundle, hybrid: undefined }, format, preset), native ? ordinary : tactics);
@@ -143,4 +146,43 @@ test('Windows prefers .exe for native tools and keeps the portable fallback', t 
   writeFileSync(search + '.exe', '');
   assert.equal(bundledEngine(dir, 'win32')?.search, search + '.exe');
   assert.equal(bundledEngine(dir, 'darwin')?.search, search);
+});
+
+test('Champions OU hybrid defaults to guided search and isolates model failures', t => {
+  const control = championsOuBaselineCommand();
+  assert.deepEqual(control.slice(1), ['--format', 'gen9championsou',
+    '--format-policy', checkpoint('championsOuPolicy'),
+    '--format-value', checkpoint('championsOuValue'), '--stratified', '--reply-weight', '0.72']);
+  const command = nativeCommand('hybrid', 'gen9championsou');
+  assert.deepEqual(command, championsOuCommand(command[0]));
+  assert.deepEqual(command, guidedChampionsOUCommand());
+  assert.deepEqual(command, [...control, '--ou-guided', '--ou-beliefs']);
+  assert.deepEqual(nativeCommand('hybrid', 'gen9championsou', 'win32'),
+    guidedChampionsOUCommand(join(dirname(command[0]), 'hybrid.exe')));
+  assert.equal(nativeCommand('search', 'gen9championsou').length, 1);
+  assert.deepEqual(nativeCommand('policy', 'gen9championsou').slice(1),
+    [checkpoint('championsOuPolicy'), '--format', 'gen9championsou']);
+
+  const dir = mkdtempSync(join(tmpdir(), 'studio-champions-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  for (const path of ['bin', 'models/random', 'models/ou', 'models/champions-ou']) {
+    mkdirSync(join(dir, path), { recursive: true });
+  }
+  for (const name of ['hybrid', 'search']) writeFileSync(join(dir, 'bin', name), '');
+  copyFileSync(checkpoint('value'), join(dir, 'models/random/value.safetensors'));
+  copyFileSync(checkpoint('policy'), join(dir, 'models/random/policy.safetensors'));
+  copyFileSync(checkpoint('ouPolicy'), join(dir, 'models/ou/policy.safetensors'));
+  const champ = join(dir, 'models/champions-ou/policy.safetensors');
+  copyFileSync(checkpoint('championsOuPolicy'), champ);
+  copyFileSync(checkpoint('championsOuValue'), join(dir, 'models/champions-ou/value.safetensors'));
+  const modes = () => {
+    const b = bundledEngine(dir);
+    return ['gen9championsou', 'gen9ou', 'gen9randombattle'].map(f => engineMode(b, f));
+  };
+  assert.deepEqual(modes(), ['Guided search', 'Guided search', 'Guided search']);
+  const broken = readFileSync(champ);
+  broken[broken.length - 1] ^= 1;
+  writeFileSync(champ, broken);
+  assert.throws(() => championsOuCommand('binary', join(dir, 'models')), /Unverified championsOuPolicy/);
+  assert.deepEqual(modes(), ['Search', 'Guided search', 'Guided search']);
 });

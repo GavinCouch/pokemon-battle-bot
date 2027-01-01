@@ -266,7 +266,7 @@ export class WebsiteBattle {
             await player.decide(offer);
         } catch (error) {
           if (epoch !== this.epoch || this.closed || !this.bundle ||
-              !['gen9ou', 'gen9randombattle'].includes(this.seat.format)) throw error;
+              !['gen9ou', 'gen9championsou', 'gen9randombattle'].includes(this.seat.format)) throw error;
           // A set or mechanic may be outside the native simulator's coverage.
           // Re-evaluate the same restricted request in TypeScript.
           player.stop();
@@ -280,7 +280,8 @@ export class WebsiteBattle {
       this.choice = { snap, strength, answer, note };
       const alternatives = result.alternatives?.map(a => ({ ...a, label: label(offer, a.action, this.seat.gameType) }));
       const explanation = explain(offer, alternatives, result.details?.moves);
-      const closing = !execute && this.seat.format === 'gen9ou' && closingPlan(offer.view);
+      const closing = !execute && (this.seat.format === 'gen9ou' || this.seat.format === 'gen9championsou') &&
+        closingPlan(offer.view);
       const change = explanation && alternatives && this.trend.update(snap.events, strength, alternatives[0].mean);
       return { ...result, rqid: snap.rqid, label: label(offer, result.action, this.seat.gameType),
         reason: note + result.reason.slice(0, 300), alternatives,

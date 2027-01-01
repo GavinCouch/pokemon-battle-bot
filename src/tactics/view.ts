@@ -55,6 +55,26 @@ export interface Board {
 const root = dirname(findPackageJSON('./', __filename)!);
 export const ou: { month: string; cutoff: number; profiles: Record<string, Profile> } =
   require(join(root, 'models/ou.json'));
+export const championsOu: { month: string; cutoff: number; profiles: Record<string, Profile> } =
+  require(join(root, 'models/champions-ou.json'));
+
+// Smogon Champions OU stats list Mega users under their Mega species IDs
+// (e.g. charizardmegay), whereas Team Preview and pre-Mega turns expose the
+// base species ID (charizard). Merge matching Mega profiles as a fallback.
+export function speciesProfile(format: string, id: string): Profile | undefined {
+  const table = format === 'gen9championsou' ? championsOu : format === 'gen9ou' ? ou : undefined;
+  if (!table) return undefined;
+  const direct = table.profiles[id];
+  if (direct || format !== 'gen9championsou') return direct;
+  const megas = ['mega', 'megax', 'megay', 'megaz'].map(s => table.profiles[id + s]).filter(Boolean);
+  if (!megas.length) return undefined;
+  const lead = megas.reduce((sum, p) => sum + p.lead, 0) / megas.length;
+  const moves = new Map<string, number>();
+  for (const p of megas) {
+    for (const [move, weight] of p.moves) moves.set(move, (moves.get(move) ?? 0) + weight / megas.length);
+  }
+  return { lead, moves: [...moves.entries()].sort((a, b) => b[1] - a[1]).slice(0, 12) };
+}
 const tables = new Map<string, Table>();
 function pool(board: Board, id: string) {
   if (!/^gen[1-9](?:champions)?random(?:doubles)?battle$/.test(board.format)) return;
@@ -162,7 +182,7 @@ export function observe(view: PlayerView, format = FORMAT): Board {
     }
     if (event === 'poke' && side === foe) {
       const species = what.split(',')[0].replace(/-\*$/, '');
-      roster.set(foe + ':' + species, blank(dex, species, species));
+      roster.set(foe + ':' + species, blank(dex, species, what.replace(/-\*(?=,|$)/, '')));
       continue;
     }
     const previous = board.active[slot];
@@ -218,6 +238,13 @@ export function observe(view: PlayerView, format = FORMAT): Board {
     case '-curestatus': mon.status = ''; break;
     case '-status': mon.status = what; break;
     case '-terastallize': mon.tera = what; break;
+    case '-mega':
+      if (value) {
+        mon.item = toID(value);
+        mon.removed = false;
+        mon.effects.delete('unburden');
+      }
+      break;
     case '-ability': case '-endability':
       mon.ability = event === '-ability' ? toID(what) : '';
       mon.effects.delete('unburden');
@@ -292,8 +319,8 @@ export function probableMoves(board: Board, target: Mon) {
   const choices = new Map(known.map(m => [m, 1]));
   if (target.last && target.item.startsWith('choice')) return new Map([[target.last, 1]]);
   if (known.length >= 4) return choices;
-  if (board.format === 'gen9ou') {
-    for (const [move, weight] of ou.profiles[target.id]?.moves ?? []) {
+  if (board.format === 'gen9ou' || board.format === 'gen9championsou') {
+    for (const [move, weight] of speciesProfile(board.format, target.id)?.moves ?? []) {
       if (!choices.has(move)) choices.set(move, weight);
     }
     return choices;

@@ -1,0 +1,95 @@
+{
+  "inputs": {
+    "referee": "0f121a03e3d74209c10fc84b450a423d5db2c6372bbd77d65362ec103a4573a2",
+    "a": {
+      "name": "hybrid",
+      "files": [
+        {
+          "index": 0,
+          "sha256": "b01b1bcef13ec54d8e5847b8c78b81a4e0cbf453608dd68d31939a0b09c1b2ef"
+        },
+        {
+          "index": 4,
+          "sha256": "b4dd9e58aff0742cdc6fcf92a8f1527e4804e24af136fa67c3dec21c8816a064"
+        },
+        {
+          "index": 6,
+          "sha256": "4163d8234bdb0b337eff5eccfd1499ce6a39f56023cf6b518a0e92673bc67d3d"
+        }
+      ],
+      "commandSHA256": "804ab5b6203041f2534b04b15713a6ca633add5a9b3f61740df2ab09624b9c62"
+    },
+    "b": {
+      "name": "search",
+      "files": [
+        {
+          "index": 0,
+          "sha256": "1ac216b50157f899cddae195070ee5647defa710bc811a1258693ccf84dce2f1"
+        }
+      ],
+      "commandSHA256": "5b718c2b965525899c976b5a6d13f54a6b6d88f91a01357b8e60bd5c305625c4"
+    }
+  },
+  "format": "gen9championsou",
+  "gen": 9,
+  "mod": "champions",
+  "gameType": "singles",
+  "name": "[Gen 9 Champions] OU",
+  "revision": "fffbaec21d70695badea6bdf6b6c2d2747c56954",
+  "checkedAt": null,
+  "usage": {
+    "format": "gen9championsou",
+    "month": "2026-11",
+    "cutoff": 1630
+  },
+  "seed": 8446300,
+  "pairs": 1000,
+  "workers": 12,
+  "budgetMs": 50,
+  "playerA": {
+    "name": "hybrid",
+    "decisions": 55276,
+    "medianMs": 49.033,
+    "p95Ms": 51.467,
+    "maxMs": 114.095,
+    "overBudget": 14440,
+    "fallbacks": 0,
+    "nodes": 65403927
+  },
+  "playerB": {
+    "name": "search",
+    "decisions": 55876,
+    "medianMs": 48.798,
+    "p95Ms": 51.094,
+    "maxMs": 166.168,
+    "overBudget": 10938,
+    "fallbacks": 0,
+    "nodes": 148826071
+  },
+  "games": 2000,
+  "wins": 1182,
+  "ties": 0,
+  "losses": 818,
+  "score": 0.591,
+  "margin": 0.182,
+  "score95": [
+    0.5725,
+    0.6095
+  ],
+  "margin95": [
+    0.145,
+    0.219
+  ],
+  "replicates": 10000,
+  "degenerate": false,
+  "aheadPairs": 288,
+  "evenPairs": 606,
+  "behindPairs": 106,
+  "verifiedReplays": 2000,
+  "turns": 45017,
+  "unavailable": 0,
+  "cpu": "Intel(R) Core(TM) i7-14650HX",
+  "node": "v26.15.1",
+  "nodePeakKiB": 2008336,
+  "wallSeconds": 497.683
+}

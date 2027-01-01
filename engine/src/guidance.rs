@@ -35,6 +35,17 @@ impl Scorer for Guidance<'_> {
         let Some(observation) = root else {
             return e;
         };
+        if let Some((net, weight)) = self.reply
+            && let Some(pred) = project_reply(b, observation, net)
+        {
+            // Replace the opponent's root heuristic logits with the public-only
+            // projected policy so the simulated opponent cannot peek at our
+            // unrevealed moves, item, or exact spread at the root.
+            let high = pred.logits.into_iter().fold(f32::NEG_INFINITY, f32::max);
+            for (h, v) in e.logits[1].iter_mut().zip(pred.logits) {
+                *h = weight * (v - high).max(-10.);
+            }
+        }
         if let Some(p) = self.prediction {
             let max = p.logits.into_iter().fold(f32::NEG_INFINITY, f32::max);
             for (h, v) in e.logits[0].iter_mut().zip(p.logits) {
@@ -57,14 +68,6 @@ impl Scorer for Guidance<'_> {
                     SlotAction::Pass => continue,
                 };
                 e.logits[1][idx] += self.rival_weight * (p.opponent[class] - rival).max(-6.);
-            }
-        }
-        if let Some((net, weight)) = self.reply
-            && let Some(pred) = project_reply(b, observation, net)
-        {
-            let high = pred.logits.into_iter().fold(f32::NEG_INFINITY, f32::max);
-            for (h, v) in e.logits[1].iter_mut().zip(pred.logits) {
-                *h = *h * (1. - weight * 0.65) + weight * 0.53 * (v - high).max(-10.);
             }
         }
         e

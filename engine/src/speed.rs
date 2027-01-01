@@ -90,7 +90,7 @@ pub fn from_set(set: &PokemonSet) -> Option<u16> {
 }
 
 pub fn observations(ctx: &ViewCtx<'_>, lines: &[String]) -> HashMap<SpeciesId, Bounds> {
-    if ctx.tables.format != "gen9ou" {
+    if !crate::protocol::is_constructed(ctx.tables.format) {
         return HashMap::new();
     }
     let own = ctx.mons[0]

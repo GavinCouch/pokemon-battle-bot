@@ -3,10 +3,10 @@ import test from 'node:test';
 import { Dex, Teams, toID } from '#showdown';
 import type { MoveRequest } from '#showdown/side';
 import { match, play, replay, type Offer } from '../src/battle';
-import { FORMATS, localFixture, OU_SELECTION, ouTeam, rules, testFixture, TRAIN_TEAMS, validateOU } from '../src/formats';
+import { championsOuTeam, FORMATS, localFixture, OU_SELECTION, ouTeam, rules, testFixture, TRAIN_TEAMS, validateChampionsOU, validateOU } from '../src/formats';
 import { legalChoices, targets } from '../src/players';
 import { tactical } from '../src/tactics/rank';
-import { observe, ou, probableMoves } from '../src/tactics/view';
+import { championsOu, observe, ou, probableMoves, speciesProfile } from '../src/tactics/view';
 import { speed } from '../src/tactics/damage';
 
 const players = { p1: 'damage', p2: 'random' };
@@ -207,4 +207,56 @@ test('expanded OU pools are distinct, legal and replayable without a usage table
   assert.throws(() => testFixture(-1, 'extended'));
   assert.throws(() => testFixture(Number.MAX_SAFE_INTEGER, 'mixed'));
   assert.throws(() => ouTeam(999999));
+});
+
+test('Champions OU teams enforce Item/Species clauses, Level 50 preview and Mega Evolution', () => {
+  const fixture = testFixture(0);
+  const team = Teams.unpack(championsOuTeam(fixture[0]))!;
+  assert.equal(validateChampionsOU(team), championsOuTeam(fixture[0]));
+  assert(team.every(m => m.level === 50));
+  const duplicateSpecies = structuredClone(team);
+  duplicateSpecies[1] = { ...duplicateSpecies[0] };
+  assert.throws(() => validateChampionsOU(duplicateSpecies), /Species Clause|Item Clause|Your team/);
+  const duplicateItem = structuredClone(team);
+  duplicateItem[0].item = 'Leftovers';
+  duplicateItem[1].item = 'Leftovers';
+  assert.throws(() => validateChampionsOU(duplicateItem), /Item Clause/);
+
+  const table = Dex.formats.getRuleTable(Dex.formats.get('gen9championsou'));
+  assert(Object.keys(championsOu.profiles).length > 100);
+  for (const profile of Object.values(championsOu.profiles)) {
+    for (const [move] of profile.moves) assert(!table.isBanned('move:' + move));
+  }
+  // Base-species fallback resolves Smogon Mega-keyed entries like Charizard before Mega Evolution.
+  const charizard = speciesProfile('gen9championsou', 'charizard');
+  assert(charizard && charizard.moves.length > 0 && charizard.lead > 0);
+
+  const offer = opening('gen9championsou', 22);
+  assert.deepEqual(offer.legal, ['team 1', 'team 2', 'team 3', 'team 4', 'team 5', 'team 6']);
+  assert(offer.view.request.teamPreview);
+  const board = observe(offer.view, 'gen9championsou');
+  assert.equal(board.them.length, 6);
+  assert(board.them.every(m => m.level === 50 && m.id && !m.moves.length && !m.item));
+  assert(board.them.some(m => probableMoves(board, m).size > 0));
+
+  // Verify a real Champions OU battle offers and executes Mega Evolution and replays cleanly.
+  const g = match(22, players, 'gen9championsou');
+  let step = g.next();
+  assert(!step.done);
+  // Lead with the Mega holder if present so Mega Evolution is offered on turn 1.
+  const leads = step.value.map(o => {
+    const idx = o.view.request.side.pokemon.findIndex(p => Dex.forFormat('gen9championsou').items.get(p.item).megaStone);
+    return idx >= 0 ? 'team ' + (idx + 1) : o.legal[0];
+  });
+  step = g.next(leads);
+  assert(!step.done);
+  const megaOffer = step.value.find(o => o.legal.some(a => a.includes(' mega')));
+  assert(megaOffer, 'gen9championsou should offer Mega Evolution for a Mega Stone holder');
+  const next = g.next(step.value.map(o => o.legal.find(a => a.includes(' mega')) ?? o.legal[0]));
+  assert(!next.done);
+  const afterMega = next.value.find(o => o.side === megaOffer.side)!;
+  assert(afterMega.view.events.some(line => line.startsWith('|-mega|')));
+  const postBoard = observe(afterMega.view, 'gen9championsou');
+  assert(postBoard.us.some(m => m.species.includes('Mega')));
+  g.return(undefined as never);
 });
