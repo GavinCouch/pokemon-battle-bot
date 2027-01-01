@@ -323,3 +323,166 @@ test('extension siteMessage tolerates stale SPA sender.url when tab url, documen
   assert.deepEqual(JSON.parse(JSON.stringify(stopped)), { ok: true });
   assert.equal(released, 1);
 });
+
+test('assistant Suggest each turn survives outside clicks and blur while Autoplay still pauses', async () => {
+  class StubElement {
+    tag: string;
+    id = '';
+    className = '';
+    textContent = '';
+    title = '';
+    type = '';
+    value = '';
+    checked = false;
+    hidden = false;
+    disabled = false;
+    isConnected = true;
+    scrollTop = 0;
+    offsetWidth = 300;
+    offsetHeight = 400;
+    dataset: Record<string, string> = {};
+    style: Record<string, string> = { cssText: '', top: '', left: '', right: '', bottom: '', width: '' };
+    attrs: Record<string, string> = {};
+    children: (StubElement | string)[] = [];
+    listeners = new Map<string, ((e: any) => void)[]>();
+    shadow?: StubElement;
+    adoptedStyleSheets: any[] = [];
+    classList = { toggle() {} };
+    constructor(tag: string) { this.tag = tag; }
+    append(...nodes: (StubElement | string)[]) { this.children.push(...nodes); }
+    replaceChildren(...nodes: (StubElement | string)[]) { this.children = [...nodes]; }
+    remove() { this.isConnected = false; }
+    setAttribute(k: string, v: string) { this.attrs[k] = v; }
+    attachShadow() { this.shadow = new StubElement('#shadow'); return this.shadow; }
+    getBoundingClientRect() { return { left: 10, top: 10 }; }
+    setPointerCapture() {}
+    addEventListener(name: string, fn: (e: any) => void) {
+      const list = this.listeners.get(name) ?? [];
+      list.push(fn);
+      this.listeners.set(name, list);
+    }
+    dispatch(name: string, event: Record<string, unknown> = {}) {
+      for (const fn of this.listeners.get(name) ?? []) fn(event);
+    }
+  }
+  const walk = (node: StubElement, pred: (el: StubElement) => boolean): StubElement | undefined => {
+    if (pred(node)) return node;
+    if (node.shadow) {
+      const found = walk(node.shadow, pred);
+      if (found) return found;
+    }
+    for (const child of node.children) {
+      if (child instanceof StubElement) {
+        const found = walk(child, pred);
+        if (found) return found;
+      }
+    }
+    return undefined;
+  };
+  const textOf = (node: StubElement): string => {
+    let out = node.textContent;
+    if (node.shadow) out += ' ' + textOf(node.shadow);
+    for (const child of node.children) {
+      out += ' ' + (typeof child === 'string' ? child : textOf(child));
+    }
+    return out;
+  };
+  const win = new StubElement('window');
+  const docEl = new StubElement('html');
+  const doc: any = new StubElement('document');
+  doc.documentElement = docEl;
+  doc.visibilityState = 'visible';
+  doc.hidden = false;
+  doc.hasFocus = () => true;
+  doc.createElement = (tag: string) => new StubElement(tag);
+  doc.getElementById = () => null;
+
+  let onMessage!: (msg: any, sender: any, respond: (v: any) => void) => void;
+  const sentOps: string[] = [];
+  let statusReply: any = { rqid: 2, state: 'ready', turn: 1 };
+  const api = {
+    runtime: {
+      id: 'ext-id',
+      onMessage: { addListener(fn: any) { onMessage = fn; } },
+      async sendMessage(msg: any) {
+        sentOps.push(msg.op);
+        if (msg.op === 'status') return statusReply;
+        if (msg.op === 'suggest') {
+          return {
+            rqid: msg.rqid, state: 'ready', label: 'Moonblast', reason: 'Safe STAB',
+            replyVisits: { move: 50, tera: 20, switch: 30 },
+            alternatives: [{ label: 'Moonblast', mean: 0.65 }],
+          };
+        }
+        return { ok: true };
+      },
+    },
+  };
+  const timers: any[] = [];
+  runInNewContext(readFileSync('extension/assistant.js', 'utf8'), {
+    browser: api,
+    document: doc,
+    window: win,
+    innerWidth: 1280,
+    innerHeight: 800,
+    AbortController,
+    CSSStyleSheet: class { replaceSync() {} },
+    ResizeObserver: class { observe() {} disconnect() {} },
+    setInterval: (fn: any) => { timers.push(fn); return timers.length; },
+    clearInterval: () => {},
+    queueMicrotask,
+  });
+
+  onMessage(
+    {
+      op: 'site-enable', binding: 'b1', name: '[Gen 9 Champions] OU',
+      seat: 'p1', room: 'battle-gen9championsou-1', mode: 'Guided search',
+      tested: true, revision: 'fffbaec21d70',
+    },
+    { id: 'ext-id' },
+    () => {},
+  );
+  await new Promise(r => setImmediate(r));
+  await new Promise(r => setImmediate(r));
+
+  const host = docEl.children[0] as StubElement;
+  const always = walk(host, el => el.tag === 'input' && el.type === 'checkbox')!;
+  const auto = walk(host, el => el.dataset.action === 'auto')!;
+  assert(always && auto);
+
+  // Enable "Suggest each turn" and wait for the suggestion to render.
+  always.checked = true;
+  always.dispatch('change', { isTrusted: true });
+  await new Promise(r => setImmediate(r));
+  await new Promise(r => setImmediate(r));
+  assert(sentOps.includes('suggest'));
+  assert(textOf(host).includes('With Mega'), 'Champions replies bar should label With Mega');
+
+  // Clicking outside the panel, losing focus, or hiding the tab must NOT uncheck Suggest each turn.
+  const pausesBefore = sentOps.filter(op => op === 'pause').length;
+  win.dispatch('pointerdown', { isTrusted: true, composedPath: () => [] });
+  win.dispatch('blur', { target: win });
+  doc.hidden = true;
+  doc.visibilityState = 'hidden';
+  doc.dispatch('visibilitychange', {});
+  doc.hidden = false;
+  doc.visibilityState = 'visible';
+  statusReply = { rqid: 2, state: 'manual', turn: 1 };
+  await timers[0]();
+  assert.equal(always.checked, true);
+  assert.equal(sentOps.filter(op => op === 'pause').length, pausesBefore);
+
+  // Escape explicitly pauses and unchecks Suggest each turn.
+  win.dispatch('keydown', { isTrusted: true, key: 'Escape', composedPath: () => [] });
+  assert.equal(always.checked, false);
+  assert.equal(sentOps.filter(op => op === 'pause').length, pausesBefore + 1);
+
+  // Autoplay must still pause immediately on an outside click.
+  statusReply = { rqid: 3, state: 'ready', turn: 2 };
+  auto.dispatch('click', { isTrusted: true });
+  const pausesBeforeAuto = sentOps.filter(op => op === 'pause').length;
+  win.dispatch('pointerdown', { isTrusted: true, composedPath: () => [] });
+  assert.equal(sentOps.filter(op => op === 'pause').length, pausesBeforeAuto + 1);
+
+  onMessage({ op: 'site-disable', binding: 'b1' }, { id: 'ext-id' }, () => {});
+});

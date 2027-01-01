@@ -6,25 +6,25 @@
       "files": [
         {
           "index": 0,
-          "sha256": "558a97ef7e8a3c165ca596990907a0c371703150ede0e188d2850a16cda3e40d"
+          "sha256": "b01b1bcef13ec54d8e5847b8c78b81a4e0cbf453608dd68d31939a0b09c1b2ef"
         },
         {
-          "index": 5,
-          "sha256": "27df084c8ac5ecfd199607d37aa97a8554f3d46d25611b608d79de1930dfb88c"
+          "index": 4,
+          "sha256": "b4dd9e58aff0742cdc6fcf92a8f1527e4804e24af136fa67c3dec21c8816a064"
         },
         {
-          "index": 7,
-          "sha256": "422c81a3539be1cde65283dbaaf550e9e4cabd582f55c3be74ed18c0662a0dfd"
+          "index": 6,
+          "sha256": "4163d8234bdb0b337eff5eccfd1499ce6a39f56023cf6b518a0e92673bc67d3d"
         }
       ],
-      "commandSHA256": "98ee490ea1cdf474e98e2b61d99ce25a9f85323ed4fbc8199ba0c11edc3522b0"
+      "commandSHA256": "804ab5b6203041f2534b04b15713a6ca633add5a9b3f61740df2ab09624b9c62"
     },
     "b": {
       "name": "search",
       "files": [
         {
           "index": 0,
-          "sha256": "1aded8391fd1dc88e3ff241b3f08d5959911bea8d2a009b82b8301558967c8bf"
+          "sha256": "1ac216b50157f899cddae195070ee5647defa710bc811a1258693ccf84dce2f1"
         }
       ],
       "commandSHA256": "5b718c2b965525899c976b5a6d13f54a6b6d88f91a01357b8e60bd5c305625c4"
@@ -44,52 +44,52 @@
   },
   "seed": 8446300,
   "pairs": 1000,
-  "workers": 8,
-  "budgetMs": 100,
+  "workers": 12,
+  "budgetMs": 50,
   "playerA": {
     "name": "hybrid",
-    "decisions": 57653,
-    "medianMs": 98.794,
-    "p95Ms": 99.171,
-    "maxMs": 143.558,
-    "overBudget": 480,
+    "decisions": 55276,
+    "medianMs": 49.033,
+    "p95Ms": 51.467,
+    "maxMs": 114.095,
+    "overBudget": 14440,
     "fallbacks": 0,
-    "nodes": 512590965
+    "nodes": 65403927
   },
   "playerB": {
     "name": "search",
-    "decisions": 58320,
-    "medianMs": 98.699,
-    "p95Ms": 98.997,
-    "maxMs": 129.952,
-    "overBudget": 306,
+    "decisions": 55876,
+    "medianMs": 48.798,
+    "p95Ms": 51.094,
+    "maxMs": 166.168,
+    "overBudget": 10938,
     "fallbacks": 0,
-    "nodes": 662647208
+    "nodes": 148826071
   },
   "games": 2000,
-  "wins": 1142,
+  "wins": 1182,
   "ties": 0,
-  "losses": 858,
-  "score": 0.571,
-  "margin": 0.142,
+  "losses": 818,
+  "score": 0.591,
+  "margin": 0.182,
   "score95": [
-    0.5525,
-    0.589
+    0.5725,
+    0.6095
   ],
   "margin95": [
-    0.105,
-    0.178
+    0.145,
+    0.219
   ],
   "replicates": 10000,
   "degenerate": false,
-  "aheadPairs": 254,
-  "evenPairs": 634,
-  "behindPairs": 112,
+  "aheadPairs": 288,
+  "evenPairs": 606,
+  "behindPairs": 106,
   "verifiedReplays": 2000,
-  "turns": 47334,
+  "turns": 45017,
   "unavailable": 0,
   "cpu": "Intel(R) Core(TM) i7-14650HX",
   "node": "v26.15.1",
-  "nodePeakKiB": 1246160,
-  "wallSeconds": 1420.441
+  "nodePeakKiB": 2008336,
+  "wallSeconds": 497.683
 }
