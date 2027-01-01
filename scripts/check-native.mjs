@@ -124,9 +124,10 @@ const checker = pipePlayer([engine('sample_check')], 1000);
 const reasoning = process.argv.includes('--reasoning');
 const guided = process.argv.includes('--guided');
 assert(!(guided && reasoning));
-if (reasoning || guided) assert(format === 'gen9ou');
-const { guidedOUCommand, ouBaselineCommand } = require('../dist/src/models.js');
-const cmd = guided ? guidedOUCommand() :
+if (reasoning) assert(format === 'gen9ou');
+if (guided) assert(format === 'gen9ou' || format === 'gen9championsou');
+const { guidedChampionsOUCommand, guidedOUCommand, ouBaselineCommand } = require('../dist/src/models.js');
+const cmd = guided ? (format === 'gen9championsou' ? guidedChampionsOUCommand() : guidedOUCommand()) :
   reasoning ? [...ouBaselineCommand(), '--reasoning', '--inspect'] :
   [engine('search')];
 const search = [1, 3].map(n => pipePlayer([...cmd, '--nodes', '144',

@@ -80,6 +80,8 @@ if (values.search) {
     command('codesign', ['--force', '--sign', '-', join(root, 'bin/hybrid')]);
     mkdirSync(join(root, 'models/ou'), { recursive: true });
     cpSync('models/ou/policy.safetensors', join(root, 'models/ou/policy.safetensors'));
+    mkdirSync(join(root, 'models/champions-ou'), { recursive: true });
+    cpSync('models/champions-ou/policy.safetensors', join(root, 'models/champions-ou/policy.safetensors'));
     mkdirSync(join(root, 'models/random'), { recursive: true });
     for (const name of ['policy', 'value']) {
       const file = 'models/random/' + name + '.safetensors';
@@ -94,11 +96,11 @@ command('plutil', ['-lint', join(contents, 'Info.plist')]);
 command(node, ['-e', `
   const { engineFactory, bundledEngine, verifyEngine } = require(process.argv[1]);
   const bundle = bundledEngine();
-  if (['hybrid', 'ou'].some(key => Boolean(bundle?.[key]) !== (process.argv[2] === 'hybrid'))) {
+  if (['hybrid', 'ou', 'championsOu'].some(key => Boolean(bundle?.[key]) !== (process.argv[2] === 'hybrid'))) {
     throw Error('Invalid packaged model');
   }
   (async () => {
-    for (const format of ['gen9randombattle', 'gen9ou']) {
+    for (const format of ['gen9randombattle', 'gen9ou', 'gen9championsou']) {
       if (bundle?.hybrid) await verifyEngine(engineFactory({ search: bundle.search }), format);
       await verifyEngine(engineFactory(bundle), format);
     }

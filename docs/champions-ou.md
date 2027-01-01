@@ -74,7 +74,15 @@ The `learning/` pipeline is now format-parameterized (`--pool`, `--dev`, `--form
   - **Guided Champions OU `hybrid` vs plain Rust `search`** (50 pairs / 100 verified Showdown games, 100 ms/turn, seed `8446300`): **61–39–0 (61.00%, 95% CI `[54.0%, 69.0%]`)**, 14 ahead / 33 even / 3 behind pairs, 98.81 ms median, **0 fallbacks**.
   - **Dedicated `champions-ou-v1` vs transferred Random Battle `value.safetensors`** (50 pairs / 100 verified Showdown games, 100 ms/turn, seed `8446400`): **49–51–0 (49.00%, 95% CI `[41.0%, 57.0%]`)**, 8 ahead / 33 even / 9 behind pairs — matching Gen 9 OU's finding that the transferred Random Battle value critic matches a dedicated OU value critic inside guided search.
 
-## Next Phase (Phase 4: Promotion & Packaging)
+## Phase 4: Promotion, Companion Integration & 2,000-Game Benchmark (Complete)
 
-- Run the formal paired local Showdown promotion benchmarks (e.g., 250–1,000 pairs comparing Champions OU guided `hybrid` vs plain `search` and vs `tactical`), record under `benchmarks/stage-6/champions-ou/`.
-- Copy the verified `step-1500.safetensors` to `models/champions-ou/policy.safetensors`, pin its SHA-256 digest in `src/models.ts`, wire `gen9championsou` into `src/companion/engine.ts` and `scripts/package-mac.mjs` (so both Windows and macOS companions use the trained Champions OU guided hybrid bot automatically), and verify all tests.
+- **Verified Model Pinning & Companion Routing (`models/champions-ou/policy.safetensors`, `src/models.ts`, `src/companion/engine.ts`, `scripts/package-mac.mjs`):**
+  - Promoted `step-1500.safetensors` to `models/champions-ou/policy.safetensors` (`1,130,012` bytes, SHA-256 `27df084c8ac5ecfd199607d37aa97a8554f3d46d25611b608d79de1930dfb88c`) and pinned its exact size, digest, format (`gen9championsou`), architecture (`shared-v2`), and Showdown revision in `src/models.ts`.
+  - Added `championsOuBaselineCommand()`, `guidedChampionsOUCommand()`, and `championsOuCommand` (`--format gen9championsou --transfer --format-policy models/champions-ou/policy.safetensors --value models/random/value.safetensors --stratified --reply-weight 0.72 --ou-guided --ou-beliefs`) and wired `nativeCommand('hybrid' | 'policy' | 'search', 'gen9championsou')`.
+  - Wired `gen9championsou` into `src/companion/engine.ts` (`Bundle.championsOu`) with per-format fault isolation (falls back to native `search` if the Champions OU model is missing or modified, without affecting Gen 9 OU or Random Battle).
+  - Updated `scripts/package-mac.mjs` to bundle `models/champions-ou/policy.safetensors` and run `verifyEngine` on `gen9championsou` during macOS app packaging.
+  - Extended `scripts/check-native.mjs --champions-ou --guided` (12/12 games, 289 requests, 1,584 type checks, 245 hidden-info & 1-vs-3-thread determinism checks, 0 fallbacks) and `test/models.test.ts` (8/8 passed).
+- **1,000-Pair / 2,000-Game Promotion Benchmark (`benchmarks/stage-6/champions-ou/guidance/hybrid-vs-search/summary.json`):**
+  - Command: `node dist/src/benchmark.js --format gen9championsou --a hybrid --b search --pairs 1000 --workers 8 --budget 100 --seed 8446300 --keep none`
+  - **Result:** **1,142–858–0 (57.10%, 95% CI `[55.25%, 58.90%]`)**, margin `+14.20%` (`[+10.50%, +17.80%]`), **254 ahead / 634 even / 112 behind pairs**.
+  - **Integrity & Timing:** **2,000 / 2,000 verified replays**, 47,334 turns, 57,653 hybrid decisions (512,590,965 search nodes, 98.79 ms median, 99.17 ms p95), **0 fallbacks**, **0 unavailable choices**.
