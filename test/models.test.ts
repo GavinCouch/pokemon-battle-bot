@@ -150,9 +150,9 @@ test('Windows prefers .exe for native tools and keeps the portable fallback', t 
 
 test('Champions OU hybrid defaults to guided search and isolates model failures', t => {
   const control = championsOuBaselineCommand();
-  assert.deepEqual(control.slice(1), ['--format', 'gen9championsou', '--transfer',
+  assert.deepEqual(control.slice(1), ['--format', 'gen9championsou',
     '--format-policy', checkpoint('championsOuPolicy'),
-    '--value', checkpoint('value'), '--stratified', '--reply-weight', '0.72']);
+    '--format-value', checkpoint('championsOuValue'), '--stratified', '--reply-weight', '0.72']);
   const command = nativeCommand('hybrid', 'gen9championsou');
   assert.deepEqual(command, championsOuCommand(command[0]));
   assert.deepEqual(command, guidedChampionsOUCommand());
@@ -174,6 +174,7 @@ test('Champions OU hybrid defaults to guided search and isolates model failures'
   copyFileSync(checkpoint('ouPolicy'), join(dir, 'models/ou/policy.safetensors'));
   const champ = join(dir, 'models/champions-ou/policy.safetensors');
   copyFileSync(checkpoint('championsOuPolicy'), champ);
+  copyFileSync(checkpoint('championsOuValue'), join(dir, 'models/champions-ou/value.safetensors'));
   const modes = () => {
     const b = bundledEngine(dir);
     return ['gen9championsou', 'gen9ou', 'gen9randombattle'].map(f => engineMode(b, f));

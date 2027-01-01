@@ -230,12 +230,21 @@ pub(crate) fn material(b: &Battle, k: usize) -> f32 {
         }
         total += score;
     }
-    let gimmick = if b.format().gimmicks.contains(Gimmick::MegaEvolve) {
-        Gimmick::MegaEvolve
-    } else {
-        Gimmick::Terastallize
-    };
-    if !s.gimmicks_used.contains(gimmick) {
+    if b.format().gimmicks.contains(Gimmick::MegaEvolve) {
+        let dex = b.format().dex;
+        let mega_alive = s.team.iter().any(|p| {
+            p.hp > 0
+                && p.item
+                    .is_some_and(|it| dex.item(it).mega.iter().any(|&(_, mega)| mega == p.species))
+        });
+        if mega_alive {
+            total += 0.12;
+        } else if !s.gimmicks_used.contains(Gimmick::MegaEvolve)
+            && s.team.iter().any(|p| p.hp > 0 && p.can_mega_evo.is_some())
+        {
+            total += 0.06;
+        }
+    } else if !s.gimmicks_used.contains(Gimmick::Terastallize) {
         total += 0.31;
     }
     total += 0.045 * (c.reflect.min(5) + c.light_screen.min(5)) as f32
@@ -375,7 +384,7 @@ pub(crate) fn evaluate_with(board: &mut Analysis<'_>) -> Evaluation {
                     let transformed = me.gimmick(b.format().dex, champions);
                     let r = *tera_risk.get_or_insert_with(|| best(&field, foe, &transformed).0);
                     let save_cost = if champions {
-                        0.04
+                        0.
                     } else if alive > 3 {
                         0.285
                     } else {

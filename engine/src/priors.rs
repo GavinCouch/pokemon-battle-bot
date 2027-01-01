@@ -318,11 +318,6 @@ impl Evidence {
             let Some(usage) = usage else {
                 return exact;
             };
-            let Some(original) = exact else {
-                return usage[id.index()].as_ref();
-            };
-            // Preserve the observed joint draws whenever one fits all
-            // public evidence. The extra sample may cover an unusual set.
             let penalty = |b: &Entry| {
                 b.sets
                     .iter()
@@ -330,6 +325,27 @@ impl Evidence {
                     .min()
                     .unwrap_or(usize::MAX)
             };
+            if self.champions {
+                // Prefer real Smogon Champions OU ladder sets first, falling back
+                // to the generated Champions pool only when missing or inconsistent.
+                let ladder = usage[id.index()].as_ref();
+                let Some(primary) = ladder else {
+                    return exact;
+                };
+                let best = penalty(primary);
+                if best > 0
+                    && let Some(backup) = exact
+                    && penalty(backup) < best
+                {
+                    return Some(backup);
+                }
+                return Some(primary);
+            }
+            let Some(original) = exact else {
+                return usage[id.index()].as_ref();
+            };
+            // Preserve the observed joint draws whenever one fits all
+            // public evidence. The extra sample may cover an unusual set.
             let best = penalty(original);
             if best > 0
                 && let Some(wider) = &usage[id.index()]

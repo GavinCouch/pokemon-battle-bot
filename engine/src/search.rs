@@ -430,7 +430,12 @@ fn inspect(b: &Battle, root: &Node) -> Value {
 // rectangular search overpredicted switches and spending Tera. Correct the
 // prior odds softly, then adapt using completed opposing decisions only.
 // This influences exploration. It cannot eliminate a move or modify its payoff.
-fn guide_replies(node: &mut Node, names: &[Option<&str>; 4], reads: &read_model::Reads) {
+fn guide_replies(
+    node: &mut Node,
+    names: &[Option<&str>; 4],
+    reads: &read_model::Reads,
+    champions: bool,
+) {
     let legal = node.mask[1];
     if legal & 0x55 == 0 || legal.is_power_of_two() {
         return;
@@ -440,7 +445,7 @@ fn guide_replies(node: &mut Node, names: &[Option<&str>; 4], reads: &read_model:
         let name = names.get(i / 2).copied().flatten();
         let class = if i >= 8 {
             0.70
-        } else if i % 2 == 1 {
+        } else if !champions && i % 2 == 1 {
             0.40
         } else {
             1.
@@ -482,7 +487,8 @@ fn simulate(
     let mut nodes = Vec::with_capacity(limit.clamp(16, 2048));
     nodes.push(Node::new(legal, scorer.evaluate(b, observation)));
     if let Some(reads) = reads {
-        guide_replies(&mut nodes[0], &reply_names(b, legal[1]), reads);
+        let champions = b.format().mechanics == pikapro::Mechanics::Champions;
+        guide_replies(&mut nodes[0], &reply_names(b, legal[1]), reads, champions);
     }
     let mut evidence = opt
         .reasoning
@@ -1084,7 +1090,7 @@ mod tests {
                 },
             );
             let old = node.clone();
-            guide_replies(&mut node, &names, &reads);
+            guide_replies(&mut node, &names, &reads, false);
             let priors = |x: &Node, k: usize| x.stats[k].map(|a| a.prior);
             let p = priors(&node, 1);
             assert_eq!(node.mask, old.mask);

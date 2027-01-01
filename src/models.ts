@@ -17,7 +17,9 @@ const trained = {
   ouPolicy: { architecture: 'shared-v2', bytes: 1130004,
     hash: 'd62443b03038fb9d069f5a63f46f5b76aed2795594ffe1b9ac7f18f73f2c6d3a' },
   championsOuPolicy: { architecture: 'shared-v2', bytes: 1130012,
-    hash: '27df084c8ac5ecfd199607d37aa97a8554f3d46d25611b608d79de1930dfb88c' },
+    hash: 'b4dd9e58aff0742cdc6fcf92a8f1527e4804e24af136fa67c3dec21c8816a064' },
+  championsOuValue: { architecture: 'value-v1', bytes: 50324,
+    hash: 'f3cb2a444eff0a3b0802945a4a910c81756705f9ee3963796ee0b9001be5fe53' },
   policy: { architecture: 'shared-v2', bytes: 1130020,
     hash: '1f37d71f09b21617b1d70ba229c12894f9a1d2338bf811de104eab4ba6c21fdb' },
   value: { architecture: 'value-v1', bytes: 50332,
@@ -27,10 +29,11 @@ const trained = {
 export function checkpoint(
   kind: keyof typeof trained,
   dir = kind === 'ouPolicy' ? join(root, 'models/ou')
-    : kind === 'championsOuPolicy' ? join(root, 'models/champions-ou') : modelDir,
+    : (kind === 'championsOuPolicy' || kind === 'championsOuValue') ? join(root, 'models/champions-ou') : modelDir,
 ) {
   const expected = trained[kind];
-  const fileName = kind === 'ouPolicy' || kind === 'championsOuPolicy' ? 'policy' : kind;
+  const fileName = kind === 'ouPolicy' || kind === 'championsOuPolicy' ? 'policy'
+    : kind === 'championsOuValue' ? 'value' : kind;
   const path = join(dir, fileName + '.safetensors');
   const file = statSync(path);
   assert(file.isFile() && file.size === expected.bytes, 'Unexpected ' + kind + ' size');
@@ -40,7 +43,7 @@ export function checkpoint(
   assert(header > 0 && header < bytes.length - 8);
   const metadata = JSON.parse(bytes.toString('utf8', 8, 8 + header)).__metadata__;
   const expectedFormat = kind === 'ouPolicy' ? 'gen9ou'
-    : kind === 'championsOuPolicy' ? 'gen9championsou' : FORMAT;
+    : (kind === 'championsOuPolicy' || kind === 'championsOuValue') ? 'gen9championsou' : FORMAT;
   assert.equal(metadata.format, expectedFormat, 'Wrong model format');
   assert.equal(metadata.revision, REVISION, 'Model needs revalidation for this Showdown revision');
   assert.equal(metadata.architecture, expected.architecture, 'Wrong model architecture');
@@ -75,9 +78,10 @@ export function guidedOUCommand(binary = nativeBinary('hybrid'), dir?: string) {
 export const ouCommand = guidedOUCommand;
 
 export function championsOuBaselineCommand(binary = nativeBinary('hybrid'), dir = join(root, 'models')) {
-  return [binary, '--format', 'gen9championsou', '--transfer',
+  return [binary, '--format', 'gen9championsou',
     '--format-policy', checkpoint('championsOuPolicy', join(dir, 'champions-ou')),
-    '--value', checkpoint('value', join(dir, 'random')), '--stratified', '--reply-weight', '0.72'];
+    '--format-value', checkpoint('championsOuValue', join(dir, 'champions-ou')),
+    '--stratified', '--reply-weight', '0.72'];
 }
 
 export function guidedChampionsOUCommand(binary = nativeBinary('hybrid'), dir?: string) {

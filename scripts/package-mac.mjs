@@ -81,7 +81,10 @@ if (values.search) {
     mkdirSync(join(root, 'models/ou'), { recursive: true });
     cpSync('models/ou/policy.safetensors', join(root, 'models/ou/policy.safetensors'));
     mkdirSync(join(root, 'models/champions-ou'), { recursive: true });
-    cpSync('models/champions-ou/policy.safetensors', join(root, 'models/champions-ou/policy.safetensors'));
+    for (const name of ['policy', 'value']) {
+      const file = 'models/champions-ou/' + name + '.safetensors';
+      cpSync(file, join(root, file));
+    }
     mkdirSync(join(root, 'models/random'), { recursive: true });
     for (const name of ['policy', 'value']) {
       const file = 'models/random/' + name + '.safetensors';
